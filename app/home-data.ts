@@ -91,7 +91,6 @@ export async function getHomeData(): Promise<HomeData> {
         donnee(() => cachedResult(() => getScrutinPlusSerreUseCase(prismaScrutinsPeriodeRepository, numero), ["scrutin-plus-serre", n])),
     ]);
 
-    // Fiche miniature de la tablette : le député le plus assidu du mois, avec ses vraies données.
     const assidu = tendances?.assidu?.depute ?? null;
     let fiche: HomeTabletFiche | null = null;
     if (assidu) {

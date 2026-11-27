@@ -2184,6 +2184,341 @@
     }
 
     /* -------------------------------------------------------
+       Profil de député (POC) — /deputes/[uid]/profil
+       Cadres ornés aux couleurs de la carte député (--deputy-card-*),
+       rangs : profil-tier.adapter.ts (--tier-color).
+       ------------------------------------------------------- */
+    .profil-page {
+        @apply flex flex-col gap-10 pt-6 pb-10;
+    }
+
+    .profil-columns {
+        @apply grid grid-cols-1 lg:grid-cols-2 gap-10;
+    }
+
+    /* Cadre : liseré rouge (intérieur) / jaune / bleu (extérieur) */
+    .profil-frame {
+        @apply relative rounded-2xl px-4 pt-9 pb-5 sm:px-7;
+        background-color: var(--surface-2);
+        border: 3px solid var(--deputy-card-border-2);
+        box-shadow:
+            0 0 0 3px var(--deputy-card-border-3),
+            inset 0 0 0 2px var(--deputy-card-border-1),
+            var(--card-shadow-soft);
+    }
+
+    .profil-frame--dark {
+        background: linear-gradient(135deg, var(--deputy-card-bg-start), var(--deputy-card-bg-mid), var(--deputy-card-bg-end));
+        color: var(--deputy-card-nameplate-text);
+    }
+
+    .profil-frame__corner {
+        position: absolute;
+        width: 34px;
+        height: 34px;
+        pointer-events: none;
+    }
+    .profil-frame__corner--tl { top: -9px; left: -9px; }
+    .profil-frame__corner--tr { top: -9px; right: -9px; transform: rotate(90deg); }
+    .profil-frame__corner--br { bottom: -9px; right: -9px; transform: rotate(180deg); }
+    .profil-frame__corner--bl { bottom: -9px; left: -9px; transform: rotate(270deg); }
+
+    .profil-frame__corner-outer {
+        fill: none;
+        stroke: var(--deputy-card-corner);
+        stroke-width: 4;
+        stroke-linecap: round;
+    }
+    .profil-frame__corner-inner {
+        fill: none;
+        stroke: var(--deputy-card-border-1);
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+    .profil-frame__corner-gem {
+        fill: var(--deputy-card-border-3);
+        stroke: var(--deputy-card-corner);
+        stroke-width: 2;
+    }
+
+    /* Titre en bandeau (fanion à bouts crantés), à cheval sur le bord haut */
+    .profil-frame__ribbon {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, -55%);
+        padding: 6px 30px;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--deputy-card-banner-text);
+        background: linear-gradient(90deg, var(--deputy-card-banner-bg-start), var(--deputy-card-banner-bg-mid), var(--deputy-card-banner-bg-end));
+        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+        filter: drop-shadow(0 2px 0 var(--deputy-card-border-3));
+    }
+
+    .profil-frame__aside {
+        position: absolute;
+        top: 10px;
+        right: 22px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .profil-frame--dark .profil-frame__aside { color: var(--deputy-card-nameplate-muted); }
+
+    /* En-tête */
+    .profil-hero {
+        @apply grid items-center gap-6 grid-cols-1 sm:grid-cols-[auto_1fr] lg:grid-cols-[auto_1fr_auto];
+        justify-items: center;
+    }
+
+    @media (min-width: 640px) {
+        .profil-hero { justify-items: start; }
+    }
+
+    .profil-hero__portrait {
+        @apply flex items-center justify-center overflow-hidden rounded-full;
+        width: 136px;
+        height: 136px;
+        background-color: var(--deputy-card-nameplate-bg);
+        border: 5px solid var(--tier-color);
+        box-shadow:
+            0 0 0 3px var(--deputy-card-corner),
+            0 0 0 6px var(--deputy-card-border-3),
+            0 0 24px color-mix(in srgb, var(--tier-color) 60%, transparent);
+    }
+
+    .profil-hero__portrait img { @apply w-full h-full object-cover; }
+
+    .profil-hero__initials {
+        font-size: 2.75rem;
+        font-weight: 800;
+        color: var(--tier-color);
+    }
+
+    .profil-hero__identity { @apply flex flex-col gap-2 min-w-0 text-center sm:text-left; }
+
+    .profil-hero__name {
+        @apply text-3xl sm:text-4xl font-extrabold leading-tight;
+        text-shadow: 0 2px 0 var(--deputy-card-border-3);
+    }
+
+    .profil-hero__sub {
+        @apply text-sm;
+        color: var(--deputy-card-nameplate-muted);
+    }
+
+    .profil-hero__chips,
+    .profil-hero__links { @apply flex flex-wrap gap-2 justify-center sm:justify-start; }
+
+    .profil-hero__link {
+        @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors;
+        border: 1px solid var(--deputy-card-nameplate-muted);
+        color: var(--deputy-card-nameplate-text);
+    }
+
+    .profil-hero__link:hover {
+        border-color: var(--deputy-card-corner);
+        color: var(--deputy-card-corner);
+    }
+
+    .profil-hero__count {
+        @apply text-sm;
+        color: var(--deputy-card-nameplate-muted);
+    }
+
+    .profil-hero__count strong { color: var(--deputy-card-corner); font-size: 1.1rem; }
+
+    /* Anneau de score */
+    .profil-score-ring {
+        @apply relative flex flex-col items-center;
+        width: 170px;
+        justify-self: center;
+    }
+
+    .profil-score-ring svg { width: 170px; height: 170px; }
+
+    .profil-score-ring__ticks {
+        fill: none;
+        stroke: var(--tier-color);
+        stroke-width: 2;
+        stroke-dasharray: 1 3.02;
+        opacity: 0.7;
+    }
+
+    .profil-score-ring__track {
+        fill: color-mix(in srgb, var(--deputy-card-nameplate-bg) 85%, transparent);
+        stroke: color-mix(in srgb, var(--deputy-card-nameplate-muted) 30%, transparent);
+        stroke-width: 7;
+    }
+
+    .profil-score-ring__value {
+        fill: none;
+        stroke: var(--tier-color);
+        stroke-width: 7;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 4px var(--tier-color));
+    }
+
+    .profil-score-ring__center {
+        @apply absolute flex flex-col items-center justify-center;
+        top: 0;
+        width: 170px;
+        height: 170px;
+    }
+
+    .profil-score-ring__number {
+        font-size: 3.25rem;
+        font-weight: 900;
+        line-height: 1;
+        color: var(--tier-color);
+    }
+
+    .profil-score-ring__label {
+        @apply text-xs font-semibold uppercase tracking-widest;
+        color: var(--deputy-card-nameplate-muted);
+    }
+
+    .profil-score-ring__tier {
+        @apply -mt-3 rounded-full px-4 py-1 text-xs font-extrabold uppercase tracking-wider;
+        background-color: var(--tier-color);
+        color: var(--deputy-card-nameplate-bg);
+        border: 2px solid var(--deputy-card-nameplate-text);
+    }
+
+    /* Résumé et axes */
+    .profil-summary {
+        @apply mb-5 text-sm sm:text-base leading-relaxed;
+        color: var(--foreground);
+    }
+
+    .profil-axes {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4;
+    }
+
+    .profil-axis {
+        @apply flex flex-col gap-2 rounded-xl p-4;
+        background-color: var(--surface-1);
+        border: 1px solid var(--border-main);
+        border-top: 4px solid var(--tier-color);
+    }
+
+    .profil-axis__head { @apply flex items-center gap-2; }
+
+    .profil-axis__icon {
+        @apply inline-flex items-center justify-center rounded-lg;
+        width: 34px;
+        height: 34px;
+        color: var(--tier-color);
+        background-color: color-mix(in srgb, var(--tier-color) 15%, transparent);
+    }
+
+    .profil-axis__label {
+        @apply flex-1 text-sm font-semibold;
+        color: var(--foreground);
+    }
+
+    .profil-axis__info {
+        @apply inline-flex rounded-full p-1;
+        color: var(--text-muted);
+    }
+
+    .profil-axis__info:hover { color: var(--accent); }
+
+    .profil-axis__score {
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1;
+        color: var(--foreground);
+    }
+
+    .profil-axis__max {
+        @apply ml-1 text-sm font-semibold;
+        color: var(--text-muted);
+    }
+
+    .profil-axis__bar {
+        @apply h-2 w-full overflow-hidden rounded-full;
+        background-color: var(--surface-3);
+    }
+
+    .profil-axis__bar span {
+        @apply block h-full rounded-full;
+        background-color: var(--tier-color);
+    }
+
+    .profil-axis__detail {
+        @apply text-xs;
+        color: var(--text-muted);
+    }
+
+    .profil-note {
+        @apply mt-4 text-xs italic;
+        color: var(--text-muted);
+    }
+
+    .profil-badges {
+        @apply flex flex-wrap justify-center gap-6 py-2;
+    }
+
+    /* Listes de cartes (votes, dossiers) */
+    .profil-list { @apply flex flex-col gap-3; }
+
+    .profil-card {
+        @apply flex items-center gap-3 rounded-xl p-3 transition-transform;
+        background-color: var(--surface-1);
+        border: 1px solid var(--border-main);
+        border-left: 5px solid var(--card-accent, var(--deputy-card-border-2));
+    }
+
+    .profil-card:hover { transform: translateX(3px); }
+
+    .profil-card__main { @apply flex flex-col gap-2 min-w-0 flex-1; }
+
+    .profil-card__title {
+        @apply text-sm font-medium line-clamp-2;
+        color: var(--foreground);
+    }
+
+    .profil-card__tags { @apply flex flex-wrap gap-1.5; }
+
+    .profil-card__pill {
+        @apply shrink-0 rounded-full px-3 py-1 text-xs font-bold;
+        background-color: var(--card-accent);
+        color: var(--ui-white);
+    }
+
+    .profil-tag {
+        @apply rounded-md px-2 py-0.5 text-[11px] font-medium;
+        background-color: var(--surface-3);
+        color: var(--text-muted);
+    }
+
+    .profil-tag--rebel {
+        background-color: var(--ui-danger);
+        color: var(--ui-white);
+    }
+
+    .profil-tag--gold {
+        background-color: var(--deputy-card-corner);
+        color: var(--deputy-card-banner-text);
+    }
+
+    .profil-empty {
+        @apply text-sm py-4 text-center;
+        color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .profil-card { transition: none; }
+        .profil-card:hover { transform: none; }
+    }
+
+    /* -------------------------------------------------------
        SpanLib
        ------------------------------------------------------- */
     .span-lib {
