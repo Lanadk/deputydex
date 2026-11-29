@@ -107,7 +107,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
         return prisma.$queryRaw<DeputeIndicateursRow[]>`
             SELECT acteur_uid, jours_attendus::int,
                    taux_presence::float, taux_presence_seance::float, taux_presence_commission::float,
-                   taux_participation_scrutins::float
+                   taux_participation_scrutins::float,
+                   prises_de_parole::int, interruptions::int
             FROM agg_deputes_presence
             WHERE legislature = ${legislature}
         `;

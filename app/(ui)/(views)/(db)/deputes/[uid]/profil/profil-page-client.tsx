@@ -24,14 +24,17 @@ const HIGHLIGHTED_DOSSIERS = 5;
 const RECENT_VOTES = 6;
 
 async function loadProfil(uid: string, legislature: number) {
-    const [identity, voteStats, amendementStats, contributions, legislatures] = await Promise.all([
+    const [identity, voteStats, amendementStats, contributions, legislatures, indicateurs] = await Promise.all([
         deputesGateway.getDeputeIdentity(uid, legislature),
         deputesGateway.getDeputeVoteStats(uid, legislature),
         deputesGateway.getDeputeAmendementStats(uid, legislature),
         deputesGateway.getDeputeDossierContributions(uid, legislature),
         deputesGateway.getDeputeLegislatures(uid),
+        // Badges de rang seulement : sans ces indicateurs, ils restent non obtenus, le profil s'affiche.
+        deputesGateway.getDeputesIndicateurs(legislature).catch(() => []),
     ]);
-    return { identity, voteStats, amendementStats, contributions, legislatures };
+    const seance = { depute: indicateurs.find((i) => i.uid === uid) ?? null, legislature: indicateurs };
+    return { identity, voteStats, amendementStats, contributions, legislatures, seance };
 }
 
 /** POC : profil de député façon « fiche de joueur » (score, axes, badges). */

@@ -13,6 +13,8 @@ const ACHIEVEMENT_BADGES: Record<ProfilAchievementId, ArenaBadgeVariant> = {
     veteran: 'octogone',
     rouage: 'engrenage',
     rapporteur: 'cristal',
+    tribun: 'micro',
+    interpellateur: 'bulle',
 };
 
 /** Étui à badges : obtenus en couleur, les autres grisés ; la bulle donne la règle. */

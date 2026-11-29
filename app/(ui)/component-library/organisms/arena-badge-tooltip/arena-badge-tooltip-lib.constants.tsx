@@ -30,6 +30,7 @@ const EARNED_ON: Partial<Record<string, string>> = {
     feuille: '28 janvier 2025',
     octogone: '18 juillet 2024',
     cristal: '9 juin 2025',
+    micro: '2 avril 2025',
 };
 
 export const getArenaBadgeTooltipSections = () => [

@@ -9,6 +9,18 @@ import {
     sortHighlightedContributions,
 } from "@/app/domains/deputes/profil/depute-profil-score";
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
+import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+
+const indicateurs = (uid: string, prisesDeParole: number | null, interruptions: number | null): DeputeIndicateursDTO => ({
+    uid, joursAttendus: 300, tauxPresence: 50, tauxPresenceSeance: 50, tauxPresenceCommission: 50,
+    tauxParticipationScrutins: 20, prisesDeParole, interruptions,
+});
+
+// 10 députés : PA1 prend le plus la parole (tête des 10 %), sans interrompre.
+const LEGISLATURE = [
+    indicateurs('PA1', 900, 0),
+    ...Array.from({ length: 9 }, (_, i) => indicateurs(`PA${i + 2}`, 100 + i * 10, 50 + i * 10)),
+];
 
 const contribution = (over: Partial<DeputeDossierContributionDTO>): DeputeDossierContributionDTO => ({
     dossierUid: 'D', titre: 'Dossier', procedure: null, nbDeposes: 0, nbAdoptes: 0, nbCosignes: 0,
@@ -25,6 +37,7 @@ const input: DeputeProfilInput = {
     amendementStats: { totalDepose: 136, totalAdopte: 50, tauxAdoption: 37 },
     contributions: [contribution({ rapporteurs: [{ type: 'rapporteur', etape: '1ère lecture AN' }] }), contribution({ isAuteurTexte: true })],
     legislatures: [16, 17],
+    seance: { depute: LEGISLATURE[0], legislature: LEGISLATURE },
 };
 
 describe("profil de député (POC)", () => {
@@ -69,7 +82,21 @@ describe("profil de député (POC)", () => {
     it("grants the achievements whose rule is met", () => {
         const earned = computeProfilAchievements(input).filter((a) => a.earned).map((a) => a.id);
 
-        expect(earned).toEqual(['pilier', 'frondeur', 'efficace', 'plume', 'rapporteur']);
+        expect(earned).toEqual(['pilier', 'frondeur', 'efficace', 'plume', 'rapporteur', 'tribun']);
+    });
+
+    it("rank badges: in the top 10 % of the legislature, never without data", () => {
+        const earned = (seance: DeputeProfilInput['seance']) =>
+            computeProfilAchievements({ ...input, seance })
+                .filter((a) => a.id === 'tribun' || a.id === 'interpellateur')
+                .filter((a) => a.earned).map((a) => a.id);
+
+        // Le plus interrupteur des 10 : 130 interruptions.
+        expect(earned({ depute: LEGISLATURE[9], legislature: LEGISLATURE })).toEqual(['interpellateur']);
+        // Au milieu de la distribution : aucun.
+        expect(earned({ depute: LEGISLATURE[4], legislature: LEGISLATURE })).toEqual([]);
+        // Indicateurs indisponibles : aucun.
+        expect(earned({ depute: null, legislature: [] })).toEqual([]);
     });
 
     it("puts rapporteur, then author, then the most amended dossiers first", () => {

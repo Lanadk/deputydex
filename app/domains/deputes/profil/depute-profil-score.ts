@@ -9,12 +9,31 @@
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { DeputeAmendementStatsDTO } from "@/app/domains/deputes/dto/depute-amendement-stats.dto";
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
+import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import { dansLaTete } from "@/app/_shared/utils/percentile";
 
 export type DeputeProfilInput = {
     voteStats: DeputeVoteStatsDTO | null;
     amendementStats: DeputeAmendementStatsDTO | null;
     contributions: DeputeDossierContributionDTO[];
     legislatures: number[];
+    /**
+     * Indicateurs de séance du député et de tous ceux de la législature : les
+     * badges de rang le situent parmi eux (seuil relatif, valable pour
+     * n'importe quelle législature).
+     */
+    seance: { depute: DeputeIndicateursDTO | null; legislature: DeputeIndicateursDTO[] };
+};
+
+/** Badges de rang : obtenus par les 10 % de députés en tête de la législature. */
+export const PART_TETE = 0.1;
+
+const enTete = (
+    seance: DeputeProfilInput['seance'],
+    lire: (d: DeputeIndicateursDTO) => number | null,
+) => {
+    const valeurs = seance.legislature.map(lire).filter((v): v is number => v != null);
+    return dansLaTete(seance.depute ? lire(seance.depute) : null, valeurs, PART_TETE);
 };
 
 export type ProfilAxisId = 'assiduite' | 'cohesion' | 'amendements' | 'efficacite' | 'dossiers' | 'experience';
@@ -33,7 +52,8 @@ export type ProfilAxis = {
 export type ProfilTier = 'commun' | 'peu-commun' | 'rare' | 'epique' | 'legendaire';
 
 export type ProfilAchievementId =
-    | 'pilier' | 'frondeur' | 'fidele' | 'efficace' | 'plume' | 'veteran' | 'rouage' | 'rapporteur';
+    | 'pilier' | 'frondeur' | 'fidele' | 'efficace' | 'plume' | 'veteran' | 'rouage' | 'rapporteur'
+    | 'tribun' | 'interpellateur';
 
 export type ProfilAchievement = {
     id: ProfilAchievementId;
@@ -134,7 +154,8 @@ export function sortAxesByScore(axes: ProfilAxis[]): ProfilAxis[] {
     return axes.filter((a) => a.score !== null).sort((a, b) => (b.score as number) - (a.score as number));
 }
 
-export function computeProfilAchievements({ voteStats, amendementStats, contributions, legislatures }: DeputeProfilInput): ProfilAchievement[] {
+export function computeProfilAchievements({ voteStats, amendementStats, contributions, legislatures, seance }: DeputeProfilInput): ProfilAchievement[] {
+    const tete = `Parmi les ${Math.round(PART_TETE * 100)} % de députés qui`;
     return [
         {
             id: 'pilier', label: "Pilier de l'hémicycle",
@@ -175,6 +196,16 @@ export function computeProfilAchievements({ voteStats, amendementStats, contribu
             id: 'rapporteur', label: 'Rapporteur',
             rule: 'A été rapporteur sur au moins un dossier.',
             earned: countRapporteurRoles(contributions) >= 1,
+        },
+        {
+            id: 'tribun', label: 'Tribun',
+            rule: `${tete} prennent le plus la parole en séance sur la législature.`,
+            earned: enTete(seance, (d) => d.prisesDeParole),
+        },
+        {
+            id: 'interpellateur', label: 'Interpellateur',
+            rule: `${tete} interrompent le plus les débats en séance sur la législature.`,
+            earned: enTete(seance, (d) => d.interruptions),
         },
     ];
 }

@@ -13,7 +13,9 @@ export type ArenaBadgeVariant =
     | 'octogone'
     | 'engrenage'
     | 'lune'
-    | 'cristal';
+    | 'cristal'
+    | 'micro'
+    | 'bulle';
 
 export type ArenaBadgeStyle = {
     /** Nom affiché par défaut sous le badge */
@@ -124,6 +126,22 @@ export const ARENA_BADGE_STYLES: Record<ArenaBadgeVariant, ArenaBadgeStyle> = {
         facets: 'M8 38 L92 38 M30 14 L40 38 L50 14 L60 38 L70 14 M40 38 L50 92 L60 38',
         face: ['var(--p1-blue-1)', 'var(--p1-blue-2)', 'var(--p1-blue-3)'],
         rim: 'var(--p1-blue-4)',
+    },
+    micro: {
+        name: 'Badge Micro',
+        // Tête du micro (gélule) puis pied (tige et socle).
+        shape: 'M32 26 A18 18 0 0 1 68 26 L68 44 A18 18 0 0 1 32 44 Z M45 64 L55 64 L55 78 L70 78 L70 90 L30 90 L30 78 L45 78 Z',
+        facets: 'M36 24 L64 24 M34 34 L66 34 M36 44 L64 44 M50 10 L50 58',
+        face: ['var(--p1-red-1)', 'var(--p1-red-2)', 'var(--p1-red-3)'],
+        rim: 'var(--p1-red-4)',
+    },
+    bulle: {
+        name: 'Badge Bulle',
+        // Bulle de dialogue (queue en bas à gauche), un point d'exclamation sur la face.
+        shape: 'M20 12 L80 12 Q92 12 92 24 L92 58 Q92 70 80 70 L48 70 L26 92 L30 70 L20 70 Q8 70 8 58 L8 24 Q8 12 20 12 Z',
+        facets: 'M50 22 L50 48 M50 56 L50 60',
+        face: ['var(--p1-green-1)', 'var(--p1-green-2)', 'var(--p1-green-3)'],
+        rim: 'var(--p1-green-4)',
     },
 };
 

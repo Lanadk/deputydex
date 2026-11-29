@@ -36,6 +36,8 @@ export interface DeputeIndicateursRow {
     taux_presence_seance: number | null;
     taux_presence_commission: number | null;
     taux_participation_scrutins: number | null;
+    prises_de_parole: number | null;
+    interruptions: number | null;
 }
 
 /** Prise de fonction d'un député dans une législature (début de son « année de mandat 1 »). */

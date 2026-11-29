@@ -18,6 +18,8 @@ export const DEPUTY_ACHIEVEMENTS_PROPOSAL: { variant: ArenaBadgeVariant; label: 
     { variant: 'engrenage', label: 'Rouage', rule: 'A contribué à 10 dossiers ou plus (auteur, rapporteur…).' },
     { variant: 'lune', label: 'Noctambule', rule: 'A voté lors de 20 scrutins tenus après minuit.' },
     { variant: 'cristal', label: 'Rapporteur', rule: "A été rapporteur d'un texte adopté définitivement." },
+    { variant: 'micro', label: 'Tribun', rule: 'Parmi les 10 % de députés qui prennent le plus la parole en séance sur la législature.' },
+    { variant: 'bulle', label: 'Interpellateur', rule: 'Parmi les 10 % de députés qui interrompent le plus les débats en séance sur la législature.' },
 ];
 
 export const ARENA_BADGE_CODE_VARIANTS = ARENA_BADGE_VARIANTS
@@ -41,11 +43,17 @@ export const ARENA_BADGE_CODE_CASE = `<div className="arena-badge-case">
   …
 </div>`;
 
-const EARNED: ArenaBadgeVariant[] = ['hemicycle', 'eclair', 'feuille', 'octogone', 'cristal'];
+export const ARENA_BADGE_CODE_RANK = `<ArenaBadgeLib variant="micro" label="Tribun" />
+<ArenaBadgeLib variant="bulle" label="Interpellateur" />`;
+
+/** Badges de rang : obtenus par les 10 % de députés en tête de la législature. */
+const RANK_ACHIEVEMENTS = DEPUTY_ACHIEVEMENTS_PROPOSAL.filter(({ variant }) => variant === 'micro' || variant === 'bulle');
+
+const EARNED: ArenaBadgeVariant[] = ['hemicycle', 'eclair', 'feuille', 'octogone', 'cristal', 'micro'];
 
 export const getArenaBadgeSections = () => [
     {
-        title: "Badges d'arène — les 9 variants",
+        title: `Badges d'arène — les ${ARENA_BADGE_VARIANTS.length} variants`,
         code: ARENA_BADGE_CODE_VARIANTS,
         component: (
             <div className="flex flex-wrap gap-6">
@@ -63,6 +71,23 @@ export const getArenaBadgeSections = () => [
                 {DEPUTY_ACHIEVEMENTS_PROPOSAL.map(({ variant, label, rule }) => (
                     <li key={variant} className="flex items-center gap-4">
                         <ArenaBadgeLib variant={variant} label={label} size={72} hideLabel />
+                        <div>
+                            <p className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{label}</p>
+                            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{rule}</p>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        ),
+    },
+    {
+        title: "Badges d'arène — badges de rang (10 % de tête de la législature)",
+        code: ARENA_BADGE_CODE_RANK,
+        component: (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {RANK_ACHIEVEMENTS.map(({ variant, label, rule }) => (
+                    <li key={variant} className="flex items-center gap-4">
+                        <ArenaBadgeLib variant={variant} label={label} size={96} hideLabel />
                         <div>
                             <p className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{label}</p>
                             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{rule}</p>
