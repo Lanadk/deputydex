@@ -12,9 +12,14 @@ const CODE_LIBELLE = `<ComingSoonLib label="Arrive avec la 18ᵉ législature">
 </ComingSoonLib>
 `;
 
+const CODE_FLOU = `<ComingSoonLib blur={2}>   // léger : on devine le contenu (défaut : 6)
+  …
+</ComingSoonLib>
+`;
+
 const CODE_BLOC = `// Dans une section (config) : n'importe quel bloc, formules comprises
-{ type: "card", colSpan: 1, config: card("card-score-depute"), bientot: true }
-{ type: "card", colSpan: 3, config: card("card-score-detail"), bientot: "Calcul en préparation" }
+{ type: "card", colSpan: 1, config: card("kpi-score"), bientot: true }
+{ type: "chart", colSpan: 3, config: chart("chart-score-mensuel"), bientot: "Calcul en préparation" }
 `;
 
 export const getComingSoonSections = () => [
@@ -37,6 +42,21 @@ export const getComingSoonSections = () => [
                 <ComingSoonLib label="Arrive avec la 18ᵉ législature">
                     <KpiCardLib kpiValue="42 %" kpiLabel="taux de présence" />
                 </ComingSoonLib>
+            </div>
+        ),
+    },
+    {
+        title: "Intensité du flou — `blur` en px (2 léger, 6 par défaut, 10 fort)",
+        code: CODE_FLOU,
+        component: (
+            <div className="flex flex-wrap gap-4">
+                {[2, 6, 10].map((blur) => (
+                    <div key={blur} className="w-56">
+                        <ComingSoonLib blur={blur} label={`blur={${blur}}`}>
+                            <KpiCardLib kpiValue="60" kpiLabel="score" />
+                        </ComingSoonLib>
+                    </div>
+                ))}
             </div>
         ),
     },

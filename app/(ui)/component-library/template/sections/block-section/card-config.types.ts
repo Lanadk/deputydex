@@ -1,5 +1,7 @@
 import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {CustomProps, VariantProps} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+import {ArenaBadgeVariant} from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
+import type {ArenaComingSoon} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 
 export type KpiCardData = {
     value: string | number;
@@ -121,8 +123,38 @@ export type ScoreBreakdownCardData = {
     footer?: string;
 };
 
+/** Un badge d'arène dans un étui : voir `ArenaBadgeCaseLib`. */
+export type ArenaBadgeCaseCardItem = {
+    id: string;
+    variant: ArenaBadgeVariant;
+    label: string;
+    /** Règle d'obtention (bulle) */
+    description?: string;
+    /** Date d'obtention déjà formatée */
+    earnedOn?: string;
+    locked?: boolean;
+};
+
+/**
+ * Étui à badges d'arène, ou carte d'arène avec `score` et `details` : voir
+ * `ArenaBadgeCaseLib`.
+ */
+export type ArenaBadgeCaseCardData = {
+    title?: string;
+    badges: ArenaBadgeCaseCardItem[];
+    badgeSize?: number;
+    showLabels?: boolean;
+    /** Zone score, à gauche des badges */
+    score?: ScoreCardData;
+    /** Zone détail du score, sous le score et les badges */
+    details?: ScoreBreakdownCardData;
+    /** Zones floutées sous « Disponible bientôt » : mention, intensité du flou, zones visées (défaut : toutes). */
+    comingSoon?: ArenaComingSoon;
+};
+
 export type CardDataWrapper =
     | { data: KpiCardData }
+    | { data: ArenaBadgeCaseCardData }
     | { data: ScoreCardData }
     | { data: ScoreBreakdownCardData }
     | { data: KpiBarCardData }
@@ -149,4 +181,5 @@ export type CardConfig =
     | CardConfigBase & { displayType: 'depute-card' }
     | CardConfigBase & { displayType: 'depute-card-pair' }
     | CardConfigBase & { displayType: 'score-card' }
-    | CardConfigBase & { displayType: 'score-breakdown-card' };
+    | CardConfigBase & { displayType: 'score-breakdown-card' }
+    | CardConfigBase & { displayType: 'arena-badge-case' };

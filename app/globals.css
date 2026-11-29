@@ -921,7 +921,7 @@
     }
 
     .coming-soon__apercu {
-        filter: blur(6px);
+        filter: blur(var(--coming-soon-blur, 6px)); /* réglable : prop `blur` */
         opacity: .7;
         pointer-events: none;
         user-select: none;
@@ -2057,6 +2057,286 @@
     }
 
     /* -------------------------------------------------------
+       ArenaBadgeLib — badge d'arène (succès)
+       Couleurs de la face et du cerclage : arena-badge-lib.variants.ts
+       ------------------------------------------------------- */
+    .arena-badge-lib {
+        @apply inline-flex flex-col items-center gap-2 m-0;
+        width: var(--arena-badge-size, 96px);
+    }
+
+    .arena-badge-lib__svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--p1-steel-4) 30%, transparent));
+        transition: transform 200ms ease;
+    }
+
+    .arena-badge-lib:hover .arena-badge-lib__svg {
+        transform: translateY(-3px) rotate(-4deg);
+    }
+
+    .arena-badge-lib__outline {
+        fill: var(--p1-steel-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 14;
+        stroke-linejoin: round;
+    }
+
+    .arena-badge-lib__rim {
+        stroke-width: 10;
+        stroke-linejoin: round;
+    }
+
+    .arena-badge-lib__facets {
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.55;
+    }
+
+    .arena-badge-lib__shine {
+        fill: var(--p1-white-1);
+        opacity: 0.4;
+    }
+
+    .arena-badge-lib__glint {
+        fill: var(--p1-white-1);
+        opacity: 0;
+    }
+
+    .arena-badge-lib:hover .arena-badge-lib__glint {
+        animation: arena-badge-glint 700ms ease-out;
+    }
+
+    @keyframes arena-badge-glint {
+        0% { opacity: 0; transform: translateX(-20px); }
+        25% { opacity: 0.6; }
+        100% { opacity: 0; transform: translateX(110px); }
+    }
+
+    .arena-badge-lib__label {
+        @apply text-xs font-semibold text-center leading-tight;
+        color: var(--foreground);
+    }
+
+    .arena-badge-lib--locked .arena-badge-lib__svg {
+        filter: grayscale(1);
+        opacity: 0.4;
+    }
+
+    .arena-badge-lib--locked .arena-badge-lib__label {
+        color: var(--text-muted);
+    }
+
+    /* ArenaBadgeTooltipLib : bouton natif autour du badge, sans style de bouton. */
+    .arena-badge-tooltip-lib {
+        @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
+        color: inherit;
+        font: inherit;
+        outline: none;
+        cursor: default;
+    }
+
+    .arena-badge-tooltip-lib:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+    }
+
+    .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg {
+        transform: translateY(-3px) rotate(-4deg);
+    }
+
+    .arena-badge-tooltip-lib__bubble {
+        @apply flex flex-col gap-1;
+    }
+
+    .arena-badge-tooltip-lib__title {
+        font-size: 13px;
+    }
+
+    .arena-badge-tooltip-lib__status {
+        font-weight: 600;
+        color: var(--ui-success);
+    }
+
+    .arena-badge-tooltip-lib__status--locked {
+        color: var(--text-muted);
+    }
+
+    /* ArenaBadgeCaseLib : étui en forme de petite arène / PokéStop.
+       Palette 1 uniquement, tons foncés : rouge (toit), bleu (bordures des
+       zones, médaillon), ardoise (contours épais). Fond : celui des cartes. */
+    .arena-badge-case-lib {
+        @apply relative flex flex-col;
+        container: arena-badge-case / inline-size;
+        margin-top: 34px; /* place du médaillon, à cheval sur le toit */
+        background-color: var(--surface-2);
+        border: 4px solid var(--p1-steel-4);
+        border-radius: var(--card-radius-lg);
+        box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
+    }
+
+    /* Toit rouge, médaillon au faîte. */
+    .arena-badge-case-lib__roof {
+        @apply relative flex flex-wrap items-end justify-between gap-3 px-5 pb-3;
+        padding-top: 38px;
+        background: linear-gradient(180deg, var(--p1-red-3), var(--p1-red-4));
+        border-bottom: 4px solid var(--p1-steel-4);
+        border-radius: calc(var(--card-radius-lg) - 4px) calc(var(--card-radius-lg) - 4px) 0 0;
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18), inset 0 -3px 0 rgb(0 0 0 / 0.22);
+    }
+
+    .arena-badge-case-lib__emblem {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 68px;
+        height: 68px;
+        transform: translate(-50%, -50%);
+        filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
+    }
+    /* Arcs en orbite (PokéStop), avec un halo clair : lisibles sur fond clair comme sombre. */
+    .arena-badge-case-lib__emblem-orbit-halo { fill: none; stroke: var(--p1-white-2); stroke-width: 9; stroke-linecap: round; }
+    .arena-badge-case-lib__emblem-orbit { fill: none; stroke: var(--p1-steel-4); stroke-width: 5; stroke-linecap: round; }
+    .arena-badge-case-lib__emblem-plate { fill: var(--p1-blue-4); stroke: var(--p1-steel-4); stroke-width: 5; }
+    .arena-badge-case-lib__emblem-ring { fill: none; stroke: var(--p1-blue-3); stroke-width: 1.5; opacity: 0.6; }
+    /* Logo de l'Assemblée (fronton + colonnes), dans son gris bleuté. */
+    .arena-badge-case-lib__emblem-temple { fill: var(--p1-steel-1); stroke: var(--p1-steel-4); stroke-width: 1.5; stroke-linejoin: round; }
+    .arena-badge-case-lib__emblem-columns { fill: none; stroke: var(--p1-steel-1); stroke-width: 3.4; stroke-linecap: round; }
+    .arena-badge-case-lib__title {
+        @apply text-sm font-extrabold uppercase tracking-wider m-0;
+        color: var(--p1-white-1);
+        text-shadow: 0 1px 0 var(--p1-red-4), 0 2px 3px rgb(0 0 0 / 0.35);
+    }
+
+    .arena-badge-case-lib__progress {
+        @apply flex items-center gap-3;
+    }
+
+    .arena-badge-case-lib__count {
+        @apply text-xs font-semibold tabular-nums whitespace-nowrap;
+        color: var(--p1-red-1);
+    }
+
+    .arena-badge-case-lib__bar {
+        @apply block h-2 w-24 rounded-full overflow-hidden;
+        background-color: rgb(0 0 0 / 0.3);
+        box-shadow: inset 0 0 0 1px var(--p1-steel-4);
+    }
+
+    .arena-badge-case-lib__bar-fill {
+        @apply block h-full rounded-full;
+        background-color: var(--p1-blue-2);
+    }
+
+    /* Corps : une zone (étui seul) ou trois (carte d'arène : score | badges,
+       détail dessous). Container query : les zones s'empilent si la carte est étroite. */
+    .arena-badge-case-lib__body {
+        @apply grid gap-3 p-3;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @container arena-badge-case (min-width: 640px) {
+        .arena-badge-case-lib__body--with-score {
+            grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+        }
+        .arena-badge-case-lib__zone--details {
+            grid-column: 1 / -1;
+        }
+    }
+
+    /* Zone : fond de carte du thème, seule la bordure est bleue. */
+    .arena-badge-case-lib__zone {
+        @apply relative rounded-xl px-5 py-6;
+        background: transparent;
+        border: 3px solid var(--p1-blue-4);
+        box-shadow: inset 0 0 0 1px var(--p1-blue-2);
+    }
+
+    .arena-badge-case-lib__zone--score {
+        @apply flex items-center justify-center;
+    }
+
+    /* Carte d'arène : au plus --arena-badge-case-cols colonnes (posé par le
+       composant pour tenir sur deux rangées), moins si la zone est étroite.
+       Les badges remplissent ainsi la hauteur de la zone score. */
+    .arena-badge-case-lib__body--with-score .arena-badge-case-lib__grid {
+        grid-template-columns: repeat(auto-fill, minmax(
+            max(calc(var(--arena-badge-case-size, 64px) + 12px),
+                calc((100% - (var(--arena-badge-case-cols, 6) - 1) * 16px) / var(--arena-badge-case-cols, 6))),
+            1fr));
+        row-gap: 20px;
+    }
+
+    .arena-badge-case-lib__zone-title {
+        @apply text-sm font-bold uppercase tracking-wide mb-4;
+        color: var(--foreground);
+    }
+    /* Plots en losange dans les coins (le socle du PokéStop, en petit). */
+    .arena-badge-case-lib__stud {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .arena-badge-case-lib__stud--tl { top: 8px; left: 8px; }
+    .arena-badge-case-lib__stud--tr { top: 8px; right: 8px; }
+    .arena-badge-case-lib__stud--br { bottom: 8px; right: 8px; }
+    .arena-badge-case-lib__stud--bl { bottom: 8px; left: 8px; }
+
+    /* Socle en losange, sous l'étui. */
+    .arena-badge-case-lib__socle {
+        align-self: center;
+        width: 76px;
+        height: 22px;
+        margin-bottom: -15px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+    }
+    /* Autant de colonnes que la largeur le permet. */
+    .arena-badge-case-lib__grid {
+        @apply grid gap-4 m-0 p-0 list-none;
+        grid-template-columns: repeat(auto-fill, minmax(calc(var(--arena-badge-case-size, 64px) + 12px), 1fr));
+        justify-items: center;
+    }
+
+    .arena-badge-case-lib__slot {
+        @apply flex justify-center;
+    }
+
+    .arena-badge-case-lib .arena-badge-lib__label {
+        color: var(--foreground);
+    }
+
+    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__svg {
+        opacity: 0.45;
+    }
+
+    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__label {
+        color: var(--text-muted);
+    }
+
+    .arena-badge-case-lib__empty {
+        @apply text-sm text-center m-0;
+        color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg { transform: none; }
+        .arena-badge-lib__svg { transition: none; }
+        .arena-badge-lib:hover .arena-badge-lib__svg { transform: none; }
+        .arena-badge-lib:hover .arena-badge-lib__glint { animation: none; }
+    }
+
+    /* -------------------------------------------------------
        SpanLib
        ------------------------------------------------------- */
     .span-lib {
@@ -2186,7 +2466,7 @@
     .tooltip-lib {
         position: fixed;
         z-index: 60; /* au-dessus de la sidebar (z-50) */
-        max-width: 280px;
+        max-width: min(280px, calc(100vw - 16px)); /* jamais plus large que l'écran (mobile) */
         padding: 6px 10px;
         border: 1px solid var(--border-main);
         border-radius: 6px;

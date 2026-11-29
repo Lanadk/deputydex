@@ -47,6 +47,8 @@ type ScoreCardLibProps = {
     badge?: string;
     /** Badges obtenus, listés sous le verdict ; la description sert d'info-bulle. */
     badges?: ScoreCardBadge[];
+    /** Sans cadre (bordure, fond, marge) : pour la poser dans un conteneur qui a le sien. */
+    bare?: boolean;
     className?: string;
 };
 
@@ -59,12 +61,13 @@ const CIRCONFERENCE = 2 * Math.PI * RAYON;
  * la lire. La carte garde la hauteur de son contenu : placée à côté de blocs
  * qui s'agrandissent (accordéon déplié), elle ne s'étire pas avec eux.
  */
-export const ScoreCardLib: React.FC<ScoreCardLibProps> = ({ score, max = 100, title, verdict, caption, badge, badges = [], className = "" }) => {
+export const ScoreCardLib: React.FC<ScoreCardLibProps> = ({ score, max = 100, title, verdict, caption, badge, badges = [], bare = false, className = "" }) => {
     const part = score == null ? 0 : Math.max(0, Math.min(score / max, 1));
     const couleur = couleurScore(score, max);
+    const cadre = bare ? "" : "border border-main rounded-lg bg-surface-2 p-5";
 
     return (
-        <div className={`score-card border border-main rounded-lg bg-surface-2 p-5 flex flex-col items-center gap-3 text-center ${className}`}>
+        <div className={`score-card ${cadre} flex flex-col items-center gap-3 text-center ${className}`}>
             <div className="flex w-full items-center justify-between gap-2">
                 <h3 className="text-sm font-bold uppercase tracking-wide text-left">{title}</h3>
                 {badge && <span className="score-card__badge">{badge}</span>}

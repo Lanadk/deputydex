@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, Vote } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, Trophy, UserRound, Vote } from "lucide-react";
 import { activityCalendar, card, chart, dossierList, table } from "@/app/(ui)/(views)/(db)/deputes/[uid]/registry";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
@@ -33,81 +33,88 @@ import {
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/presence.formules";
 import { F_DEPUTE_PARTICIPATION_VOTES } from "@/app/(ui)/(views)/(db)/deputes/[uid]/votes.formules";
 import { F_DEPUTE_SCORE, scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 
-// ── Activité ────────────────────────────────────────────────────────────────
-// Calendrier d'activité et score du député : le score à gauche du calendrier,
-// son détail sous le calendrier. Score : maquette (`scoreDeputeApercu`, voir score.ts)
-// en attendant les données de deputydex-data.
+// ── Profil ──────────────────────────────────────────────────────────────────
+// Carte d'arène du député : score à gauche, badges à droite, détail du score
+// dessous (ArenaBadgeCaseLib). Score et badges : maquettes (`scoreDeputeApercu`,
+// voir score.ts ; `badgesDeputeApercu`, voir badges.ts) en attendant les
+// données de deputydex-data.
 
-const ACTIVITE: PageSection[] = [
+const PROFIL: PageSection[] = [
     {
-        id: "activite-calendrier",
-        label: "Activité et score",
-        icon: CalendarDays,
-        description: "Jours d'activité du député sur cette législature (votes, amendements déposés ou co-signés), et son score pour en avoir une première idée",
+        id: "profil-arene",
+        label: "Score et badges",
+        icon: Trophy,
+        description: "Son score pour en avoir une première idée, et les badges qu'il a obtenus sur cette législature",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
-            const [data, score] = await Promise.all([
-                deputesGateway.getDeputeActivityCalendar(uid as string, legislature as number),
-                Promise.resolve(scoreDeputeApercu()),
-            ]);
+        gatewayFn: async () => {
+            const score = scoreDeputeApercu();
             return {
-                "depute-activity-calendar": { data },
-                "card-score-depute": {
+                "card-arene-depute": {
                     data: {
-                        title: "Score",
-                        score: score.score,
-                        verdict: verdictScore(score.score),
-                        caption: score.percentile != null ? `Mieux que ${score.percentile} % des députés de la législature` : undefined,
-                        badge: score.apercu ? "Aperçu" : undefined,
-                        badges: score.badges,
-                    },
-                },
-                "card-score-detail": {
-                    data: {
-                        title: "Détail du score",
-                        items: score.composantes,
-                        footer: score.apercu
-                            ? "Aperçu : composantes, poids et valeurs fictifs, en attendant le calcul réel du score."
-                            : "Chaque composante apporte poids × sous-score ÷ 100 points ; leur somme donne le score.",
+                        title: "Arène du député · aperçu",
+                        badges: badgesDeputeApercu(),
+                        badgeSize: 80,
+                        showLabels: true,
+                        score: {
+                            title: "Score",
+                            score: score.score,
+                            verdict: verdictScore(score.score),
+                            caption: score.percentile != null ? `Mieux que ${score.percentile} % des députés de la législature` : undefined,
+                            badge: score.apercu ? "Aperçu" : undefined,
+                        },
+                        details: {
+                            title: "Détail du score",
+                            items: score.composantes,
+                            footer: score.apercu
+                                ? "Aperçu : composantes, poids et valeurs fictifs, en attendant le calcul réel du score."
+                                : "Chaque composante apporte poids × sous-score ÷ 100 points ; leur somme donne le score.",
+                        },
+                        // Données fictives : les trois zones légèrement floutées (on devine
+                        // la carte) tant que score et badges ne viennent pas de deputydex-data.
+                        comingSoon: { blur: 3 },
                     },
                 },
             } as unknown as Record<string, BlockDataWrapper>;
         },
-        actions: {
-            onActivityClick: async ({ date, uid, legislature }) => {
-                return deputesGateway.getDeputeActivityCalendarDetails(
-                    uid as string,
-                    legislature as number,
-                    date
-                );
-            },
-        },
         blocks: [
-            // Score à gauche, sur la hauteur du calendrier ET du détail (2 rangées) ;
-            // calendrier sur 3 colonnes à sa droite, détail du score dessous.
-            // Score : maquette floutée « Disponible bientôt » tant que les données n'existent pas.
-            { type: "card", colSpan: 1, rowSpan: 2, config: card("card-score-depute"), bientot: true },
-            {
-                type: "activity-calendar",
-                colSpan: 3,
-                config: activityCalendar("depute-activity-calendar"),
-            },
-            { type: "card", colSpan: 3, config: card("card-score-detail"), formulas: [F_DEPUTE_SCORE], bientot: true },
+            { type: "card", colSpan: 4, config: card("card-arene-depute"), formulas: [F_DEPUTE_SCORE] },
         ],
     },
 ];
 
-// ── Présence ────────────────────────────────────────────────────────────────
-// Législature du sélecteur : mêmes stats que le mode avancé
+// ── Activité et présence ────────────────────────────────────────────────────
+// Calendrier d'activité (votes, amendements jour par jour), puis la présence.
+// Présence, législature du sélecteur : mêmes stats que le mode avancé
 // (`acteurs.presence-*`, filtre législature), comparées à son groupe du
 // moment (`groupes.presence*`) et à toute l'Assemblée (`acteurs.presence-moyenne`).
 // Chaque sous-thème charge ses seules stats.
 
 const statDepute = (uid: unknown, legislature: unknown) => ({ entityId: uid as string, filters: { legislature: legislature as number } });
 
-const PRESENCE: PageSection[] = [
+const ACTIVITE_PRESENCE: PageSection[] = [
+    {
+        id: "activite-calendrier",
+        label: "Calendrier d'activité",
+        icon: CalendarDays,
+        description: "Jours d'activité du député sur cette législature : votes, amendements déposés ou co-signés",
+        cols: 4,
+        lazy: false,
+        gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => ({
+            "depute-activity-calendar": {
+                data: await deputesGateway.getDeputeActivityCalendar(uid as string, legislature as number),
+            },
+        }) as unknown as Record<string, BlockDataWrapper>,
+        actions: {
+            onActivityClick: async ({ date, uid, legislature }) =>
+                deputesGateway.getDeputeActivityCalendarDetails(uid as string, legislature as number, date),
+        },
+        blocks: [
+            { type: "activity-calendar", colSpan: 4, config: activityCalendar("depute-activity-calendar") },
+        ],
+    },
     {
         id: "presence-synthese",
         label: "Synthèse",
@@ -408,8 +415,8 @@ const DOSSIERS: PageSection[] = [
  * sous-thèmes, listés dans la nav latérale de l'onglet dès qu'il y en a deux).
  */
 export const DEPUTE_ONGLETS: TabDefinition<PageSection>[] = [
-    { id: "activite", label: "Activité", icon: CalendarDays, sections: ACTIVITE },
-    { id: "presence", label: "Présence", icon: Gauge, sections: PRESENCE },
+    { id: "profil", label: "Profil", icon: UserRound, sections: PROFIL },
+    { id: "activite", label: "Activité et présence", icon: CalendarDays, sections: ACTIVITE_PRESENCE },
     { id: "votes", label: "Votes et amendements", icon: Vote, sections: VOTES },
     { id: "historique", label: "Mandats", icon: History, sections: MANDATS },
     { id: "dossiers", label: "Dossiers législatifs", icon: Landmark, sections: DOSSIERS },
