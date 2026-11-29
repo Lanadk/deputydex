@@ -54,18 +54,17 @@ export function ArenaFrameZoneLib({ title, centered = false, fullWidth = false, 
         fullWidth ? "arena-frame-lib__zone--full" : "",
         className,
     ].filter(Boolean).join(" ");
-    const contenu = (
-        <>
-            {title && <h4 className="arena-frame-lib__zone-title">{title}</h4>}
-            {children}
-        </>
-    );
     return (
         <div className={classes}>
             {STUDS.map((position) => (
                 <span key={position} className={`arena-frame-lib__stud arena-frame-lib__stud--${position}`} aria-hidden="true" />
             ))}
-            {comingSoon ? <ComingSoonLib label={comingSoon.label} blur={comingSoon.blur}>{contenu}</ComingSoonLib> : contenu}
+            {title && <h4 className="arena-frame-lib__zone-title">{title}</h4>}
+            {/* Le contenu prend la hauteur restante sous le titre : un enfant en `h-full`
+                (ex. une carte KPI) ne déborde pas du bas de la zone. Flou : le contenu seul. */}
+            <div className="arena-frame-lib__zone-body">
+                {comingSoon ? <ComingSoonLib label={comingSoon.label} blur={comingSoon.blur}>{children}</ComingSoonLib> : children}
+            </div>
         </div>
     );
 }

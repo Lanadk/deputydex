@@ -2254,15 +2254,24 @@
         }
     }
 
-    /* Zone : fond de carte du thème, seule la bordure est bleue. */
+    /* Zone : fond de carte du thème, seule la bordure est bleue. Deux rangées :
+       le titre (facultatif), puis le contenu sur toute la hauteur restante —
+       un contenu en `h-full` remplit la zone sans déborder du bas. */
     .arena-frame-lib__zone {
         @apply relative rounded-xl px-5 py-6;
+        display: grid;
+        grid-template-rows: auto 1fr;
         background: transparent;
         border: 3px solid var(--p1-blue-4);
         box-shadow: inset 0 0 0 1px var(--p1-blue-2);
     }
 
-    .arena-frame-lib__zone--centered {
+    .arena-frame-lib__zone-body {
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .arena-frame-lib__zone--centered .arena-frame-lib__zone-body {
         @apply flex items-center justify-center;
     }
 

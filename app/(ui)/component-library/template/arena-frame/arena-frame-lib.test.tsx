@@ -34,6 +34,18 @@ describe("ArenaFrameLib", () => {
         expect(zones[1]).toHaveClass("arena-frame-lib__zone--full");
     });
 
+    it("zone content in its own row under the title (a full-height child doesn't overflow)", () => {
+        const { container } = render(
+            <ArenaFrameLib title="Chiffres">
+                <ArenaFrameZoneLib title="Effectif"><div className="h-full">123</div></ArenaFrameZoneLib>
+            </ArenaFrameLib>
+        );
+
+        const corps = container.querySelector(".arena-frame-lib__zone-body");
+        expect(corps).toHaveTextContent("123");
+        expect(corps).not.toHaveTextContent("Effectif");
+    });
+
     it("coming soon: the zone content is blurred under its mention", () => {
         render(
             <ArenaFrameLib title="Arène">
