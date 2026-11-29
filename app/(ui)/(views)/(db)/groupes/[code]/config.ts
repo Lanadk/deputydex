@@ -290,7 +290,7 @@ const SECTIONS: PageSection[] = [
     },
     {
         id: 'groupe-members',
-        label: 'Members du groupe',
+        label: 'Membres du groupe',
         icon: MdOutlineGroups2,
         description: 'Parcourer la liste de tous les membres du groupe parlementaire',
         cols: 4,
@@ -317,7 +317,7 @@ const SECTIONS: PageSection[] = [
     },
     {
         id: 'votes-cohesion',
-        label: 'Votes & Cohésion',
+        label: 'Votes et cohésion',
         description: 'Positions de vote du groupe et cohésion de ses membres',
         icon: Vote,
         cols: 4,
