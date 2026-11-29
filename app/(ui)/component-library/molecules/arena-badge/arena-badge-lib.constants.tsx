@@ -36,20 +36,12 @@ export const ARENA_BADGE_CODE_SIZES = `<ArenaBadgeLib variant="etoile" size={48}
 export const ARENA_BADGE_CODE_LOCKED = `<ArenaBadgeLib variant="hemicycle" label="Pilier de l'hémicycle" />
 <ArenaBadgeLib variant="lune" label="Noctambule" locked />`;
 
-export const ARENA_BADGE_CODE_CASE = `<div className="arena-badge-case">
-  <ArenaBadgeLib variant="hemicycle" size={56} hideLabel />
-  <ArenaBadgeLib variant="eclair" size={56} hideLabel />
-  <ArenaBadgeLib variant="bouclier" size={56} hideLabel locked />
-  …
-</div>`;
-
 export const ARENA_BADGE_CODE_RANK = `<ArenaBadgeLib variant="micro" label="Tribun" />
 <ArenaBadgeLib variant="bulle" label="Interpellateur" />`;
 
 /** Badges de rang : obtenus par les 10 % de députés en tête de la législature. */
 const RANK_ACHIEVEMENTS = DEPUTY_ACHIEVEMENTS_PROPOSAL.filter(({ variant }) => variant === 'micro' || variant === 'bulle');
-
-const EARNED: ArenaBadgeVariant[] = ['hemicycle', 'eclair', 'feuille', 'octogone', 'cristal', 'micro'];
+// L'étui qui range les badges d'un député : organisme ArenaBadgeCase.
 
 export const getArenaBadgeSections = () => [
     {
@@ -115,23 +107,6 @@ export const getArenaBadgeSections = () => [
             <div className="flex gap-6">
                 <ArenaBadgeLib variant="hemicycle" label="Pilier de l'hémicycle" />
                 <ArenaBadgeLib variant="lune" label="Noctambule" locked />
-            </div>
-        ),
-    },
-    {
-        title: "Badges d'arène — étui d'un député",
-        code: ARENA_BADGE_CODE_CASE,
-        component: (
-            <div className="arena-badge-case">
-                {ARENA_BADGE_VARIANTS.map((variant) => (
-                    <ArenaBadgeLib
-                        key={variant}
-                        variant={variant}
-                        size={56}
-                        hideLabel
-                        locked={!EARNED.includes(variant)}
-                    />
-                ))}
             </div>
         ),
     },

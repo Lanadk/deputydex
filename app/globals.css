@@ -2131,18 +2131,6 @@
         color: var(--text-muted);
     }
 
-    /* Étui à badges (démo) : rangée de badges sur fond sombre. */
-    .arena-badge-case {
-        @apply inline-grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-4 p-5;
-        background: linear-gradient(135deg, var(--deputy-card-bg-start), var(--deputy-card-bg-mid), var(--deputy-card-bg-end));
-        border: 3px solid var(--deputy-card-corner);
-        border-radius: var(--card-radius-lg);
-    }
-
-    .arena-badge-case .arena-badge-lib--locked .arena-badge-lib__svg {
-        opacity: 0.25;
-    }
-
     /* ArenaBadgeTooltipLib : bouton natif autour du badge, sans style de bouton. */
     .arena-badge-tooltip-lib {
         @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
@@ -2176,6 +2164,133 @@
 
     .arena-badge-tooltip-lib__status--locked {
         color: var(--text-muted);
+    }
+
+    /* ArenaBadgeCaseLib : étui en forme de petite arène / PokéStop.
+       Palette 1 uniquement, tons foncés : rouge (toit), bleu (plateau,
+       médaillon), ardoise (contours épais). Indépendant du thème. */
+    .arena-badge-case-lib {
+        @apply relative flex flex-col;
+        margin-top: 34px; /* place du médaillon, à cheval sur le toit */
+        background-color: var(--p1-steel-4);
+        border: 4px solid var(--p1-steel-4);
+        border-radius: var(--card-radius-lg);
+        box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
+    }
+
+    /* Toit rouge, médaillon au faîte. */
+    .arena-badge-case-lib__roof {
+        @apply relative flex flex-wrap items-end justify-between gap-3 px-5 pb-3;
+        padding-top: 38px;
+        background: linear-gradient(180deg, var(--p1-red-3), var(--p1-red-4));
+        border-bottom: 4px solid var(--p1-steel-4);
+        border-radius: calc(var(--card-radius-lg) - 4px) calc(var(--card-radius-lg) - 4px) 0 0;
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18), inset 0 -3px 0 rgb(0 0 0 / 0.22);
+    }
+
+    .arena-badge-case-lib__emblem {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 68px;
+        height: 68px;
+        transform: translate(-50%, -50%);
+        filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
+    }
+    /* Arcs en orbite (PokéStop), avec un halo clair : lisibles sur fond clair comme sombre. */
+    .arena-badge-case-lib__emblem-orbit-halo { fill: none; stroke: var(--p1-white-2); stroke-width: 9; stroke-linecap: round; }
+    .arena-badge-case-lib__emblem-orbit { fill: none; stroke: var(--p1-steel-4); stroke-width: 5; stroke-linecap: round; }
+    .arena-badge-case-lib__emblem-plate { fill: var(--p1-blue-4); stroke: var(--p1-steel-4); stroke-width: 5; }
+    .arena-badge-case-lib__emblem-ring { fill: none; stroke: var(--p1-blue-3); stroke-width: 1.5; opacity: 0.6; }
+    /* Logo de l'Assemblée (fronton + colonnes), dans son gris bleuté. */
+    .arena-badge-case-lib__emblem-temple { fill: var(--p1-steel-1); stroke: var(--p1-steel-4); stroke-width: 1.5; stroke-linejoin: round; }
+    .arena-badge-case-lib__emblem-columns { fill: none; stroke: var(--p1-steel-1); stroke-width: 3.4; stroke-linecap: round; }
+    .arena-badge-case-lib__title {
+        @apply text-sm font-extrabold uppercase tracking-wider m-0;
+        color: var(--p1-white-1);
+        text-shadow: 0 1px 0 var(--p1-red-4), 0 2px 3px rgb(0 0 0 / 0.35);
+    }
+
+    .arena-badge-case-lib__progress {
+        @apply flex items-center gap-3;
+    }
+
+    .arena-badge-case-lib__count {
+        @apply text-xs font-semibold tabular-nums whitespace-nowrap;
+        color: var(--p1-red-1);
+    }
+
+    .arena-badge-case-lib__bar {
+        @apply block h-2 w-24 rounded-full overflow-hidden;
+        background-color: rgb(0 0 0 / 0.3);
+        box-shadow: inset 0 0 0 1px var(--p1-steel-4);
+    }
+
+    .arena-badge-case-lib__bar-fill {
+        @apply block h-full rounded-full;
+        background-color: var(--p1-blue-2);
+    }
+
+    /* Plateau bleu nuit : les badges ressortent quel que soit le thème. */
+    .arena-badge-case-lib__plateau {
+        @apply relative m-3 rounded-xl px-5 py-6;
+        background: linear-gradient(160deg, var(--p1-blue-4), var(--p1-steel-4));
+        border: 3px solid var(--p1-steel-4);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 4px 14px rgb(0 0 0 / 0.45);
+    }
+
+    /* Plots en losange dans les coins (le socle du PokéStop, en petit). */
+    .arena-badge-case-lib__stud {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .arena-badge-case-lib__stud--tl { top: 8px; left: 8px; }
+    .arena-badge-case-lib__stud--tr { top: 8px; right: 8px; }
+    .arena-badge-case-lib__stud--br { bottom: 8px; right: 8px; }
+    .arena-badge-case-lib__stud--bl { bottom: 8px; left: 8px; }
+
+    /* Socle en losange, sous l'étui. */
+    .arena-badge-case-lib__socle {
+        align-self: center;
+        width: 76px;
+        height: 22px;
+        margin-bottom: -15px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+    }
+    /* Autant de colonnes que la largeur le permet. */
+    .arena-badge-case-lib__grid {
+        @apply grid gap-4 m-0 p-0 list-none;
+        grid-template-columns: repeat(auto-fill, minmax(calc(var(--arena-badge-case-size, 64px) + 12px), 1fr));
+        justify-items: center;
+    }
+
+    .arena-badge-case-lib__slot {
+        @apply flex justify-center;
+    }
+
+    .arena-badge-case-lib .arena-badge-lib__label {
+        color: var(--p1-white-2);
+    }
+
+    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__svg {
+        opacity: 0.3;
+    }
+
+    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__label {
+        color: var(--p1-steel-2);
+    }
+
+    .arena-badge-case-lib__empty {
+        @apply text-sm text-center m-0;
+        color: var(--p1-steel-1);
     }
 
     @media (prefers-reduced-motion: reduce) {

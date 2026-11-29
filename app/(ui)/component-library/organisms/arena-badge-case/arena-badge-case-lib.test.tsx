@@ -1,0 +1,54 @@
+import React from "react";
+import { render, screen, within } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { ArenaBadgeCaseLib, ArenaBadgeCaseItem } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+
+const BADGES: ArenaBadgeCaseItem[] = [
+    { id: "tribun", variant: "micro", label: "Tribun", description: "Parle beaucoup.", earnedOn: "2 avril 2025" },
+    { id: "frondeur", variant: "eclair", label: "Frondeur", description: "Contre son groupe." },
+    { id: "noctambule", variant: "lune", label: "Noctambule", description: "Vote la nuit.", locked: true },
+];
+
+describe("ArenaBadgeCaseLib", () => {
+    it("titles the case and counts the earned badges", () => {
+        render(<ArenaBadgeCaseLib badges={BADGES} />);
+
+        const etui = screen.getByRole("region", { name: "Badges" });
+        expect(within(etui).getByRole("heading", { name: "Badges" })).toBeInTheDocument();
+        expect(within(etui).getByText("2 / 3 obtenus")).toBeInTheDocument();
+        const barre = within(etui).getByRole("progressbar", { name: "Badges obtenus" });
+        expect(barre).toHaveAttribute("aria-valuenow", "2");
+        expect(barre).toHaveAttribute("aria-valuemax", "3");
+    });
+
+    it("renders one keyboard-reachable badge per item, locked ones marked as not earned", () => {
+        render(<ArenaBadgeCaseLib badges={BADGES} />);
+
+        expect(screen.getAllByRole("listitem")).toHaveLength(3);
+        expect(screen.getByRole("button", { name: "Tribun" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Noctambule (non obtenu)" })).toBeInTheDocument();
+    });
+
+    it("shows labels under the badges on demand only", () => {
+        const { rerender, container } = render(<ArenaBadgeCaseLib badges={BADGES} />);
+        expect(container.querySelector(".arena-badge-lib__label")).toBeNull();
+
+        rerender(<ArenaBadgeCaseLib badges={BADGES} showLabels />);
+        expect(container.querySelectorAll(".arena-badge-lib__label")).toHaveLength(3);
+    });
+
+    it("custom title, progress hidden on demand", () => {
+        render(<ArenaBadgeCaseLib title="Succès" badges={BADGES} showProgress={false} />);
+
+        expect(screen.getByRole("region", { name: "Succès" })).toBeInTheDocument();
+        expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+
+    it("empty case: message, no grid, no counter", () => {
+        render(<ArenaBadgeCaseLib badges={[]} emptyLabel="Pas encore de badge." />);
+
+        expect(screen.getByText("Pas encore de badge.")).toBeInTheDocument();
+        expect(screen.queryByRole("list")).not.toBeInTheDocument();
+        expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+});

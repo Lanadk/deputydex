@@ -1,7 +1,8 @@
 "use client"
 
 import { ArenaBadgeTooltipLib } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
-import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.constants";
+import { ArenaBadgeCaseLib } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+import { DEMO_BADGES } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
 
 export const ARENA_BADGE_TOOLTIP_CODE = `<ArenaBadgeTooltipLib
     variant="eclair"
@@ -17,21 +18,8 @@ export const ARENA_BADGE_TOOLTIP_LOCKED_CODE = `<ArenaBadgeTooltipLib
     locked
 />`;
 
-export const ARENA_BADGE_TOOLTIP_CASE_CODE = `<div className="arena-badge-case">
-  {achievements.map((a) => (
-    <ArenaBadgeTooltipLib key={a.variant} {...a} size={56} hideLabel placement="bottom" />
-  ))}
-</div>`;
-
-/** Démo : succès obtenus par un député fictif, avec leur date. */
-const EARNED_ON: Partial<Record<string, string>> = {
-    hemicycle: '3 octobre 2024',
-    eclair: '12 mars 2025',
-    feuille: '28 janvier 2025',
-    octogone: '18 juillet 2024',
-    cristal: '9 juin 2025',
-    micro: '2 avril 2025',
-};
+export const ARENA_BADGE_TOOLTIP_CASE_CODE = `// Chaque badge de l'étui est un ArenaBadgeTooltipLib.
+<ArenaBadgeCaseLib badges={badges} />`;
 
 export const getArenaBadgeTooltipSections = () => [
     {
@@ -63,24 +51,8 @@ export const getArenaBadgeTooltipSections = () => [
         ),
     },
     {
-        title: "Étui d'un député : survoler chaque badge",
+        title: "Dans l'étui d'un député (ArenaBadgeCase) : survoler chaque badge",
         code: ARENA_BADGE_TOOLTIP_CASE_CODE,
-        component: (
-            <div className="arena-badge-case">
-                {DEPUTY_ACHIEVEMENTS_PROPOSAL.map(({ variant, label, rule }) => (
-                    <ArenaBadgeTooltipLib
-                        key={variant}
-                        variant={variant}
-                        label={label}
-                        description={rule}
-                        earnedOn={EARNED_ON[variant]}
-                        locked={!EARNED_ON[variant]}
-                        size={56}
-                        hideLabel
-                        placement="bottom"
-                    />
-                ))}
-            </div>
-        ),
+        component: <ArenaBadgeCaseLib badges={DEMO_BADGES} />,
     },
 ];

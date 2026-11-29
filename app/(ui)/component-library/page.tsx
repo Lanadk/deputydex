@@ -99,6 +99,7 @@ const components: Record<string, ComponentTheme[]> = {
             theme: 'Succès',
             items: [
                 { name: 'ArenaBadgeTooltip', description: "Badge d'arène avec bulle au survol", path: '/component-library/organisms/arena-badge-tooltip' },
+                { name: 'ArenaBadgeCase', description: "Étui à badges, cadre aux couleurs de la palette 1", path: '/component-library/organisms/arena-badge-case' },
             ],
         },
     ],
