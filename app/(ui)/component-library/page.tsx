@@ -111,6 +111,7 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'BaseLayout', description: 'Conteneur commun des pages', path: '/component-library/template/base-layout' },
                 { name: 'PageContent', description: 'Empilement des sections', path: '/component-library/template/page-content' },
+                { name: 'ArenaFrame', description: "Cadre d'arène : toit coloré, médaillon et zones, contenu libre", path: '/component-library/template/arena-frame' },
             ],
         },
         {

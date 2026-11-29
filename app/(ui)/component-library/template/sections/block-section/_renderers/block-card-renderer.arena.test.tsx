@@ -13,6 +13,6 @@ describe("BlockCardRenderer — carte d'arène", () => {
             />
         );
 
-        expect(screen.getByRole("region", { name: "Centre du groupe" })).toHaveClass("arena-badge-case-lib--centre");
+        expect(screen.getByRole("region", { name: "Centre du groupe" })).toHaveClass("arena-frame-lib--centre");
     });
 });

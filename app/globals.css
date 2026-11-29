@@ -2172,11 +2172,13 @@
         color: var(--text-muted);
     }
 
-    /* ArenaBadgeCaseLib : étui en forme de petite arène / PokéStop.
-       Palette 1 uniquement, tons foncés : rouge (toit), bleu (bordures des
-       zones, médaillon), ardoise (contours épais). Fond : celui des cartes. */
-    .arena-badge-case-lib {
-        /* Couleurs du toit, par ton (`tone`) : rouge d'arène par défaut. */
+    /* ArenaFrameLib (template) : cadre en forme de petite arène / PokéStop.
+       Palette 1 uniquement, tons foncés : rouge (toit, ou bleu clair avec le ton
+       « centre »), bleu (bordures des zones, médaillon), ardoise (contours
+       épais). Fond : celui des cartes. Contenu libre (ex. ArenaBadgeCaseLib). */
+    .arena-frame-lib {
+        /* Couleurs du toit, par ton (`tone`) : rouge d'arène par défaut. Lues
+           aussi par le contenu posé sur le toit (ex. compteur de l'étui à badges). */
         --arena-roof-from: var(--p1-red-3);
         --arena-roof-to: var(--p1-red-4);
         --arena-roof-title: var(--p1-white-1);
@@ -2185,7 +2187,7 @@
         --arena-roof-bar-fill: var(--p1-blue-2);
 
         @apply relative flex flex-col;
-        container: arena-badge-case / inline-size;
+        container: arena-frame / inline-size;
         margin-top: 34px; /* place du médaillon, à cheval sur le toit */
         background-color: var(--surface-2);
         border: 4px solid var(--p1-steel-4);
@@ -2193,8 +2195,8 @@
         box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
     }
 
-    /* Ton « centre » (fiche groupe) : toit bleu clair, façon centre de soins ; texte foncé pour rester lisible. */
-    .arena-badge-case-lib--centre {
+    /* Ton « centre » : toit bleu clair, façon centre de soins ; texte foncé pour rester lisible. */
+    .arena-frame-lib--centre {
         --arena-roof-from: var(--p1-blue-2);
         --arena-roof-to: var(--p1-blue-3);
         --arena-roof-title: var(--p1-steel-4);
@@ -2204,7 +2206,7 @@
     }
 
     /* Toit (rouge par défaut), médaillon au faîte. */
-    .arena-badge-case-lib__roof {
+    .arena-frame-lib__roof {
         @apply relative flex flex-wrap items-end justify-between gap-3 px-5 pb-3;
         padding-top: 38px;
         background: linear-gradient(180deg, var(--arena-roof-from), var(--arena-roof-to));
@@ -2213,7 +2215,7 @@
         box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18), inset 0 -3px 0 rgb(0 0 0 / 0.22);
     }
 
-    .arena-badge-case-lib__emblem {
+    .arena-frame-lib__emblem {
         position: absolute;
         top: 0;
         left: 50%;
@@ -2223,19 +2225,80 @@
         filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
     }
     /* Arcs en orbite (PokéStop), avec un halo clair : lisibles sur fond clair comme sombre. */
-    .arena-badge-case-lib__emblem-orbit-halo { fill: none; stroke: var(--p1-white-2); stroke-width: 9; stroke-linecap: round; }
-    .arena-badge-case-lib__emblem-orbit { fill: none; stroke: var(--p1-steel-4); stroke-width: 5; stroke-linecap: round; }
-    .arena-badge-case-lib__emblem-plate { fill: var(--p1-blue-4); stroke: var(--p1-steel-4); stroke-width: 5; }
-    .arena-badge-case-lib__emblem-ring { fill: none; stroke: var(--p1-blue-3); stroke-width: 1.5; opacity: 0.6; }
+    .arena-frame-lib__emblem-orbit-halo { fill: none; stroke: var(--p1-white-2); stroke-width: 9; stroke-linecap: round; }
+    .arena-frame-lib__emblem-orbit { fill: none; stroke: var(--p1-steel-4); stroke-width: 5; stroke-linecap: round; }
+    .arena-frame-lib__emblem-plate { fill: var(--p1-blue-4); stroke: var(--p1-steel-4); stroke-width: 5; }
+    .arena-frame-lib__emblem-ring { fill: none; stroke: var(--p1-blue-3); stroke-width: 1.5; opacity: 0.6; }
     /* Logo de l'Assemblée (fronton + colonnes), dans son gris bleuté. */
-    .arena-badge-case-lib__emblem-temple { fill: var(--p1-steel-1); stroke: var(--p1-steel-4); stroke-width: 1.5; stroke-linejoin: round; }
-    .arena-badge-case-lib__emblem-columns { fill: none; stroke: var(--p1-steel-1); stroke-width: 3.4; stroke-linecap: round; }
-    .arena-badge-case-lib__title {
+    .arena-frame-lib__emblem-temple { fill: var(--p1-steel-1); stroke: var(--p1-steel-4); stroke-width: 1.5; stroke-linejoin: round; }
+    .arena-frame-lib__emblem-columns { fill: none; stroke: var(--p1-steel-1); stroke-width: 3.4; stroke-linecap: round; }
+    .arena-frame-lib__title {
         @apply text-sm font-extrabold uppercase tracking-wider m-0;
         color: var(--arena-roof-title);
         text-shadow: var(--arena-roof-title-shadow);
     }
 
+    /* Corps : zones empilées, ou (`aside`) première zone en colonne étroite à
+       gauche, zones `fullWidth` dessous. Container query : tout s'empile si le cadre est étroit. */
+    .arena-frame-lib__body {
+        @apply grid gap-3 p-3;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @container arena-frame (min-width: 640px) {
+        .arena-frame-lib__body--aside {
+            grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+        }
+        .arena-frame-lib__zone--full {
+            grid-column: 1 / -1;
+        }
+    }
+
+    /* Zone : fond de carte du thème, seule la bordure est bleue. */
+    .arena-frame-lib__zone {
+        @apply relative rounded-xl px-5 py-6;
+        background: transparent;
+        border: 3px solid var(--p1-blue-4);
+        box-shadow: inset 0 0 0 1px var(--p1-blue-2);
+    }
+
+    .arena-frame-lib__zone--centered {
+        @apply flex items-center justify-center;
+    }
+
+    .arena-frame-lib__zone-title {
+        @apply text-sm font-bold uppercase tracking-wide mb-4;
+        color: var(--foreground);
+    }
+    /* Plots en losange dans les coins (le socle du PokéStop, en petit). */
+    .arena-frame-lib__stud {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .arena-frame-lib__stud--tl { top: 8px; left: 8px; }
+    .arena-frame-lib__stud--tr { top: 8px; right: 8px; }
+    .arena-frame-lib__stud--br { bottom: 8px; right: 8px; }
+    .arena-frame-lib__stud--bl { bottom: 8px; left: 8px; }
+
+    /* Socle en losange, sous le cadre. */
+    .arena-frame-lib__socle {
+        align-self: center;
+        width: 76px;
+        height: 22px;
+        margin-bottom: -15px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+    }
+
+    /* ArenaBadgeCaseLib (organisme) : étui à badges dans le cadre d'arène —
+       compteur sur le toit (couleurs du ton du cadre), grille de badges. */
     .arena-badge-case-lib__progress {
         @apply flex items-center gap-3;
     }
@@ -2256,80 +2319,22 @@
         background-color: var(--arena-roof-bar-fill);
     }
 
-    /* Corps : une zone (étui seul) ou trois (carte d'arène : score | badges,
-       détail dessous). Container query : les zones s'empilent si la carte est étroite. */
-    .arena-badge-case-lib__body {
-        @apply grid gap-3 p-3;
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    @container arena-badge-case (min-width: 640px) {
-        .arena-badge-case-lib__body--with-score {
-            grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
-        }
-        .arena-badge-case-lib__zone--details {
-            grid-column: 1 / -1;
-        }
-    }
-
-    /* Zone : fond de carte du thème, seule la bordure est bleue. */
-    .arena-badge-case-lib__zone {
-        @apply relative rounded-xl px-5 py-6;
-        background: transparent;
-        border: 3px solid var(--p1-blue-4);
-        box-shadow: inset 0 0 0 1px var(--p1-blue-2);
-    }
-
-    .arena-badge-case-lib__zone--score {
-        @apply flex items-center justify-center;
-    }
-
-    /* Carte d'arène : au plus --arena-badge-case-cols colonnes (posé par le
-       composant pour tenir sur deux rangées), moins si la zone est étroite.
-       Les badges remplissent ainsi la hauteur de la zone score. */
-    .arena-badge-case-lib__body--with-score .arena-badge-case-lib__grid {
-        grid-template-columns: repeat(auto-fill, minmax(
-            max(calc(var(--arena-badge-case-size, 64px) + 12px),
-                calc((100% - (var(--arena-badge-case-cols, 6) - 1) * 16px) / var(--arena-badge-case-cols, 6))),
-            1fr));
-        row-gap: 20px;
-    }
-
-    .arena-badge-case-lib__zone-title {
-        @apply text-sm font-bold uppercase tracking-wide mb-4;
-        color: var(--foreground);
-    }
-    /* Plots en losange dans les coins (le socle du PokéStop, en petit). */
-    .arena-badge-case-lib__stud {
-        position: absolute;
-        width: 9px;
-        height: 9px;
-        background: var(--p1-blue-3);
-        border: 2px solid var(--p1-steel-4);
-        transform: rotate(45deg);
-        pointer-events: none;
-    }
-    .arena-badge-case-lib__stud--tl { top: 8px; left: 8px; }
-    .arena-badge-case-lib__stud--tr { top: 8px; right: 8px; }
-    .arena-badge-case-lib__stud--br { bottom: 8px; right: 8px; }
-    .arena-badge-case-lib__stud--bl { bottom: 8px; left: 8px; }
-
-    /* Socle en losange, sous l'étui. */
-    .arena-badge-case-lib__socle {
-        align-self: center;
-        width: 76px;
-        height: 22px;
-        margin-bottom: -15px;
-        fill: var(--p1-blue-4);
-        stroke: var(--p1-steel-4);
-        stroke-width: 3;
-        stroke-linejoin: round;
-    }
     /* Autant de colonnes que la largeur le permet. */
     .arena-badge-case-lib__grid {
         @apply grid gap-4 m-0 p-0 list-none;
         grid-template-columns: repeat(auto-fill, minmax(calc(var(--arena-badge-case-size, 64px) + 12px), 1fr));
         justify-items: center;
+    }
+
+    /* Carte d'arène (avec score) : au plus --arena-badge-case-cols colonnes (posé
+       par le composant pour tenir sur deux rangées), moins si la zone est étroite.
+       Les badges remplissent ainsi la hauteur de la zone score. */
+    .arena-frame-lib__body--aside .arena-badge-case-lib__grid {
+        grid-template-columns: repeat(auto-fill, minmax(
+            max(calc(var(--arena-badge-case-size, 64px) + 12px),
+                calc((100% - (var(--arena-badge-case-cols, 6) - 1) * 16px) / var(--arena-badge-case-cols, 6))),
+            1fr));
+        row-gap: 20px;
     }
 
     .arena-badge-case-lib__slot {

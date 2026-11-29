@@ -43,6 +43,7 @@ import { getArenaBadgeSections } from "@/app/(ui)/component-library/atoms/arena-
 import { getArenaBadgeLabeledSections } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { getArenaBadgeTooltipSections } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib.constants";
 import { getArenaBadgeCaseSections } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
+import { getArenaFrameSections } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib.constants";
 import { getBaseLayoutSections } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib.constants";
 import { getPageContentSections } from "@/app/(ui)/component-library/template/page-content/page-content-lib.constants";
 import { getPageHeaderSections } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib.constants";
@@ -108,6 +109,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Templates
     '/component-library/template/base-layout': { width: 700, render: () => getBaseLayoutSections()[0].component },
     '/component-library/template/page-content': { width: 600, render: () => getPageContentSections()[0].component },
+    '/component-library/template/arena-frame': { width: 900, render: () => getArenaFrameSections()[1].component },
     '/component-library/template/headers/page-header': { width: 700, render: () => getPageHeaderSections()[0].component },
     '/component-library/template/sections/block-section': { width: 1000, render: () => getBlockSectionLibSections()[2].component },
     '/component-library/template/sections/anchor-section': { width: 1000, render: () => getAnchorSectionLibSections()[0].component },
