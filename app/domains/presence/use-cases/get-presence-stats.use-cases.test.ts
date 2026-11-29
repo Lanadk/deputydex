@@ -513,7 +513,6 @@ describe("getIndicateursDeputesUseCase", () => {
             getIndicateursDeputes: jest.fn().mockResolvedValue([{
                 acteur_uid: "PA1", jours_attendus: 120, taux_presence: 57,
                 taux_presence_seance: 50.2, taux_presence_commission: null, taux_participation_scrutins: 19.1,
-                prises_de_parole: 412, interruptions: null,
             }]),
         });
 
@@ -522,7 +521,6 @@ describe("getIndicateursDeputesUseCase", () => {
             data: [{
                 uid: "PA1", joursAttendus: 120, tauxPresence: 57,
                 tauxPresenceSeance: 50.2, tauxPresenceCommission: null, tauxParticipationScrutins: 19.1,
-                prisesDeParole: 412, interruptions: null,
             }],
         });
         expect(repo.getIndicateursDeputes).toHaveBeenCalledWith(17);

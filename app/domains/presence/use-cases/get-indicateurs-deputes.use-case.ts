@@ -12,12 +12,10 @@ export function mapDeputeIndicateursToDTO(row: DeputeIndicateursRow): DeputeIndi
         tauxPresenceSeance: row.taux_presence_seance,
         tauxPresenceCommission: row.taux_presence_commission,
         tauxParticipationScrutins: row.taux_participation_scrutins,
-        prisesDeParole: row.prises_de_parole,
-        interruptions: row.interruptions,
     };
 }
 
-/** Indicateurs de tous les députés d'une législature (sièges de l'hémicycle, badges de rang du profil). */
+/** Indicateurs de tous les députés d'une législature, pour colorer leurs sièges dans l'hémicycle. */
 export async function getIndicateursDeputesUseCase(
     repository: IPresenceStatsRepository,
     legislature: number

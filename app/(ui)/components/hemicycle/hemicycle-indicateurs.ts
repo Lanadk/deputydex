@@ -3,7 +3,6 @@ import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicate
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { HemicycleSeat } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import { formatNombreFr } from "@/app/_shared/utils/number";
-import { percentile } from "@/app/_shared/utils/percentile";
 
 /**
  * Coloration des sièges de l'hémicycle par un indicateur agrégé par député,
@@ -52,6 +51,14 @@ export function themeDe(indicateurId: string): ThemeHemicycle {
 export const SEUIL_JOURS_FIABLES = 30;
 
 export type Quartiles = { q1: number; mediane: number; q3: number };
+
+/** Interpolation linéaire, comme `percentile_cont` de Postgres. `tries` : croissant, non vide. */
+function percentile(tries: number[], p: number): number {
+    const pos = (tries.length - 1) * p;
+    const bas = Math.floor(pos);
+    const haut = Math.ceil(pos);
+    return tries[bas] + (tries[haut] - tries[bas]) * (pos - bas);
+}
 
 export function quartiles(valeurs: number[]): Quartiles | null {
     if (valeurs.length === 0) return null;

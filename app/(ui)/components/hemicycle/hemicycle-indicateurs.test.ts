@@ -25,7 +25,6 @@ const groupe = (code: string, membres: DeputesCardDTO[]): HemicycleGroupe => ({
 });
 const indic = (uid: string, tauxPresence: number | null, joursAttendus: number | null = 100): DeputeIndicateursDTO => ({
     uid, joursAttendus, tauxPresence, tauxPresenceSeance: null, tauxPresenceCommission: null, tauxParticipationScrutins: null,
-    prisesDeParole: null, interruptions: null,
 });
 const PRESENCE = INDICATEURS_HEMICYCLE.find((i) => i.id === "presence-total")!;
 
