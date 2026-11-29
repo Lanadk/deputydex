@@ -165,7 +165,20 @@ describe("HomeTablet", () => {
         }));
         const { container } = render(<HomeTablet cards={cards} legislature={null} />);
 
-        expect(container.querySelectorAll(".home-tablet__deputes-grid > *")).toHaveLength(HOME_TABLET_DEPUTES);
+        expect(container.querySelectorAll(".home-tablet__frame--tablet .home-tablet__deputes-grid > *")).toHaveLength(HOME_TABLET_DEPUTES);
+    });
+
+    it("un téléphone (sans barre latérale) à côté de la tablette, le CSS n'en affiche qu'un, sur le même écran", () => {
+        const { container } = render(<HomeTablet cards={[]} legislature={null} scrutin={SCRUTIN} />);
+        finDeBarre();
+
+        const tablette = container.querySelector(".home-tablet__frame--tablet") as HTMLElement;
+        const telephone = container.querySelector(".home-tablet__frame--phone") as HTMLElement;
+        expect(tablette).toHaveClass("device-frame--tablet");
+        expect(telephone).toHaveClass("device-frame--phone");
+        expect(tablette.querySelector(".home-tablet__rail")).toBeInTheDocument();
+        expect(telephone.querySelector(".home-tablet__rail")).toBeNull();
+        expect(ecranActif(telephone)).toBe(ecranActif(tablette));
     });
 
     it("la tablette est décorative et inerte, la légende et son lien restent accessibles", () => {

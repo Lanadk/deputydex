@@ -144,20 +144,24 @@ type TabletAppProps = {
     scrutin: ScrutinListItemDTO | null;
     groupes: GroupeCardDTO[];
     fiche: HomeTabletFiche | null;
+    /** Version téléphone (portrait) : sans barre latérale, écrans resserrés en CSS. */
+    telephone?: boolean;
 };
 
-/** L'écran de la tablette : barre latérale du site, en-tête, écrans superposés, points de pagination. */
-function TabletApp({ ecrans, position, cards, legislature, scrutin, groupes, fiche }: TabletAppProps) {
+/** L'écran de l'appareil : barre latérale du site (tablette), en-tête, écrans superposés, points de pagination. */
+function TabletApp({ ecrans, position, cards, legislature, scrutin, groupes, fiche, telephone = false }: TabletAppProps) {
     const actif = ecrans[position];
     return (
-        <div className="home-tablet__app">
-            <div className="home-tablet__rail">
-                {MENU.map((item) => (
-                    <span key={item.href} className={`home-tablet__rail-item${item.href === actif.href ? " is-active" : ""}`}>
-                        <item.icon size={15} />
-                    </span>
-                ))}
-            </div>
+        <div className={`home-tablet__app${telephone ? " home-tablet__app--phone" : ""}`}>
+            {!telephone && (
+                <div className="home-tablet__rail">
+                    {MENU.map((item) => (
+                        <span key={item.href} className={`home-tablet__rail-item${item.href === actif.href ? " is-active" : ""}`}>
+                            <item.icon size={15} />
+                        </span>
+                    ))}
+                </div>
+            )}
 
             <div className="home-tablet__main">
                 <div className="home-tablet__header">
@@ -191,7 +195,7 @@ function TabletApp({ ecrans, position, cards, legislature, scrutin, groupes, fic
 
 /**
  * Maquette de l'app sur l'accueil : une tablette en paysage, inclinée vers la
- * gauche (vers le texte). Son écran reprend la barre latérale du site et
+ * gauche (vers le texte) — un téléphone en portrait sur mobile. Son écran reprend la barre latérale du site et
  * enchaîne des aperçus (voir `home-tablet-ecrans.tsx`) — la grille du DéputéDex,
  * une fiche député (activité), les groupes, des graphiques, le dernier scrutin
  * important. Sous la tablette, une légende dit ce que la rubrique affichée
@@ -227,9 +231,14 @@ export function HomeTablet({ cards, legislature, scrutin = null, groupes = [], f
                 de sujet. Les gestes sont captés ici : la tablette elle-même est inerte. */}
             <div className="home-tablet__swipe" data-testid="home-tablet-swipe" {...glisser}>
                 {/* `inert` : les cartes de la grille sont des liens ; dans la maquette, ni focus ni clic. */}
+                {/* Tablette, ou téléphone sur mobile : les deux sont rendus, le CSS (largeur de la
+                    page) n'en affiche qu'un — pas de bascule après coup ni de saut de mise en page. */}
                 <div className="home-tablet__stage" aria-hidden="true" inert>
-                    <DeviceFrameLib device="tablet" className="home-tablet__frame">
+                    <DeviceFrameLib device="tablet" className="home-tablet__frame home-tablet__frame--tablet">
                         <TabletApp ecrans={ecrans} position={position} cards={cards} legislature={legislature} scrutin={scrutin} groupes={groupes} fiche={fiche} />
+                    </DeviceFrameLib>
+                    <DeviceFrameLib device="phone" className="home-tablet__frame home-tablet__frame--phone">
+                        <TabletApp ecrans={ecrans} position={position} cards={cards} legislature={legislature} scrutin={scrutin} groupes={groupes} fiche={fiche} telephone />
                     </DeviceFrameLib>
                 </div>
             </div>
