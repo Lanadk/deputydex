@@ -2170,6 +2170,14 @@
        Palette 1 uniquement, tons foncés : rouge (toit), bleu (bordures des
        zones, médaillon), ardoise (contours épais). Fond : celui des cartes. */
     .arena-badge-case-lib {
+        /* Couleurs du toit, par ton (`tone`) : rouge d'arène par défaut. */
+        --arena-roof-from: var(--p1-red-3);
+        --arena-roof-to: var(--p1-red-4);
+        --arena-roof-title: var(--p1-white-1);
+        --arena-roof-title-shadow: 0 1px 0 var(--p1-red-4), 0 2px 3px rgb(0 0 0 / 0.35);
+        --arena-roof-count: var(--p1-red-1);
+        --arena-roof-bar-fill: var(--p1-blue-2);
+
         @apply relative flex flex-col;
         container: arena-badge-case / inline-size;
         margin-top: 34px; /* place du médaillon, à cheval sur le toit */
@@ -2179,11 +2187,21 @@
         box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
     }
 
-    /* Toit rouge, médaillon au faîte. */
+    /* Ton « centre » (fiche groupe) : toit bleu clair, façon centre de soins ; texte foncé pour rester lisible. */
+    .arena-badge-case-lib--centre {
+        --arena-roof-from: var(--p1-blue-2);
+        --arena-roof-to: var(--p1-blue-3);
+        --arena-roof-title: var(--p1-steel-4);
+        --arena-roof-title-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+        --arena-roof-count: var(--p1-steel-4);
+        --arena-roof-bar-fill: var(--p1-blue-4);
+    }
+
+    /* Toit (rouge par défaut), médaillon au faîte. */
     .arena-badge-case-lib__roof {
         @apply relative flex flex-wrap items-end justify-between gap-3 px-5 pb-3;
         padding-top: 38px;
-        background: linear-gradient(180deg, var(--p1-red-3), var(--p1-red-4));
+        background: linear-gradient(180deg, var(--arena-roof-from), var(--arena-roof-to));
         border-bottom: 4px solid var(--p1-steel-4);
         border-radius: calc(var(--card-radius-lg) - 4px) calc(var(--card-radius-lg) - 4px) 0 0;
         box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18), inset 0 -3px 0 rgb(0 0 0 / 0.22);
@@ -2208,8 +2226,8 @@
     .arena-badge-case-lib__emblem-columns { fill: none; stroke: var(--p1-steel-1); stroke-width: 3.4; stroke-linecap: round; }
     .arena-badge-case-lib__title {
         @apply text-sm font-extrabold uppercase tracking-wider m-0;
-        color: var(--p1-white-1);
-        text-shadow: 0 1px 0 var(--p1-red-4), 0 2px 3px rgb(0 0 0 / 0.35);
+        color: var(--arena-roof-title);
+        text-shadow: var(--arena-roof-title-shadow);
     }
 
     .arena-badge-case-lib__progress {
@@ -2218,7 +2236,7 @@
 
     .arena-badge-case-lib__count {
         @apply text-xs font-semibold tabular-nums whitespace-nowrap;
-        color: var(--p1-red-1);
+        color: var(--arena-roof-count);
     }
 
     .arena-badge-case-lib__bar {
@@ -2229,7 +2247,7 @@
 
     .arena-badge-case-lib__bar-fill {
         @apply block h-full rounded-full;
-        background-color: var(--p1-blue-2);
+        background-color: var(--arena-roof-bar-fill);
     }
 
     /* Corps : une zone (étui seul) ou trois (carte d'arène : score | badges,

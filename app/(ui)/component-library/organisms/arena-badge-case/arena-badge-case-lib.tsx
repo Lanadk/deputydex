@@ -36,8 +36,12 @@ export type ArenaBadgeCaseLibProps = {
     badgesTitle?: string;
     /** Zones floutées sous « Disponible bientôt » (contenu à venir). Absent : rien de flouté. */
     comingSoon?: ArenaComingSoon;
+    /** Couleur du toit : `arene` rouge (défaut, député), `centre` bleu clair (groupe, façon centre de soins). */
+    tone?: ArenaTone;
     className?: string;
 };
+
+export type ArenaTone = "arene" | "centre";
 
 export type ArenaZoneKind = "score" | "badges" | "details";
 
@@ -94,8 +98,9 @@ const Emblem = () => (
 
 /**
  * Étui à badges d'arène, en forme de petite arène / PokéStop : toit rouge
- * surmonté d'un médaillon (logo de l'Assemblée), zones à bordure bleue, socle
- * en losange. Palette 1 uniquement (rouge, bleu, ardoise). Compteur d'obtention.
+ * (bleu clair avec `tone="centre"`) surmonté d'un médaillon (logo de
+ * l'Assemblée), zones à bordure bleue, socle en losange. Palette 1 uniquement
+ * (rouge, bleu, ardoise). Compteur d'obtention.
  * Chaque badge donne sa règle au survol et au clavier (ArenaBadgeTooltipLib).
  *
  * Seul, c'est un étui à badges. Avec `score` et / ou `details`, c'est une carte
@@ -113,6 +118,7 @@ export function ArenaBadgeCaseLib({
     details,
     badgesTitle = "Badges",
     comingSoon,
+    tone = "arene",
     className = "",
 }: ArenaBadgeCaseLibProps) {
     const multiZones = score != null || details != null;
@@ -123,7 +129,7 @@ export function ArenaBadgeCaseLib({
     const percent = total > 0 ? Math.round((100 * earned) / total) : 0;
 
     return (
-        <section className={`arena-badge-case-lib ${className}`} aria-label={title}>
+        <section className={`arena-badge-case-lib arena-badge-case-lib--${tone} ${className}`} aria-label={title}>
             <header className="arena-badge-case-lib__roof">
                 <Emblem />
                 <h3 className="arena-badge-case-lib__title">{title}</h3>

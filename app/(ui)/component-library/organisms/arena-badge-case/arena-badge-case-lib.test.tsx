@@ -80,6 +80,14 @@ describe("ArenaBadgeCaseLib", () => {
         expect(screen.getByRole("heading", { name: "Badges", level: 4 })).toBeInTheDocument();
     });
 
+    it("tone: red arena roof by default, light blue « centre » on demand", () => {
+        const { rerender } = render(<ArenaBadgeCaseLib badges={BADGES} />);
+        expect(screen.getByRole("region", { name: "Badges" })).toHaveClass("arena-badge-case-lib--arene");
+
+        rerender(<ArenaBadgeCaseLib badges={BADGES} tone="centre" />);
+        expect(screen.getByRole("region", { name: "Badges" })).toHaveClass("arena-badge-case-lib--centre");
+    });
+
     it("empty case: message, no grid, no counter", () => {
         render(<ArenaBadgeCaseLib badges={[]} emptyLabel="Pas encore de badge." />);
 
