@@ -1,6 +1,7 @@
 import {
     assignerDeputes,
     bornesTranches,
+    COULEUR_HORS_INDICATEUR,
     COULEUR_SANS_DONNEE,
     COULEURS_TRANCHES,
     habillerSieges,
@@ -99,11 +100,11 @@ describe("habillerSieges", () => {
         expect(habillage.get(3)).toEqual({ background: COULEUR_SANS_DONNEE, title: "David · G2\nTaux de présence : pas de donnée" });
     });
 
-    it("présidence de l'Assemblée : hors indicateur (couleur de son groupe), hors quartiles et légende", () => {
+    it("présidence de l'Assemblée : hors indicateur (siège neutre), hors quartiles et légende", () => {
         const indicateurs = new Map([indic("PA_A", 80), indic("PA_B", 50), indic("PA_C", 5), indic("PA_D", 20)].map((i) => [i.uid, i]));
         const { habillage, echelle } = habillerSieges(assignation, GROUPES, PRESENCE, indicateurs, "PA_C");
 
-        expect(habillage.get(2)).toEqual({ title: "Chloé · G2" });
+        expect(habillage.get(2)).toEqual({ background: COULEUR_HORS_INDICATEUR, title: "Chloé · G2" });
         expect(echelle?.quartiles).toEqual(quartiles([80, 50, 20]));
         expect(echelle?.comptes).toEqual({ 3: 1, 2: 1, 1: 0, 0: 1 });
         expect(echelle?.sansDonnee).toBe(0);

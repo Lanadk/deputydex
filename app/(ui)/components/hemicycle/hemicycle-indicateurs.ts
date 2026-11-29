@@ -84,6 +84,8 @@ export const COULEURS_TRANCHES: Record<RangTranche, string> = {
     0: "#c85048",
 };
 export const COULEUR_SANS_DONNEE = "#8a8f98";
+/** Siège hors indicateur (présidence de l'Assemblée) : neutre, distinct du gris « pas de donnée ». */
+export const COULEUR_HORS_INDICATEUR = "var(--p1-steel-2)";
 
 export const NOMS_TRANCHES: Record<RangTranche, string> = {
     3: "Quart le plus élevé",
@@ -169,8 +171,9 @@ export type EchelleHemicycle = {
  *
  * La présidence de l'Assemblée (`perchoirUid`) est hors indicateur : elle
  * préside les séances au lieu d'y siéger et d'y voter comme les autres, sa
- * présence et sa participation ne se comparent pas aux leurs. Son siège garde
- * la couleur de son groupe, et elle ne compte ni dans les quartiles ni dans la légende.
+ * présence et sa participation ne se comparent pas aux leurs. Son siège prend
+ * une couleur neutre (`COULEUR_HORS_INDICATEUR`), et elle ne compte ni dans
+ * les quartiles ni dans la légende.
  */
 export function habillerSieges(
     assignation: Map<number, DeputesCardDTO>,
@@ -199,7 +202,7 @@ export function habillerSieges(
     let peuFiables = 0;
 
     assignation.forEach((d, index) => {
-        if (d.deputeUID === perchoirUid) habillage.set(index, { title: identite(d) });
+        if (d.deputeUID === perchoirUid) habillage.set(index, { background: COULEUR_HORS_INDICATEUR, title: identite(d) });
     });
 
     comparables.forEach(([index, d]) => {
