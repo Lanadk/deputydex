@@ -124,6 +124,8 @@ export const GROUPES_STATS: StatDefinition[] = [
         // Un item par groupe (nom de série = code/libellé du groupe) — même
         // cas d'usage que groupes.effectifs.
         chartVariant: "parliament-group",
+        // Pour + contre + abstention = 100 % des votes exprimés du groupe : empilables.
+        stackable: true,
     }),
     defineStat("groupes", "expression-votes", {
         scope: "aggregate",

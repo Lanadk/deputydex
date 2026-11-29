@@ -55,6 +55,15 @@ export interface StatDefinition {
      */
     excludedDisplayTypes?: ChartConfig["displayType"][];
     /**
+     * Les séries sont les parts d'un même total (ex: pour / contre /
+     * abstention d'un groupe, qui font 100 %) : les barres empilées ont un
+     * sens et sont proposées. Absent : pas de barres empilées — empiler des
+     * taux indépendants (présence en séance + présence tous lieux, un taux
+     * par législature…) les additionne et dépasse 100 %. Voir
+     * `compatibleDisplayTypesFor`.
+     */
+    stackable?: boolean;
+    /**
      * La stat accepte le périmètre « toutes législatures confondues »
      * (`filters.legislature = "toutes"`, voir perimetre-legislature.ts). Le
      * sélecteur de législature ne propose ce choix que si le domaine a au
