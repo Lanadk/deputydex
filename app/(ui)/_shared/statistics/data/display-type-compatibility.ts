@@ -20,12 +20,13 @@ export const DISPLAY_TYPE_COMPATIBILITY: Record<StatDataShape, ChartDisplayType[
 /**
  * Formats proposés pour UNE stat : ceux de sa forme de donnée, moins ceux
  * qu'elle exclut (`excludedDisplayTypes`, ex: pas de camembert pour un
- * classement de taux). Si l'exclusion retirait tout, on garde la liste
- * complète plutôt que de ne rien pouvoir afficher.
+ * classement de taux), et sans barres empilées sauf si ses séries sont les
+ * parts d'un même total (`stackable`). Si l'exclusion retirait tout, on garde
+ * la liste complète plutôt que de ne rien pouvoir afficher.
  */
-export function compatibleDisplayTypesFor(definition: Pick<StatDefinition, "dataShape" | "excludedDisplayTypes">): ChartDisplayType[] {
+export function compatibleDisplayTypesFor(definition: Pick<StatDefinition, "dataShape" | "excludedDisplayTypes" | "stackable">): ChartDisplayType[] {
     const all = DISPLAY_TYPE_COMPATIBILITY[definition.dataShape];
-    const excluded = definition.excludedDisplayTypes ?? [];
+    const excluded: ChartDisplayType[] = [...(definition.excludedDisplayTypes ?? []), ...(definition.stackable ? [] : ["stacked-bar" as const])];
     const allowed = all.filter((dt) => !excluded.includes(dt));
     return allowed.length > 0 ? allowed : all;
 }
