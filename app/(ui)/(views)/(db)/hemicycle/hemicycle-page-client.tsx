@@ -120,7 +120,8 @@ export default function HemicyclePageClient() {
                 return ligne ? actif.lire(ligne) : null;
             }
             : undefined;
-        return habillerSieges(assignerDeputes(seats, groupes, perchoir, valeur), groupes, actif, indicateursCourants);
+        // La présidence de l'Assemblée est hors indicateur (voir habillerSieges).
+        return habillerSieges(assignerDeputes(seats, groupes, perchoir, valeur), groupes, actif, indicateursCourants, perchoir?.carte.deputeUID ?? null);
     }, [seats, groupes, perchoir, indicateur, indicateursCourants]);
 
     // Plusieurs groupes à la fois seulement en mode coalition ; sinon, un clic remplace la sélection.
