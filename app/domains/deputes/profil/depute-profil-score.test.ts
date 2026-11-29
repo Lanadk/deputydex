@@ -20,6 +20,7 @@ const input: DeputeProfilInput = {
     voteStats: {
         totalVotes: 3277, totalPour: 0, totalContre: 0, totalAbstentions: 0, totalNonVotants: 0,
         rebelVotesCount: 146, tauxFidelite: 96, tauxParticipation: 100,
+        scrutinsVotables: 3277, votesExprimes: 3277, votesParDelegation: 0,
     },
     amendementStats: { totalDepose: 136, totalAdopte: 50, tauxAdoption: 37 },
     contributions: [contribution({ rapporteurs: [{ type: 'rapporteur', etape: '1ère lecture AN' }] }), contribution({ isAuteurTexte: true })],
