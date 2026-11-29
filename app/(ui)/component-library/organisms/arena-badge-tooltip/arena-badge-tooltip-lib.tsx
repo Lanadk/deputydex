@@ -41,10 +41,10 @@ export function ArenaBadgeTooltipLib({
 
     return (
         <TooltipLib content={content} placement={placement} delay={100}>
-            {/* Déclencheur focusable : la bulle s'ouvre aussi au clavier (Tab). */}
-            <span className="arena-badge-tooltip-lib" tabIndex={0}>
+            {/* Bouton natif : atteint au clavier (Tab), la bulle s'ouvre au focus. */}
+            <button type="button" className="arena-badge-tooltip-lib">
                 <ArenaBadgeLib {...badge} />
-            </span>
+            </button>
         </TooltipLib>
     );
 }

@@ -32,9 +32,14 @@ describe("ArenaBadgeTooltipLib", () => {
         expect(screen.getByRole("tooltip")).not.toHaveTextContent("1 janvier 2025");
     });
 
-    it("is reachable with the keyboard", () => {
-        render(<ArenaBadgeTooltipLib variant="etoile" />);
+    it("is reachable with the keyboard: a native button named after the badge, the bubble opens on focus", () => {
+        render(<ArenaBadgeTooltipLib variant="etoile" description="Règle du badge." />);
 
-        expect(screen.getByRole("img", { name: "Badge Étoile" }).closest(".arena-badge-tooltip-lib")).toHaveAttribute("tabindex", "0");
+        const trigger = screen.getByRole("button", { name: "Badge Étoile" });
+        expect(trigger).toHaveAttribute("type", "button");
+        expect(trigger).not.toHaveAttribute("tabindex");
+
+        act(() => { trigger.focus(); });
+        expect(screen.getByRole("tooltip")).toHaveTextContent("Règle du badge.");
     });
 });

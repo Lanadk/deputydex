@@ -2143,9 +2143,11 @@
         opacity: 0.25;
     }
 
-    /* ArenaBadgeTooltipLib : déclencheur focusable autour du badge. */
+    /* ArenaBadgeTooltipLib : bouton natif autour du badge, sans style de bouton. */
     .arena-badge-tooltip-lib {
-        @apply inline-flex rounded-lg;
+        @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
+        color: inherit;
+        font: inherit;
         outline: none;
         cursor: default;
     }

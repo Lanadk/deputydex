@@ -33,8 +33,9 @@ export const ArenaBadgeLib: React.FC<ArenaBadgeLibProps> = ({
     const name = label ?? style.name;
     const horizontal = style.gradient === 'horizontal';
 
+    // Éléments `span` (pas `figure`) : le badge peut aller dans un bouton (ArenaBadgeTooltipLib).
     return (
-        <figure
+        <span
             className={`arena-badge-lib${locked ? ' arena-badge-lib--locked' : ''}`}
             style={{ '--arena-badge-size': `${size}px` } as React.CSSProperties}
         >
@@ -68,7 +69,7 @@ export const ArenaBadgeLib: React.FC<ArenaBadgeLibProps> = ({
                 </g>
             </svg>
             {/* Nom déjà porté par l'aria-label du SVG : pas de double lecture. */}
-            {!hideLabel && <figcaption className="arena-badge-lib__label" aria-hidden="true">{name}</figcaption>}
-        </figure>
+            {!hideLabel && <span className="arena-badge-lib__label" aria-hidden="true">{name}</span>}
+        </span>
     );
 };
