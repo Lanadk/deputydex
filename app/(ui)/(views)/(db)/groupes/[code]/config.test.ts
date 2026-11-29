@@ -2,7 +2,7 @@ jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
 
-import { GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
+import { GROUPE_ONGLETS, GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 
@@ -35,11 +35,19 @@ const section = () => {
     return found;
 };
 
-describe("Fiche groupe — ordre des sections", () => {
-    it("composition et présence avant la liste des membres", () => {
-        expect(GROUPES_SECTIONS.map((s) => s.id)).toEqual([
-            "groupe-activity", "groupe-composition", "presence", "groupe-members", "votes-cohesion", "comportement-politique",
+describe("Fiche groupe — onglets", () => {
+    it("un onglet par thème, ses sections dans l'ordre", () => {
+        expect(GROUPE_ONGLETS.map((o) => [o.id, o.sections.map((s) => s.id)])).toEqual([
+            ["composition", ["groupe-composition", "groupe-members"]],
+            ["activite", ["groupe-activity", "presence"]],
+            ["votes", ["votes-cohesion", "comportement-politique"]],
         ]);
+    });
+
+    it("toutes les sections, à plat, chacune une seule fois", () => {
+        const ids = GROUPES_SECTIONS.map((s) => s.id);
+        expect(ids).toHaveLength(6);
+        expect(new Set(ids).size).toBe(ids.length);
     });
 });
 

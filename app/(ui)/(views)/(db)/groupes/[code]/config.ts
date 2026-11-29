@@ -2,6 +2,7 @@ import {CalendarDays, Gauge, Users, Vote} from "lucide-react";
 import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import {BlockDataWrapper, SectionBlock} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
@@ -60,7 +61,8 @@ export const sampleData = [
     {date: '2024-12-31', count: 0, level: 0},
 ];
 
-export const GROUPES_SECTIONS: PageSection[] = [
+/** Les sections de la fiche, rangées ensuite en onglets (`GROUPE_ONGLETS`). */
+const SECTIONS: PageSection[] = [
     {
         id: 'groupe-activity',
         label: 'Activité du groupe',
@@ -405,3 +407,22 @@ export const GROUPES_SECTIONS: PageSection[] = [
         ]
     },
 ];
+
+const sections = (...ids: string[]): PageSection[] => ids.map((id) => {
+    const section = SECTIONS.find((s) => s.id === id);
+    if (!section) throw new Error(`Fiche groupe : section « ${id} » inconnue`);
+    return section;
+});
+
+/**
+ * Fiche groupe : un onglet par thème, comme la fiche député, chacun découpé en
+ * sections (ses sous-thèmes, listés dans la nav latérale de l'onglet dès qu'il y en a deux).
+ */
+export const GROUPE_ONGLETS: TabDefinition<PageSection>[] = [
+    {id: 'composition', label: 'Composition', icon: Users, sections: sections('groupe-composition', 'groupe-members')},
+    {id: 'activite', label: 'Activité et présence', icon: CalendarDays, sections: sections('groupe-activity', 'presence')},
+    {id: 'votes', label: 'Votes', icon: Vote, sections: sections('votes-cohesion', 'comportement-politique')},
+];
+
+/** Toutes les sections, à plat (chargement de la fiche : on attend chacune). */
+export const GROUPES_SECTIONS: PageSection[] = GROUPE_ONGLETS.flatMap((onglet) => onglet.sections);

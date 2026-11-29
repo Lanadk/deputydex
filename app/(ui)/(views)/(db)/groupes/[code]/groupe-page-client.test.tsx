@@ -14,12 +14,12 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
     groupesGateways: { getGroupeInfos: jest.fn(), getGroupeLegislatures: jest.fn() },
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
-jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPES_SECTIONS: [] }));
+jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPE_ONGLETS: [], GROUPES_SECTIONS: [] }));
 jest.mock("@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout", () => ({
-    AnchorLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
+jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-layout", () => ({
+    TabLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
 }));
 jest.mock("@/app/(ui)/components/groups/fiche/groupe-header", () => ({
     GroupeHeader: ({ groupeInfos }: { groupeInfos: { label: string } }) => <h1>{groupeInfos.label}</h1>,
