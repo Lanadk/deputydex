@@ -46,6 +46,36 @@ export function themesDeCategorie(categorie: KeyFigureCategoryId, themes: KeyFig
     };
 }
 
+/** Sous ce nombre de sous-thèmes, pas de sommaire : il ne ferait que répéter le titre de la tuile. */
+export const SOMMAIRE_MIN_SECTIONS = 2;
+
+const memeTitre = (a: string, b: string) => {
+    const normaliser = (s: string) => s.toLowerCase().replace(/’/g, "'").trim();
+    return normaliser(a) === normaliser(b);
+};
+
+/**
+ * Sommaire de la tuile d'un thème : les sections de sa page, sauf celle qui
+ * porte le titre du thème (vue d'ensemble) ; vide sous `SOMMAIRE_MIN_SECTIONS`.
+ */
+export function sommaireTheme(theme: KeyFigureTheme): PageSection[] {
+    const sousThemes = theme.sections.filter((section) => !memeTitre(section.label, theme.title));
+    return sousThemes.length >= SOMMAIRE_MIN_SECTIONS ? sousThemes : [];
+}
+
+/**
+ * Ordre des tuiles d'une catégorie : le thème au plus gros sommaire d'abord (il
+ * prend la grande tuile, voir `dispositionThemes`), les autres dans l'ordre du
+ * registre. Sans sommaire nulle part, l'ordre du registre.
+ */
+export function ordreTuilesThemes(themes: KeyFigureTheme[]): KeyFigureTheme[] {
+    let prioritaire: KeyFigureTheme | null = null;
+    for (const theme of themes) {
+        if (sommaireTheme(theme).length > (prioritaire ? sommaireTheme(prioritaire).length : 0)) prioritaire = theme;
+    }
+    return prioritaire ? [prioritaire, ...themes.filter((theme) => theme !== prioritaire)] : themes;
+}
+
 export type KeyFigureCategoryId = (typeof KEY_FIGURE_CATEGORIES)[number]["id"];
 
 export interface KeyFigureTheme {

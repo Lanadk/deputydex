@@ -4573,15 +4573,25 @@
 
     .stat-tile__sommaire-liste { display: flex; flex-direction: column; gap: 6px; }
 
+    /* Long sommaire (plus de 4 sous-thèmes) : sur deux colonnes quand la tuile est large. */
+    @container bento (min-width: 520px) {
+        .stat-tile__sommaire-liste--colonnes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+        }
+    }
+
     .stat-tile__sommaire-item {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
+        line-height: 1.3;
         gap: 8px;
         font-size: 13px;
         font-weight: 600;
     }
 
-    .stat-tile__sommaire-item > svg { flex-shrink: 0; color: var(--bento-tile-ink, var(--foreground)); }
+    .stat-tile__sommaire-item > svg { flex-shrink: 0; margin-top: 2px; color: var(--bento-tile-ink, var(--foreground)); }
 
     /* Bandeau pleine largeur (thème seul de sa catégorie) : texte à gauche,
        sommaire à droite, sur une ligne quand la place le permet. */

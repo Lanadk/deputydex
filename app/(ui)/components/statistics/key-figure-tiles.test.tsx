@@ -65,10 +65,20 @@ describe("KeyFigureThemeTile", () => {
         render(<KeyFigureThemeTile theme={avecSections} taille={{ colSpan: 2, rowSpan: 2, sommaire: true }} aDroite />);
 
         const lien = screen.getByRole("link");
-        expect(lien).toHaveTextContent("Au sommaire");
+        expect(lien).toHaveTextContent("Au sommaire · 2 sous-thèmes");
         expect(lien).toHaveTextContent("La part de femmes");
         expect(lien).toHaveTextContent("L'évolution");
         expect(lien).toHaveClass("stat-tile--vedette", "stat-tile--a-droite", "bento-tile--c2", "bento-tile--r2");
+    });
+
+    it("grande tuile d'un thème à une seule section (son propre titre) : pas de sommaire", () => {
+        const uneSection = {
+            ...THEME,
+            sections: [{ id: "a", label: "Les femmes à l'Assemblée", icon: Icone, cols: 1, blocks: [] }],
+        } as unknown as KeyFigureTheme;
+        render(<KeyFigureThemeTile theme={uneSection} taille={{ colSpan: 2, rowSpan: 2, sommaire: true }} />);
+
+        expect(screen.getByRole("link")).not.toHaveTextContent("Au sommaire");
     });
 });
 
