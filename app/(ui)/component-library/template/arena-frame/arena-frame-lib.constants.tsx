@@ -1,66 +1,69 @@
 "use client"
 
 import { ArenaFrameLib, ArenaFrameZoneLib } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
-import { ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
+import { WireBox, WireLabel } from "@/app/(ui)/component-library/template/debug/wireframe/wire-frame.utils";
 
-// Le cadre seul, avec d'autres contenus que des badges. Son usage principal :
-// l'étui à badges (organisme ArenaBadgeCase).
+/*
+ * Le vrai cadre, des emplacements vides dans ses zones (wireframe, comme les
+ * autres templates) : on voit ce que le cadre offre, pas un contenu. Usage
+ * réel : l'étui à badges (organisme ArenaBadgeCase).
+ */
 
-export const ARENA_FRAME_CODE = `<ArenaFrameLib title="Chiffres du groupe">
-    <ArenaFrameZoneLib title="Effectif">…</ArenaFrameZoneLib>
-    <ArenaFrameZoneLib title="Présence">…</ArenaFrameZoneLib>
+const CODE_ZONES = `<ArenaFrameLib title="Titre du cadre">
+    <ArenaFrameZoneLib title="Titre de zone (facultatif)">{children}</ArenaFrameZoneLib>
+    <ArenaFrameZoneLib>{children}</ArenaFrameZoneLib>
 </ArenaFrameLib>`;
 
-export const ARENA_FRAME_ASIDE_CODE = `<ArenaFrameLib title="Centre du groupe" tone="centre" aside headerAside={<span>Aperçu</span>}>
-    <ArenaFrameZoneLib centered>{/* colonne étroite à gauche */}<ScoreCardLib bare … /></ArenaFrameZoneLib>
-    <ArenaFrameZoneLib title="En bref">{/* à droite */}…</ArenaFrameZoneLib>
-    <ArenaFrameZoneLib fullWidth>{/* dessous, toute la largeur */}…</ArenaFrameZoneLib>
+const CODE_ASIDE = `<ArenaFrameLib title="Titre du cadre" tone="centre" aside headerAside={…}>
+    <ArenaFrameZoneLib centered>{/* colonne étroite, 210 à 260 px */}</ArenaFrameZoneLib>
+    <ArenaFrameZoneLib title="…">{/* à sa droite */}</ArenaFrameZoneLib>
+    <ArenaFrameZoneLib fullWidth>{/* dessous, toute la largeur */}</ArenaFrameZoneLib>
 </ArenaFrameLib>`;
 
-export const ARENA_FRAME_COMING_SOON_CODE = `<ArenaFrameZoneLib comingSoon={{ blur: 3 }}>…</ArenaFrameZoneLib>`;
-
-const texte = (t: string) => <p className="m-0 text-sm" style={{ color: 'var(--text-muted)' }}>{t}</p>;
+const CODE_COMING_SOON = `<ArenaFrameZoneLib title="…" comingSoon={{ blur: 3 }}>{children}</ArenaFrameZoneLib>`;
 
 export const getArenaFrameSections = () => [
     {
-        title: "Cadre d'arène : zones empilées, contenu libre",
-        code: ARENA_FRAME_CODE,
+        title: "Zones empilées",
+        description: "Toit (tone « arene », rouge, par défaut) portant le titre et le médaillon, zones à bordure bleue empilées, socle. Chaque zone a un titre facultatif ; son contenu prend la hauteur restante.",
+        code: CODE_ZONES,
         component: (
-            <ArenaFrameLib title="Chiffres du groupe">
-                <ArenaFrameZoneLib title="Effectif">
-                    <KpiCardLib kpiValue="123" kpiLabel="membres" />
+            <ArenaFrameLib title="title">
+                <ArenaFrameZoneLib title="ArenaFrameZoneLib · title">
+                    <WireBox label="children" height="h-16" />
                 </ArenaFrameZoneLib>
-                <ArenaFrameZoneLib title="Présence">
-                    {texte("Taux de présence de ses membres sur la législature.")}
+                <ArenaFrameZoneLib>
+                    <WireBox label="children (zone sans titre)" height="h-16" />
                 </ArenaFrameZoneLib>
             </ArenaFrameLib>
         ),
     },
     {
-        title: "Ton « centre » (toit bleu clair), colonne étroite à gauche (`aside`), zone pleine largeur dessous",
-        code: ARENA_FRAME_ASIDE_CODE,
+        title: "Colonne étroite à gauche (`aside`), zone pleine largeur dessous, ton « centre »",
+        description: "aside : la première zone en colonne étroite à gauche, la suivante à sa droite ; fullWidth : la zone passe dessous. headerAside : contenu sur le toit, à droite du titre. Sous 640 px de cadre, tout s'empile.",
+        code: CODE_ASIDE,
         component: (
-            <ArenaFrameLib title="Centre du groupe" tone="centre" aside headerAside={<span className="text-xs font-semibold">Aperçu</span>}>
+            <ArenaFrameLib title="title · tone=centre" tone="centre" aside headerAside={<WireLabel>headerAside</WireLabel>}>
                 <ArenaFrameZoneLib centered>
-                    <ScoreCardLib bare title="Score" score={65} verdict="Actif" caption="Mieux que 55 % des groupes" />
+                    <WireBox label="zone centered · 210–260 px" height="h-28" className="w-full" />
                 </ArenaFrameZoneLib>
-                <ArenaFrameZoneLib title="En bref">
-                    {texte("Une zone à droite de la colonne étroite : n'importe quel contenu.")}
+                <ArenaFrameZoneLib title="zone principale">
+                    <WireBox label="children" height="h-full min-h-16" />
                 </ArenaFrameZoneLib>
                 <ArenaFrameZoneLib fullWidth>
-                    {texte("Une zone sur toute la largeur, sous les deux autres.")}
+                    <WireBox label="zone fullWidth" height="h-12" />
                 </ArenaFrameZoneLib>
             </ArenaFrameLib>
         ),
     },
     {
-        title: "Zone à venir : contenu flouté (`comingSoon`), le cadre reste net",
-        code: ARENA_FRAME_COMING_SOON_CODE,
+        title: "Zone à venir (`comingSoon`)",
+        description: "Le contenu de la zone est flouté sous « Disponible bientôt » ; le cadre et le titre de la zone restent nets.",
+        code: CODE_COMING_SOON,
         component: (
-            <ArenaFrameLib title="Arène">
-                <ArenaFrameZoneLib title="Classement" comingSoon={{ blur: 3 }}>
-                    {texte("Le classement des groupes arrive bientôt.")}
+            <ArenaFrameLib title="title">
+                <ArenaFrameZoneLib title="zone · comingSoon" comingSoon={{ blur: 3 }}>
+                    <WireBox label="children" height="h-16" />
                 </ArenaFrameZoneLib>
             </ArenaFrameLib>
         ),

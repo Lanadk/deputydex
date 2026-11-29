@@ -17,7 +17,7 @@ export default function ArenaFramePage() {
 
             <PageContentLib>
                 {sections.map((section, index) => (
-                    <ComponentSectionCodeBlockLib key={index} title={section.title} code={section.code}>
+                    <ComponentSectionCodeBlockLib key={index} title={section.title} code={section.code} description={section.description}>
                         {section.component}
                     </ComponentSectionCodeBlockLib>
                 ))}
