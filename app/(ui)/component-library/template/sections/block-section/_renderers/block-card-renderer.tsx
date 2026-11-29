@@ -143,6 +143,7 @@ export function BlockCardRenderer({config, data, loading}: BlockCardRendererProp
                     badgeSize={d.data.badgeSize}
                     showLabels={d.data.showLabels}
                     comingSoon={d.data.comingSoon}
+                    tone={d.data.tone}
                     score={score && (
                         <ScoreCardLib
                             bare

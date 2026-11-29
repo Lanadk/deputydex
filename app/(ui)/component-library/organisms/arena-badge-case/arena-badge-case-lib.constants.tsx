@@ -1,7 +1,7 @@
 "use client"
 
 import { ArenaBadgeCaseItem, ArenaBadgeCaseLib } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
-import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.constants";
+import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 
@@ -64,6 +64,14 @@ export const ARENA_BADGE_CASE_COMING_SOON_CODE = `<ArenaBadgeCaseLib
     // comingSoon={{ label: "Calcul en préparation", blur: 8 }}
 />`;
 
+export const ARENA_BADGE_CASE_CENTRE_CODE = `<ArenaBadgeCaseLib
+    title="Centre du groupe"
+    tone="centre"                                    // toit bleu clair (fiche groupe) ; défaut : "arene", rouge
+    badges={badges}
+    score={…}
+    details={…}
+/>`;
+
 export const getArenaBadgeCaseSections = () => [
     {
         title: "Carte d'arène : score, badges et détail du score",
@@ -75,6 +83,21 @@ export const getArenaBadgeCaseSections = () => [
                 badgeSize={80}
                 showLabels
                 score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés de la législature" />}
+                details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
+            />
+        ),
+    },
+    {
+        title: "Ton « centre » (`tone=\"centre\"`) : toit bleu clair, pour la fiche groupe",
+        code: ARENA_BADGE_CASE_CENTRE_CODE,
+        component: (
+            <ArenaBadgeCaseLib
+                title="Centre du groupe"
+                tone="centre"
+                badges={DEMO_BADGES}
+                badgeSize={80}
+                showLabels
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des groupes de la législature" />}
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
         ),

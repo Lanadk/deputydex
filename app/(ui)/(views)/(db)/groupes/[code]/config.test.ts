@@ -38,6 +38,7 @@ const section = () => {
 describe("Fiche groupe — onglets", () => {
     it("un onglet par thème, ses sections dans l'ordre", () => {
         expect(GROUPE_ONGLETS.map((o) => [o.id, o.sections.map((s) => s.id)])).toEqual([
+            ["score", ["groupe-arene"]],
             ["composition", ["groupe-composition", "groupe-members"]],
             ["activite", ["groupe-activity", "presence"]],
             ["votes", ["votes-cohesion", "comportement-politique"]],
@@ -46,8 +47,22 @@ describe("Fiche groupe — onglets", () => {
 
     it("toutes les sections, à plat, chacune une seule fois", () => {
         const ids = GROUPES_SECTIONS.map((s) => s.id);
-        expect(ids).toHaveLength(6);
+        expect(ids).toHaveLength(7);
         expect(new Set(ids).size).toBe(ids.length);
+    });
+});
+
+describe("Fiche groupe — onglet Score", () => {
+    it("carte au ton « centre » (bleu clair), en aperçu flouté, score et badges du groupe", async () => {
+        const arene = GROUPES_SECTIONS.find((s) => s.id === "groupe-arene")!;
+        const data = (await arene.gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data: Record<string, any> }>;
+        const carte = data["card-arene-groupe"].data;
+
+        expect(carte.tone).toBe("centre");
+        expect(carte.comingSoon).toEqual({ blur: 3 });
+        expect(carte.score).toEqual(expect.objectContaining({ score: 65, verdict: "Actif", badge: "Aperçu" }));
+        expect(carte.score.caption).toBe("Mieux que 55 % des groupes de la législature");
+        expect(carte.badges.length).toBeGreaterThan(0);
     });
 });
 

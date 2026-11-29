@@ -1,7 +1,7 @@
 import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {CustomProps, VariantProps} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
-import {ArenaBadgeVariant} from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
-import type {ArenaComingSoon} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+import {ArenaBadgeVariant} from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
+import type {ArenaComingSoon, ArenaTone} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 
 export type KpiCardData = {
     value: string | number;
@@ -150,6 +150,8 @@ export type ArenaBadgeCaseCardData = {
     details?: ScoreBreakdownCardData;
     /** Zones floutées sous « Disponible bientôt » : mention, intensité du flou, zones visées (défaut : toutes). */
     comingSoon?: ArenaComingSoon;
+    /** Couleur du toit : `arene` rouge (défaut, député), `centre` bleu clair (groupe). */
+    tone?: ArenaTone;
 };
 
 export type CardDataWrapper =

@@ -1,11 +1,14 @@
 "use client";
 
 import React from "react";
-import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib";
-import { ARENA_BADGE_STYLES } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
+import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
+import { ARENA_BADGE_STYLES } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
+import { ArenaBadgeLabeledLib } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib";
 import { TooltipLib, TooltipPlacement } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 
 export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
+    /** Badge seul (atome ArenaBadgeLib), sans son nom dessous (molécule ArenaBadgeLabeledLib, par défaut) */
+    hideLabel?: boolean;
     /** Ce qu'il faut faire pour obtenir le badge */
     description?: React.ReactNode;
     /** Date d'obtention déjà formatée (ex. « 12 mars 2025 ») ; ignorée si `locked` */
@@ -15,13 +18,15 @@ export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
 };
 
 /**
- * Badge d'arène dont la bulle (au survol et au focus clavier) donne le nom du
- * succès, sa règle et son état : obtenu (et quand) ou pas encore.
+ * Badge d'arène (avec son nom dessous, ou seul avec `hideLabel`) dont la bulle
+ * (au survol et au focus clavier) donne le nom du succès, sa règle et son état :
+ * obtenu (et quand) ou pas encore.
  */
 export function ArenaBadgeTooltipLib({
     description,
     earnedOn,
     placement = "top",
+    hideLabel = false,
     ...badge
 }: ArenaBadgeTooltipLibProps) {
     const name = badge.label ?? ARENA_BADGE_STYLES[badge.variant].name;
@@ -43,7 +48,7 @@ export function ArenaBadgeTooltipLib({
         <TooltipLib content={content} placement={placement} delay={100}>
             {/* Bouton natif : atteint au clavier (Tab), la bulle s'ouvre au focus. */}
             <button type="button" className="arena-badge-tooltip-lib">
-                <ArenaBadgeLib {...badge} />
+                {hideLabel ? <ArenaBadgeLib {...badge} /> : <ArenaBadgeLabeledLib {...badge} />}
             </button>
         </TooltipLib>
     );

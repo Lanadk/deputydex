@@ -1,8 +1,11 @@
-import {CalendarDays, Gauge, Users, Vote} from "lucide-react";
+import {CalendarDays, Gauge, Trophy, Users, Vote} from "lucide-react";
 import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
+import {F_GROUPE_SCORE, scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
+import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import {BlockDataWrapper, SectionBlock} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
@@ -63,6 +66,50 @@ export const sampleData = [
 
 /** Les sections de la fiche, rangées ensuite en onglets (`GROUPE_ONGLETS`). */
 const SECTIONS: PageSection[] = [
+    // Carte « centre » du groupe (toit bleu clair) : score à gauche, badges à droite,
+    // détail du score dessous — la carte d'arène du député, au ton du groupe.
+    // Score et badges : maquettes (score.ts, badges.ts) en attendant deputydex-data.
+    {
+        id: 'groupe-arene',
+        label: 'Score et badges',
+        icon: Trophy,
+        description: "Son score pour en avoir une première idée, et les badges qu'il a obtenus sur cette législature",
+        cols: 4,
+        lazy: false,
+        gatewayFn: async () => {
+            const score = scoreGroupeApercu();
+            return {
+                'card-arene-groupe': {
+                    data: {
+                        title: 'Centre du groupe · aperçu',
+                        tone: 'centre',
+                        badges: badgesGroupeApercu(),
+                        badgeSize: 80,
+                        showLabels: true,
+                        score: {
+                            title: 'Score',
+                            score: score.score,
+                            verdict: verdictScore(score.score),
+                            caption: score.percentile != null ? `Mieux que ${score.percentile} % des groupes de la législature` : undefined,
+                            badge: score.apercu ? 'Aperçu' : undefined,
+                        },
+                        details: {
+                            title: 'Détail du score',
+                            items: score.composantes,
+                            footer: score.apercu
+                                ? 'Aperçu : composantes, poids et valeurs fictifs, en attendant le calcul réel du score.'
+                                : 'Chaque composante apporte poids × sous-score ÷ 100 points ; leur somme donne le score.',
+                        },
+                        // Données fictives : zones légèrement floutées, comme sur la fiche député.
+                        comingSoon: {blur: 3},
+                    },
+                },
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            {type: 'card', colSpan: 4, config: card('card-arene-groupe'), formulas: [F_GROUPE_SCORE]},
+        ],
+    },
     {
         id: 'groupe-activity',
         label: 'Activité du groupe',
@@ -419,6 +466,7 @@ const sections = (...ids: string[]): PageSection[] => ids.map((id) => {
  * sections (ses sous-thèmes, listés dans la nav latérale de l'onglet dès qu'il y en a deux).
  */
 export const GROUPE_ONGLETS: TabDefinition<PageSection>[] = [
+    {id: 'score', label: 'Score', icon: Trophy, sections: sections('groupe-arene')},
     {id: 'composition', label: 'Composition', icon: Users, sections: sections('groupe-composition', 'groupe-members')},
     {id: 'activite', label: 'Activité et présence', icon: CalendarDays, sections: sections('groupe-activity', 'presence')},
     {id: 'votes', label: 'Votes', icon: Vote, sections: sections('votes-cohesion', 'comportement-politique')},
