@@ -4573,15 +4573,25 @@
 
     .stat-tile__sommaire-liste { display: flex; flex-direction: column; gap: 6px; }
 
+    /* Long sommaire (plus de 4 sous-thèmes) : sur deux colonnes quand la tuile est large. */
+    @container bento (min-width: 520px) {
+        .stat-tile__sommaire-liste--colonnes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+        }
+    }
+
     .stat-tile__sommaire-item {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
+        line-height: 1.3;
         gap: 8px;
         font-size: 13px;
         font-weight: 600;
     }
 
-    .stat-tile__sommaire-item > svg { flex-shrink: 0; color: var(--bento-tile-ink, var(--foreground)); }
+    .stat-tile__sommaire-item > svg { flex-shrink: 0; margin-top: 2px; color: var(--bento-tile-ink, var(--foreground)); }
 
     /* Bandeau pleine largeur (thème seul de sa catégorie) : texte à gauche,
        sommaire à droite, sur une ligne quand la place le permet. */
@@ -4888,6 +4898,9 @@
         --home-wall-scale: 2.7;
         --home-wall-opacity: .45;
         --home-logo-width: clamp(200px, 22cqi, 300px);
+        /* Bande de droite réservée à ScrollProgressLib et à ses étiquettes (à gauche des
+           points, jusqu'à ~116px du bord) : la tablette n'y entre pas. */
+        --home-progress-lane: 128px;
 
         position: relative;
         container: home / inline-size;
@@ -5043,7 +5056,12 @@
         flex-direction: column;
         align-items: center;
         gap: 28px;
-        padding: 48px var(--home-gutter) 48px 0;
+        padding: 48px var(--home-progress-lane) 48px 0;
+    }
+
+    /* Écran tactile : pas de barre de progression (voir ScrollProgressLib), la marge suffit. */
+    @media (hover: none) and (pointer: coarse) {
+        .home-tablet { --home-progress-lane: var(--home-gutter); }
     }
 
     .home-tablet__stage { perspective: 2000px; }
@@ -5133,11 +5151,18 @@
 
     @keyframes home-tablet-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+    /* Largeur = la colonne laissée par le texte (100cqi − 620px du texte − bande de droite),
+       moins 40px : l'inclinaison 3D fait dépasser les coins de la boîte. Sous 624px (contenu
+       de l'écran illisible), la tablette passe sous le texte (voir @container home ≤ 1411px).
+       Calée sur 56cqi, elle débordait de sa colonne jusque sous la barre de progression. */
     .home-tablet__frame {
-        --device-width: clamp(624px, 56cqi, 832px);
+        --device-width: clamp(624px, 100cqi - 620px - var(--home-progress-lane) - 40px, 832px);
         transform: rotateY(-20deg) rotateX(10deg) rotateZ(-5deg);
         animation: home-tablet-float 7s ease-in-out infinite;
     }
+
+    /* Téléphone : seulement sur mobile (voir @container home ≤ 600px). */
+    .home-tablet__frame--phone { display: none; }
 
     @keyframes home-tablet-float {
         0%, 100% { translate: 0 0; }
@@ -5531,12 +5556,29 @@
     .home-tablet__counts dt { font-size: 10px; color: var(--subtitle-accent); }
     .home-tablet__counts dd { margin: 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-    /* Entre 600 et 1180px : plus la place à côté du texte, la tablette passe dessous, moins inclinée. */
-    @container home (max-width: 1179px) {
-        .home__layout { flex-wrap: wrap; }
-        .home-tablet { flex: 1 1 100%; padding: 8px var(--home-gutter) 64px; }
+    /* Entre 600 et 1412px : plus la place à côté du texte pour une tablette de 624px
+       (620 + 624 + 128 + 40, voir .home-tablet__frame), elle passe dessous, moins inclinée. */
+    @container home (max-width: 1411px) {
+        .home__layout {
+            flex-wrap: wrap;
+            --home-logo-width: clamp(240px, 34cqi, 380px);
+        }
+        /* Texte au-dessus de la tablette : centré sur toute la largeur, logo et titre plus grands. */
+        .home__hero {
+            flex: 1 1 100%;
+            align-items: center;
+            text-align: center;
+            padding-inline: var(--home-gutter);
+        }
+        .home__logo img { object-position: center; }
+        .home__hero .page-pill { align-self: center; }
+        .home__title { font-size: clamp(40px, 6.4cqi, 76px); }
+        .home__lead { max-width: 560px; }
+        /* Plus de texte à gauche à protéger : voile uniforme au lieu du dégradé latéral. */
+        .card-wall__fade--left { background: color-mix(in srgb, var(--background) 45%, transparent); }
+        .home-tablet { flex: 1 1 100%; padding: 8px var(--home-progress-lane) 64px var(--home-gutter); }
         .home-tablet__frame {
-            --device-width: min(728px, 88cqi);
+            --device-width: min(728px, 100cqi - var(--home-gutter) - var(--home-progress-lane) - 24px);
             transform: rotateX(14deg) rotateZ(-3deg);
         }
     }
@@ -6111,12 +6153,37 @@
             --home-gutter: 16px;
             /* Écran étroit et haut : un plan moins agrandi suffit à le couvrir. */
             --home-wall-scale: 1.6;
-            --home-logo-width: 170px;
+            --home-logo-width: 210px;
         }
 
         .home-grid { grid-template-columns: 1fr; }
-        /* Trop petite pour être lisible sur mobile : le mur en fond suffit. */
-        .home-tablet { display: none; }
+        /* Tablette illisible à cette largeur : un téléphone en portrait à la place. La barre
+           de progression y est fine et sans étiquettes : la marge normale suffit. */
+        .home-tablet { --home-progress-lane: var(--home-gutter); padding-bottom: 48px; }
+        .home-tablet__frame--tablet { display: none; }
+        .home-tablet__frame--phone {
+            display: block;
+            --device-width: min(280px, 72cqi);
+            transform: rotateX(10deg) rotateZ(-3deg);
+        }
+
+        /* Écrans resserrés pour le portrait (≈ 250px de large). */
+        .home-tablet__app--phone .home-tablet__header { padding: 4px 12px 8px; }
+        .home-tablet__app--phone .home-tablet__dots { right: 50%; bottom: 18px; translate: 50% 0; }
+        .home-tablet__app--phone .home-tablet__deputes { padding: 10px 12px 0; }
+        .home-tablet__app--phone .home-tablet__chip:last-child { display: none; }
+        .home-tablet__app--phone .home-tablet__deputes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); zoom: .5; }
+        .home-tablet__app--phone .home-tablet__stats { grid-template-columns: 1fr; padding: 12px 12px 36px; }
+        .home-tablet__app--phone .home-tablet__fiche { padding: 14px 12px 36px; }
+        .home-tablet__app--phone .home-tablet__fiche-kpis { gap: 6px; }
+        .home-tablet__app--phone .home-tablet__fiche-kpis > span { padding: 6px; font-size: 9px; }
+        .home-tablet__app--phone .home-tablet__fiche-kpis strong { font-size: 15px; }
+        /* Les 13 dernières semaines seulement : sur 26, les cases seraient minuscules. */
+        .home-tablet__app--phone .home-tablet__calendrier-semaine:nth-child(-n + 13) { display: none; }
+        .home-tablet__app--phone .home-tablet__groupes { padding: 12px 12px 36px; }
+        .home-tablet__app--phone .home-tablet__groupes-list > li { grid-template-columns: 10px minmax(0, 1fr) auto; }
+        .home-tablet__app--phone .home-tablet__groupe-nom { display: none; }
+        .home-tablet__app--phone .home-tablet__scrutin { padding: 14px 12px 40px; }
         /* Mur : 5 colonnes (CARD_WALL_COLUMNS_MOBILE) ; les photos des colonnes masquées
            (chargement différé) ne sont jamais téléchargées. */
         .card-wall__col:nth-child(n + 6) { display: none; }

@@ -20,10 +20,13 @@ type BlockCardRendererProps = {
     loading: boolean;
 };
 
-/** Largeur commune imposée à chaque `GroupCard` — sinon chacune garde la largeur de son contenu (photo, libellé...) et deux cartes voisines n'ont aucune raison de faire la même taille. */
+/**
+ * Largeur commune imposée à chaque `GroupCard` — sinon chacune garde la largeur de son contenu (photo, libellé...) et deux cartes voisines n'ont aucune raison de faire la même taille.
+ * La carte s'étire sur toute cette largeur (`items-stretch`) : centrée (`items-center`), elle reprenait la largeur de son libellé, et la carte au libellé le plus long était plus large que sa voisine.
+ */
 function GroupCardWithCaption({data}: {data: GroupCardData}) {
     return (
-        <div className="flex w-56 shrink-0 flex-col items-center gap-2">
+        <div className="flex w-56 shrink-0 flex-col items-stretch gap-2">
             <GroupCard
                 code={data.code}
                 libelle={data.libelle}
@@ -36,16 +39,16 @@ function GroupCardWithCaption({data}: {data: GroupCardData}) {
                 theme={getCanonicalGroupTheme(data.code)}
             />
             {data.caption && (
-                <span className="text-sm font-semibold text-subtitle-accent">{data.caption}</span>
+                <span className="text-center text-sm font-semibold text-subtitle-accent">{data.caption}</span>
             )}
         </div>
     );
 }
 
-/** Pendant de `GroupCardWithCaption` pour un `DeputeMiniCard` — même largeur imposée, même principe de légende. */
+/** Pendant de `GroupCardWithCaption` pour un `DeputeMiniCard` — même largeur imposée (carte étirée), même principe de légende. */
 function DeputeCardWithCaption({data}: {data: DeputeCardData}) {
     return (
-        <div className="flex w-56 shrink-0 flex-col items-center gap-2">
+        <div className="flex w-56 shrink-0 flex-col items-stretch gap-2">
             <DeputeMiniCard
                 uid={data.uid}
                 fullName={data.fullName}
@@ -56,7 +59,7 @@ function DeputeCardWithCaption({data}: {data: DeputeCardData}) {
                 theme={getCanonicalGroupTheme(data.groupeCode)}
             />
             {data.caption && (
-                <span className="text-sm font-semibold text-subtitle-accent">{data.caption}</span>
+                <span className="text-center text-sm font-semibold text-subtitle-accent">{data.caption}</span>
             )}
         </div>
     );

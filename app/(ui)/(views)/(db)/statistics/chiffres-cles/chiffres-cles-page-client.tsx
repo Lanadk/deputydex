@@ -6,7 +6,7 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { BentoGridLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
-import { KEY_FIGURE_CATEGORIES, themesDeCategorie } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
+import { KEY_FIGURE_CATEGORIES, ordreTuilesThemes, themesDeCategorie } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import {
     dispositionThemes,
     KeyFigureThemesAVenir,
@@ -26,7 +26,8 @@ export function categoriesGrandeADroite(nombreDeThemes: { id: string; disponible
 
 /**
  * Une section par catégorie : ses thèmes en grille bento, chacun à sa couleur,
- * avec une disposition propre à son nombre de thèmes (`dispositionThemes`). Les
+ * avec une disposition propre à son nombre de thèmes (`dispositionThemes`) ; le
+ * thème au plus gros sommaire prend la grande tuile (`ordreTuilesThemes`). Les
  * thèmes sans page (voir `themes.registry.ts`) ne sont pas des tuiles menant à
  * une page vide : une ligne « Bientôt » les liste, sans lien.
  */
@@ -51,7 +52,8 @@ export default function ChiffresClesPageClient() {
 
             <div className="flex flex-col gap-12">
                 {KEY_FIGURE_CATEGORIES.map((categorie) => {
-                    const { disponibles, aVenir } = themesDeCategorie(categorie.id);
+                    const { disponibles: duRegistre, aVenir } = themesDeCategorie(categorie.id);
+                    const disponibles = ordreTuilesThemes(duRegistre);
                     if (disponibles.length === 0 && aVenir.length === 0) return null;
                     const Icon = categorie.icon;
                     const titreId = `categorie-${categorie.id}-titre`;

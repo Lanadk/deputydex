@@ -5,9 +5,10 @@ import "@testing-library/jest-dom";
 // Registres réduits : les vrais tirent les configurations de toutes les pages.
 jest.mock("@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry", () => {
     const icon = () => null;
-    const section = (label: string) => [{ id: label, label, icon, cols: 1, blocks: [] }];
+    const actual = jest.requireActual("@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry");
+    const section = (...labels: string[]) => labels.map((label) => ({ id: label, label, icon, cols: 1, blocks: [] }));
     const KEY_FIGURE_THEMES = [
-        { slug: "femmes-assemblee", title: "Les femmes", teaser: "Parité", icon, color: "bleu", category: "humain", sections: section("La parité") },
+        { slug: "femmes-assemblee", title: "Les femmes", teaser: "Parité", icon, color: "bleu", category: "humain", sections: section("La parité", "L'évolution") },
         { slug: "age-des-deputes", title: "L'âge", teaser: "Âges", icon, color: "rouge", category: "humain", sections: section("Les âges") },
         { slug: "origines", title: "Les origines", teaser: "Bientôt", icon, color: "blanc", category: "humain", sections: [] },
         { slug: "textes-de-loi", title: "Les textes de loi", teaser: "Bientôt", icon, color: "bleu", category: "activite", sections: [] },
@@ -20,7 +21,9 @@ jest.mock("@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry", ()
     return {
         KEY_FIGURE_THEMES,
         KEY_FIGURE_CATEGORIES,
-        themesDisponibles: () => KEY_FIGURE_THEMES.filter(pret),
+        sommaireTheme: actual.sommaireTheme,
+        ordreTuilesThemes: actual.ordreTuilesThemes,
+        themesDisponibles:() => KEY_FIGURE_THEMES.filter(pret),
         themesDeCategorie: (id: string) => {
             const ceux = KEY_FIGURE_THEMES.filter((t) => t.category === id);
             return { disponibles: ceux.filter(pret), aVenir: ceux.filter((t) => !pret(t)) };
@@ -83,8 +86,9 @@ describe("page Chiffres clés", () => {
         expect(within(humain).getByText("2 thèmes")).toBeInTheDocument();
         expect(within(humain).getByRole("link", { name: /Les femmes/ })).toHaveAttribute("href", "/statistics/chiffres-cles/femmes-assemblee");
         expect(within(humain).getByRole("link", { name: /L'âge/ })).toBeInTheDocument();
-        // 2 thèmes : deux tuiles larges qui listent les sections de leur page.
-        expect(within(humain).getByRole("link", { name: /Les femmes/ })).toHaveTextContent("La parité");
+        // 2 thèmes : deux tuiles larges qui listent les sous-thèmes de leur page (au moins deux).
+        expect(within(humain).getByRole("link", { name: /Les femmes/ })).toHaveTextContent(/La parité.*L'évolution/);
+        expect(within(humain).getByRole("link", { name: /L'âge/ })).not.toHaveTextContent("Au sommaire");
     });
 
     it("thèmes à venir : listés sans lien ; une catégorie sans thème prêt n'a que cette liste", () => {

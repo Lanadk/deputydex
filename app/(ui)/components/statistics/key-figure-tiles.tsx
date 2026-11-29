@@ -5,6 +5,7 @@ import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-
 import {
     KeyFigureCategory,
     KeyFigureTheme,
+    sommaireTheme,
     themesDeCategorie,
 } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
@@ -46,8 +47,8 @@ const cascade = (index: number) => ({ "--stat-i": index }) as React.CSSPropertie
 
 /**
  * Tuile d'un thème « Chiffres clés » : icône et bandeau à sa couleur, titre,
- * accroche. Une grande tuile (`taille.sommaire`) liste aussi les sections de la
- * page du thème. `aDroite` : une grande tuile 2 × 2 placée à droite (alternance
+ * accroche. Une grande tuile (`taille.sommaire`) liste aussi les sous-thèmes de
+ * la page du thème (`sommaireTheme` : rien s'il n'y en a pas au moins deux). `aDroite` : une grande tuile 2 × 2 placée à droite (alternance
  * d'une catégorie à l'autre), sur grand écran seulement.
  */
 export function KeyFigureThemeTile({ theme, taille = { colSpan: 1, rowSpan: 1, sommaire: false }, aDroite = false, index = 0 }: {
@@ -57,6 +58,7 @@ export function KeyFigureThemeTile({ theme, taille = { colSpan: 1, rowSpan: 1, s
     index?: number;
 }) {
     const Icon = theme.icon;
+    const sommaire = sommaireTheme(theme);
     const classes = [
         "stat-tile",
         taille.colSpan > 1 || taille.rowSpan > 1 ? "stat-tile--vedette" : "",
@@ -79,11 +81,11 @@ export function KeyFigureThemeTile({ theme, taille = { colSpan: 1, rowSpan: 1, s
             <ArrowUpRight className="stat-tile__fleche" size={20} aria-hidden="true" />
             <span className="stat-tile__titre">{theme.title}</span>
             <span className="stat-tile__texte">{theme.teaser}</span>
-            {taille.sommaire && theme.sections.length > 0 && (
+            {taille.sommaire && sommaire.length > 0 && (
                 <span className="stat-tile__sommaire">
-                    <span className="stat-tile__sommaire-titre">Au sommaire</span>
-                    <span className="stat-tile__sommaire-liste">
-                        {theme.sections.map(({ id, label, icon: SectionIcon }) => (
+                    <span className="stat-tile__sommaire-titre">Au sommaire · {sommaire.length} sous-thèmes</span>
+                    <span className={`stat-tile__sommaire-liste${sommaire.length > 4 ? " stat-tile__sommaire-liste--colonnes" : ""}`}>
+                        {sommaire.map(({ id, label, icon: SectionIcon }) => (
                             <span key={id} className="stat-tile__sommaire-item">
                                 <SectionIcon size={14} aria-hidden="true" /> {label}
                             </span>

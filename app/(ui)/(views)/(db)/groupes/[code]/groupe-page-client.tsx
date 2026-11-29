@@ -2,13 +2,13 @@
 
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import {AnchorLayout} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
-import {PageContentLib} from "@/app/(ui)/component-library/template/page-content/page-content-lib";
+import {TabLayout} from "@/app/(ui)/component-library/template/sections/tab-section/tab-layout";
+import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import {GroupeHeader} from "@/app/(ui)/components/groups/fiche/groupe-header";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeHeaderSkeleton} from "@/app/(ui)/components/groups/fiche/groupe-header-skeleton";
-import {GROUPES_SECTIONS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
+import {GROUPE_ONGLETS, GROUPES_SECTIONS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import {SectionBlockLoader} from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
@@ -71,13 +71,15 @@ export default function GroupePageClient({code}: { code: string }) {
     }, []);
 
     return (
-        <AnchorLayout
+        // Un thème par onglet, comme la fiche député : la fiche complète, en défilement, était trop longue.
+        <TabLayout
             header={
                 infos.error
                     ? <ErrorStateLib message="Impossible de charger les informations du groupe pour le moment." onRetry={infos.retry}/>
                     : infos.data ? <GroupeHeader groupeInfos={infos.data}/> : <GroupeHeaderSkeleton/>
             }
-            sections={GROUPES_SECTIONS}
+            sections={GROUPE_ONGLETS}
+            tabsLabel="Fiche du groupe"
         >
             <div className="mt-4">
                 {!allReady && (
@@ -87,18 +89,21 @@ export default function GroupePageClient({code}: { code: string }) {
                 )}
 
                 <div className={allReady ? "" : "hidden"}>
-                    <PageContentLib>
-                        {legislatureNum !== null && GROUPES_SECTIONS.map((section) => (
-                            <SectionBlockLoader
-                                key={section.id}
-                                section={section}
-                                params={params}
-                                onReady={section.gatewayFn && !section.lazy ? handleReady : noopReady}
-                            />
-                        ))}
-                    </PageContentLib>
+                    {legislatureNum !== null && GROUPE_ONGLETS.map((onglet) => (
+                        // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
+                        <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
+                            {onglet.sections.map((section) => (
+                                <SectionBlockLoader
+                                    key={section.id}
+                                    section={section}
+                                    params={params}
+                                    onReady={section.gatewayFn && !section.lazy ? handleReady : noopReady}
+                                />
+                            ))}
+                        </TabPanelLib>
+                    ))}
                 </div>
             </div>
-        </AnchorLayout>
+        </TabLayout>
     );
 }
