@@ -166,12 +166,18 @@ export type EchelleHemicycle = {
  * Habillage de chaque siège occupé. Sans indicateur (ou indicateurs non
  * chargés) : nom et groupe seulement, couleur du groupe. Avec : couleur de la
  * tranche de quartile, les quartiles étant ceux des députés affichés.
+ *
+ * La présidence de l'Assemblée (`perchoirUid`) est hors indicateur : elle
+ * préside les séances au lieu d'y siéger et d'y voter comme les autres, sa
+ * présence et sa participation ne se comparent pas aux leurs. Son siège garde
+ * la couleur de son groupe, et elle ne compte ni dans les quartiles ni dans la légende.
  */
 export function habillerSieges(
     assignation: Map<number, DeputesCardDTO>,
     groupes: HemicycleGroupe[],
     indicateur: IndicateurHemicycle | null,
-    indicateurs: Map<string, DeputeIndicateursDTO> | null
+    indicateurs: Map<string, DeputeIndicateursDTO> | null,
+    perchoirUid: string | null = null
 ): { habillage: Map<number, HabillageSiege>; echelle: EchelleHemicycle | null } {
     const sigles = new Map(groupes.map((g) => [g.code, g.shortLabel]));
     const identite = (d: DeputesCardDTO) => `${d.deputeFullName} · ${sigles.get(d.deputeGroupeCode) ?? d.deputeGroupeCode}`;
@@ -186,12 +192,17 @@ export function habillerSieges(
         const ligne = indicateurs.get(d.deputeUID);
         return { valeur: ligne ? indicateur.lire(ligne) : null, jours: ligne?.joursAttendus ?? null };
     };
-    const q = quartiles([...assignation.values()].map((d) => lire(d).valeur).filter((v): v is number => v != null));
+    const comparables = [...assignation].filter(([, d]) => d.deputeUID !== perchoirUid);
+    const q = quartiles(comparables.map(([, d]) => lire(d).valeur).filter((v): v is number => v != null));
     const comptes: Record<RangTranche, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
     let sansDonnee = 0;
     let peuFiables = 0;
 
     assignation.forEach((d, index) => {
+        if (d.deputeUID === perchoirUid) habillage.set(index, { title: identite(d) });
+    });
+
+    comparables.forEach(([index, d]) => {
         const { valeur, jours } = lire(d);
         if (valeur == null || !q) {
             sansDonnee++;
