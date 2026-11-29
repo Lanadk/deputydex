@@ -1,8 +1,8 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaBadgeLib } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib";
-import { ARENA_BADGE_STYLES, ARENA_BADGE_VARIANTS } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
+import { ArenaBadgeLib } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
+import { ARENA_BADGE_STYLES, ARENA_BADGE_VARIANTS } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
 
 describe("ArenaBadgeLib", () => {
     it("names the badge after its variant by default", () => {
@@ -18,10 +18,11 @@ describe("ArenaBadgeLib", () => {
         expect(container.firstChild).toHaveClass("arena-badge-lib", "arena-badge-lib--locked");
     });
 
-    it("hides the visible label on demand", () => {
-        render(<ArenaBadgeLib variant="etoile" label="Voix décisive" hideLabel />);
+    it("atom: no visible text, the label is only its accessible name", () => {
+        render(<ArenaBadgeLib variant="etoile" label="Voix décisive" />);
 
         expect(screen.queryByText("Voix décisive")).not.toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Voix décisive" })).toBeInTheDocument();
     });
 
     it("gives each badge its own gradient id", () => {

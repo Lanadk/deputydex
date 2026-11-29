@@ -38,10 +38,10 @@ describe("ArenaBadgeCaseLib", () => {
 
     it("shows labels under the badges on demand only", () => {
         const { rerender, container } = render(<ArenaBadgeCaseLib badges={BADGES} />);
-        expect(container.querySelector(".arena-badge-lib__label")).toBeNull();
+        expect(container.querySelector(".arena-badge-labeled-lib__label")).toBeNull();
 
         rerender(<ArenaBadgeCaseLib badges={BADGES} showLabels />);
-        expect(container.querySelectorAll(".arena-badge-lib__label")).toHaveLength(3);
+        expect(container.querySelectorAll(".arena-badge-labeled-lib__label")).toHaveLength(3);
     });
 
     it("custom title, progress hidden on demand", () => {

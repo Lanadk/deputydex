@@ -1,7 +1,7 @@
 "use client"
 
 import { ArenaBadgeTooltipLib } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
-import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.constants";
+import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 
 export const ARENA_BADGE_TOOLTIP_CODE = `<ArenaBadgeTooltipLib
     variant="eclair"

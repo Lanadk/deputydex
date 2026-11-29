@@ -2057,11 +2057,11 @@
     }
 
     /* -------------------------------------------------------
-       ArenaBadgeLib — badge d'arène (succès)
+       ArenaBadgeLib — badge d'arène (succès), atome : la médaille seule
        Couleurs de la face et du cerclage : arena-badge-lib.variants.ts
        ------------------------------------------------------- */
     .arena-badge-lib {
-        @apply inline-flex flex-col items-center gap-2 m-0;
+        @apply inline-flex m-0;
         width: var(--arena-badge-size, 96px);
     }
 
@@ -2117,17 +2117,23 @@
         100% { opacity: 0; transform: translateX(110px); }
     }
 
-    .arena-badge-lib__label {
-        @apply text-xs font-semibold text-center leading-tight;
-        color: var(--foreground);
-    }
-
     .arena-badge-lib--locked .arena-badge-lib__svg {
         filter: grayscale(1);
         opacity: 0.4;
     }
 
-    .arena-badge-lib--locked .arena-badge-lib__label {
+    /* ArenaBadgeLabeledLib — molécule : le badge et son nom dessous, de la largeur du badge. */
+    .arena-badge-labeled-lib {
+        @apply inline-flex flex-col items-center gap-2 m-0;
+        width: var(--arena-badge-size, 96px);
+    }
+
+    .arena-badge-labeled-lib__label {
+        @apply text-xs font-semibold text-center leading-tight;
+        color: var(--foreground);
+    }
+
+    .arena-badge-labeled-lib--locked .arena-badge-labeled-lib__label {
         color: var(--text-muted);
     }
 
@@ -2330,7 +2336,7 @@
         @apply flex justify-center;
     }
 
-    .arena-badge-case-lib .arena-badge-lib__label {
+    .arena-badge-case-lib .arena-badge-labeled-lib__label {
         color: var(--foreground);
     }
 
@@ -2338,7 +2344,7 @@
         opacity: 0.45;
     }
 
-    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__label {
+    .arena-badge-case-lib .arena-badge-labeled-lib--locked .arena-badge-labeled-lib__label {
         color: var(--text-muted);
     }
 

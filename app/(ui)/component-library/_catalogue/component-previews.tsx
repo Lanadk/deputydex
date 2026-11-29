@@ -39,6 +39,8 @@ import { getSpinnerSections } from "@/app/(ui)/component-library/molecules/spinn
 import { getThemeSwitcherSections } from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib.constants";
 import { getCodeBlockSections } from "@/app/(ui)/component-library/molecules/code-block/code-block-lib.constants";
 import { getTabsSections } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib.constants";
+import { getArenaBadgeSections } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.constants";
+import { getArenaBadgeLabeledSections } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { getArenaBadgeTooltipSections } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib.constants";
 import { getArenaBadgeCaseSections } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
 import { getBaseLayoutSections } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib.constants";
@@ -63,6 +65,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/atoms/span': { width: 440, render: () => getSpanSections(0, noop)[2].component },
     '/component-library/atoms/badge': { width: 440, render: () => getBadgeSections()[3].component },
     '/component-library/atoms/badge-avatar': { width: 520, render: () => getAvatarSections()[0].component },
+    '/component-library/atoms/arena-badge': { width: 1000, render: () => getArenaBadgeSections()[0].component },
     // Molecules
     '/component-library/molecules/input': { width: 440, render: () => getInputSections("", noop, "", noop, "Désactivé")[1].component },
     '/component-library/molecules/select': { width: 440, render: () => getSelectSections("", noop, "", noop, "", noop)[1].component },
@@ -83,6 +86,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/scroll-hint': { width: 440, render: () => getScrollHintSections()[0].component },
     '/component-library/molecules/scroll-progress': { width: 440, render: () => getScrollProgressSections()[0].component },
     '/component-library/molecules/device-frame': { width: 600, render: () => getDeviceFrameSections()[0].component },
+    '/component-library/molecules/arena-badge-labeled': { width: 1000, render: () => getArenaBadgeLabeledSections()[0].component },
     '/component-library/molecules/timeline': { width: 1000, render: () => getTimelineSections()[0].component },
     '/component-library/molecules/org-chart': { width: 700, render: () => getOrgChartSections()[0].component },
     '/component-library/molecules/info-tip': { width: 560, render: () => getInfoTipSections()[1].component },

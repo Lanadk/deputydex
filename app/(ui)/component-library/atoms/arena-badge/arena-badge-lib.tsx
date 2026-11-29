@@ -2,38 +2,36 @@ import React, { useId } from "react";
 import {
     ARENA_BADGE_STYLES,
     ArenaBadgeVariant,
-} from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
+} from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
 
 export type ArenaBadgeLibProps = {
     /** Type de badge : forme, relief et couleurs */
     variant: ArenaBadgeVariant;
-    /** Libellé sous le badge (par défaut : le nom du variant) */
+    /** Nom accessible du badge (par défaut : le nom du variant) ; aucun texte visible */
     label?: string;
     /** Largeur en pixels (96 par défaut) */
     size?: number;
     /** Badge pas encore obtenu : grisé */
     locked?: boolean;
-    /** Masque le libellé visible (il reste le nom accessible) */
-    hideLabel?: boolean;
 };
 
 /**
- * Badge d'arène : une médaille en relief (cerclage, face en dégradé, facettes,
- * reflet) dont la forme et les couleurs dépendent du variant.
+ * Badge d'arène (atome) : une médaille en relief (cerclage, face en dégradé,
+ * facettes, reflet) dont la forme et les couleurs dépendent du variant. Sans
+ * texte visible : avec son nom dessous, c'est la molécule ArenaBadgeLabeledLib.
  */
 export const ArenaBadgeLib: React.FC<ArenaBadgeLibProps> = ({
     variant,
     label,
     size = 96,
     locked = false,
-    hideLabel = false,
 }) => {
     const id = `arena-badge-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const style = ARENA_BADGE_STYLES[variant];
     const name = label ?? style.name;
     const horizontal = style.gradient === 'horizontal';
 
-    // Éléments `span` (pas `figure`) : le badge peut aller dans un bouton (ArenaBadgeTooltipLib).
+    // Élément `span` (pas `figure`) : le badge peut aller dans un bouton (ArenaBadgeTooltipLib).
     return (
         <span
             className={`arena-badge-lib${locked ? ' arena-badge-lib--locked' : ''}`}
@@ -68,8 +66,6 @@ export const ArenaBadgeLib: React.FC<ArenaBadgeLibProps> = ({
                     </g>
                 </g>
             </svg>
-            {/* Nom déjà porté par l'aria-label du SVG : pas de double lecture. */}
-            {!hideLabel && <span className="arena-badge-lib__label" aria-hidden="true">{name}</span>}
         </span>
     );
 };

@@ -24,6 +24,7 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'Span', description: 'Texte inline avec icône', path: '/component-library/atoms/span' },
                 { name: 'Badge', description: 'Label, tag ou statut', path: '/component-library/atoms/badge' },
+                { name: 'ArenaBadge', description: "Badge d'arène : la médaille seule", path: '/component-library/atoms/arena-badge' },
                 { name: 'Avatar', description: 'Photo ronde ou initiales', path: '/component-library/atoms/badge-avatar' },
             ],
         },
@@ -64,6 +65,7 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'ScrollHint', description: 'Invitation animée à faire défiler', path: '/component-library/molecules/scroll-hint' },
                 { name: 'ScrollProgress', description: 'Barre de progression dans la page, un point par section', path: '/component-library/molecules/scroll-progress' },
                 { name: 'DeviceFrame', description: "Cadre de tablette ou de téléphone autour d'un contenu", path: '/component-library/molecules/device-frame' },
+                { name: 'ArenaBadgeLabeled', description: "Badge d'arène avec son nom dessous", path: '/component-library/molecules/arena-badge-labeled' },
             ],
         },
         {
