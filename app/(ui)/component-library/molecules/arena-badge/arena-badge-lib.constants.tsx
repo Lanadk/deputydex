@@ -6,8 +6,9 @@ import {
     ArenaBadgeVariant,
 } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.variants";
 
-// Proposition de succès pour les députés (POC) : règles à valider et à
-// calculer côté deputydex-data avant tout branchement sur les fiches.
+// Succès des députés, pour les démos de la lib. Les règles restent à valider
+// et à calculer côté deputydex-data ; la fiche député en montre un aperçu
+// fictif (deputes/[uid]/badges.ts).
 export const DEPUTY_ACHIEVEMENTS_PROPOSAL: { variant: ArenaBadgeVariant; label: string; rule: string }[] = [
     { variant: 'hemicycle', label: "Pilier de l'hémicycle", rule: 'A participé à plus de 90 % des scrutins publics de la législature.' },
     { variant: 'eclair', label: 'Frondeur', rule: "A voté contre la position majoritaire de son groupe sur au moins 50 scrutins." },

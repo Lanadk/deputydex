@@ -64,7 +64,7 @@ const Zone = ({ kind, comingSoon, children }: { kind: ArenaZoneKind; comingSoon?
                 <span key={position} className={`arena-badge-case-lib__stud arena-badge-case-lib__stud--${position}`} aria-hidden="true" />
             ))}
             {floutee
-                ? <ComingSoonLib label={comingSoon.label} blur={comingSoon.blur} className="arena-badge-case-lib__coming-soon">{children}</ComingSoonLib>
+                ? <ComingSoonLib label={comingSoon.label} blur={comingSoon.blur}>{children}</ComingSoonLib>
                 : children}
         </div>
     );

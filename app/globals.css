@@ -2167,8 +2167,8 @@
     }
 
     /* ArenaBadgeCaseLib : étui en forme de petite arène / PokéStop.
-       Palette 1 uniquement, tons foncés : rouge (toit), bleu (plateau,
-       médaillon), ardoise (contours épais). Indépendant du thème. */
+       Palette 1 uniquement, tons foncés : rouge (toit), bleu (bordures des
+       zones, médaillon), ardoise (contours épais). Fond : celui des cartes. */
     .arena-badge-case-lib {
         @apply relative flex flex-col;
         container: arena-badge-case / inline-size;

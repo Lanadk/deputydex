@@ -18,8 +18,8 @@ const CODE_FLOU = `<ComingSoonLib blur={2}>   // léger : on devine le contenu (
 `;
 
 const CODE_BLOC = `// Dans une section (config) : n'importe quel bloc, formules comprises
-{ type: "card", colSpan: 1, config: card("card-score-depute"), bientot: true }
-{ type: "card", colSpan: 3, config: card("card-score-detail"), bientot: "Calcul en préparation" }
+{ type: "card", colSpan: 1, config: card("kpi-score"), bientot: true }
+{ type: "chart", colSpan: 3, config: chart("chart-score-mensuel"), bientot: "Calcul en préparation" }
 `;
 
 export const getComingSoonSections = () => [

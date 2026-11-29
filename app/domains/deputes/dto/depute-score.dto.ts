@@ -10,14 +10,6 @@ export interface DeputeScoreComposanteDTO {
     score: number | null;
 }
 
-/** Badge obtenu par le député (ex. « Assidu en séance »), affiché sous son score. */
-export interface DeputeScoreBadgeDTO {
-    id: string;
-    label: string;
-    /** Ce qui l'a valu, en une phrase (info-bulle). */
-    description: string;
-}
-
 /**
  * Score d'un député sur 100, pour une législature : moyenne pondérée de ses
  * composantes. Une première idée du député, pas un jugement.
@@ -28,8 +20,6 @@ export interface DeputeScoreDTO {
     /** Part des députés de la législature ayant un score inférieur, en %. */
     percentile: number | null;
     composantes: DeputeScoreComposanteDTO[];
-    /** Badges obtenus ; vide = aucun. */
-    badges: DeputeScoreBadgeDTO[];
     /** Données fictives (maquette) : l'interface l'annonce. */
     apercu: boolean;
 }
