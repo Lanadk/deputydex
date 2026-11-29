@@ -1,8 +1,10 @@
 import {
+    ArenaBadgeCaseCardData,
     CardConfig,
     CardDataWrapper, DeputeCardData, DeputeCardPairData, GroupCardData, GroupCardPairData, KpiBarCardData,
     KpiCardData, ScoreBreakdownCardData, ScoreCardData, SummaryListCardData
 } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+import {ArenaBadgeCaseLib} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 import {ScoreCardLib} from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
@@ -127,6 +129,33 @@ export function BlockCardRenderer({config, data, loading}: BlockCardRendererProp
         case 'score-breakdown-card': {
             const d = data as { data: ScoreBreakdownCardData };
             return <ScoreBreakdownCardLib title={d.data.title} items={d.data.items} footer={d.data.footer}/>;
+        }
+        case 'arena-badge-case': {
+            const d = data as { data: ArenaBadgeCaseCardData };
+            const { score, details } = d.data;
+            return (
+                <ArenaBadgeCaseLib
+                    title={d.data.title}
+                    badges={d.data.badges}
+                    badgeSize={d.data.badgeSize}
+                    showLabels={d.data.showLabels}
+                    comingSoon={d.data.comingSoon}
+                    score={score && (
+                        <ScoreCardLib
+                            bare
+                            title={score.title}
+                            score={score.score}
+                            max={score.max}
+                            verdict={score.verdict}
+                            caption={score.caption}
+                            badge={score.badge}
+                        />
+                    )}
+                    details={details && (
+                        <ScoreBreakdownCardLib bare title={details.title} items={details.items} footer={details.footer}/>
+                    )}
+                />
+            );
         }
         case 'depute-card-pair': {
             const d = data as { data: DeputeCardPairData };

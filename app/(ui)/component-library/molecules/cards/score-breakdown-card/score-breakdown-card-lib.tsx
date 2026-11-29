@@ -7,6 +7,8 @@ type ScoreBreakdownCardLibProps = {
     title?: string;
     items: ScoreBreakdownItem[];
     footer?: string;
+    /** Sans cadre (bordure, fond, marge) : pour la poser dans un conteneur qui a le sien. */
+    bare?: boolean;
     className?: string;
 };
 
@@ -16,8 +18,8 @@ const formatPoints = (v: number) => formatNombreFr(v, { max: 1 });
  * Détail d'un score : une ligne par composante — son poids, son sous-score sur
  * 100 (barre) et les points qu'elle apporte au score (poids × sous-score).
  */
-export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, className = "" }) => (
-    <div className={`border border-main rounded-lg bg-surface-2 p-5 ${className}`}>
+export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, className = "" }) => (
+    <div className={`${bare ? "" : "border border-main rounded-lg bg-surface-2 p-5"} ${className}`}>
         {title && <h3 className="text-sm font-bold uppercase tracking-wide mb-5">{title}</h3>}
 
         <ul className="flex flex-col gap-4">

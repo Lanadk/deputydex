@@ -29,6 +29,13 @@ describe("ArenaBadgeCaseLib", () => {
         expect(screen.getByRole("button", { name: "Noctambule (non obtenu)" })).toBeInTheDocument();
     });
 
+    it("puts earned badges first and locked ones last, keeping their order", () => {
+        render(<ArenaBadgeCaseLib badges={[BADGES[2], BADGES[0], BADGES[1]]} />);
+
+        expect(screen.getAllByRole("img").map((i) => i.getAttribute("aria-label")))
+            .toEqual(["Tribun", "Frondeur", "Noctambule (non obtenu)"]);
+    });
+
     it("shows labels under the badges on demand only", () => {
         const { rerender, container } = render(<ArenaBadgeCaseLib badges={BADGES} />);
         expect(container.querySelector(".arena-badge-lib__label")).toBeNull();
@@ -42,6 +49,35 @@ describe("ArenaBadgeCaseLib", () => {
 
         expect(screen.getByRole("region", { name: "Succès" })).toBeInTheDocument();
         expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+
+    it("badges only: one zone, no zone title", () => {
+        const { container } = render(<ArenaBadgeCaseLib badges={BADGES} />);
+
+        expect(container.querySelectorAll(".arena-badge-case-lib__zone")).toHaveLength(1);
+        expect(screen.queryByRole("heading", { name: "Badges", level: 4 })).not.toBeInTheDocument();
+    });
+
+    it("arena card: score, badges and details zones, badges titled", () => {
+        const { container } = render(
+            <ArenaBadgeCaseLib
+                title="Arène du député"
+                badges={BADGES}
+                score={<p>Score 60</p>}
+                details={<p>Détail du score</p>}
+            />
+        );
+
+        const zones = [...container.querySelectorAll(".arena-badge-case-lib__zone")].map((z) => z.className);
+        expect(zones).toEqual([
+            expect.stringContaining("--score"),
+            expect.stringContaining("--badges"),
+            expect.stringContaining("--details"),
+        ]);
+        expect(container.querySelector(".arena-badge-case-lib__body--with-score")).not.toBeNull();
+        expect(screen.getByText("Score 60")).toBeInTheDocument();
+        expect(screen.getByText("Détail du score")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Badges", level: 4 })).toBeInTheDocument();
     });
 
     it("empty case: message, no grid, no counter", () => {

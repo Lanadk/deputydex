@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
 import {
     ArenaBadgeTooltipLib,
     ArenaBadgeTooltipLibProps,
@@ -24,10 +25,50 @@ export type ArenaBadgeCaseLibProps = {
     showProgress?: boolean;
     /** Texte quand il n'y a aucun badge */
     emptyLabel?: string;
+    /**
+     * Zone à gauche des badges (ex. carte de score). Avec `score` ou
+     * `details`, l'étui devient une carte d'arène en trois zones.
+     */
+    score?: React.ReactNode;
+    /** Zone sous le score et les badges, sur toute la largeur (ex. détail du score). */
+    details?: React.ReactNode;
+    /** Titre de la zone des badges, quand il y a d'autres zones (défaut : « Badges ») */
+    badgesTitle?: string;
+    /** Zones floutées sous « Disponible bientôt » (contenu à venir). Absent : rien de flouté. */
+    comingSoon?: ArenaComingSoon;
     className?: string;
 };
 
+export type ArenaZoneKind = "score" | "badges" | "details";
+
+export type ArenaComingSoon = {
+    /** Mention sur chaque zone floutée (défaut : « Disponible bientôt ») */
+    label?: string;
+    /** Intensité du flou, en px (défaut : 6 ; 2 à 3 = léger, on devine le contenu) */
+    blur?: number;
+    /** Zones à flouter (défaut : toutes) */
+    zones?: ArenaZoneKind[];
+};
+
 const STUDS = ["tl", "tr", "br", "bl"] as const;
+
+/**
+ * Une zone de l'arène : bordure bleue, plots en losange dans les coins. Son
+ * contenu est flouté si `comingSoon` la vise (le cadre, lui, reste net).
+ */
+const Zone = ({ kind, comingSoon, children }: { kind: ArenaZoneKind; comingSoon?: ArenaComingSoon; children: React.ReactNode }) => {
+    const floutee = comingSoon != null && (comingSoon.zones ?? ["score", "badges", "details"]).includes(kind);
+    return (
+        <div className={`arena-badge-case-lib__zone arena-badge-case-lib__zone--${kind}`}>
+            {STUDS.map((position) => (
+                <span key={position} className={`arena-badge-case-lib__stud arena-badge-case-lib__stud--${position}`} aria-hidden="true" />
+            ))}
+            {floutee
+                ? <ComingSoonLib label={comingSoon.label} blur={comingSoon.blur} className="arena-badge-case-lib__coming-soon">{children}</ComingSoonLib>
+                : children}
+        </div>
+    );
+};
 
 /** Les neuf colonnes du logo de l'Assemblée, réparties sous le fronton. */
 const COLUMNS = Array.from({ length: 9 }, (_, i) => 28 + i * 5.5)
@@ -53,11 +94,13 @@ const Emblem = () => (
 
 /**
  * Étui à badges d'arène, en forme de petite arène / PokéStop : toit rouge
- * surmonté d'un médaillon, plateau sombre, socle en losange. Palette 1
- * uniquement, tons foncés (rouge, bleu, ardoise). Compteur d'obtention.
+ * surmonté d'un médaillon (logo de l'Assemblée), zones à bordure bleue, socle
+ * en losange. Palette 1 uniquement (rouge, bleu, ardoise). Compteur d'obtention.
  * Chaque badge donne sa règle au survol et au clavier (ArenaBadgeTooltipLib).
- * La grille remplit la largeur disponible : l'étui tient aussi bien dans une
- * colonne étroite que sur toute la largeur d'une section.
+ *
+ * Seul, c'est un étui à badges. Avec `score` et / ou `details`, c'est une carte
+ * d'arène : score à gauche, badges à droite, détail dessous sur toute la
+ * largeur ; les zones s'empilent quand la carte est étroite (container query).
  */
 export function ArenaBadgeCaseLib({
     title = "Badges",
@@ -66,8 +109,15 @@ export function ArenaBadgeCaseLib({
     showLabels = false,
     showProgress = true,
     emptyLabel = "Aucun badge pour le moment.",
+    score,
+    details,
+    badgesTitle = "Badges",
+    comingSoon,
     className = "",
 }: ArenaBadgeCaseLibProps) {
+    const multiZones = score != null || details != null;
+    // Badges obtenus d'abord, non obtenus (grisés) à la fin ; ordre d'origine conservé dans chaque groupe.
+    const ordered = [...badges.filter((b) => !b.locked), ...badges.filter((b) => b.locked)];
     const earned = badges.filter((b) => !b.locked).length;
     const total = badges.length;
     const percent = total > 0 ? Math.round((100 * earned) / total) : 0;
@@ -96,25 +146,33 @@ export function ArenaBadgeCaseLib({
                 )}
             </header>
 
-            <div className="arena-badge-case-lib__plateau">
-                {STUDS.map((position) => (
-                    <span key={position} className={`arena-badge-case-lib__stud arena-badge-case-lib__stud--${position}`} aria-hidden="true" />
-                ))}
+            <div className={`arena-badge-case-lib__body${score != null ? " arena-badge-case-lib__body--with-score" : ""}`}>
+                {score != null && <Zone kind="score" comingSoon={comingSoon}>{score}</Zone>}
 
-                {total === 0 ? (
-                    <p className="arena-badge-case-lib__empty">{emptyLabel}</p>
-                ) : (
-                    <ul
-                        className="arena-badge-case-lib__grid"
-                        style={{ "--arena-badge-case-size": `${badgeSize}px` } as React.CSSProperties}
-                    >
-                        {badges.map(({ id, ...badge }) => (
-                            <li key={id} className="arena-badge-case-lib__slot">
-                                <ArenaBadgeTooltipLib {...badge} size={badgeSize} hideLabel={!showLabels} placement="bottom" />
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                <Zone kind="badges" comingSoon={comingSoon}>
+                    {multiZones && <h4 className="arena-badge-case-lib__zone-title">{badgesTitle}</h4>}
+                    {total === 0 ? (
+                        <p className="arena-badge-case-lib__empty">{emptyLabel}</p>
+                    ) : (
+                        <ul
+                            className="arena-badge-case-lib__grid"
+                            style={{
+                                "--arena-badge-case-size": `${badgeSize}px`,
+                                // Carte d'arène : deux rangées au plus quand la place le permet,
+                                // pour que les badges occupent la hauteur de la zone score.
+                                ...(score != null && { "--arena-badge-case-cols": Math.ceil(total / 2) }),
+                            } as React.CSSProperties}
+                        >
+                            {ordered.map(({ id, ...badge }) => (
+                                <li key={id} className="arena-badge-case-lib__slot">
+                                    <ArenaBadgeTooltipLib {...badge} size={badgeSize} hideLabel={!showLabels} placement="bottom" />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Zone>
+
+                {details != null && <Zone kind="details" comingSoon={comingSoon}>{details}</Zone>}
             </div>
 
             <svg viewBox="0 0 80 24" className="arena-badge-case-lib__socle" aria-hidden="true">

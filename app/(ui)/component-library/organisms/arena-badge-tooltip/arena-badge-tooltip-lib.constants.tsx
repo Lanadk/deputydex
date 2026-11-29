@@ -1,8 +1,7 @@
 "use client"
 
 import { ArenaBadgeTooltipLib } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
-import { ArenaBadgeCaseLib } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
-import { DEMO_BADGES } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
+import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge/arena-badge-lib.constants";
 
 export const ARENA_BADGE_TOOLTIP_CODE = `<ArenaBadgeTooltipLib
     variant="eclair"
@@ -18,8 +17,9 @@ export const ARENA_BADGE_TOOLTIP_LOCKED_CODE = `<ArenaBadgeTooltipLib
     locked
 />`;
 
-export const ARENA_BADGE_TOOLTIP_CASE_CODE = `// Chaque badge de l'étui est un ArenaBadgeTooltipLib.
-<ArenaBadgeCaseLib badges={badges} />`;
+export const ARENA_BADGE_TOOLTIP_ALL_CODE = `{achievements.map(({ variant, label, rule }) => (
+    <ArenaBadgeTooltipLib key={variant} variant={variant} label={label} description={rule} placement="bottom" />
+))}`;
 
 export const getArenaBadgeTooltipSections = () => [
     {
@@ -51,8 +51,14 @@ export const getArenaBadgeTooltipSections = () => [
         ),
     },
     {
-        title: "Dans l'étui d'un député (ArenaBadgeCase) : survoler chaque badge",
-        code: ARENA_BADGE_TOOLTIP_CASE_CODE,
-        component: <ArenaBadgeCaseLib badges={DEMO_BADGES} />,
+        title: "Tous les badges disponibles : survoler chaque badge",
+        code: ARENA_BADGE_TOOLTIP_ALL_CODE,
+        component: (
+            <div className="flex flex-wrap gap-6">
+                {DEPUTY_ACHIEVEMENTS_PROPOSAL.map(({ variant, label, rule }) => (
+                    <ArenaBadgeTooltipLib key={variant} variant={variant} label={label} description={rule} placement="bottom" />
+                ))}
+            </div>
+        ),
     },
 ];
