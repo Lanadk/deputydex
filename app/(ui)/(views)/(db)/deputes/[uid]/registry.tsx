@@ -11,6 +11,10 @@ import { ExpandableCardListConfig } from "@/app/(ui)/component-library/template/
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
+import { DeputeRemunerationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import { palierRetenueLabel } from "@/app/domains/remuneration/remuneration-rules";
+import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 
 const TYPE_ORGANE_LABELS: Record<string, string> = {
     ASSEMBLEE: "Assemblée nationale",
@@ -75,7 +79,7 @@ const DEPUTE_ACTIVITY_CALENDAR_REGISTRY: ActivityCalendarConfig[] = [
 
 // ── Tables ──────────────────────────────────────────────────────────────────
 
-const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeRecentVoteDTO>)[] = [
+const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeRecentVoteDTO> | TableConfig<DeputeRemunerationSessionDTO>)[] = [
     {
         id: "depute-mandats-table",
         title: "Historique des mandats",
@@ -186,6 +190,50 @@ const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeR
         getRowKey: (r: DeputeRecentVoteDTO) => r.scrutinUid,
         pagination: { pageSize: 10 },
     } as TableConfig<DeputeRecentVoteDTO>,
+    {
+        id: "depute-remuneration-sessions-table",
+        title: "Votes solennels et retenues, session par session",
+        subtitle: "Session du 1er octobre au 30 septembre ; la session en cours est provisoire",
+        columns: [
+            {
+                id: "session",
+                header: "Session",
+                align: "left",
+                cell: (r: DeputeRemunerationSessionDTO) => (r.enCours ? `${r.session} (en cours)` : r.session),
+            },
+            {
+                id: "scrutins",
+                header: "Votes solennels",
+                align: "center",
+                cell: (r: DeputeRemunerationSessionDTO) => r.scrutinsSolennels - r.nonVotesStatutaires,
+            },
+            {
+                id: "participations",
+                header: "Participations",
+                align: "center",
+                cell: (r: DeputeRemunerationSessionDTO) => r.participations,
+            },
+            {
+                id: "taux",
+                header: "Taux",
+                align: "center",
+                cell: (r: DeputeRemunerationSessionDTO) => (r.tauxParticipation != null ? `${formatNombreFr(r.tauxParticipation, { max: 1 })} %` : "—"),
+            },
+            {
+                id: "palier",
+                header: "Retenue",
+                align: "center",
+                cell: (r: DeputeRemunerationSessionDTO) => palierRetenueLabel(r.palier),
+            },
+            {
+                id: "montant",
+                header: "Montant retenu",
+                align: "center",
+                cell: (r: DeputeRemunerationSessionDTO) => (r.retenue > 0 ? euros(r.retenue) : "—"),
+            },
+        ],
+        getRowKey: (r: DeputeRemunerationSessionDTO) => r.session,
+    } as TableConfig<DeputeRemunerationSessionDTO>,
 ];
 
 // ── Dossiers législatifs ─────────────────────────────────────────────────────
@@ -272,6 +320,15 @@ const DEPUTE_CARD_REGISTRY: CardConfig[] = [
     { id: "kpi-presence-seance", displayType: "kpi-card" },
     { id: "kpi-presence-commission", displayType: "kpi-card" },
     { id: "kpi-presence-scrutins", displayType: "kpi-card" },
+    { id: "kpi-remuneration-mensuel", displayType: "kpi-card" },
+    { id: "kpi-remuneration-annuel", displayType: "kpi-card" },
+    { id: "kpi-remuneration-moyen", displayType: "kpi-card" },
+    { id: "kpi-remuneration-cumul", displayType: "kpi-card" },
+    { id: "kpi-remuneration-fonctions", displayType: "kpi-card" },
+    { id: "kpi-remuneration-retenue", displayType: "kpi-card" },
+    { id: "kpi-remuneration-retenues-cumul", displayType: "kpi-card" },
+    { id: "kpi-remuneration-sessions", displayType: "kpi-card" },
+    { id: "kpi-remuneration-composition", displayType: "kpi-bar-card" },
 ];
 
 // ── Charts ───────────────────────────────────────────────────────────────────
@@ -316,6 +373,20 @@ const DEPUTE_CHART_REGISTRY: ChartConfig[] = [
         title: "Jours de présence par mois, par année de mandat",
         subtitle: "Depuis sa prise de fonction dans la législature",
         theme: "presence",
+        displayType: "bar",
+    },
+    {
+        id: "chart-remuneration-mois",
+        title: "Brut estimé, mois par mois (en €)",
+        subtitle: "Un mois partiel de mandat est proratisé",
+        theme: "remuneration",
+        displayType: "bar",
+    },
+    {
+        id: "chart-remuneration-comparaison",
+        title: "Brut mensuel moyen, comparé (en €)",
+        subtitle: "Moyennes sur la législature affichée",
+        theme: "remuneration",
         displayType: "bar",
     },
 ];

@@ -141,7 +141,8 @@ export function HemicycleEchelle({
             </p>
         );
     }
-    const bornes = bornesTranches(echelle.quartiles);
+    const bornes = (indicateur.bornes ?? bornesTranches)(echelle.quartiles);
+    const noms = indicateur.nomsTranches ?? NOMS_TRANCHES;
 
     return (
         <div className="hemicycle-echelle">
@@ -151,7 +152,7 @@ export function HemicycleEchelle({
                     <li key={rang} className="hemicycle-echelle__item">
                         <span className="hemicycle-legend__dot" style={{ background: COULEURS_TRANCHES[rang] }} aria-hidden="true" />
                         <span>{bornes[rang]}</span>
-                        <span className="hemicycle-legend__count">{NOMS_TRANCHES[rang]} · {echelle.comptes[rang]}</span>
+                        <span className="hemicycle-legend__count">{noms[rang]} · {echelle.comptes[rang]}</span>
                     </li>
                 ))}
                 {echelle.sansDonnee > 0 && (
@@ -170,9 +171,11 @@ export function HemicycleEchelle({
                 )}
             </ul>
             <p className="text-sm text-subtitle-accent">
-                Couleurs relatives : chaque couleur réunit environ un quart des députés qui siègent (quartiles de la
-                législature). Les taux sont des estimations tirées des données ouvertes de l&apos;Assemblée, pas un pointage.
-                Survole un siège pour voir le député et sa valeur.
+                {indicateur.note ?? (
+                    "Couleurs relatives : chaque couleur réunit environ un quart des députés qui siègent (quartiles de la " +
+                    "législature). Les taux sont des estimations tirées des données ouvertes de l'Assemblée, pas un pointage. " +
+                    "Survole un siège pour voir le député et sa valeur."
+                )}
             </p>
         </div>
     );

@@ -1,4 +1,5 @@
-import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network } from "lucide-react";
+import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet } from "lucide-react";
+import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes.sections";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { TypeStat } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { CalloutVariant } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
@@ -172,6 +173,16 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         icon: Briefcase,
         category: "humain",
         sections: CATEGORIES_SOCIO_PRO_SECTIONS,
+    },
+    {
+        slug: "remuneration-deputes",
+        // Plus gros sommaire de la catégorie : affiché en premier, juste avant « Les femmes » (bleu).
+        color: "rouge",
+        title: "La rémunération des député·es",
+        teaser: "Brut estimé par mois et par an, fonctions rémunérées, retenues pour absence aux votes solennels : qui touche le plus, quel groupe, quelle session.",
+        icon: Wallet,
+        category: "humain",
+        sections: REMUNERATION_DEPUTES_SECTIONS,
     },
     {
         slug: "origines-geographiques",

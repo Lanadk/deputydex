@@ -1,6 +1,7 @@
 import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 import { PRESENCE_METHODOLOGIE, presenceMoyenneStats } from "@/app/(ui)/_shared/statistics/catalog/domains/presence-moyenne.stats";
+import { REMUNERATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog/domains/remuneration.methodologie";
 
 const PRESENCE_ANNEES =
     " Valeur = jours de présence (toutes sources, attendus ou non, un jour compté une fois) divisés par les mois " +
@@ -8,6 +9,17 @@ const PRESENCE_ANNEES =
     "à une année entamée. Libellé préfixé par la législature (2024 relève de la 16ᵉ puis de la 17ᵉ).";
 
 export const ACTEURS_STATS: StatDefinition[] = [
+    defineStat("acteurs", "remuneration-mensuelle", {
+        scope: "entity",
+        title: "Rémunération estimée, mois par mois",
+        category: "Rémunération",
+        keywords: ["rémunération", "salaire", "indemnité", "brut", "retenue", "député"],
+        description: "Brut estimé de ce député chaque mois de la législature : indemnité parlementaire, fonction rémunérée, moins les retenues pour absence aux votes solennels.",
+        methodology: REMUNERATION_METHODOLOGIE + " Un mois partiel de mandat est proratisé au nombre de jours.",
+        dataShape: "timeseries",
+        unit: "€",
+        entityIdLabel: "Choisir un député",
+    }),
     defineStat("acteurs", "age-distribution", {
         scope: "aggregate",
         title: "Répartition par tranche d'âge",

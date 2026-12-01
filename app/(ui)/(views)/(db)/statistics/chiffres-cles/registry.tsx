@@ -1,4 +1,13 @@
+import Link from "next/link";
 import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
+import {
+    AssembleeRemunerationDTO,
+    AssembleeRemunerationSessionDTO,
+    DeputeRemunerationLigneDTO,
+    GroupeRemunerationDTO,
+} from "@/app/domains/remuneration/dto/remuneration.dto";
+import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 import { CardConfig } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { ChartConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import { TableConfig } from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
@@ -109,6 +118,12 @@ export type GroupePresenceTableRow = {
     rank: number;
 };
 
+/** Tables de la rémunération estimée : DTO (déjà triés par le use-case) + rang. */
+export type GroupeRemunerationTableRow = GroupeRemunerationDTO & { rank: number };
+export type DeputeRemunerationTableRow = DeputeRemunerationLigneDTO & { rank: number };
+/** Une classe de la répartition autour du seuil des 2/3 + son libellé (« ≤ −6 », « 0 (pile) »…). */
+export type SeuilTableRow = AssembleeRemunerationDTO["repartitionSeuil"][number] & { libelle: string };
+
 /** Table "bilan des votes des groupes" : le DTO tel quel (`getGroupesVotesBilan`, déjà rangé de la gauche vers la droite). */
 export type GroupeVotesBilanTableRow = GroupeVotesBilanDTO;
 
@@ -136,6 +151,18 @@ const KEY_FIGURES_CARDS: CardConfig[] = [
     { id: "kpi-presence-commission", displayType: "kpi-card" },
     { id: "kpi-presence-jours-par-mois", displayType: "kpi-card" },
     { id: "card-groupes-presence-extremes", displayType: "group-card-pair" },
+    { id: "kpi-remuneration-moyenne", displayType: "kpi-card" },
+    { id: "kpi-remuneration-mediane", displayType: "kpi-card" },
+    { id: "kpi-remuneration-max", displayType: "kpi-card" },
+    { id: "kpi-remuneration-min", displayType: "kpi-card" },
+    { id: "kpi-remuneration-fonctions", displayType: "kpi-card" },
+    { id: "kpi-remuneration-avec-retenue", displayType: "kpi-card" },
+    { id: "kpi-remuneration-retenue-moyenne", displayType: "kpi-card" },
+    { id: "kpi-remuneration-total", displayType: "kpi-card" },
+    { id: "kpi-seuil-pile", displayType: "kpi-card" },
+    { id: "kpi-seuil-limite", displayType: "kpi-card" },
+    { id: "kpi-seuil-dessous", displayType: "kpi-card" },
+    { id: "kpi-seuil-marge", displayType: "kpi-card" },
 ];
 
 const KEY_FIGURES_CHARTS: ChartConfig[] = [
@@ -270,6 +297,28 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
         theme: "presence",
         displayType: "bar-multi",
         variant: "parliament-group",
+    },
+    {
+        id: "chart-remuneration-groupes",
+        title: "Brut mensuel moyen d'un·e député·e, par groupe (en €)",
+        subtitle: "Du groupe le mieux payé au moins bien payé",
+        theme: "remuneration",
+        displayType: "bar",
+        variant: "parliament-group",
+    },
+    {
+        id: "chart-remuneration-sessions",
+        title: "Député·es avec une retenue, par session",
+        subtitle: "Participation aux votes solennels sous les 2/3 (un tiers) ou sous la moitié (deux tiers)",
+        theme: "remuneration",
+        displayType: "bar-multi",
+    },
+    {
+        id: "chart-remuneration-seuil",
+        title: "Participation de chaque député aux votes solennels, session par session",
+        subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
+        theme: "remuneration",
+        displayType: "scatter",
     },
 ];
 
@@ -424,6 +473,72 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
         ],
         getRowKey: (r: GroupePresenceTableRow) => r.groupeCode,
     } satisfies TableConfig<GroupePresenceTableRow>,
+    {
+        id: "table-remuneration-groupes",
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeRemunerationTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeRemunerationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "brut", header: "Brut mensuel moyen", align: "center", cell: (r: GroupeRemunerationTableRow) => euros(r.brutMensuelMoyen) },
+            { id: "fonctions", header: "dont fonctions", align: "center", cell: (r: GroupeRemunerationTableRow) => euros(r.indemnitesSpecialesMensuellesMoyennes) },
+            { id: "retenue", header: "Retenue moyenne / mois", align: "center", cell: (r: GroupeRemunerationTableRow) => euros(r.retenueMensuelleMoyenne, { centimes: true }) },
+            { id: "avec-retenue", header: "Député·es avec retenue", align: "center", cell: (r: GroupeRemunerationTableRow) => `${r.nbDeputesAvecRetenue} sur ${r.nbDeputes}` },
+        ],
+        getRowKey: (r: GroupeRemunerationTableRow) => r.groupeCode,
+    } satisfies TableConfig<GroupeRemunerationTableRow>,
+    {
+        id: "table-remuneration-deputes",
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: DeputeRemunerationTableRow) => r.rank, width: 48 },
+            {
+                id: "depute",
+                header: "Député·e",
+                align: "left",
+                cell: (r: DeputeRemunerationTableRow) => <Link href={`/deputes/${r.uid}`} className="summary-list-card__link">{r.nom}</Link>,
+            },
+            { id: "groupe", header: "Groupe", align: "center", cell: (r: DeputeRemunerationTableRow) => r.groupeCode ?? "—" },
+            { id: "brut", header: "Brut mensuel moyen", align: "center", cell: (r: DeputeRemunerationTableRow) => euros(r.brutMensuelMoyen) },
+            { id: "fonction", header: "Fonction rémunérée", align: "left", cell: (r: DeputeRemunerationTableRow) => (r.fonctions.length > 0 ? r.fonctions.join(", ") : "—") },
+            { id: "retenues", header: "Retenues cumulées", align: "center", cell: (r: DeputeRemunerationTableRow) => (r.retenuesTotal > 0 ? `− ${euros(r.retenuesTotal)}` : "—") },
+        ],
+        getRowKey: (r: DeputeRemunerationTableRow) => r.uid,
+        pagination: { pageSize: 20 },
+        filter: {
+            sortOptions: [
+                { id: "plus-payes", label: "Mieux payé·es d'abord", field: "brutMensuelMoyen", direction: "desc" },
+                { id: "moins-payes", label: "Moins bien payé·es d'abord", field: "brutMensuelMoyen", direction: "asc" },
+                { id: "retenues", label: "Plus de retenues d'abord", field: "retenuesTotal", direction: "desc" },
+            ],
+            filterFields: [{ field: "groupeCode", label: "Groupe", type: "select" }],
+            selectOptionsFromRows: {
+                groupeCode: (rows) => Array.from(new Set(rows.map((r) => r.groupeCode).filter((c): c is string => !!c)))
+                    .sort((a, b) => a.localeCompare(b, "fr"))
+                    .map((c) => ({ value: c, label: c })),
+            },
+            applyMode: "auto",
+        },
+    } satisfies TableConfig<DeputeRemunerationTableRow>,
+    {
+        id: "table-remuneration-sessions",
+        columns: [
+            { id: "session", header: "Session", align: "left", cell: (r: AssembleeRemunerationSessionDTO) => (r.enCours ? `${r.session} (en cours)` : r.session) },
+            { id: "scrutins", header: "Votes solennels", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => r.scrutinsSolennels },
+            { id: "taux", header: "Participation moyenne", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => pct(r.tauxParticipationMoyen) },
+            { id: "tiers", header: "Retenue d'un tiers", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => r.nbDeputesRetenueTiers },
+            { id: "deux-tiers", header: "Retenue de deux tiers", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => r.nbDeputesRetenueDeuxTiers },
+            { id: "montant", header: "Montant retenu", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => euros(r.retenuesTotal) },
+        ],
+        getRowKey: (r: AssembleeRemunerationSessionDTO) => r.session,
+    } satisfies TableConfig<AssembleeRemunerationSessionDTO>,
+    {
+        id: "table-remuneration-seuil",
+        columns: [
+            { id: "ecart", header: "Écart au seuil (votes)", align: "center", cell: (r: SeuilTableRow) => r.libelle },
+            { id: "retenue", header: "Retenue", align: "center", cell: (r: SeuilTableRow) => (r.ecart < 0 ? "oui" : "non") },
+            { id: "cas", header: "Député × session", align: "center", cell: (r: SeuilTableRow) => r.nbCas },
+            { id: "part", header: "Part", align: "center", cell: (r: SeuilTableRow) => `${formatNombreFr(r.part, { max: 1 })} %` },
+        ],
+        getRowKey: (r: SeuilTableRow) => String(r.ecart),
+    } satisfies TableConfig<SeuilTableRow>,
 ];
 
 const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [

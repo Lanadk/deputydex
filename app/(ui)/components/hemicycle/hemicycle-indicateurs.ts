@@ -3,6 +3,9 @@ import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicate
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { HemicycleSeat } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import { formatNombreFr } from "@/app/_shared/utils/number";
+import { DeputeRemunerationLigneDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+
+const formatEuros = (montant: number) => `${formatNombreFr(montant, { max: 0 })} €`;
 
 /**
  * Coloration des sièges de l'hémicycle par un indicateur agrégé par député,
@@ -12,30 +15,109 @@ import { formatNombreFr } from "@/app/_shared/utils/number";
  * valeurs affichées, calculés à la volée (rien n'est propre à un indicateur ni
  * à une législature).
  */
+/** Données chargées pour un thème (une requête par source et par législature). */
+export type SourceIndicateurs = "presence" | "remuneration";
+
+/** Ce qu'on sait d'un député, toutes sources chargées confondues. */
+export type IndicateursDepute = Partial<DeputeIndicateursDTO> & { remuneration?: DeputeRemunerationLigneDTO };
+
 export type IndicateurHemicycle = {
     id: string;
     /** Libellé du bouton de choix, dans son thème (ex. « Séance »). */
     label: string;
     /** Libellé complet, dans l'info-bulle et la légende (ex. « Présence en séance »). */
     libelle: string;
-    lire: (indicateurs: DeputeIndicateursDTO) => number | null;
+    /** Valeur qui colore et ordonne les sièges. */
+    lire: (indicateurs: IndicateursDepute) => number | null;
+    /** Valeur dans l'info-bulle (défaut : le taux lu, en %). */
+    afficher?: (indicateurs: IndicateursDepute, valeur: number) => string;
+    /** Seuils des tranches (défaut : quartiles des valeurs affichées). */
+    seuils?: (valeurs: number[]) => Quartiles | null;
+    /** Libellé des bornes de chaque tranche (défaut : `bornesTranches`). */
+    bornes?: (q: Quartiles) => Record<RangTranche, string>;
+    /** Nom de chaque tranche (défaut : quarts). */
+    nomsTranches?: Record<RangTranche, string>;
+    /** Note sous l'échelle (défaut : explication des quartiles de présence). */
+    note?: string;
+    /** La présidence de l'Assemblée a sa propre couleur, hors tranches (défaut : oui). */
+    presidenceHorsIndicateur?: boolean;
 };
 
 export type ThemeHemicycle = {
     id: string;
     label: string;
+    source: SourceIndicateurs;
     indicateurs: IndicateurHemicycle[];
 };
+
+/**
+ * Rémunération : coloration par l'écart à l'indemnité parlementaire (fonction
+ * rémunérée au-dessus, retenues en dessous), pas par quartiles — la plupart des
+ * députés touchent exactement l'indemnité, les quartiles seraient confondus.
+ * Tranches : au-dessus (vert), indemnité complète (jaune), retenue sous la
+ * médiane des retenues (orange), au-delà (rouge).
+ */
+export function seuilsEcart(valeurs: number[]): Quartiles | null {
+    if (valeurs.length === 0) return null;
+    const retenues = valeurs.filter((v) => v < -0.005).sort((a, b) => a - b);
+    const q1 = retenues.length > 0 ? percentile(retenues, 0.5) : -0.01;
+    return { q1: Math.min(q1, -0.01), mediane: -0.005, q3: 0.005 };
+}
+
+const NOMS_TRANCHES_REMUNERATION: Record<RangTranche, string> = {
+    3: "Fonction rémunérée",
+    2: "Indemnité complète",
+    1: "Retenue modérée",
+    0: "Retenue forte",
+};
+
+const brutMoyen = (d: IndicateursDepute) => d.remuneration?.brutMensuelMoyen ?? null;
 
 export const THEMES_HEMICYCLE: ThemeHemicycle[] = [
     {
         id: "presence",
         label: "Présence",
+        source: "presence",
         indicateurs: [
-            { id: "presence-total", label: "Total", libelle: "Taux de présence", lire: (d) => d.tauxPresence },
-            { id: "presence-seance", label: "Séance", libelle: "Présence en séance", lire: (d) => d.tauxPresenceSeance },
-            { id: "presence-commission", label: "Commission", libelle: "Présence en commission", lire: (d) => d.tauxPresenceCommission },
-            { id: "presence-scrutins", label: "Scrutins", libelle: "Participation aux scrutins", lire: (d) => d.tauxParticipationScrutins },
+            { id: "presence-total", label: "Total", libelle: "Taux de présence", lire: (d) => d.tauxPresence ?? null },
+            { id: "presence-seance", label: "Séance", libelle: "Présence en séance", lire: (d) => d.tauxPresenceSeance ?? null },
+            { id: "presence-commission", label: "Commission", libelle: "Présence en commission", lire: (d) => d.tauxPresenceCommission ?? null },
+            { id: "presence-scrutins", label: "Scrutins", libelle: "Participation aux scrutins", lire: (d) => d.tauxParticipationScrutins ?? null },
+        ],
+    },
+    {
+        id: "remuneration",
+        label: "Rémunération",
+        source: "remuneration",
+        indicateurs: [
+            {
+                id: "remuneration-brut-moyen",
+                label: "Brut mensuel moyen",
+                libelle: "Brut mensuel moyen estimé",
+                lire: (d) => d.remuneration?.ecartMensuelMoyen ?? null,
+                afficher: (d) => {
+                    const r = d.remuneration;
+                    if (!r) return "pas de donnée";
+                    const detail = r.fonctions.length > 0 ? ` · ${r.fonctions.join(", ")}` : r.retenuesTotal > 0 ? ` · retenues : ${formatEuros(r.retenuesTotal)}` : "";
+                    return `${formatEuros(brutMoyen(d) ?? 0)}${detail}`;
+                },
+                seuils: seuilsEcart,
+                bornes: (q) => ({
+                    3: "Au-dessus de l'indemnité",
+                    2: "Indemnité parlementaire",
+                    1: `Retenue < ${formatEuros(-q.q1)} / mois`,
+                    0: `Retenue ≥ ${formatEuros(-q.q1)} / mois`,
+                }),
+                nomsTranches: NOMS_TRANCHES_REMUNERATION,
+                note:
+                    "Estimation à partir du barème de l'indemnité parlementaire, des fonctions rémunérées et des retenues pour " +
+                    "absence aux votes solennels (art. 159), en moyenne sur la législature. Vert : fonction rémunérée en plus. " +
+                    "Retenue : un tiers de l'indemnité de fonction sous 2/3 des votes solennels d'une session, deux tiers sous " +
+                    "la moitié. La limite orange / rouge n'est pas un seuil du Règlement : c'est la médiane des retenues " +
+                    "moyennes, qui partage les députés pénalisés en deux moitiés. Survole un siège pour voir le député et son " +
+                    "brut mensuel moyen.",
+                presidenceHorsIndicateur: false,
+            },
         ],
     },
 ];
@@ -179,7 +261,7 @@ export function habillerSieges(
     assignation: Map<number, DeputesCardDTO>,
     groupes: HemicycleGroupe[],
     indicateur: IndicateurHemicycle | null,
-    indicateurs: Map<string, DeputeIndicateursDTO> | null,
+    indicateurs: Map<string, IndicateursDepute> | null,
     perchoirUid: string | null = null
 ): { habillage: Map<number, HabillageSiege>; echelle: EchelleHemicycle | null } {
     const sigles = new Map(groupes.map((g) => [g.code, g.shortLabel]));
@@ -193,20 +275,21 @@ export function habillerSieges(
 
     const lire = (d: DeputesCardDTO) => {
         const ligne = indicateurs.get(d.deputeUID);
-        return { valeur: ligne ? indicateur.lire(ligne) : null, jours: ligne?.joursAttendus ?? null };
+        return { ligne, valeur: ligne ? indicateur.lire(ligne) : null, jours: ligne?.joursAttendus ?? null };
     };
-    const comparables = [...assignation].filter(([, d]) => d.deputeUID !== perchoirUid);
-    const q = quartiles(comparables.map(([, d]) => lire(d).valeur).filter((v): v is number => v != null));
+    const horsIndicateur = indicateur.presidenceHorsIndicateur === false ? null : perchoirUid;
+    const comparables = [...assignation].filter(([, d]) => d.deputeUID !== horsIndicateur);
+    const q = (indicateur.seuils ?? quartiles)(comparables.map(([, d]) => lire(d).valeur).filter((v): v is number => v != null));
     const comptes: Record<RangTranche, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
     let sansDonnee = 0;
     let peuFiables = 0;
 
     assignation.forEach((d, index) => {
-        if (d.deputeUID === perchoirUid) habillage.set(index, { background: COULEUR_HORS_INDICATEUR, title: identite(d) });
+        if (d.deputeUID === horsIndicateur) habillage.set(index, { background: COULEUR_HORS_INDICATEUR, title: identite(d) });
     });
 
     comparables.forEach(([index, d]) => {
-        const { valeur, jours } = lire(d);
+        const { ligne, valeur, jours } = lire(d);
         if (valeur == null || !q) {
             sansDonnee++;
             habillage.set(index, { background: COULEUR_SANS_DONNEE, title: `${identite(d)}\n${indicateur.libelle} : pas de donnée` });
@@ -217,9 +300,10 @@ export function habillerSieges(
         comptes[rang]++;
         if (peuFiable) peuFiables++;
         const surJours = jours != null ? ` (sur ${jours} jours attendus)` : "";
+        const texte = indicateur.afficher && ligne ? indicateur.afficher(ligne, valeur) : `${formatTaux(valeur)}${surJours}`;
         habillage.set(index, {
             background: COULEURS_TRANCHES[rang],
-            title: `${identite(d)}\n${indicateur.libelle} : ${formatTaux(valeur)}${surJours}`,
+            title: `${identite(d)}\n${indicateur.libelle} : ${texte}`,
             peuFiable,
         });
     });

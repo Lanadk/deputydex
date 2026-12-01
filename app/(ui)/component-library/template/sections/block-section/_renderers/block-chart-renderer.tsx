@@ -7,6 +7,7 @@ import {
     MultiDatum,
     SeriesConfig,
     ScatterSeries,
+    ScatterOptions,
     ChartMarker
 } from "../chart-config.types";
 import {BarChartLib} from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
@@ -62,8 +63,8 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
             return <LineChartLib {...base} data={d.data} variant={config.variant} groupLabel={d.groupLabel} markers={d.markers}/>;
         }
         case 'scatter': {
-            const d = data as { series: ScatterSeries[]; xLabel?: string; yLabel?: string };
-            return <ScatterChartLib {...base} series={d.series} xLabel={d.xLabel} yLabel={d.yLabel}/>;
+            const {series, ...options} = data as { series: ScatterSeries[] } & ScatterOptions;
+            return <ScatterChartLib {...base} series={series} {...options}/>;
         }
     }
 }

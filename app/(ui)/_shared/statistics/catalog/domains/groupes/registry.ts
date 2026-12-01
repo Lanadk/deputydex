@@ -1,5 +1,6 @@
 import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
+import { REMUNERATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog/domains/remuneration.methodologie";
 
 // Branché sur de vraies tables agrégées (agg_groupes_stats_parite,
 // agg_groupes_effectifs_legislature, agg_groupes_stats_cohesion_mensuelle),
@@ -244,6 +245,32 @@ export const GROUPES_STATS: StatDefinition[] = [
         methodology: "Taux de participation moyen des député·es, calculé mois par mois pour chaque groupe. Un groupe renommé/dissous en cours de législature (ex: SOC-NUPES → SOC) apparaît comme deux séries distinctes, chacune sur sa propre période.",
         dataShape: "multi-series",
         unit: "%",
+        chartVariant: "parliament-group",
+    }),
+
+    // ── Rémunération ──────────────────────────────────────────────────────
+    defineStat("groupes", "remuneration", {
+        scope: "aggregate",
+        title: "Rémunération moyenne par groupe",
+        category: "Rémunération",
+        keywords: ["rémunération", "salaire", "indemnité", "brut", "argent", "tous les groupes"],
+        description: "Brut mensuel moyen estimé d'un·e député·e de chaque groupe : indemnité parlementaire, fonctions rémunérées, moins les retenues pour absence aux votes solennels.",
+        methodology: REMUNERATION_METHODOLOGIE + " Chaque jour compte pour le groupe du député ce jour-là ; moyenne pondérée par les mois de mandat. Non-inscrits exclus.",
+        dataShape: "distribution",
+        excludedDisplayTypes: ["pie", "donut"],
+        unit: "€",
+        chartVariant: "parliament-group",
+    }),
+    defineStat("groupes", "remuneration-retenues", {
+        scope: "aggregate",
+        title: "Retenues pour absence, par groupe",
+        category: "Rémunération",
+        keywords: ["retenue", "absence", "votes solennels", "sanction", "rémunération", "tous les groupes"],
+        description: "Retenue mensuelle moyenne estimée par député·e de chaque groupe, pour participation insuffisante aux votes solennels.",
+        methodology: REMUNERATION_METHODOLOGIE + " Montant retenu ÷ mois de mandat passés dans le groupe. Non-inscrits exclus.",
+        dataShape: "distribution",
+        excludedDisplayTypes: ["pie", "donut"],
+        unit: "€",
         chartVariant: "parliament-group",
     }),
 

@@ -1,4 +1,16 @@
-import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, Trophy, UserRound, Vote } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, Trophy, UserRound, Vote, Wallet } from "lucide-react";
+import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
+import { DeputeRemunerationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import {
+    avertissementRemuneration,
+    compositionMensuelle,
+    euros,
+    explicationRetenues,
+    retenueSessionCourante,
+    sessionExemple,
+} from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 import { activityCalendar, card, chart, dossierList, table } from "@/app/(ui)/(views)/(db)/deputes/[uid]/registry";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
@@ -81,6 +93,82 @@ const PROFIL: PageSection[] = [
         },
         blocks: [
             { type: "card", colSpan: 4, config: card("card-arene-depute"), formulas: [F_DEPUTE_SCORE] },
+        ],
+    },
+    {
+        id: "remuneration",
+        label: "Rémunération estimée",
+        icon: Wallet,
+        description: "Ce qu'il touche en brut, par mois et par an, ses indemnités de fonction et les retenues pour absence aux votes solennels",
+        cols: 4,
+        lazy: false,
+        gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
+            const leg = legislature as number;
+            const [remuneration, groupes, assemblee, identite] = await Promise.all([
+                remunerationGateway.getDeputeRemuneration(uid as string, leg),
+                // Comparaisons : un complément, la section s'affiche sans elles.
+                remunerationGateway.getGroupesRemuneration(leg).catch(() => []),
+                remunerationGateway.getAssembleeRemuneration(leg).catch(() => null),
+                deputesGateway.getDeputeIdentity(uid as string, leg).catch(() => null),
+            ]);
+            const kpi = (label: string, value: string | number) => ({ data: { label, value } });
+            const groupe = groupes.find((g) => g.groupeCode === identite?.groupeCode) ?? null;
+            const { mensuel, cumul } = remuneration;
+
+            return {
+                "remuneration-avertissement": {},
+                "kpi-remuneration-mensuel": kpi(remuneration.enMandat ? "brut par mois, aujourd'hui" : "brut par mois, en fin de mandat", euros(mensuel.brut, { centimes: true })),
+                "kpi-remuneration-annuel": kpi("brut par an, à ce rythme", euros(remuneration.brutAnnuel)),
+                "kpi-remuneration-moyen": kpi(`brut mensuel moyen sur la ${leg}ᵉ législature`, euros(remuneration.brutMensuelMoyen)),
+                "kpi-remuneration-cumul": kpi(`brut cumulé sur ${formatNombreFr(remuneration.moisMandat, { max: 1 })} mois de mandat`, euros(cumul.brut)),
+                "kpi-remuneration-fonctions": kpi(
+                    remuneration.fonctionsActuelles.length > 0 ? `indemnité de fonction spéciale · ${remuneration.fonctionsActuelles.join(", ")}` : "indemnité de fonction spéciale · aucune fonction rémunérée",
+                    euros(mensuel.indemnitesSpeciales)
+                ),
+                "kpi-remuneration-retenue": kpi(`retenue par mois · ${retenueSessionCourante(remuneration)}`, mensuel.retenue > 0 ? `− ${euros(mensuel.retenue)}` : "0 €"),
+                "kpi-remuneration-retenues-cumul": kpi("retenues cumulées sur la législature", cumul.retenues > 0 ? `− ${euros(cumul.retenues)}` : "0 €"),
+                "kpi-remuneration-sessions": kpi("sessions avec retenue", `${remuneration.sessionsAvecRetenue} sur ${remuneration.sessions.filter((s) => s.scrutinsSolennels > 0).length}`),
+                "kpi-remuneration-composition": { data: compositionMensuelle(mensuel) },
+                "chart-remuneration-mois": { data: remuneration.mois.map((m) => ({ label: m.mois, value: m.brut })) },
+                "chart-remuneration-comparaison": {
+                    data: [
+                        { label: "Ce député", value: remuneration.brutMensuelMoyen },
+                        ...(groupe ? [{ label: `Groupe ${groupe.groupeCode}`, value: groupe.brutMensuelMoyen }] : []),
+                        ...(assemblee ? [{ label: "Assemblée", value: assemblee.brutMensuelMoyen }] : []),
+                    ],
+                },
+                "remuneration-seuils": {
+                    indemniteFonction: mensuel.indemniteFonction,
+                    exemple: sessionExemple(remuneration.sessions, (s) => s.scrutinsSolennels - s.nonVotesStatutaires),
+                },
+                "depute-remuneration-sessions-table": remuneration.sessions.filter((s) => s.scrutinsSolennels > 0),
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: () => avertissementRemuneration() },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-mensuel") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-annuel") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-moyen") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-cumul") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-fonctions") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-retenue") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-retenues-cumul") },
+            { type: "card", colSpan: 1, config: card("kpi-remuneration-sessions") },
+            { type: "formulas", colSpan: 4, formulas: [F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE] },
+            { type: "card", colSpan: 2, config: card("kpi-remuneration-composition") },
+            { type: "chart", colSpan: 2, config: chart("chart-remuneration-comparaison") },
+            { type: "chart", colSpan: 4, config: chart("chart-remuneration-mois") },
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "remuneration-seuils",
+                render: (data) => explicationRetenues(data as unknown as Parameters<typeof explicationRetenues>[0]),
+            },
+            {
+                type: "table" as const,
+                colSpan: 4,
+                ...table("depute-remuneration-sessions-table"),
+            } satisfies SectionBlock<DeputeRemunerationSessionDTO>,
         ],
     },
 ];
