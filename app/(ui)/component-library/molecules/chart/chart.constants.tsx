@@ -291,7 +291,7 @@ const CODE_SCATTER_CHART_SEUILS = `// Une rangée par catégorie : y = rang + pe
   title="Participation par session"
   xMin={40}
   xMax={100}
-  xFormat={(v) => \`\${v} %\`}
+  xSuffix="%"
   yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
   markerSize={4}
   referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
@@ -776,7 +776,7 @@ export const getChartSection = () => [
                 xLabel="Participation"
                 xMin={40}
                 xMax={100}
-                xFormat={(v) => `${v} %`}
+                xSuffix="%"
                 yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
                 markerSize={4}
                 referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}

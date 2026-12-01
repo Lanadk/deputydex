@@ -157,7 +157,7 @@ export function participationsNuage(sessions: string[], points: DeputeParticipat
         ],
         xMin: Math.min(40, Math.floor(plusBas / 10) * 10),
         xMax: 100,
-        xFormat: (v: number) => `${formatNombreFr(v, { max: 0 })} %`,
+        xSuffix: "%",
         xLabel: "Participation aux votes solennels de la session",
         yTicks: sessions.map((s, i) => ({ value: i, label: s })),
         markerSize: 3,

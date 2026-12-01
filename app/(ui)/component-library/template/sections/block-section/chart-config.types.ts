@@ -18,7 +18,7 @@ export type ScatterOptions = {
     referenceLines?: ScatterReferenceLine[];
     xMin?: number;
     xMax?: number;
-    xFormat?: (value: number) => string;
+    xSuffix?: string;
     yTicks?: ScatterAxisTick[];
     height?: number;
 };

@@ -54,8 +54,11 @@ type ScatterChartLibProps = {
     referenceLines?: ScatterReferenceLine[];
     xMin?: number;
     xMax?: number;
-    /** Format des graduations de l'axe horizontal (ex. pourcentage). */
-    xFormat?: (value: number) => string;
+    /**
+     * Unité accolée aux graduations de l'axe horizontal (ex. « % »). Une chaîne,
+     * pas une fonction : le composant reste utilisable depuis un composant serveur.
+     */
+    xSuffix?: string;
     /** Graduations nommées de l'axe vertical : seules celles-ci sont tracées. */
     yTicks?: ScatterAxisTick[];
 };
@@ -75,7 +78,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     referenceLines = [],
                                                                     xMin,
                                                                     xMax,
-                                                                    xFormat,
+                                                                    xSuffix,
                                                                     yTicks,
                                                                 }) => {
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
@@ -109,7 +112,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         label: xLabel,
                         min: xMin,
                         max: xMax,
-                        ...(xFormat ? { valueFormatter: (v: number) => xFormat(v) } : {}),
+                        ...(xSuffix ? { valueFormatter: (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${xSuffix}` } : {}),
                         // MUI ajoute 20px à la hauteur par défaut (25px) quand
                         // un `label` est fourni, soit 45px pour DEUX lignes de
                         // texte (ticks + libellé d'unité) — trop juste combiné
