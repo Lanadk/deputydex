@@ -137,6 +137,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                 "chart-bilan-votes-groupes": bilanGroupesChart(bilans),
                 "chart-bilan-votes-exprimes-groupes": bilanGroupesChart(bilans, { avecAbsents: false }),
                 "chart-bilan-presents-absents-groupes": presentsAbsentsGroupesChart(bilans),
+                "chart-bilan-presents-absents-groupes-pct": presentsAbsentsGroupesChart(bilans, { enPourcentage: true }),
                 "table-bilan-votes-groupes": bilans,
             } as unknown as Record<string, BlockDataWrapper>;
         },
@@ -168,6 +169,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                     ],
                 },
             } satisfies SectionBlock<GroupeVotesBilanTableRow>,
+            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes-pct") },
             { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes") },
             { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-exprimes-groupes") },
             { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-groupes") },

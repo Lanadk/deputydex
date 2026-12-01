@@ -32,11 +32,20 @@ export function bilanGroupesChart(bilans: GroupeVotesBilanDTO[], { avecAbsents =
 
 /**
  * Une barre par groupe : présents (pour + contre + abstention + non-votant)
- * empilés avec les absents.
+ * empilés avec les absents. En pourcentage, chaque barre fait 100 % : les
+ * groupes se comparent malgré leurs tailles différentes.
  */
-export function presentsAbsentsGroupesChart(bilans: GroupeVotesBilanDTO[]): { data: MultiDatum[]; series: SeriesConfig[] } {
+export function presentsAbsentsGroupesChart(bilans: GroupeVotesBilanDTO[], { enPourcentage = false } = {}): { data: MultiDatum[]; series: SeriesConfig[] } {
+    const pourcent = (valeur: number, total: number) => (total > 0 ? Math.round((valeur / total) * 1000) / 10 : 0);
     return {
-        data: bilans.map((bilan) => ({ label: bilan.groupeCode, presents: votesPresents(bilan), absents: bilan.absent })),
+        data: bilans.map((bilan) => {
+            const presents = votesPresents(bilan);
+            if (!enPourcentage) return { label: bilan.groupeCode, presents, absents: bilan.absent };
+            const total = totalPositions(bilan);
+            const partPresents = pourcent(presents, total);
+            // Les absents complètent à 100 : deux arrondis séparés pourraient donner 99,9 ou 100,1.
+            return { label: bilan.groupeCode, presents: partPresents, absents: total > 0 ? Math.round((100 - partPresents) * 10) / 10 : 0 };
+        }),
         series: [
             { dataKey: "presents", label: "Présents (pour, contre, abstention, non-votant)", stack: "positions" },
             { dataKey: "absents", label: "Absents", stack: "positions" },

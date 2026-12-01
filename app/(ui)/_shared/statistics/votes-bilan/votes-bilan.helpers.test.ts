@@ -41,6 +41,19 @@ describe("bilan des votes — mise en forme", () => {
         });
     });
 
+    it("en pourcentage : chaque barre fait 100 %, groupe sans position à 0", () => {
+        const { data } = presentsAbsentsGroupesChart([
+            bilan("SOC"),
+            bilan("RN", { pour: 1, contre: 1, abstention: 0, nonVotant: 0, absent: 1 }),
+            bilan("LIOT", { pour: 0, contre: 0, abstention: 0, nonVotant: 0, absent: 0 }),
+        ], { enPourcentage: true });
+        expect(data).toEqual([
+            { label: "SOC", presents: 70, absents: 30 },
+            { label: "RN", presents: 66.7, absents: 33.3 },
+            { label: "LIOT", presents: 0, absents: 0 },
+        ]);
+    });
+
     it("part d'une valeur dans toutes les positions ; « — » sans position", () => {
         expect(partDesPositions(bilan("SOC"), 6)).toBe("30 %");
         expect(partDesPositions(bilan("SOC", { pour: 0, contre: 0, abstention: 0, nonVotant: 0, absent: 0 }), 0)).toBe("—");
