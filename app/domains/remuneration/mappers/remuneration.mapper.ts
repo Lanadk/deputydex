@@ -1,16 +1,18 @@
 import {
     AssembleeRemunerationDetailEntity,
+    DeputeParticipationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationLigneEntity,
     GroupeRemunerationEntity,
 } from "@/app/domains/remuneration/entities/remuneration.entity";
 import {
     AssembleeRemunerationDTO,
+    DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
-import { palierRetenue } from "@/app/domains/remuneration/remuneration-rules";
+import { palierRetenue, seuilsParticipation, zoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 
 const jour = (d: Date) => d.toISOString().slice(0, 10);
 const arrondi = (n: number) => Math.round(n * 100) / 100;
@@ -76,6 +78,20 @@ export function mapEntityToDeputeRemunerationLigneDTO(e: DeputeRemunerationLigne
         ecartMensuelMoyen: e.mois_mandat > 0 ? arrondi((e.indemnites_speciales_total - e.retenues_total) / e.mois_mandat) : 0,
         fonctions: e.fonctions_actuelles,
         enMandat: e.en_mandat,
+    };
+}
+
+export function mapEntityToDeputeParticipationSessionDTO(e: DeputeParticipationSessionEntity): DeputeParticipationSessionDTO {
+    return {
+        uid: e.depute_uid,
+        nom: e.depute_full_name ?? e.depute_uid,
+        groupeCode: e.depute_groupe_code,
+        session: e.session_libelle,
+        votes: e.votes,
+        participations: e.participations,
+        taux: e.votes > 0 ? Math.round((e.participations / e.votes) * 1000) / 10 : 0,
+        ecart: e.participations - seuilsParticipation(e.votes).sansRetenue,
+        zone: zoneSeuil(e.participations, e.votes),
     };
 }
 

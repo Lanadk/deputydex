@@ -1,6 +1,7 @@
 import { IRemunerationGateways } from "@/app/domains/remuneration/gateways/IRemuneration.gateways";
 import {
     AssembleeRemunerationDTO,
+    DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
@@ -21,4 +22,9 @@ export const remunerationGateway: IRemunerationGateways = {
         lire<GroupeRemunerationDTO[]>(`/api/groupes/remuneration/${legislature}`, "Failed to get groupes remuneration"),
     getAssembleeRemuneration: (legislature: number) =>
         lire<AssembleeRemunerationDTO>(`/api/legislatures/${legislature}/remuneration`, "Failed to get assemblee remuneration"),
+    getParticipationsSessions: (legislature: number) =>
+        lire<{ sessions: string[]; points: DeputeParticipationSessionDTO[] }>(
+            `/api/deputes/remuneration/${legislature}/participations`,
+            "Failed to get participations sessions"
+        ),
 };

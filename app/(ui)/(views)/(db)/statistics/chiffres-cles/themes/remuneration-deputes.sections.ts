@@ -3,9 +3,11 @@ import { formatNombreFr } from "@/app/_shared/utils/number";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
+import { MARGE_JUSTE_AU_DESSUS, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 import {
     AssembleeRemunerationDTO,
     AssembleeRemunerationSessionDTO,
+    DeputeParticipationSessionDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
@@ -97,19 +99,69 @@ function cumul(repartition: RepartitionSeuil, garder: (ecart: number) => boolean
     };
 }
 
-/** KPI, graphique (sans la classe ouverte « ≥ +6 », qui écraserait l'échelle) et table de la répartition autour du seuil. */
+/** Zones autour du seuil : libellé de légende et couleur d'état (design system). */
+export const ZONES_SEUIL: { zone: ZoneSeuil; label: string; color: string }[] = [
+    { zone: "retenue", label: "Sous le seuil : retenue", color: "var(--ui-danger)" },
+    { zone: "juste", label: `Juste au-dessus : 0 à ${MARGE_JUSTE_AU_DESSUS} votes de marge`, color: "var(--ui-warning)" },
+    { zone: "confortable", label: `Marge confortable : ${MARGE_JUSTE_AU_DESSUS + 1} votes ou plus`, color: "var(--ui-success)" },
+];
+
+/** KPI (mêmes zones que le nuage de points) et table de la répartition autour du seuil. */
 export function seuilBlocs(repartition: RepartitionSeuil) {
     const pourcentage = (part: number) => `${formatNombreFr(part, { max: 1 })} %`;
     const kpi = (label: string, c: { nbCas: number; part: number }) => ({ data: { label: `${label} · ${c.nbCas} cas`, value: pourcentage(c.part) } });
     const total = repartition.reduce((s, r) => s + r.nbCas, 0);
     return {
-        "kpi-seuil-pile": kpi("pile au seuil des 2/3", cumul(repartition, (e) => e === 0)),
-        "kpi-seuil-limite": kpi("à la limite : 0 à 2 votes au-dessus du seuil", cumul(repartition, (e) => e >= 0 && e <= 2)),
-        "kpi-seuil-dessous": kpi("sous le seuil : retenue", cumul(repartition, (e) => e < 0)),
-        "kpi-seuil-marge": kpi("large marge : 6 votes ou plus au-dessus", cumul(repartition, (e) => e >= 6)),
-        "chart-remuneration-seuil": { data: repartition.filter((r) => r.ecart < 6).map((r) => ({ label: libelleEcart(r.ecart), value: r.nbCas })) },
+        "kpi-seuil-dessous": kpi("sous le seuil des 2/3 : retenue", cumul(repartition, (e) => e < 0)),
+        "kpi-seuil-limite": kpi(`juste au-dessus : 0 à ${MARGE_JUSTE_AU_DESSUS} votes de marge`, cumul(repartition, (e) => e >= 0 && e <= MARGE_JUSTE_AU_DESSUS)),
+        "kpi-seuil-pile": kpi("dont pile au seuil", cumul(repartition, (e) => e === 0)),
+        "kpi-seuil-marge": kpi(`marge confortable : ${MARGE_JUSTE_AU_DESSUS + 1} votes ou plus`, cumul(repartition, (e) => e > MARGE_JUSTE_AU_DESSUS)),
         "table-remuneration-seuil": repartition.map((r) => ({ ...r, libelle: libelleEcart(r.ecart) })),
         total,
+    };
+}
+
+/** Décalage vertical stable d'un point dans sa rangée (même député, même place à chaque affichage). */
+function decalage(cle: string): number {
+    let h = 0;
+    for (const c of cle) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return (h % 1000) / 1000 - 0.5;
+}
+
+/**
+ * Nuage de points : un point par député et par session terminée ; abscisse =
+ * sa participation aux votes solennels, une rangée par session (décalage
+ * vertical pour séparer les points), couleur = zone par rapport au seuil ;
+ * seuils 50 % et 2/3 en lignes verticales.
+ */
+export function participationsNuage(sessions: string[], points: DeputeParticipationSessionDTO[]) {
+    const rang = new Map(sessions.map((s, i) => [s, i]));
+    const plusBas = points.reduce((min, p) => Math.min(min, p.taux), 100);
+    return {
+        series: ZONES_SEUIL.map(({ zone, label, color }) => ({
+            id: zone,
+            label,
+            color,
+            data: points
+                .filter((p) => p.zone === zone)
+                .map((p) => ({
+                    id: `${p.uid}-${p.session}`,
+                    x: p.taux,
+                    y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7,
+                    label: `${p.nom}${p.groupeCode ? ` (${p.groupeCode})` : ""} · ${p.session} : ${p.participations} votes sur ${p.votes} (${formatNombreFr(p.taux, { max: 1 })} %)`,
+                })),
+        })),
+        referenceLines: [
+            { x: 50, label: "½ : retenue doublée" },
+            { x: 200 / 3, label: "2/3 : seuil" },
+        ],
+        xMin: Math.min(40, Math.floor(plusBas / 10) * 10),
+        xMax: 100,
+        xFormat: (v: number) => `${formatNombreFr(v, { max: 0 })} %`,
+        xLabel: "Participation aux votes solennels de la session",
+        yTicks: sessions.map((s, i) => ({ value: i, label: s })),
+        markerSize: 3,
+        height: 140 + sessions.length * 120,
     };
 }
 
@@ -282,17 +334,22 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
         cols: 4,
         lazy: false,
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const a = await remunerationGateway.getAssembleeRemuneration(legislature as number);
+            const leg = legislature as number;
+            const [a, participations] = await Promise.all([
+                remunerationGateway.getAssembleeRemuneration(leg),
+                remunerationGateway.getParticipationsSessions(leg),
+            ]);
             const { total, ...blocs } = seuilBlocs(a.repartitionSeuil);
             return {
                 ...blocs,
                 "remuneration-seuil-note": { total },
+                "chart-remuneration-seuil": participationsNuage(participations.sessions, participations.points),
             } as unknown as Record<string, BlockDataWrapper>;
         },
         blocks: [
-            { type: "card", colSpan: 1, config: card("kpi-seuil-pile") },
-            { type: "card", colSpan: 1, config: card("kpi-seuil-limite") },
             { type: "card", colSpan: 1, config: card("kpi-seuil-dessous") },
+            { type: "card", colSpan: 1, config: card("kpi-seuil-limite") },
+            { type: "card", colSpan: 1, config: card("kpi-seuil-pile") },
             { type: "card", colSpan: 1, config: card("kpi-seuil-marge") },
             {
                 type: "paragraph",
@@ -300,8 +357,9 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 dataId: "remuneration-seuil-note",
                 render: (data) => [{
                     type: "text",
-                    content: `${(data as unknown as { total?: number } | undefined)?.total ?? 0} cas comptés (un député sur une session). ` +
-                        "Les parts se lisent sur ce total ; le graphique laisse de côté la classe « 6 votes ou plus au-dessus », la plus nombreuse, donnée au-dessus.",
+                    content: `Chaque point est un député sur une session (${(data as unknown as { total?: number } | undefined)?.total ?? 0} au total) : ` +
+                        "plus il est à droite, plus il a pris part aux votes solennels. À gauche de la ligne des 2/3, une retenue s'applique, " +
+                        "doublée à gauche de la ligne de la moitié. Survolez un point pour voir le député et ses votes.",
                 }],
             },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-seuil") },

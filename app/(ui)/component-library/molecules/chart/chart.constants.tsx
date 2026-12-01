@@ -286,6 +286,22 @@ const CODE_SCATTER_CHART_DEFAULT = `const genericScatterSeries = [
   series={genericScatterSeries}
 />`;
 
+const CODE_SCATTER_CHART_SEUILS = `// Une rangée par catégorie : y = rang + petit décalage ; graduations nommées.
+<ScatterChartLib
+  title="Participation par session"
+  xMin={40}
+  xMax={100}
+  xFormat={(v) => \`\${v} %\`}
+  yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
+  markerSize={4}
+  referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
+  series={[
+    { id: "sous", label: "Sous le seuil", color: "var(--ui-danger)",
+      data: [{ id: "s-1", x: 48, y: 0.1, label: "Député A · 48 %" }] },
+    // ...
+  ]}
+/>`;
+
 const CODE_SCATTER_CHART_PARLIAMENT = `const activitySeries = [
   {
     id: "lfi",
@@ -411,6 +427,39 @@ const votesStackedData = [
     { label: "LFI-NFP", pour: 12, contre: 30, abstention: 4 },
     { label: "EPR", pour: 40, contre: 8, abstention: 2 },
     { label: "RN", pour: 9, contre: 27, abstention: 6 },
+];
+
+/** Nuage « en bandes » : une rangée par catégorie (y entier + petit décalage), couleur d'état, info-bulle nommée. */
+const seuilsScatterSeries = [
+    {
+        id: "sous",
+        label: "Sous le seuil",
+        color: "var(--ui-danger)",
+        data: [
+            { id: "s-1", x: 48, y: 0.1, label: "Député A · 48 %" },
+            { id: "s-2", x: 61, y: 0.9, label: "Député B · 61 %" },
+        ],
+    },
+    {
+        id: "juste",
+        label: "Juste au-dessus",
+        color: "var(--ui-warning)",
+        data: [
+            { id: "j-1", x: 67, y: -0.2, label: "Député C · 67 %" },
+            { id: "j-2", x: 70, y: 1.15, label: "Député D · 70 %" },
+        ],
+    },
+    {
+        id: "large",
+        label: "Marge confortable",
+        color: "var(--ui-success)",
+        data: [
+            { id: "l-1", x: 82, y: 0.2, label: "Député E · 82 %" },
+            { id: "l-2", x: 95, y: -0.1, label: "Député F · 95 %" },
+            { id: "l-3", x: 88, y: 1, label: "Député G · 88 %" },
+            { id: "l-4", x: 100, y: 0.85, label: "Député H · 100 %" },
+        ],
+    },
 ];
 
 const genericScatterSeries = [
@@ -714,6 +763,24 @@ export const getChartSection = () => [
                 xLabel="Amendements déposés"
                 yLabel="Présence (%)"
                 series={activitySeries}
+            />
+        ),
+    },
+    {
+        title: "Scatter chart · rangées et seuils",
+        code: CODE_SCATTER_CHART_SEUILS,
+        component: (
+            <ScatterChartLib
+                title="Participation par session"
+                subtitle="Un point par député ; seuils en pointillés"
+                xLabel="Participation"
+                xMin={40}
+                xMax={100}
+                xFormat={(v) => `${v} %`}
+                yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
+                markerSize={4}
+                referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
+                series={seuilsScatterSeries}
             />
         ),
     },

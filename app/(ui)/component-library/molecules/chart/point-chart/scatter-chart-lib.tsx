@@ -2,6 +2,8 @@
 
 import React from "react";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
+import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
+import type { ScatterValueType } from "@mui/x-charts/models";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
     isParliamentGroupVariant,
@@ -18,13 +20,23 @@ export type ScatterPoint = {
     x: number;
     y: number;
     z?: number;
+    /** Texte de l'info-bulle du point (sinon « (x, y) »). */
+    label?: string;
 };
 
 export type ScatterSeriesLib = {
     id: string;
     label: string;
     data: ScatterPoint[];
+    /** Couleur imposée (ex. `var(--ui-danger)`) ; sinon la palette du variant. */
+    color?: string;
 };
+
+/** Ligne verticale de repère (un seuil), avec son libellé en haut du graphique. */
+export type ScatterReferenceLine = { x: number; label: string };
+
+/** Graduation nommée de l'axe vertical (ex. une rangée par catégorie, nuage « en bandes »). */
+export type ScatterAxisTick = { value: number; label: string };
 
 type ScatterChartLibProps = {
     series: ScatterSeriesLib[];
@@ -37,6 +49,15 @@ type ScatterChartLibProps = {
     emptyLabel?: string;
     showLegend?: boolean;
     variant?: "default" | "parliament-group";
+    /** Rayon des points, en px (défaut MUI : 4). */
+    markerSize?: number;
+    referenceLines?: ScatterReferenceLine[];
+    xMin?: number;
+    xMax?: number;
+    /** Format des graduations de l'axe horizontal (ex. pourcentage). */
+    xFormat?: (value: number) => string;
+    /** Graduations nommées de l'axe vertical : seules celles-ci sont tracées. */
+    yTicks?: ScatterAxisTick[];
 };
 
 export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
@@ -50,12 +71,26 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     emptyLabel = "Aucune donnée",
                                                                     showLegend = true,
                                                                     variant = "default",
+                                                                    markerSize,
+                                                                    referenceLines = [],
+                                                                    xMin,
+                                                                    xMax,
+                                                                    xFormat,
+                                                                    yTicks,
                                                                 }) => {
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
 
-    const seriesWithColors = isParliamentGroupVariant(variant)
-        ? mapSeriesToGroupColors(series)
-        : series;
+    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s) => {
+        const labels = new Map(s.data.filter((p) => p.label).map((p) => [p.id, p.label as string]));
+        return {
+            ...s,
+            ...(markerSize ? { markerSize } : {}),
+            ...(labels.size > 0
+                ? { valueFormatter: (v: ScatterValueType | null) => (v ? (v.id != null ? labels.get(v.id) : undefined) ?? `(${v.x}, ${v.y})` : "") }
+                : {}),
+        };
+    });
+    const nomsY = yTicks ? new Map(yTicks.map((t) => [t.value, t.label])) : null;
 
     return (
         <ChartContainerLib
@@ -72,6 +107,9 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 xAxis={[
                     {
                         label: xLabel,
+                        min: xMin,
+                        max: xMax,
+                        ...(xFormat ? { valueFormatter: (v: number) => xFormat(v) } : {}),
                         // MUI ajoute 20px à la hauteur par défaut (25px) quand
                         // un `label` est fourni, soit 45px pour DEUX lignes de
                         // texte (ticks + libellé d'unité) — trop juste combiné
@@ -92,10 +130,19 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 yAxis={[
                     {
                         label: yLabel,
+                        ...(yTicks && nomsY
+                            ? {
+                                min: Math.min(...yTicks.map((t) => t.value)) - 0.5,
+                                max: Math.max(...yTicks.map((t) => t.value)) + 0.5,
+                                tickInterval: yTicks.map((t) => t.value),
+                                valueFormatter: (v: number) => nomsY.get(v) ?? "",
+                                disableTicks: true,
+                            }
+                            : {}),
                         // Même logique que xAxis, en largeur : 45px/65px par
                         // défaut (label ou non) pour loger ticks + libellé
                         // d'unité pivoté verticalement.
-                        width: yLabel ? 80 : 55,
+                        width: yLabel ? 80 : yTicks ? 90 : 55,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,
@@ -110,7 +157,18 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 series={seriesWithColors}
                 hideLegend={!showLegend}
                 sx={cartesianChartSx}
-            />
+            >
+                {referenceLines.map((r) => (
+                    <ChartsReferenceLine
+                        key={`${r.x}-${r.label}`}
+                        x={r.x}
+                        label={r.label}
+                        labelAlign="start"
+                        lineStyle={{ stroke: axisTextColor, strokeDasharray: "4 4" }}
+                        labelStyle={{ fill: axisTextColor, fontSize: 12 }}
+                    />
+                ))}
+            </ScatterChart>
         </ChartContainerLib>
     );
 };

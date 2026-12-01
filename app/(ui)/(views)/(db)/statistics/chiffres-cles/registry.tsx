@@ -301,10 +301,10 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
     },
     {
         id: "chart-remuneration-seuil",
-        title: "Écart au seuil des 2/3, en votes solennels (député × session)",
-        subtitle: "À gauche de 0 : retenue ; 0 = pile au seuil ; hors « 6 votes ou plus au-dessus »",
+        title: "Participation de chaque député aux votes solennels, session par session",
+        subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
         theme: "remuneration",
-        displayType: "bar",
+        displayType: "scatter",
     },
 ];
 

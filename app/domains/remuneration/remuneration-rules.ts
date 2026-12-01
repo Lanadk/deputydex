@@ -41,6 +41,22 @@ export function seuilsParticipation(votes: number): { sansRetenue: number; reten
     };
 }
 
+/** Marge (en votes au-dessus du seuil des 2/3) sous laquelle un député est « juste au-dessus ». */
+export const MARGE_JUSTE_AU_DESSUS = 2;
+
+/**
+ * Position d'un député sur une session par rapport au seuil des 2/3 :
+ * `retenue` en dessous ; `juste` de 0 à `MARGE_JUSTE_AU_DESSUS` votes
+ * au-dessus (pile au seuil compris) ; `confortable` au-delà.
+ */
+export type ZoneSeuil = "retenue" | "juste" | "confortable";
+
+export function zoneSeuil(participations: number, votes: number): ZoneSeuil {
+    const ecart = participations - seuilsParticipation(votes).sansRetenue;
+    if (ecart < 0) return "retenue";
+    return ecart <= MARGE_JUSTE_AU_DESSUS ? "juste" : "confortable";
+}
+
 /** Députés du mieux au moins bien payé (moyenne mensuelle sur la législature), puis par nom. */
 export function sortDeputesRemuneration(lignes: DeputeRemunerationLigneDTO[]): DeputeRemunerationLigneDTO[] {
     return [...lignes].sort((a, b) => b.brutMensuelMoyen - a.brutMensuelMoyen || a.nom.localeCompare(b.nom, "fr"));

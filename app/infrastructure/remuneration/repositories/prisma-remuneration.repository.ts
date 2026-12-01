@@ -7,6 +7,7 @@ import {
     AssembleeRemunerationEntity,
     AssembleeRemunerationSeuilEntity,
     AssembleeRemunerationSessionEntity,
+    DeputeParticipationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationEntity,
     DeputeRemunerationLigneEntity,
@@ -138,6 +139,37 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
             `;
         } catch (error) {
             throw new Error("Failed to fetch groupes remuneration", { cause: error });
+        }
+    },
+
+    async getParticipationsSessions(legislature: number): Promise<DeputeParticipationSessionEntity[]> {
+        // Même périmètre que agg_assemblee_remuneration_seuil : sessions terminées,
+        // au moins 10 votes solennels pour le député (filtre sur les colonnes de la vue).
+        try {
+            return await prisma.$queryRaw<DeputeParticipationSessionEntity[]>`
+                SELECT s.depute_uid,
+                       COALESCE(c.depute_full_name, NULLIF(TRIM(CONCAT(a.prenom, ' ', a.nom)), '')) AS depute_full_name,
+                       COALESCE(c.depute_groupe_code, rg.code) AS depute_groupe_code,
+                       s.session_libelle,
+                       (s.scrutins_solennels - s.non_votes_statutaires)::int AS votes,
+                       s.participations
+                FROM agg_deputes_remuneration_sessions s
+                         JOIN agg_deputes_remuneration d
+                              ON d.depute_uid = s.depute_uid
+                                  AND d.legislature = s.legislature
+                         LEFT JOIN agg_deputes_cards c
+                                   ON c.depute_uid = s.depute_uid
+                                       AND c.legislature = s.legislature
+                         LEFT JOIN acteurs a ON a.uid = s.depute_uid
+                         LEFT JOIN ref_groupes rg
+                                   ON rg.groupe_id = d.groupe_id
+                                       AND rg.groupe_legislature = d.legislature
+                WHERE s.legislature = ${legislature}
+                  AND NOT s.session_en_cours
+                  AND s.scrutins_solennels - s.non_votes_statutaires >= 10
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch participations sessions", { cause: error });
         }
     },
 

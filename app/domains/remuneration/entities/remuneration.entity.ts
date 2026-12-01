@@ -114,6 +114,17 @@ export type AssembleeRemunerationSessionEntity = {
     retenues_total: number;
 };
 
+/** Un député sur une session terminée (`agg_deputes_remuneration_sessions`) : sa participation aux votes solennels. */
+export type DeputeParticipationSessionEntity = {
+    depute_uid: string;
+    depute_full_name: string | null;
+    depute_groupe_code: string | null;
+    session_libelle: string;
+    /** Votes solennels qu'il pouvait voter (hors non-votes statutaires). */
+    votes: number;
+    participations: number;
+};
+
 /** `agg_assemblee_remuneration_seuil` : députés × sessions par écart au seuil des 2/3, en votes (-6 = « ou moins », +6 = « ou plus »). */
 export type AssembleeRemunerationSeuilEntity = {
     ecart: number;

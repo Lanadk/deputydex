@@ -1,4 +1,19 @@
-import { PalierRetenue } from "@/app/domains/remuneration/remuneration-rules";
+import { PalierRetenue, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
+
+/** Un député sur une session terminée, placé par rapport au seuil des 2/3. */
+export type DeputeParticipationSessionDTO = {
+    uid: string;
+    nom: string;
+    groupeCode: string | null;
+    session: string;
+    votes: number;
+    participations: number;
+    /** Participations ÷ votes, en %. */
+    taux: number;
+    /** Votes d'écart au nombre qui évite la retenue (négatif : retenue). */
+    ecart: number;
+    zone: ZoneSeuil;
+};
 
 /** Montants d'un mois complet de mandat (au dernier jour de mandat), bruts, en euros. */
 export type RemunerationMensuelleDTO = {

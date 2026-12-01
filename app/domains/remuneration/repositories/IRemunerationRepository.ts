@@ -1,5 +1,6 @@
 import {
     AssembleeRemunerationDetailEntity,
+    DeputeParticipationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationLigneEntity,
     GroupeRemunerationEntity,
@@ -15,6 +16,13 @@ export interface IRemunerationRepository {
 
     /** Groupes politiques (TBD et non-inscrits exclus). */
     getGroupes(legislature: number): Promise<GroupeRemunerationEntity[]>;
+
+    /**
+     * Participation de chaque député aux votes solennels de chaque session
+     * terminée, sessions d'au moins 10 votes pour lui (même périmètre que
+     * `agg_assemblee_remuneration_seuil`).
+     */
+    getParticipationsSessions(legislature: number): Promise<DeputeParticipationSessionEntity[]>;
 
     /** Ensemble de l'Assemblée et ses sessions ; `null` sans donnée. */
     getAssemblee(legislature: number): Promise<AssembleeRemunerationDetailEntity | null>;

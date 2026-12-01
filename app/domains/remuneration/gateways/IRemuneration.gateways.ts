@@ -1,5 +1,6 @@
 import {
     AssembleeRemunerationDTO,
+    DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
@@ -11,4 +12,5 @@ export interface IRemunerationGateways {
     getDeputesRemuneration(legislature: number): Promise<DeputeRemunerationLigneDTO[]>;
     getGroupesRemuneration(legislature: number): Promise<GroupeRemunerationDTO[]>;
     getAssembleeRemuneration(legislature: number): Promise<AssembleeRemunerationDTO>;
+    getParticipationsSessions(legislature: number): Promise<{ sessions: string[]; points: DeputeParticipationSessionDTO[] }>;
 }

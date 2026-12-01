@@ -3,12 +3,14 @@ import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { IRemunerationRepository } from "@/app/domains/remuneration/repositories/IRemunerationRepository";
 import {
     AssembleeRemunerationDTO,
+    DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 import {
     mapEntityToAssembleeRemunerationDTO,
+    mapEntityToDeputeParticipationSessionDTO,
     mapEntityToDeputeRemunerationDTO,
     mapEntityToDeputeRemunerationLigneDTO,
     mapEntityToGroupeRemunerationDTO,
@@ -45,6 +47,19 @@ export async function getGroupesRemunerationUseCase(
     const result = await fromRepository(() => repository.getGroupes(legislature));
     if (isErr(result)) return result;
     return ok(sortGroupesRemuneration(result.data.map(mapEntityToGroupeRemunerationDTO)));
+}
+
+/** Participation aux votes solennels de chaque député sur chaque session terminée ; sessions dans l'ordre chronologique. */
+export async function getParticipationsSessionsUseCase(
+    repository: IRemunerationRepository,
+    legislature: number
+): Promise<Result<{ sessions: string[]; points: DeputeParticipationSessionDTO[] }, "DB_ERROR">> {
+    const result = await fromRepository(() => repository.getParticipationsSessions(legislature));
+    if (isErr(result)) return result;
+    const points = result.data.map(mapEntityToDeputeParticipationSessionDTO);
+    // « 2024-2025 » : l'ordre alphabétique est l'ordre chronologique.
+    const sessions = Array.from(new Set(points.map((p) => p.session))).sort();
+    return ok({ sessions, points });
 }
 
 /** Ensemble de l'Assemblée. NOT_FOUND : aucune donnée pour la législature. */

@@ -3,6 +3,7 @@ import {
     getDeputeRemunerationUseCase,
     getDeputesRemunerationUseCase,
     getGroupesRemunerationUseCase,
+    getParticipationsSessionsUseCase,
 } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
 import { IRemunerationRepository } from "@/app/domains/remuneration/repositories/IRemunerationRepository";
 import { DeputeRemunerationDetailEntity, DeputeRemunerationLigneEntity, GroupeRemunerationEntity } from "@/app/domains/remuneration/entities/remuneration.entity";
@@ -12,6 +13,7 @@ function makeRepository(overrides: Partial<IRemunerationRepository> = {}): IRemu
         getDepute: jest.fn().mockResolvedValue(null),
         getDeputes: jest.fn().mockResolvedValue([]),
         getGroupes: jest.fn().mockResolvedValue([]),
+        getParticipationsSessions: jest.fn().mockResolvedValue([]),
         getAssemblee: jest.fn().mockResolvedValue(null),
         ...overrides,
     };
@@ -79,6 +81,24 @@ describe("getDeputesRemunerationUseCase", () => {
 
         if (!result.success) throw new Error("expected success");
         expect(result.data.map((d) => [d.uid, d.ecartMensuelMoyen])).toEqual([["PA_HAUT", 5300.36], ["PA_BAS", 0]]);
+    });
+});
+
+describe("getParticipationsSessionsUseCase", () => {
+    it("taux, écart au seuil et zone par point ; sessions dans l'ordre chronologique", async () => {
+        const ligne = (uid: string, session: string, participations: number) => ({
+            depute_uid: uid, depute_full_name: uid, depute_groupe_code: "RN", session_libelle: session, votes: 42, participations,
+        });
+        const repository = makeRepository({
+            getParticipationsSessions: jest.fn().mockResolvedValue([ligne("PA1", "2025-2026", 27), ligne("PA2", "2024-2025", 30)]),
+        });
+
+        const result = await getParticipationsSessionsUseCase(repository, 17);
+
+        if (!result.success) throw new Error("expected success");
+        expect(result.data.sessions).toEqual(["2024-2025", "2025-2026"]);
+        expect(result.data.points[0]).toEqual(expect.objectContaining({ uid: "PA1", taux: 64.3, ecart: -1, zone: "retenue" }));
+        expect(result.data.points[1]).toEqual(expect.objectContaining({ ecart: 2, zone: "juste" }));
     });
 });
 
