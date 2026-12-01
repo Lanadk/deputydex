@@ -6,8 +6,10 @@ import {
     COULEURS_TRANCHES,
     habillerSieges,
     INDICATEURS_HEMICYCLE,
+    IndicateursDepute,
     majoriteAbsolue,
     quartiles,
+    seuilsEcart,
     themeDe,
     THEMES_HEMICYCLE,
     trancheDe,
@@ -16,6 +18,7 @@ import { computeHemicycleSeats } from "@/app/(ui)/components/hemicycle/hemicycle
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import { DeputeRemunerationLigneDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 const carte = (uid: string, nom: string, groupe: string): DeputesCardDTO => ({
     deputeUID: uid, deputeFullName: nom, deputeGroupeCode: groupe, deputeImage: "",
@@ -116,6 +119,48 @@ describe("thèmes", () => {
         expect(themeDe("presence-seance").label).toBe("Présence");
         expect(themeDe("presence-seance").indicateurs.map((i) => i.label)).toEqual(["Total", "Séance", "Commission", "Scrutins"]);
         expect(themeDe("inconnu")).toBe(THEMES_HEMICYCLE[0]);
+    });
+
+    it("Rémunération : sa propre source de données", () => {
+        expect(themeDe("remuneration-brut-moyen")).toEqual(expect.objectContaining({ label: "Rémunération", source: "remuneration" }));
+    });
+});
+
+describe("rémunération sur l'hémicycle", () => {
+    const REMUNERATION = INDICATEURS_HEMICYCLE.find((i) => i.id === "remuneration-brut-moyen")!;
+    const ligne = (uid: string, brutMensuelMoyen: number, ecartMensuelMoyen: number, extra: Partial<DeputeRemunerationLigneDTO> = {}): IndicateursDepute => ({
+        remuneration: {
+            uid, nom: uid, groupeCode: "G", brutMensuelMoyen, brutMensuel: brutMensuelMoyen, retenuesTotal: 0,
+            indemnitesSpecialesMensuelles: 0, ecartMensuelMoyen, fonctions: [], enMandat: true, ...extra,
+        },
+    });
+
+    it("seuils autour de l'indemnité : au-dessus, égale, retenue sous / au-delà de la médiane des retenues", () => {
+        const q = seuilsEcart([0, 0, 5300, -100, -500, -900]);
+        expect(q).toEqual({ q1: -500, mediane: -0.005, q3: 0.005 });
+        expect([5300, 0, -100, -500, -900].map((v) => trancheDe(v, q!))).toEqual([3, 2, 1, 1, 0]);
+        expect(seuilsEcart([0, 0])).toEqual({ q1: -0.01, mediane: -0.005, q3: 0.005 });
+    });
+
+    it("la présidence est colorée comme les autres (la mieux payée), brut et fonction dans l'info-bulle", () => {
+        const assignation = new Map([[0, A], [1, B], [2, C], [3, D]]);
+        const indicateurs = new Map([
+            ["PA_A", ligne("PA_A", 7637.39, 0)],
+            ["PA_B", ligne("PA_B", 7128.23, -509.16, { retenuesTotal: 1018.32 })],
+            ["PA_C", ligne("PA_C", 15335.89, 7698.5, { fonctions: ["Président de l'Assemblée nationale"] })],
+            ["PA_D", ligne("PA_D", 6619.07, -1018.32, { retenuesTotal: 2036.64 })],
+        ]);
+
+        const { habillage, echelle } = habillerSieges(assignation, GROUPES, REMUNERATION, indicateurs, "PA_C");
+
+        expect(habillage.get(2)).toEqual({
+            background: COULEURS_TRANCHES[3],
+            title: "Chloé · G2\nBrut mensuel moyen estimé : 15 336 € · Président de l'Assemblée nationale",
+            peuFiable: false,
+        });
+        expect(habillage.get(0)?.background).toBe(COULEURS_TRANCHES[2]);
+        expect(habillage.get(1)?.title).toBe("Bruno · G1\nBrut mensuel moyen estimé : 7 128 € · retenues : 1 018 €");
+        expect(echelle?.comptes).toEqual({ 3: 1, 2: 1, 1: 1, 0: 1 });
     });
 });
 

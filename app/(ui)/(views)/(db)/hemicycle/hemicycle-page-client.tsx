@@ -19,14 +19,38 @@ import { HemicycleDetail } from "@/app/(ui)/components/hemicycle/hemicycle-detai
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { HemicycleEchelle, HemicycleModeChoix, ModeHemicycle } from "@/app/(ui)/components/hemicycle/hemicycle-coloration";
-import { assignerDeputes, habillerSieges, INDICATEURS_HEMICYCLE } from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
-import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import {
+    assignerDeputes,
+    habillerSieges,
+    INDICATEURS_HEMICYCLE,
+    IndicateursDepute,
+    SourceIndicateurs,
+    themeDe,
+} from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
+import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 
 type LoadState =
     | { legislature: number; groupes: HemicycleGroupe[]; perchoir: HemicyclePerchoir | null }
     | { legislature: number; error: true };
 
-type IndicateursCharges = { legislature: number; parUid: Map<string, DeputeIndicateursDTO> };
+type IndicateursCharges = { legislature: number; sources: SourceIndicateurs[]; parUid: Map<string, IndicateursDepute> };
+
+/** Lignes d'une source, rangées par député. */
+async function chargerSource(source: SourceIndicateurs, legislature: number): Promise<Map<string, IndicateursDepute>> {
+    if (source === "remuneration") {
+        const lignes = await remunerationGateway.getDeputesRemuneration(legislature);
+        return new Map(lignes.map((l) => [l.uid, { remuneration: l }]));
+    }
+    const lignes = await deputesGateway.getDeputesIndicateurs(legislature);
+    return new Map(lignes.map((l) => [l.uid, l]));
+}
+
+/** Ajoute les lignes d'une source à celles déjà chargées (même législature). */
+function fusionner(avant: Map<string, IndicateursDepute>, ajout: Map<string, IndicateursDepute>): Map<string, IndicateursDepute> {
+    const parUid = new Map(avant);
+    ajout.forEach((ligne, uid) => parUid.set(uid, { ...parUid.get(uid), ...ligne }));
+    return parUid;
+}
 
 export default function HemicyclePageClient() {
     const { legislature } = useLegislature();
@@ -74,16 +98,25 @@ export default function HemicyclePageClient() {
     }, [legislatureNum, notify]);
 
     const indicateur = mode === "stats" ? INDICATEURS_HEMICYCLE.find((i) => i.id === indicateurId) ?? null : null;
-    const indicateursCourants = indicateurs && indicateurs.legislature === legislatureNum ? indicateurs.parUid : null;
+    const source = themeDe(indicateurId).source;
+    const chargees = indicateurs && indicateurs.legislature === legislatureNum ? indicateurs : null;
+    const indicateursCourants = chargees && chargees.sources.includes(source) ? chargees.parUid : null;
 
-    // Indicateurs par député : chargés au premier choix d'un indicateur, une fois par législature.
+    // Indicateurs par député : chargés au premier choix d'un indicateur de chaque source, une fois par législature.
     useEffect(() => {
         if (!indicateur || !legislatureNum || indicateursCourants) return;
         let cancelled = false;
-        deputesGateway
-            .getDeputesIndicateurs(legislatureNum)
-            .then((lignes) => {
-                if (!cancelled) setIndicateurs({ legislature: legislatureNum, parUid: new Map(lignes.map((l) => [l.uid, l])) });
+        chargerSource(source, legislatureNum)
+            .then((ajout) => {
+                if (cancelled) return;
+                setIndicateurs((avant) => {
+                    const memeLegislature = avant && avant.legislature === legislatureNum ? avant : null;
+                    return {
+                        legislature: legislatureNum,
+                        sources: [...(memeLegislature?.sources ?? []), source],
+                        parUid: fusionner(memeLegislature?.parUid ?? new Map(), ajout),
+                    };
+                });
             })
             .catch((e) => {
                 console.error(e);
@@ -94,7 +127,7 @@ export default function HemicyclePageClient() {
         return () => {
             cancelled = true;
         };
-    }, [indicateur, legislatureNum, indicateursCourants, notify]);
+    }, [indicateur, source, legislatureNum, indicateursCourants, notify]);
 
     // Données / sélection d'une autre législature = encore en chargement / pas de sélection.
     const current = state && state.legislature === legislatureNum ? state : null;
@@ -158,7 +191,7 @@ export default function HemicyclePageClient() {
                 <p className="subtitle">
                     Chaque carte est un siège, regroupé par groupe parlementaire. Choisis un groupe pour le mettre
                     en relief, active le mode coalition pour en additionner plusieurs, ou colore les sièges selon la
-                    présence de chaque député.
+                    présence ou la rémunération estimée de chaque député.
                 </p>
             </header>
 
