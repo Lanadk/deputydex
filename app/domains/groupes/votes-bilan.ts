@@ -34,9 +34,14 @@ export function votesExprimes(bilan: GroupeVotesBilanDTO): number {
     return bilan.pour + bilan.contre + bilan.abstention;
 }
 
-/** Toutes les positions : exprimées, non-votants et absents. */
+/** Présents au scrutin : tout député ayant une ligne de vote (exprimés + non-votants), par opposition aux absents. */
+export function votesPresents(bilan: GroupeVotesBilanDTO): number {
+    return votesExprimes(bilan) + bilan.nonVotant;
+}
+
+/** Toutes les positions : présents et absents. */
 export function totalPositions(bilan: GroupeVotesBilanDTO): number {
-    return votesExprimes(bilan) + bilan.nonVotant + bilan.absent;
+    return votesPresents(bilan) + bilan.absent;
 }
 
 /** Groupes rangés comme dans l'hémicycle, de la gauche vers la droite. */

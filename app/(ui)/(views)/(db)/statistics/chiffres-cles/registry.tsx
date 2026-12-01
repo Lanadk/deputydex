@@ -172,6 +172,13 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
         displayType: "bar-multi",
     },
     {
+        id: "chart-bilan-presents-absents-groupes",
+        title: "Présents et absents par groupe (en nombre)",
+        subtitle: "Présents : pour, contre, abstention et non-votant additionnés",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+    {
         id: "chart-categories-socio-pro-repartition",
         title: "Répartition par catégorie socio-professionnelle",
         theme: "profession",
