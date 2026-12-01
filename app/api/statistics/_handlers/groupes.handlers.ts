@@ -27,6 +27,9 @@ import {
 } from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
 import { prismaPresenceStatsRepository as presenceRepo } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { courbe, parEntiteEtLegislature, parPerimetre, repartition, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
+import { getGroupesVotesBilanUseCase, getGroupeVotesBilanUseCase } from "@/app/domains/groupes/use-cases/get-groupe-votes-bilan.use-case";
+import { prismaGroupeVotesBilanRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository";
+import { votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
 
 // Présence de tous les groupes (`parPerimetre`) : une législature ou « toutes »
 // (chaque groupe de chaque législature à part, « RN · 16ᵉ » — pas de fusion).
@@ -151,6 +154,39 @@ export const GROUPES_STAT_HANDLERS: Record<string, StatHandler> = {
         const result = await getGroupeStatParticipationEvolutionTousUseCase(prismaGroupesStatsRepository, legislature);
         if (isErr(result)) return result;
         return ok({ shape: "multi-series", series: result.data.series });
+    },
+
+    // ── Bilan des votes (agg_groupes_stats_votes_bilan) : nombres, pas des taux ──
+    "bilan-votes": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupesVotesBilanUseCase(prismaGroupeVotesBilanRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({
+            shape: "multi-series",
+            series: result.data.map((bilan) => ({
+                name: bilan.groupeCode,
+                items: votesBilanPositions(bilan).map(({ label, value }) => ({ label, value })),
+            })),
+        });
+    },
+    "scrutins-participes": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupesVotesBilanUseCase(prismaGroupeVotesBilanRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "distribution", items: result.data.map((bilan) => ({ label: bilan.groupeCode, value: bilan.nbScrutinsParticipes })) });
+    },
+    "bilan-votes-groupe": async (params) => {
+        const code = params.entityId;
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!code || !legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupeVotesBilanUseCase(prismaGroupeVotesBilanRepository, code, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "distribution", items: votesBilanPositions(result.data).map(({ label, value }) => ({ label, value })) });
     },
 
     // ── Présence des groupes (domaine presence) ──

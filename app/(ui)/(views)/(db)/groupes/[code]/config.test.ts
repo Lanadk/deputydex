@@ -1,12 +1,17 @@
 jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
+jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
+    groupesGateways: { getGroupeVotesBilan: jest.fn() },
+}));
 
 import { GROUPE_ONGLETS, GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
+import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 
 const fetchStat = statisticsGateway.fetchStat as jest.Mock;
+const getGroupeVotesBilan = groupesGateways.getGroupeVotesBilan as jest.Mock;
 
 const STATS: Record<string, unknown> = {
     "groupes/presence": { shape: "distribution", items: [{ label: "LFI-NFP", value: 62.3 }, { label: "RN", value: 58.7 }, { label: "EPR", value: 55.5 }] },
@@ -41,13 +46,13 @@ describe("Fiche groupe — onglets", () => {
             ["score", ["groupe-arene"]],
             ["composition", ["groupe-composition", "groupe-members"]],
             ["activite", ["groupe-activity", "presence"]],
-            ["votes", ["votes-cohesion", "comportement-politique"]],
+            ["votes", ["votes-cohesion", "votes-bilan", "comportement-politique"]],
         ]);
     });
 
     it("toutes les sections, à plat, chacune une seule fois", () => {
         const ids = GROUPES_SECTIONS.map((s) => s.id);
-        expect(ids).toHaveLength(7);
+        expect(ids).toHaveLength(8);
         expect(new Set(ids).size).toBe(ids.length);
     });
 });
@@ -63,6 +68,31 @@ describe("Fiche groupe — onglet Score", () => {
         expect(carte.score).toEqual(expect.objectContaining({ score: 65, verdict: "Actif", badge: "Aperçu" }));
         expect(carte.score.caption).toBe("Mieux que 55 % des groupes de la législature");
         expect(carte.badges.length).toBeGreaterThan(0);
+    });
+});
+
+describe("Fiche groupe — section Bilan des votes", () => {
+    it("affiche les nombres par position, les scrutins participés et la part des absences", async () => {
+        getGroupeVotesBilan.mockResolvedValue({
+            groupeCode: "SOC", groupeLabel: "Socialistes", nbScrutins: 10040, nbScrutinsParticipes: 9958,
+            pour: 600, contre: 300, abstention: 100, nonVotant: 0, absent: 1000,
+        });
+        const bilan = GROUPES_SECTIONS.find((s) => s.id === "votes-bilan")!;
+
+        const data = (await bilan.gatewayFn!({ code: "SOC", legislature: 17 })) as unknown as Record<string, { data: unknown }>;
+
+        expect(getGroupeVotesBilan).toHaveBeenCalledWith("SOC", 17);
+        expect(data["kpi-bilan-scrutins-participes"].data).toEqual({ label: "scrutins participés", value: "9 958 sur 10 040" });
+        expect(data["kpi-bilan-exprimes"].data).toEqual({ label: "votes exprimés", value: "1 000" });
+        expect(data["kpi-bilan-absent"].data).toEqual({ label: "absences · 50 % des positions", value: "1 000" });
+        expect(data["kpi-bilan-total"].data).toEqual({ label: "positions au total", value: "2 000" });
+        expect(data["chart-bilan-votes-groupe"].data).toEqual([
+            { label: "Pour", value: 600 },
+            { label: "Contre", value: 300 },
+            { label: "Abstention", value: 100 },
+            { label: "Non-votant", value: 0 },
+            { label: "Absent", value: 1000 },
+        ]);
     });
 });
 

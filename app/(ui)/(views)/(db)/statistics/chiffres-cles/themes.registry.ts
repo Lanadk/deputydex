@@ -278,7 +278,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         slug: "positions-de-vote",
         color: "bleu",
         title: "Les positions de vote des groupes",
-        teaser: "La répartition pour / contre / abstention de chaque groupe sur l'ensemble des scrutins.",
+        teaser: "La répartition pour / contre / abstention de chaque groupe, et son bilan en nombres : votes, non-votants, absents et scrutins participés.",
         icon: PieChart,
         category: "votes",
         sections: POSITIONS_DE_VOTE_SECTIONS,

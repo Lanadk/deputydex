@@ -74,6 +74,14 @@ const GROUPES_KPI_REGISTRY: CardConfig[] = [
     {id: 'kpi-presence-seance', displayType: 'kpi-card'},
     {id: 'kpi-presence-commission', displayType: 'kpi-card'},
     {id: 'kpi-presence-scrutins', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-scrutins-participes', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-pour', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-contre', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-abstention', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-exprimes', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-non-votant', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-absent', displayType: 'kpi-card'},
+    {id: 'kpi-bilan-total', displayType: 'kpi-card'},
 ];
 
 //Chart registry
@@ -120,6 +128,13 @@ const GROUPE_CHART_REGISTRY: ChartConfig[] = [
         title: 'Jours de présence par mois, par année parlementaire',
         subtitle: 'Moyenne par membre, du 1er octobre au 30 septembre',
         theme: 'presence',
+        displayType: 'bar',
+    },
+    {
+        id: 'chart-bilan-votes-groupe',
+        title: 'Bilan des votes du groupe (en nombre)',
+        subtitle: 'Toutes les positions de ses membres sur la législature',
+        theme: 'vote-positions',
         displayType: 'bar',
     },
     {

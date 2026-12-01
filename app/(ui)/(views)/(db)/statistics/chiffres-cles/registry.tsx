@@ -9,6 +9,8 @@ import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
 import { GroupeProximiteGouvernementDTO, GroupeProximitePaireDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { pct } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
+import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import { nombre, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 
 /**
  * Registre commun card/chart/table pour TOUTES les pages "Chiffres clés"
@@ -107,6 +109,8 @@ export type GroupePresenceTableRow = {
     rank: number;
 };
 
+/** Table "bilan des votes des groupes" : le DTO tel quel (`getGroupesVotesBilan`, déjà rangé de la gauche vers la droite). */
+export type GroupeVotesBilanTableRow = GroupeVotesBilanDTO;
 
 const KEY_FIGURES_CARDS: CardConfig[] = [
     { id: "kpi-femmes-part-actuelle", displayType: "kpi-card" },
@@ -152,6 +156,20 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
         title: "Répartition pour / contre / abstention par groupe (en %)",
         theme: "vote-positions",
         displayType: "stacked-bar",
+    },
+    {
+        id: "chart-bilan-votes-groupes",
+        title: "Bilan des votes par groupe (en nombre de votes)",
+        subtitle: "Pour, contre, abstention, non-votant et absent, empilés",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+    {
+        id: "chart-bilan-votes-exprimes-groupes",
+        title: "Votes exprimés et non-votants par groupe (en nombre)",
+        subtitle: "Sans les absents, qui écrasent l'échelle",
+        theme: "vote-positions",
+        displayType: "bar-multi",
     },
     {
         id: "chart-categories-socio-pro-repartition",
@@ -285,6 +303,31 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
         ],
         getRowKey: (r: GroupeExpressionTableRow) => r.groupeCode,
     } satisfies TableConfig<GroupeExpressionTableRow>,
+    {
+        id: "table-bilan-votes-groupes",
+        columns: [
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeVotesBilanTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "scrutins", header: "Scrutins participés", align: "center", cell: (r: GroupeVotesBilanTableRow) => scrutinsParticipes(r) },
+            { id: "pour", header: "Pour", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.pour) },
+            { id: "contre", header: "Contre", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.contre) },
+            { id: "abstention", header: "Abstention", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.abstention) },
+            { id: "non-votant", header: "Non-votant", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.nonVotant) },
+            { id: "absent", header: "Absent", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.absent) },
+        ],
+        getRowKey: (r: GroupeVotesBilanTableRow) => r.groupeCode,
+        filter: {
+            sortOptions: [
+                { id: "scrutins", label: "Plus de scrutins participés", field: "nbScrutinsParticipes", direction: "desc" },
+                { id: "pour", label: "Plus de votes pour", field: "pour", direction: "desc" },
+                { id: "contre", label: "Plus de votes contre", field: "contre", direction: "desc" },
+                { id: "abstention", label: "Plus d'abstentions", field: "abstention", direction: "desc" },
+                { id: "non-votant", label: "Plus de non-votants", field: "nonVotant", direction: "desc" },
+                { id: "absent", label: "Plus d'absents", field: "absent", direction: "desc" },
+            ],
+            filterFields: undefined,
+            applyMode: "auto",
+        },
+    } satisfies TableConfig<GroupeVotesBilanTableRow>,
     {
         id: "table-participation-groupes",
         columns: [

@@ -10,6 +10,7 @@ import {GroupesFeminisationDTO} from "@/app/domains/groupes/dto/groupes-feminisa
 import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
 import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
+import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
 export interface IGroupesGateways {
     getGroupesCards(legislature: number): Promise<GroupeCardDTO[]>;
@@ -38,4 +39,10 @@ export interface IGroupesGateways {
     getGroupesAge(legislature: number): Promise<GroupesAgeDTO>;
 
     getGroupesProximite(legislature: number): Promise<GroupesProximiteDTO>;
+
+    /** Bilan des votes d'un groupe : nombres de pour / contre / abstention / non-votant / absent et scrutins participés. */
+    getGroupeVotesBilan(code: string, legislature: number): Promise<GroupeVotesBilanDTO>;
+
+    /** Bilan des votes de chaque groupe politique (non-inscrits et groupes sans membre actuel exclus), de la gauche vers la droite. */
+    getGroupesVotesBilan(legislature: number): Promise<GroupeVotesBilanDTO[]>;
 }

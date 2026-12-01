@@ -11,6 +11,7 @@ import {GroupesFeminisationDTO} from "@/app/domains/groupes/dto/groupes-feminisa
 import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
 import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
+import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
 export const groupesGateways: IGroupesGateways = {
     async getGroupesCards(legislature: number): Promise<GroupeCardDTO[]> {
@@ -129,6 +130,22 @@ export const groupesGateways: IGroupesGateways = {
         const res = await fetch(`/api/groupes/proximite/${legislature}`);
 
         if (!res.ok) throw new Error("Failed to get groupes proximite");
+
+        return res.json();
+    },
+
+    async getGroupeVotesBilan(code: string, legislature: number): Promise<GroupeVotesBilanDTO> {
+        const res = await fetch(`/api/groupes/votes-bilan/${code}/${legislature}`);
+
+        if (!res.ok) throw new Error("Failed to get groupe votes bilan");
+
+        return res.json();
+    },
+
+    async getGroupesVotesBilan(legislature: number): Promise<GroupeVotesBilanDTO[]> {
+        const res = await fetch(`/api/groupes/votes-bilan-groupes/${legislature}`);
+
+        if (!res.ok) throw new Error("Failed to get groupes votes bilan");
 
         return res.json();
     }

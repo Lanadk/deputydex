@@ -1,4 +1,4 @@
-import {CalendarDays, Gauge, Trophy, Users, Vote} from "lucide-react";
+import {Calculator, CalendarDays, Gauge, Trophy, Users, Vote} from "lucide-react";
 import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
@@ -27,6 +27,19 @@ import {
     valeursGroupe,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import {F_GROUPE_COMPARAISON} from "@/app/(ui)/(views)/(db)/groupes/[code]/presence.formules";
+import {
+    F_GROUPE_SCRUTINS_PARTICIPES,
+    F_GROUPE_VOTES_ABSENTS,
+    F_GROUPE_VOTES_POSITION,
+} from "@/app/(ui)/(views)/(db)/groupes/[code]/votes-bilan.formules";
+import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import {totalPositions, votesExprimes} from "@/app/domains/groupes/votes-bilan";
+import {
+    bilanGroupeChart,
+    nombre,
+    partDesPositions,
+    scrutinsParticipes,
+} from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 import {
     F_PRESENCE_GROUPE,
     F_PRESENCE_GROUPE_ANNEE,
@@ -430,6 +443,41 @@ const SECTIONS: PageSection[] = [
         ],
     },
     {
+        id: 'votes-bilan',
+        label: 'Bilan des votes',
+        description: "Combien de fois ses membres ont voté pour, contre, se sont abstenus, étaient non-votants ou absents, et à combien de scrutins le groupe a pris part",
+        icon: Calculator,
+        cols: 4,
+        lazy: false,
+        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
+            const bilan: GroupeVotesBilanDTO = await groupesGateways.getGroupeVotesBilan(code as string, legislature as number);
+            const kpi = (label: string, value: string) => ({data: {label, value}});
+            return {
+                'kpi-bilan-scrutins-participes': kpi('scrutins participés', scrutinsParticipes(bilan)),
+                'kpi-bilan-pour': kpi('votes pour', nombre(bilan.pour)),
+                'kpi-bilan-contre': kpi('votes contre', nombre(bilan.contre)),
+                'kpi-bilan-abstention': kpi('abstentions', nombre(bilan.abstention)),
+                'kpi-bilan-exprimes': kpi('votes exprimés', nombre(votesExprimes(bilan))),
+                'kpi-bilan-non-votant': kpi('non-votants', nombre(bilan.nonVotant)),
+                'kpi-bilan-absent': kpi(`absences · ${partDesPositions(bilan, bilan.absent)} des positions`, nombre(bilan.absent)),
+                'kpi-bilan-total': kpi('positions au total', nombre(totalPositions(bilan))),
+                'chart-bilan-votes-groupe': {data: bilanGroupeChart(bilan)},
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-scrutins-participes')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-pour')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-contre')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-abstention')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-exprimes')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-non-votant')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-absent')},
+            {type: 'card', colSpan: 1, config: card('kpi-bilan-total')},
+            {type: 'formulas', colSpan: 4, formulas: [F_GROUPE_SCRUTINS_PARTICIPES, F_GROUPE_VOTES_POSITION, F_GROUPE_VOTES_ABSENTS]},
+            {type: 'chart', colSpan: 4, config: chart('chart-bilan-votes-groupe')},
+        ],
+    },
+    {
         id: 'comportement-politique',
         label: 'Comportement politique',
         description: 'Participation, proximité avec les autres groupes et évolution des votes',
@@ -469,7 +517,7 @@ export const GROUPE_ONGLETS: TabDefinition<PageSection>[] = [
     {id: 'score', label: 'Score', icon: Trophy, sections: sections('groupe-arene')},
     {id: 'composition', label: 'Composition', icon: Users, sections: sections('groupe-composition', 'groupe-members')},
     {id: 'activite', label: 'Activité et présence', icon: CalendarDays, sections: sections('groupe-activity', 'presence')},
-    {id: 'votes', label: 'Votes', icon: Vote, sections: sections('votes-cohesion', 'comportement-politique')},
+    {id: 'votes', label: 'Votes', icon: Vote, sections: sections('votes-cohesion', 'votes-bilan', 'comportement-politique')},
 ];
 
 /** Toutes les sections, à plat (chargement de la fiche : on attend chacune). */
