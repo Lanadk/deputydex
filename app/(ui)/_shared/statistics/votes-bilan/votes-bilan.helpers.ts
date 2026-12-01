@@ -1,5 +1,5 @@
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
-import { totalPositions, VOTES_BILAN_POSITIONS, votesBilanPositionLabel, votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
+import { totalPositions, VOTES_BILAN_POSITIONS, votesBilanPositionLabel, votesBilanPositions, presentsAbsents } from "@/app/domains/groupes/votes-bilan";
 import { MultiDatum, SeriesConfig, SimpleDatum } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 
 /**
@@ -27,6 +27,21 @@ export function bilanGroupesChart(bilans: GroupeVotesBilanDTO[], { avecAbsents =
             return datum;
         }),
         series: positions.map((position) => ({ dataKey: position, label: votesBilanPositionLabel(position), stack: "votes" })),
+    };
+}
+
+/**
+ * Une barre par groupe : présents (pour + contre + abstention + non-votant)
+ * empilés avec les absents. En pourcentage, chaque barre fait 100 % : les
+ * groupes se comparent malgré leurs tailles différentes.
+ */
+export function presentsAbsentsGroupesChart(bilans: GroupeVotesBilanDTO[], { enPourcentage = false } = {}): { data: MultiDatum[]; series: SeriesConfig[] } {
+    return {
+        data: bilans.map((bilan) => ({ label: bilan.groupeCode, ...presentsAbsents(bilan, { enPourcentage }) })),
+        series: [
+            { dataKey: "presents", label: "Présents (pour, contre, abstention, non-votant)", stack: "positions" },
+            { dataKey: "absents", label: "Absents", stack: "positions" },
+        ],
     };
 }
 

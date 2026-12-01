@@ -39,5 +39,8 @@ describe("Chiffres clés — bilan des votes en nombres", () => {
         expect(data["table-bilan-votes-groupes"]).toBe(bilans);
         expect(data["chart-bilan-votes-groupes"].series).toHaveLength(5);
         expect(data["chart-bilan-votes-exprimes-groupes"].series).toHaveLength(4);
+        expect(data["chart-bilan-presents-absents-groupes"].series.map((s: { dataKey: string }) => s.dataKey)).toEqual(["presents", "absents"]);
+        const [pct] = data["chart-bilan-presents-absents-groupes-pct"].data;
+        expect(pct.presents + pct.absents).toBeCloseTo(100);
     });
 });
