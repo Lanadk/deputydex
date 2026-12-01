@@ -187,7 +187,7 @@ export function buildBilanRecit(dto: BilanRecitData | undefined): ParagraphItem[
         { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, groupes politiques ayant encore des membres.` },
     ];
 
-    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best));
+    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best), dto.bilans[0]);
     items.push({
         type: "highlight",
         content: `${plusPresent.groupeLabel} est le groupe qui a pris part au plus grand nombre de scrutins : ${scrutinsParticipes(plusPresent)}.`,
