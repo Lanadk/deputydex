@@ -58,7 +58,7 @@ export async function getParticipationsSessionsUseCase(
     if (isErr(result)) return result;
     const points = result.data.map(mapEntityToDeputeParticipationSessionDTO);
     // « 2024-2025 » : l'ordre alphabétique est l'ordre chronologique.
-    const sessions = Array.from(new Set(points.map((p) => p.session))).sort();
+    const sessions = Array.from(new Set(points.map((p) => p.session))).sort((a, b) => a.localeCompare(b));
     return ok({ sessions, points });
 }
 
