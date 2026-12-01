@@ -1,0 +1,35 @@
+import { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+
+/**
+ * Retenue sur l'indemnité de fonction pour participation insuffisante aux
+ * scrutins publics solennels d'une session (Règlement de l'AN, art. 159) :
+ * un tiers sous 2/3 de participation, deux tiers sous la moitié.
+ */
+export type PalierRetenue = "aucune" | "tiers" | "deux_tiers";
+
+/** Palier d'après la fraction retenue (0, 1/3 ou 2/3) calculée par deputydex-data. */
+export function palierRetenue(fraction: number): PalierRetenue {
+    if (fraction >= 0.5) return "deux_tiers";
+    if (fraction > 0) return "tiers";
+    return "aucune";
+}
+
+const PALIER_LABELS: Record<PalierRetenue, string> = {
+    aucune: "Aucune",
+    tiers: "1/3 de l'indemnité de fonction",
+    deux_tiers: "2/3 de l'indemnité de fonction",
+};
+
+export function palierRetenueLabel(palier: PalierRetenue): string {
+    return PALIER_LABELS[palier];
+}
+
+/** Députés du mieux au moins bien payé (moyenne mensuelle sur la législature), puis par nom. */
+export function sortDeputesRemuneration(lignes: DeputeRemunerationLigneDTO[]): DeputeRemunerationLigneDTO[] {
+    return [...lignes].sort((a, b) => b.brutMensuelMoyen - a.brutMensuelMoyen || a.nom.localeCompare(b.nom, "fr"));
+}
+
+/** Groupes du mieux au moins bien payé (moyenne mensuelle d'un député du groupe). */
+export function sortGroupesRemuneration(groupes: GroupeRemunerationDTO[]): GroupeRemunerationDTO[] {
+    return [...groupes].sort((a, b) => b.brutMensuelMoyen - a.brutMensuelMoyen || a.groupeCode.localeCompare(b.groupeCode, "fr"));
+}

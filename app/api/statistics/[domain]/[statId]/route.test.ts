@@ -20,6 +20,9 @@ jest.mock("@/app/infrastructure/groupes/repositories/prisma-groupes-stats.reposi
 jest.mock("@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository", () => ({
     prismaGroupeVotesBilanRepository: { getBilan: jest.fn(), getBilanParGroupe: jest.fn() },
 }));
+jest.mock("@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository", () => ({
+    prismaRemunerationRepository: { getDepute: jest.fn(), getDeputes: jest.fn(), getGroupes: jest.fn(), getAssemblee: jest.fn() },
+}));
 jest.mock("@/app/infrastructure/votes/repositories/prisma-votes-stats.repository", () => ({
     prismaVotesStatsRepository: {},
 }));
@@ -33,6 +36,7 @@ jest.mock("@/app/infrastructure/legislatures/repositories/prisma-legislatures-st
 import { GET } from "@/app/api/statistics/[domain]/[statId]/route";
 import { prismaActeursStatsRepository } from "@/app/infrastructure/acteurs/repositories/prisma-acteurs-stats.repository";
 import { prismaGroupeVotesBilanRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository";
+import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 const getAgeDistribution = prismaActeursStatsRepository.getAgeDistribution as jest.Mock;
 const getBilan = prismaGroupeVotesBilanRepository.getBilan as jest.Mock;
@@ -105,6 +109,32 @@ describe("GET /api/statistics/[domain]/[statId]", () => {
         const res = await call("acteurs", "age-distribution");
 
         expect(res.status).toBe(500);
+    });
+});
+
+describe("GET /api/statistics — rémunération estimée", () => {
+    afterEach(() => jest.resetAllMocks());
+    const leg17 = `?filters=${encodeURIComponent(JSON.stringify({ legislature: 17 }))}`;
+
+    it("groupes.remuneration et groupes.remuneration-retenues : un item par groupe, du mieux payé au moins bien payé", async () => {
+        const groupe = (code: string, brut: number, retenue: number) => ({
+            groupe_code: code, groupe_label: code, nb_deputes: 1, brut_mensuel_moyen: brut, indemnites_speciales_mensuelles_moyennes: 0,
+            retenue_mensuelle_moyenne: retenue, nb_deputes_avec_retenue: 0, brut_total: 0, retenues_total: 0,
+        });
+        (prismaRemunerationRepository.getGroupes as jest.Mock).mockResolvedValue([groupe("RN", 7649.63, 2.44), groupe("EPR", 7811.18, 12.7)]);
+
+        expect(await (await call("groupes", "remuneration", leg17)).json()).toEqual({
+            shape: "distribution", items: [{ label: "EPR", value: 7811.18 }, { label: "RN", value: 7649.63 }],
+        });
+        expect(await (await call("groupes", "remuneration-retenues", leg17)).json()).toEqual({
+            shape: "distribution", items: [{ label: "EPR", value: 12.7 }, { label: "RN", value: 2.44 }],
+        });
+    });
+
+    it("acteurs.remuneration-mensuelle : 400 sans député ; 404 sans mandat", async () => {
+        expect((await call("acteurs", "remuneration-mensuelle", leg17)).status).toBe(400);
+        (prismaRemunerationRepository.getDepute as jest.Mock).mockResolvedValue(null);
+        expect((await call("acteurs", "remuneration-mensuelle", `${leg17}&entityId=PA1`)).status).toBe(404);
     });
 });
 

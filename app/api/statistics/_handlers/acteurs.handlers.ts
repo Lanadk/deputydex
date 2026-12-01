@@ -19,6 +19,8 @@ import { PresenceTypePeriode } from "@/app/domains/presence/entities/presence-st
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 import { courbe, parEntite, sansToutes, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { lirePerimetreLegislature } from "@/app/_shared/statistics/perimetre-legislature";
+import { getDeputeRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 /**
  * Ajoute aux stats de présence d'un député la note de contexte (prise de
@@ -105,6 +107,16 @@ export const ACTEURS_STAT_HANDLERS: Record<string, StatHandler> = {
     "presence-annee-civile": deputePresenceAnnuelle("civile"),
     "presence-annee-parlementaire": deputePresenceAnnuelle("parlementaire"),
     "presence-annee-mandat": deputePresenceAnnuelle("mandat"),
+
+    // ── Rémunération estimée d'un député (une législature) ──
+    "remuneration-mensuelle": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!params.entityId || typeof legislature !== "number") return err("INVALID_INPUT");
+
+        const result = await getDeputeRemunerationUseCase(prismaRemunerationRepository, params.entityId, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "timeseries", points: result.data.mois.map((m) => ({ label: m.mois, value: m.brut })) });
+    },
 
     // ── Présence moyenne de tous les députés (une législature) ──
     ...PRESENCE_MOYENNE_STAT_HANDLERS,

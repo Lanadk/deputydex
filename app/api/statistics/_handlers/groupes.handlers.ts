@@ -30,6 +30,8 @@ import { courbe, parEntiteEtLegislature, parPerimetre, repartition, series } fro
 import { getGroupesVotesBilanUseCase, getGroupeVotesBilanUseCase } from "@/app/domains/groupes/use-cases/get-groupe-votes-bilan.use-case";
 import { prismaGroupeVotesBilanRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository";
 import { votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
+import { getGroupesRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 // Présence de tous les groupes (`parPerimetre`) : une législature ou « toutes »
 // (chaque groupe de chaque législature à part, « RN · 16ᵉ » — pas de fusion).
@@ -187,6 +189,24 @@ export const GROUPES_STAT_HANDLERS: Record<string, StatHandler> = {
         const result = await getGroupeVotesBilanUseCase(prismaGroupeVotesBilanRepository, code, legislature);
         if (isErr(result)) return result;
         return ok({ shape: "distribution", items: votesBilanPositions(result.data).map(({ label, value }) => ({ label, value })) });
+    },
+
+    // ── Rémunération estimée des groupes (domaine remuneration) ──
+    remuneration: async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupesRemunerationUseCase(prismaRemunerationRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "distribution", items: result.data.map((g) => ({ label: g.groupeCode, value: g.brutMensuelMoyen })) });
+    },
+    "remuneration-retenues": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupesRemunerationUseCase(prismaRemunerationRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "distribution", items: result.data.map((g) => ({ label: g.groupeCode, value: g.retenueMensuelleMoyenne })) });
     },
 
     // ── Présence des groupes (domaine presence) ──
