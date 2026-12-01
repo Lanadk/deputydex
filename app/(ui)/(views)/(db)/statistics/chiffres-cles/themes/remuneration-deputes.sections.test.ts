@@ -5,7 +5,9 @@ jest.mock("@/app/(ui)/gateways/remuneration/remuneration.gateway", () => ({
 import {
     buildAssembleeRecit,
     buildGroupesRecit,
+    libelleEcart,
     REMUNERATION_DEPUTES_SECTIONS,
+    seuilBlocs,
     sessionsChart,
 } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes.sections";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
@@ -22,7 +24,7 @@ const groupe = (groupeCode: string, brutMensuelMoyen: number, retenueMensuelleMo
 const ASSEMBLEE: AssembleeRemunerationDTO = {
     legislature: 17, nbDeputes: 655, brutTotal: 127949502.91, indemnitesSpecialesTotal: 1374486.84, retenuesTotal: 247714.97,
     brutMensuelMoyen: 7705.24, retenueMensuelleMoyenne: 14.92, brutMensuelMin: 6965.16, brutMensuelMedian: 7637.39, brutMensuelMax: 15249.68,
-    nbDeputesAvecRetenue: 130, nbDeputesAvecFonction: 52,
+    nbDeputesAvecRetenue: 130, nbDeputesAvecFonction: 52, repartitionSeuil: [],
     sessions: [{ session: "2026-2027", enCours: true, scrutinsSolennels: 5, nbDeputes: 575, nbDeputesRetenueTiers: 111, nbDeputesRetenueDeuxTiers: 6, tauxParticipationMoyen: 81.3, retenuesTotal: 126496.21 }],
 };
 
@@ -44,6 +46,23 @@ describe("Chiffres clés — rémunération des député·es", () => {
 
     it("sessions : retenues d'un tiers et de deux tiers empilées, session en cours signalée", () => {
         expect(sessionsChart(ASSEMBLEE.sessions).data).toEqual([{ label: "2026-2027 (en cours)", tiers: 111, deuxTiers: 6 }]);
+    });
+
+    it("autour du seuil : pile, à la limite (0 à +2), sous le seuil, large marge ; graphique sans « ≥ +6 »", () => {
+        const repartition = [
+            { ecart: -6, nbCas: 4, part: 0.3 }, { ecart: -1, nbCas: 4, part: 0.3 }, { ecart: 0, nbCas: 6, part: 0.5 },
+            { ecart: 1, nbCas: 14, part: 1.2 }, { ecart: 2, nbCas: 21, part: 1.8 }, { ecart: 6, nbCas: 947, part: 80.4 },
+        ];
+
+        const b = seuilBlocs(repartition);
+
+        expect(b["kpi-seuil-pile"].data).toEqual({ label: "pile au seuil des 2/3 · 6 cas", value: "0,5 %" });
+        expect(b["kpi-seuil-limite"].data).toEqual({ label: "à la limite : 0 à 2 votes au-dessus du seuil · 41 cas", value: "3,5 %" });
+        expect(b["kpi-seuil-dessous"].data).toEqual({ label: "sous le seuil : retenue · 8 cas", value: "0,6 %" });
+        expect(b["kpi-seuil-marge"].data.value).toBe("80,4 %");
+        expect(b["chart-remuneration-seuil"].data.map((d) => d.label)).toEqual(["≤ −6", "−1", "0 (pile)", "+1", "+2"]);
+        expect(b.total).toBe(996);
+        expect(libelleEcart(6)).toBe("≥ +6");
     });
 
     it("classement des groupes : rang dans l'ordre du use-case", async () => {

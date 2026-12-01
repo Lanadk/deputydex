@@ -5,6 +5,7 @@ import { IRemunerationRepository } from "@/app/domains/remuneration/repositories
 import {
     AssembleeRemunerationDetailEntity,
     AssembleeRemunerationEntity,
+    AssembleeRemunerationSeuilEntity,
     AssembleeRemunerationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationEntity,
@@ -142,7 +143,7 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
 
     async getAssemblee(legislature: number): Promise<AssembleeRemunerationDetailEntity | null> {
         try {
-            const [synthese, sessions] = await Promise.all([
+            const [synthese, sessions, seuil] = await Promise.all([
                 prisma.$queryRaw<AssembleeRemunerationEntity[]>`
                     SELECT a.legislature, a.nb_deputes,
                            a.brut_total::float, a.indemnites_speciales_total::float, a.retenues_total::float,
@@ -162,9 +163,16 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
                       AND s.scrutins_solennels > 0
                     ORDER BY s.session_debut
                 `,
+                // Ordre de l'axe (écart croissant), pas un classement.
+                prisma.$queryRaw<AssembleeRemunerationSeuilEntity[]>`
+                    SELECT r.ecart, r.nb_cas, r.nb_cas_legislature
+                    FROM agg_assemblee_remuneration_seuil r
+                    WHERE r.legislature = ${legislature}
+                    ORDER BY r.ecart
+                `,
             ]);
             if (!synthese[0]) return null;
-            return { synthese: synthese[0], sessions };
+            return { synthese: synthese[0], sessions, seuil };
         } catch (error) {
             throw new Error("Failed to fetch assemblee remuneration", { cause: error });
         }

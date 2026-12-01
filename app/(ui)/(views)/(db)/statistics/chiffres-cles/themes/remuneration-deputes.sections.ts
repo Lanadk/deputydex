@@ -1,4 +1,5 @@
-import { Landmark, ListOrdered, UsersRound, Wallet } from "lucide-react";
+import { Landmark, ListOrdered, Target, UsersRound, Wallet } from "lucide-react";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
@@ -15,7 +16,7 @@ import {
     sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
-import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { card, chart, SeuilTableRow, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
 type AssembleeRecitData = { legislature: number; assemblee: AssembleeRemunerationDTO };
 type GroupesRecitData = { legislature: number; groupes: GroupeRemunerationDTO[] };
@@ -74,6 +75,41 @@ export function sessionsChart(sessions: AssembleeRemunerationSessionDTO[]) {
             { dataKey: "tiers", label: "Retenue d'un tiers", stack: "retenues" },
             { dataKey: "deuxTiers", label: "Retenue de deux tiers", stack: "retenues" },
         ],
+    };
+}
+
+/** Libellé d'un écart au seuil des 2/3, en votes (-6 / +6 = classes ouvertes). */
+export function libelleEcart(ecart: number): string {
+    if (ecart <= -6) return "≤ −6";
+    if (ecart >= 6) return "≥ +6";
+    if (ecart === 0) return "0 (pile)";
+    return ecart > 0 ? `+${ecart}` : `−${-ecart}`;
+}
+
+type RepartitionSeuil = AssembleeRemunerationDTO["repartitionSeuil"];
+
+/** Part (%) et nombre de cas des classes qui vérifient `garder`. */
+function cumul(repartition: RepartitionSeuil, garder: (ecart: number) => boolean) {
+    const lignes = repartition.filter((r) => garder(r.ecart));
+    return {
+        nbCas: lignes.reduce((s, r) => s + r.nbCas, 0),
+        part: Math.round(lignes.reduce((s, r) => s + r.part, 0) * 10) / 10,
+    };
+}
+
+/** KPI, graphique (sans la classe ouverte « ≥ +6 », qui écraserait l'échelle) et table de la répartition autour du seuil. */
+export function seuilBlocs(repartition: RepartitionSeuil) {
+    const pourcentage = (part: number) => `${formatNombreFr(part, { max: 1 })} %`;
+    const kpi = (label: string, c: { nbCas: number; part: number }) => ({ data: { label: `${label} · ${c.nbCas} cas`, value: pourcentage(c.part) } });
+    const total = repartition.reduce((s, r) => s + r.nbCas, 0);
+    return {
+        "kpi-seuil-pile": kpi("pile au seuil des 2/3", cumul(repartition, (e) => e === 0)),
+        "kpi-seuil-limite": kpi("à la limite : 0 à 2 votes au-dessus du seuil", cumul(repartition, (e) => e >= 0 && e <= 2)),
+        "kpi-seuil-dessous": kpi("sous le seuil : retenue", cumul(repartition, (e) => e < 0)),
+        "kpi-seuil-marge": kpi("large marge : 6 votes ou plus au-dessus", cumul(repartition, (e) => e >= 6)),
+        "chart-remuneration-seuil": { data: repartition.filter((r) => r.ecart < 6).map((r) => ({ label: libelleEcart(r.ecart), value: r.nbCas })) },
+        "table-remuneration-seuil": repartition.map((r) => ({ ...r, libelle: libelleEcart(r.ecart) })),
+        total,
     };
 }
 
@@ -234,6 +270,55 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 title: "Retenues par session",
                 subtitle: "La session en cours est provisoire : son palier dépend des votes solennels à venir",
             } satisfies SectionBlock<AssembleeRemunerationSessionDTO>,
+        ],
+    },
+    {
+        id: "remuneration-seuil",
+        label: "Autour du seuil des 2/3",
+        icon: Target,
+        description: "Pour chaque député et chaque session terminée : de combien de votes solennels il est au-dessus ou en dessous du " +
+            "nombre qui évite la retenue (2/3 des votes de la session, arrondi au-dessus). 0 = pile au seuil, sans retenue ; " +
+            "en dessous de 0, retenue. Sessions d'au moins 10 votes solennels pour le député : en dessous, un vote pèse trop lourd.",
+        cols: 4,
+        lazy: false,
+        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
+            const a = await remunerationGateway.getAssembleeRemuneration(legislature as number);
+            const { total, ...blocs } = seuilBlocs(a.repartitionSeuil);
+            return {
+                ...blocs,
+                "remuneration-seuil-note": { total },
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            { type: "card", colSpan: 1, config: card("kpi-seuil-pile") },
+            { type: "card", colSpan: 1, config: card("kpi-seuil-limite") },
+            { type: "card", colSpan: 1, config: card("kpi-seuil-dessous") },
+            { type: "card", colSpan: 1, config: card("kpi-seuil-marge") },
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "remuneration-seuil-note",
+                render: (data) => [{
+                    type: "text",
+                    content: `${(data as unknown as { total?: number } | undefined)?.total ?? 0} cas comptés (un député sur une session). ` +
+                        "Les parts se lisent sur ce total ; le graphique laisse de côté la classe « 6 votes ou plus au-dessus », la plus nombreuse, donnée au-dessus.",
+                }],
+            },
+            { type: "chart", colSpan: 4, config: chart("chart-remuneration-seuil") },
+            {
+                type: "table" as const,
+                colSpan: 4,
+                ...table("table-remuneration-seuil"),
+                title: "Répartition autour du seuil des 2/3",
+                export: {
+                    filenameBase: "remuneration-seuil-2-tiers",
+                    csvColumns: [
+                        { header: "Écart au seuil (votes)", value: (r) => r.libelle },
+                        { header: "Cas (député × session)", value: (r) => r.nbCas },
+                        { header: "Part (%)", value: (r) => r.part },
+                    ],
+                },
+            } satisfies SectionBlock<SeuilTableRow>,
         ],
     },
 ];

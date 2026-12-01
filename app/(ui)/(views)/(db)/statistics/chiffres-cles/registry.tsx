@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
 import {
+    AssembleeRemunerationDTO,
     AssembleeRemunerationSessionDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 import { CardConfig } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { ChartConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import { TableConfig } from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
@@ -119,6 +121,8 @@ export type GroupePresenceTableRow = {
 /** Tables de la rémunération estimée : DTO (déjà triés par le use-case) + rang. */
 export type GroupeRemunerationTableRow = GroupeRemunerationDTO & { rank: number };
 export type DeputeRemunerationTableRow = DeputeRemunerationLigneDTO & { rank: number };
+/** Une classe de la répartition autour du seuil des 2/3 + son libellé (« ≤ −6 », « 0 (pile) »…). */
+export type SeuilTableRow = AssembleeRemunerationDTO["repartitionSeuil"][number] & { libelle: string };
 
 /** Table "bilan des votes des groupes" : le DTO tel quel (`getGroupesVotesBilan`, déjà rangé de la gauche vers la droite). */
 export type GroupeVotesBilanTableRow = GroupeVotesBilanDTO;
@@ -155,6 +159,10 @@ const KEY_FIGURES_CARDS: CardConfig[] = [
     { id: "kpi-remuneration-avec-retenue", displayType: "kpi-card" },
     { id: "kpi-remuneration-retenue-moyenne", displayType: "kpi-card" },
     { id: "kpi-remuneration-total", displayType: "kpi-card" },
+    { id: "kpi-seuil-pile", displayType: "kpi-card" },
+    { id: "kpi-seuil-limite", displayType: "kpi-card" },
+    { id: "kpi-seuil-dessous", displayType: "kpi-card" },
+    { id: "kpi-seuil-marge", displayType: "kpi-card" },
 ];
 
 const KEY_FIGURES_CHARTS: ChartConfig[] = [
@@ -290,6 +298,13 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
         subtitle: "Participation aux votes solennels sous les 2/3 (un tiers) ou sous la moitié (deux tiers)",
         theme: "remuneration",
         displayType: "bar-multi",
+    },
+    {
+        id: "chart-remuneration-seuil",
+        title: "Écart au seuil des 2/3, en votes solennels (député × session)",
+        subtitle: "À gauche de 0 : retenue ; 0 = pile au seuil ; hors « 6 votes ou plus au-dessus »",
+        theme: "remuneration",
+        displayType: "bar",
     },
 ];
 
@@ -500,6 +515,16 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
         ],
         getRowKey: (r: AssembleeRemunerationSessionDTO) => r.session,
     } satisfies TableConfig<AssembleeRemunerationSessionDTO>,
+    {
+        id: "table-remuneration-seuil",
+        columns: [
+            { id: "ecart", header: "Écart au seuil (votes)", align: "center", cell: (r: SeuilTableRow) => r.libelle },
+            { id: "retenue", header: "Retenue", align: "center", cell: (r: SeuilTableRow) => (r.ecart < 0 ? "oui" : "non") },
+            { id: "cas", header: "Député × session", align: "center", cell: (r: SeuilTableRow) => r.nbCas },
+            { id: "part", header: "Part", align: "center", cell: (r: SeuilTableRow) => `${formatNombreFr(r.part, { max: 1 })} %` },
+        ],
+        getRowKey: (r: SeuilTableRow) => String(r.ecart),
+    } satisfies TableConfig<SeuilTableRow>,
 ];
 
 const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [

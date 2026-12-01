@@ -100,4 +100,10 @@ export type AssembleeRemunerationDTO = {
     nbDeputesAvecRetenue: number;
     nbDeputesAvecFonction: number;
     sessions: AssembleeRemunerationSessionDTO[];
+    /**
+     * Répartition des députés × sessions terminées (au moins 10 votes solennels)
+     * selon l'écart, en votes, au nombre qui évite la retenue : 0 = pile au
+     * seuil, < 0 = retenue ; -6 et +6 regroupent « ou moins » / « ou plus ».
+     */
+    repartitionSeuil: { ecart: number; nbCas: number; part: number }[];
 };

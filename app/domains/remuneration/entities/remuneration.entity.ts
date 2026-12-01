@@ -114,7 +114,15 @@ export type AssembleeRemunerationSessionEntity = {
     retenues_total: number;
 };
 
+/** `agg_assemblee_remuneration_seuil` : députés × sessions par écart au seuil des 2/3, en votes (-6 = « ou moins », +6 = « ou plus »). */
+export type AssembleeRemunerationSeuilEntity = {
+    ecart: number;
+    nb_cas: number;
+    nb_cas_legislature: number;
+};
+
 export type AssembleeRemunerationDetailEntity = {
     synthese: AssembleeRemunerationEntity;
     sessions: AssembleeRemunerationSessionEntity[];
+    seuil: AssembleeRemunerationSeuilEntity[];
 };

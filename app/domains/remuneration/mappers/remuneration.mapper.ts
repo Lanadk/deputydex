@@ -93,7 +93,7 @@ export function mapEntityToGroupeRemunerationDTO(e: GroupeRemunerationEntity): G
     };
 }
 
-export function mapEntityToAssembleeRemunerationDTO({ synthese: s, sessions }: AssembleeRemunerationDetailEntity): AssembleeRemunerationDTO {
+export function mapEntityToAssembleeRemunerationDTO({ synthese: s, sessions, seuil }: AssembleeRemunerationDetailEntity): AssembleeRemunerationDTO {
     return {
         legislature: s.legislature,
         nbDeputes: s.nb_deputes,
@@ -116,6 +116,11 @@ export function mapEntityToAssembleeRemunerationDTO({ synthese: s, sessions }: A
             nbDeputesRetenueDeuxTiers: x.nb_deputes_retenue_deux_tiers,
             tauxParticipationMoyen: x.taux_participation_moyen,
             retenuesTotal: x.retenues_total,
+        })),
+        repartitionSeuil: seuil.map((x) => ({
+            ecart: x.ecart,
+            nbCas: x.nb_cas,
+            part: x.nb_cas_legislature > 0 ? Math.round((x.nb_cas / x.nb_cas_legislature) * 1000) / 10 : 0,
         })),
     };
 }
