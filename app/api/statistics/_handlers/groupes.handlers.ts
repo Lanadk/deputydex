@@ -29,9 +29,23 @@ import { prismaPresenceStatsRepository as presenceRepo } from "@/app/infrastruct
 import { courbe, parEntiteEtLegislature, parPerimetre, repartition, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { getGroupesVotesBilanUseCase, getGroupeVotesBilanUseCase } from "@/app/domains/groupes/use-cases/get-groupe-votes-bilan.use-case";
 import { prismaGroupeVotesBilanRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository";
-import { votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
+import { presentsAbsents, votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
 import { getGroupesRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
+
+/** Présents (pour + contre + abstention + non-votant) et absents de chaque groupe, en nombres ou en %. */
+async function presentsAbsentsParGroupe(legislature: number | undefined, enPourcentage: boolean) {
+    if (!legislature) return err("INVALID_INPUT" as const);
+    const result = await getGroupesVotesBilanUseCase(prismaGroupeVotesBilanRepository, legislature);
+    if (isErr(result)) return result;
+    return ok({
+        shape: "multi-series" as const,
+        series: result.data.map((bilan) => {
+            const { presents, absents } = presentsAbsents(bilan, { enPourcentage });
+            return { name: bilan.groupeCode, items: [{ label: "Présents", value: presents }, { label: "Absents", value: absents }] };
+        }),
+    });
+}
 
 // Présence de tous les groupes (`parPerimetre`) : une législature ou « toutes »
 // (chaque groupe de chaque législature à part, « RN · 16ᵉ » — pas de fusion).
@@ -181,6 +195,8 @@ export const GROUPES_STAT_HANDLERS: Record<string, StatHandler> = {
         if (isErr(result)) return result;
         return ok({ shape: "distribution", items: result.data.map((bilan) => ({ label: bilan.groupeCode, value: bilan.nbScrutinsParticipes })) });
     },
+    "presents-absents": (params) => presentsAbsentsParGroupe(params.filters?.legislature as number | undefined, false),
+    "presents-absents-pct": (params) => presentsAbsentsParGroupe(params.filters?.legislature as number | undefined, true),
     "bilan-votes-groupe": async (params) => {
         const code = params.entityId;
         const legislature = params.filters?.legislature as number | undefined;

@@ -34,9 +34,28 @@ export function votesExprimes(bilan: GroupeVotesBilanDTO): number {
     return bilan.pour + bilan.contre + bilan.abstention;
 }
 
-/** Toutes les positions : exprimées, non-votants et absents. */
+/** Présents au scrutin : tout député ayant une ligne de vote (exprimés + non-votants), par opposition aux absents. */
+export function votesPresents(bilan: GroupeVotesBilanDTO): number {
+    return votesExprimes(bilan) + bilan.nonVotant;
+}
+
+/** Toutes les positions : présents et absents. */
 export function totalPositions(bilan: GroupeVotesBilanDTO): number {
-    return votesExprimes(bilan) + bilan.nonVotant + bilan.absent;
+    return votesPresents(bilan) + bilan.absent;
+}
+
+/**
+ * Présents et absents d'un groupe, en nombres ou en parts (%, une décimale).
+ * En %, les absents complètent la part des présents à 100 (deux arrondis
+ * séparés pourraient donner 99,9 ou 100,1) ; un groupe sans position vaut 0 / 0.
+ */
+export function presentsAbsents(bilan: GroupeVotesBilanDTO, { enPourcentage = false } = {}): { presents: number; absents: number } {
+    const presents = votesPresents(bilan);
+    if (!enPourcentage) return { presents, absents: bilan.absent };
+    const total = totalPositions(bilan);
+    if (total === 0) return { presents: 0, absents: 0 };
+    const partPresents = Math.round((presents / total) * 1000) / 10;
+    return { presents: partPresents, absents: Math.round((100 - partPresents) * 10) / 10 };
 }
 
 /** Groupes rangés comme dans l'hémicycle, de la gauche vers la droite. */

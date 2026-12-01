@@ -8,7 +8,7 @@ import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
-import { bilanGroupesChart, nombre, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
+import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 
 /** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe pour `StackedBarChartLib`, figé sur pour/contre/abstention. */
 function toStackedBarData(series: { name: string; items: { label: string; value: number }[] }[]): StackedBarDatum[] {
@@ -136,6 +136,8 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                 "bilan-votes-recit": { legislature: leg, bilans } satisfies BilanRecitData,
                 "chart-bilan-votes-groupes": bilanGroupesChart(bilans),
                 "chart-bilan-votes-exprimes-groupes": bilanGroupesChart(bilans, { avecAbsents: false }),
+                "chart-bilan-presents-absents-groupes": presentsAbsentsGroupesChart(bilans),
+                "chart-bilan-presents-absents-groupes-pct": presentsAbsentsGroupesChart(bilans, { enPourcentage: true }),
                 "table-bilan-votes-groupes": bilans,
             } as unknown as Record<string, BlockDataWrapper>;
         },
@@ -167,6 +169,8 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                     ],
                 },
             } satisfies SectionBlock<GroupeVotesBilanTableRow>,
+            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes-pct") },
+            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes") },
             { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-exprimes-groupes") },
             { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-groupes") },
         ],

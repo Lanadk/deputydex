@@ -154,6 +154,20 @@ describe("GET /api/statistics/groupes — bilan des votes", () => {
         });
     });
 
+    it("presents-absents : présents (exprimés + non-votants) et absents, en nombres puis en % ; 400 sans législature", async () => {
+        getBilanParGroupe.mockResolvedValue([ligneBilan("SOC", 80)]);
+
+        expect(await (await call("groupes", "presents-absents", leg17)).json()).toEqual({
+            shape: "multi-series",
+            series: [{ name: "SOC", items: [{ label: "Présents", value: 14 }, { label: "Absents", value: 1 }] }],
+        });
+        expect(await (await call("groupes", "presents-absents-pct", leg17)).json()).toEqual({
+            shape: "multi-series",
+            series: [{ name: "SOC", items: [{ label: "Présents", value: 93.3 }, { label: "Absents", value: 6.7 }] }],
+        });
+        expect((await call("groupes", "presents-absents")).status).toBe(400);
+    });
+
     it("scrutins-participes : un item par groupe", async () => {
         getBilanParGroupe.mockResolvedValue([ligneBilan("RN", 90), ligneBilan("SOC", 80)]);
 

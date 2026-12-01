@@ -163,6 +163,31 @@ export const GROUPES_STATS: StatDefinition[] = [
         // Les cinq positions d'un groupe sont les parts d'un même total : empilables.
         stackable: true,
     }),
+    defineStat("groupes", "presents-absents", {
+        scope: "aggregate",
+        title: "Présents et absents par groupe",
+        category: "Votes",
+        keywords: ["présents", "absents", "bilan", "votants", "non-votant", "nombre", "votes", "tous les groupes"],
+        description: "Pour chaque groupe, le nombre de positions « présent » (pour, contre, abstention et non-votant additionnés) face au nombre d'absences, sur l'ensemble des scrutins de la législature.",
+        methodology: VOTES_BILAN_METHODOLOGIE + " Présents = pour + contre + abstention + non-votant. Groupes rangés de la gauche vers la droite de l'hémicycle ; non-inscrits et groupes sans membre actuel exclus.",
+        dataShape: "multi-series",
+        unit: "votes",
+        chartVariant: "parliament-group",
+        // Présents + absents = toutes les positions du groupe : empilables.
+        stackable: true,
+    }),
+    defineStat("groupes", "presents-absents-pct", {
+        scope: "aggregate",
+        title: "Part de présents et d'absents par groupe",
+        category: "Votes",
+        keywords: ["présents", "absents", "taux", "part", "pourcentage", "bilan", "tous les groupes"],
+        description: "Pour chaque groupe, la part des positions « présent » (pour, contre, abstention et non-votant) et la part des absences : comparable entre groupes de tailles différentes.",
+        methodology: VOTES_BILAN_METHODOLOGIE + " Part des présents = (pour + contre + abstention + non-votant) / toutes les positions, arrondie au dixième ; la part des absents complète à 100 %. Non-inscrits et groupes sans membre actuel exclus.",
+        dataShape: "multi-series",
+        unit: "%",
+        chartVariant: "parliament-group",
+        stackable: true,
+    }),
     defineStat("groupes", "scrutins-participes", {
         scope: "aggregate",
         title: "Scrutins auxquels chaque groupe a participé",
