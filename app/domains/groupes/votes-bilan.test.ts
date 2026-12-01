@@ -1,4 +1,4 @@
-import { sortGroupesVotesBilan, totalPositions, votesBilanPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
+import { presentsAbsents, sortGroupesVotesBilan, totalPositions, votesBilanPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
 const bilan = (groupeCode: string, overrides: Partial<GroupeVotesBilanDTO> = {}): GroupeVotesBilanDTO => ({
@@ -21,6 +21,13 @@ describe("bilan des votes d'un groupe", () => {
     it("votes exprimés = pour + contre + abstention ; total = toutes les positions", () => {
         expect(votesExprimes(bilan("RN"))).toBe(12);
         expect(totalPositions(bilan("RN"))).toBe(15);
+    });
+
+    it("présents = exprimés + non-votants ; en %, les absents complètent à 100 ; 0 / 0 sans position", () => {
+        expect(presentsAbsents(bilan("RN"))).toEqual({ presents: 14, absents: 1 });
+        expect(presentsAbsents(bilan("RN"), { enPourcentage: true })).toEqual({ presents: 93.3, absents: 6.7 });
+        expect(presentsAbsents(bilan("RN", { pour: 0, contre: 0, abstention: 0, nonVotant: 0, absent: 0 }), { enPourcentage: true }))
+            .toEqual({ presents: 0, absents: 0 });
     });
 
     it("range les groupes de la gauche vers la droite de l'hémicycle", () => {
