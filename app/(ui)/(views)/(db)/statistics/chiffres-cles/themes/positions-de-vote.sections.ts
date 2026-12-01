@@ -1,10 +1,14 @@
-import { PieChart } from "lucide-react";
+import { Calculator, PieChart } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { MultiDatum } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { card, chart } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
+import { bilanGroupesChart, nombre, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 
 /** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe pour `StackedBarChartLib`, figé sur pour/contre/abstention. */
 function toStackedBarData(series: { name: string; items: { label: string; value: number }[] }[]): StackedBarDatum[] {
@@ -113,4 +117,93 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
             },
         ],
     },
+    {
+        id: "positions-de-vote-bilan",
+        label: "Le bilan des votes, en nombres",
+        icon: Calculator,
+        description: "Combien de fois les député·es de chaque groupe ont voté pour, contre, se sont abstenu·es, " +
+            "étaient non-votant·es ou absent·es, et à combien de scrutins le groupe a pris part. Non-votant : " +
+            "le député ne pouvait pas voter (membre du Gouvernement, présidence de l'Assemblée ou de la séance). " +
+            "Absent : l'open data ne liste pas les absents ; c'est un membre du groupe à la date du scrutin sans " +
+            "aucun vote enregistré. Un groupe compte plus de votes qu'un autre d'abord parce qu'il a plus de membres.",
+        cols: 4,
+        lazy: false,
+        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
+            const leg = legislature as number;
+            const bilans = await groupesGateways.getGroupesVotesBilan(leg);
+
+            return {
+                "bilan-votes-recit": { legislature: leg, bilans } satisfies BilanRecitData,
+                "chart-bilan-votes-groupes": bilanGroupesChart(bilans),
+                "chart-bilan-votes-exprimes-groupes": bilanGroupesChart(bilans, { avecAbsents: false }),
+                "table-bilan-votes-groupes": bilans,
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "bilan-votes-recit",
+                render: (data) => buildBilanRecit(data as unknown as BilanRecitData | undefined),
+            },
+            {
+                type: "table" as const,
+                colSpan: 4,
+                ...table("table-bilan-votes-groupes"),
+                title: "Bilan des votes de chaque groupe",
+                subtitle: "Groupes de la gauche vers la droite de l'hémicycle",
+                export: {
+                    filenameBase: "bilan-votes-groupes",
+                    csvColumns: [
+                        { header: "Groupe", value: (r) => r.groupeLabel },
+                        { header: "Code", value: (r) => r.groupeCode },
+                        { header: "Scrutins participés", value: (r) => r.nbScrutinsParticipes },
+                        { header: "Scrutins tenus", value: (r) => r.nbScrutins },
+                        { header: "Pour", value: (r) => r.pour },
+                        { header: "Contre", value: (r) => r.contre },
+                        { header: "Abstention", value: (r) => r.abstention },
+                        { header: "Non-votant", value: (r) => r.nonVotant },
+                        { header: "Absent", value: (r) => r.absent },
+                    ],
+                },
+            } satisfies SectionBlock<GroupeVotesBilanTableRow>,
+            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-exprimes-groupes") },
+            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-groupes") },
+        ],
+    },
 ];
+
+type BilanRecitData = { legislature: number; bilans: GroupeVotesBilanDTO[] };
+
+/**
+ * Récit du bilan en nombres : le groupe qui a pris part au plus de scrutins, et
+ * le poids des absents dans l'ensemble des positions (attendu : la plupart des
+ * scrutins portent sur des amendements, où seule une partie des député·es vote).
+ */
+export function buildBilanRecit(dto: BilanRecitData | undefined): ParagraphItem[] {
+    if (!dto || dto.bilans.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
+
+    const items: ParagraphItem[] = [
+        { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, groupes politiques ayant encore des membres.` },
+    ];
+
+    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best));
+    items.push({
+        type: "highlight",
+        content: `${plusPresent.groupeLabel} est le groupe qui a pris part au plus grand nombre de scrutins : ${scrutinsParticipes(plusPresent)}.`,
+    });
+
+    const exprimes = dto.bilans.reduce((s, b) => s + votesExprimes(b), 0);
+    const total = dto.bilans.reduce((s, b) => s + totalPositions(b), 0);
+    const absents = dto.bilans.reduce((s, b) => s + b.absent, 0);
+    if (total > 0) {
+        items.push({
+            type: "text",
+            content: `Au total, ${nombre(exprimes)} votes exprimés (pour, contre ou abstention) et ${nombre(absents)} absences : ` +
+                `les absents représentent ${Math.round((absents / total) * 100)} % des positions, car la plupart des scrutins ` +
+                `portent sur des amendements, où seule une partie des député·es vote.`,
+        });
+    }
+
+    return items;
+}
