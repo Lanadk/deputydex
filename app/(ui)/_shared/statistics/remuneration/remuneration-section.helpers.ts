@@ -1,6 +1,11 @@
 import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { DeputeRemunerationDTO, RemunerationMensuelleDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
-import { palierRetenueLabel } from "@/app/domains/remuneration/remuneration-rules";
+import {
+    palierRetenueLabel,
+    SEUIL_RETENUE_DEUX_TIERS,
+    SEUIL_RETENUE_TIERS,
+    seuilsParticipation,
+} from "@/app/domains/remuneration/remuneration-rules";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 
 /**
@@ -33,6 +38,55 @@ export function avertissementRemuneration(): ParagraphItem[] {
             ],
         },
     ];
+}
+
+const pourcent = (fraction: number) => `${formatNombreFr(fraction * 100, { max: 1 })} %`;
+
+/**
+ * Comment se calcule la retenue (art. 159) : les deux seuils, le montant, ce
+ * qui compte comme une participation, et un exemple sur une session réelle.
+ * `indemniteFonction` : montants en euros quand on les connaît (fiche député).
+ */
+export function explicationRetenues({ exemple, indemniteFonction }: {
+    exemple?: { session: string; votes: number };
+    indemniteFonction?: number;
+} = {}): ParagraphItem[] {
+    const montant = (fraction: number) => (indemniteFonction ? `, soit ${euros(indemniteFonction * fraction, { centimes: true })} par mois` : "");
+    const items: ParagraphItem[] = [
+        {
+            type: "text",
+            content: "Le seuil n'est pas un pourcentage fixe de présence : la retenue dépend de la part des votes solennels de chaque " +
+                "session (1er octobre → 30 septembre) auxquels le député a pris part. Elle ne touche que l'indemnité de fonction, " +
+                "jamais l'indemnité de base ni celle de résidence, et s'applique chaque mois de la session.",
+        },
+        {
+            type: "list",
+            items: [
+                `${pourcent(SEUIL_RETENUE_TIERS)} des votes solennels ou plus (2/3) : aucune retenue.`,
+                `Moins de 2/3 : retenue d'un tiers de l'indemnité de fonction${montant(1 / 3)}.`,
+                `Moins de la moitié (${pourcent(SEUIL_RETENUE_DEUX_TIERS)}) : retenue de deux tiers${montant(2 / 3)}.`,
+                "Compte comme une participation : voter pour, contre ou s'abstenir, y compris par délégation. Les votes où il ne " +
+                    "pouvait pas voter (membre du Gouvernement, présidence de l'Assemblée ou de la séance) sont retirés du compte.",
+            ],
+        },
+    ];
+    if (exemple && exemple.votes > 0) {
+        const { sansRetenue, retenueTiers } = seuilsParticipation(exemple.votes);
+        items.push({
+            type: "highlight",
+            content: `Exemple, session ${exemple.session} (${exemple.votes} votes solennels) : ${sansRetenue} votes ou plus, pas de retenue ; ` +
+                `de ${retenueTiers} à ${sansRetenue - 1}, retenue d'un tiers ; ${retenueTiers - 1} ou moins, retenue de deux tiers. ` +
+                "Atteindre exactement 2/3 ou la moitié suffit à éviter le palier.",
+        });
+    }
+    return items;
+}
+
+/** Session d'exemple : la dernière terminée qui a des votes solennels, sinon la dernière qui en a. */
+export function sessionExemple<T extends { session: string; enCours: boolean }>(sessions: T[], votes: (s: T) => number): { session: string; votes: number } | undefined {
+    const avecVotes = sessions.filter((s) => votes(s) > 0);
+    const choisie = [...avecVotes].reverse().find((s) => !s.enCours) ?? avecVotes[avecVotes.length - 1];
+    return choisie ? { session: choisie.session, votes: votes(choisie) } : undefined;
 }
 
 /** Barres « composition du brut mensuel » (kpi-bar-card). */

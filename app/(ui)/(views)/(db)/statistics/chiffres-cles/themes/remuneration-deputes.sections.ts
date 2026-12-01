@@ -8,7 +8,12 @@ import {
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
-import { avertissementRemuneration, euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import {
+    avertissementRemuneration,
+    euros,
+    explicationRetenues,
+    sessionExemple,
+} from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
@@ -209,11 +214,18 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const a = await remunerationGateway.getAssembleeRemuneration(legislature as number);
             return {
+                "remuneration-seuils": { exemple: sessionExemple(a.sessions, (s) => s.scrutinsSolennels) },
                 "chart-remuneration-sessions": sessionsChart(a.sessions),
                 "table-remuneration-sessions": a.sessions,
             } as unknown as Record<string, BlockDataWrapper>;
         },
         blocks: [
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "remuneration-seuils",
+                render: (data) => explicationRetenues(data as unknown as Parameters<typeof explicationRetenues>[0]),
+            },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-sessions") },
             {
                 type: "table" as const,

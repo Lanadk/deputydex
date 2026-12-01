@@ -5,7 +5,9 @@ import {
     avertissementRemuneration,
     compositionMensuelle,
     euros,
+    explicationRetenues,
     retenueSessionCourante,
+    sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { formatNombreFr } from "@/app/_shared/utils/number";
@@ -135,6 +137,10 @@ const PROFIL: PageSection[] = [
                         ...(assemblee ? [{ label: "Assemblée", value: assemblee.brutMensuelMoyen }] : []),
                     ],
                 },
+                "remuneration-seuils": {
+                    indemniteFonction: mensuel.indemniteFonction,
+                    exemple: sessionExemple(remuneration.sessions, (s) => s.scrutinsSolennels - s.nonVotesStatutaires),
+                },
                 "depute-remuneration-sessions-table": remuneration.sessions.filter((s) => s.scrutinsSolennels > 0),
             } as unknown as Record<string, BlockDataWrapper>;
         },
@@ -152,6 +158,12 @@ const PROFIL: PageSection[] = [
             { type: "card", colSpan: 2, config: card("kpi-remuneration-composition") },
             { type: "chart", colSpan: 2, config: chart("chart-remuneration-comparaison") },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-mois") },
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "remuneration-seuils",
+                render: (data) => explicationRetenues(data as unknown as Parameters<typeof explicationRetenues>[0]),
+            },
             {
                 type: "table" as const,
                 colSpan: 4,

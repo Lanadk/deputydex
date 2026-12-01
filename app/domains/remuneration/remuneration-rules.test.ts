@@ -1,4 +1,4 @@
-import { palierRetenue, palierRetenueLabel, sortDeputesRemuneration, sortGroupesRemuneration } from "@/app/domains/remuneration/remuneration-rules";
+import { palierRetenue, palierRetenueLabel, seuilsParticipation, sortDeputesRemuneration, sortGroupesRemuneration } from "@/app/domains/remuneration/remuneration-rules";
 import { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 const depute = (nom: string, brutMensuelMoyen: number) => ({ nom, brutMensuelMoyen }) as DeputeRemunerationLigneDTO;
@@ -10,6 +10,13 @@ describe("règles de la rémunération estimée", () => {
         expect(palierRetenue(1 / 3)).toBe("tiers");
         expect(palierRetenue(2 / 3)).toBe("deux_tiers");
         expect(palierRetenueLabel("tiers")).toBe("1/3 de l'indemnité de fonction");
+    });
+
+    it("seuils d'une session : 2/3 et la moitié atteints exactement ne déclenchent pas le palier", () => {
+        // 42 votes : 28 ou plus → rien ; 21 à 27 → un tiers ; 20 ou moins → deux tiers.
+        expect(seuilsParticipation(42)).toEqual({ sansRetenue: 28, retenueTiers: 21 });
+        // 77 votes : 2/3 = 51,33 → 52 ; moitié = 38,5 → 39.
+        expect(seuilsParticipation(77)).toEqual({ sansRetenue: 52, retenueTiers: 39 });
     });
 
     it("députés du mieux au moins bien payé, puis par nom", () => {

@@ -111,8 +111,11 @@ export const THEMES_HEMICYCLE: ThemeHemicycle[] = [
                 nomsTranches: NOMS_TRANCHES_REMUNERATION,
                 note:
                     "Estimation à partir du barème de l'indemnité parlementaire, des fonctions rémunérées et des retenues pour " +
-                    "absence aux votes solennels (art. 159), en moyenne sur la législature. Vert : fonction rémunérée en plus ; " +
-                    "rouge : les plus fortes retenues. Survole un siège pour voir le député et son brut mensuel moyen.",
+                    "absence aux votes solennels (art. 159), en moyenne sur la législature. Vert : fonction rémunérée en plus. " +
+                    "Retenue : un tiers de l'indemnité de fonction sous 2/3 des votes solennels d'une session, deux tiers sous " +
+                    "la moitié. La limite orange / rouge n'est pas un seuil du Règlement : c'est la médiane des retenues " +
+                    "moyennes, qui partage les députés pénalisés en deux moitiés. Survole un siège pour voir le député et son " +
+                    "brut mensuel moyen.",
                 presidenceHorsIndicateur: false,
             },
         ],

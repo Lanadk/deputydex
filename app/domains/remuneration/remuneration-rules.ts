@@ -24,6 +24,23 @@ export function palierRetenueLabel(palier: PalierRetenue): string {
     return PALIER_LABELS[palier];
 }
 
+/** Seuils de l'art. 159 : moins de 2/3 des votes solennels → un tiers ; moins de la moitié → deux tiers. */
+export const SEUIL_RETENUE_TIERS = 2 / 3;
+export const SEUIL_RETENUE_DEUX_TIERS = 1 / 2;
+
+/**
+ * Nombre de votes à atteindre sur une session de `votes` scrutins solennels :
+ * `sansRetenue` votes ou plus → pas de retenue ; à partir de `retenueTiers`
+ * (et sous `sansRetenue`) → un tiers ; en dessous → deux tiers. « Moins de »
+ * est strict : exactement 2/3 ou la moitié ne déclenchent pas le palier.
+ */
+export function seuilsParticipation(votes: number): { sansRetenue: number; retenueTiers: number } {
+    return {
+        sansRetenue: Math.ceil(votes * SEUIL_RETENUE_TIERS),
+        retenueTiers: Math.ceil(votes * SEUIL_RETENUE_DEUX_TIERS),
+    };
+}
+
 /** Députés du mieux au moins bien payé (moyenne mensuelle sur la législature), puis par nom. */
 export function sortDeputesRemuneration(lignes: DeputeRemunerationLigneDTO[]): DeputeRemunerationLigneDTO[] {
     return [...lignes].sort((a, b) => b.brutMensuelMoyen - a.brutMensuelMoyen || a.nom.localeCompare(b.nom, "fr"));
