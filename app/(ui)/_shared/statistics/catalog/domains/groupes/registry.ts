@@ -15,6 +15,16 @@ const GROUPES_PRESENCE_METHODOLOGIE =
     "d'une législature à l'autre (identifiants et sigles qui changent). Non inscrits " +
     "exclus du classement.";
 
+/** Méthodologie commune du bilan des votes des groupes (vue `agg_groupes_stats_votes_bilan` de deputydex-data). */
+const VOTES_BILAN_METHODOLOGIE =
+    "Pour, contre, abstention, non-votant : votes publiés par l'Assemblée, comptés pour le groupe du député au " +
+    "moment du vote, délégations comprises. Non-votant : uniquement les cas où le député ne pouvait pas voter " +
+    "(membre du Gouvernement, présidence de l'Assemblée ou de la séance). Absent : l'open data ne liste pas les " +
+    "absents ; un absent est un membre du groupe à la date du scrutin sans aucun vote enregistré. Sur la plupart " +
+    "des scrutins (amendements), seule une partie des député·es vote : les absents dominent le total. Scrutins " +
+    "participés : scrutins où au moins un membre a voté pour, contre ou abstention, parmi ceux tenus pendant que " +
+    "le groupe existait.";
+
 /** Classement des groupes sur UNE composante de la présence (même colonne que `agg_assemblee_presence`). */
 function presenceComposante(slug: string, title: string, description: string, calcul: string, keywords: string[]): StatDefinition {
     return defineStat("groupes", slug, {
@@ -138,6 +148,43 @@ export const GROUPES_STATS: StatDefinition[] = [
         excludedDisplayTypes: ["pie", "donut"],
         unit: "%",
         chartVariant: "parliament-group",
+    }),
+    defineStat("groupes", "bilan-votes", {
+        scope: "aggregate",
+        title: "Bilan des votes par groupe",
+        category: "Votes",
+        keywords: ["bilan", "pour", "contre", "abstention", "non-votant", "absent", "nombre", "votes", "tous les groupes"],
+        description: "Combien de fois les député·es de chaque groupe ont voté pour, contre, se sont abstenu·es, étaient non-votant·es ou absent·es, sur l'ensemble des scrutins de la législature.",
+        methodology: VOTES_BILAN_METHODOLOGIE + " Groupes rangés de la gauche vers la droite de l'hémicycle ; non-inscrits et groupes sans membre actuel (renommés/dissous en cours de législature) exclus.",
+        dataShape: "multi-series",
+        unit: "votes",
+        chartVariant: "parliament-group",
+        // Les cinq positions d'un groupe sont les parts d'un même total : empilables.
+        stackable: true,
+    }),
+    defineStat("groupes", "scrutins-participes", {
+        scope: "aggregate",
+        title: "Scrutins auxquels chaque groupe a participé",
+        category: "Votes",
+        keywords: ["scrutins", "participation", "nombre", "tous les groupes"],
+        description: "Nombre de scrutins de la législature où au moins un·e député·e du groupe a voté pour, contre ou s'est abstenu·e.",
+        methodology: VOTES_BILAN_METHODOLOGIE + " Non-inscrits et groupes sans membre actuel exclus.",
+        dataShape: "distribution",
+        excludedDisplayTypes: ["pie", "donut"],
+        unit: "scrutins",
+        chartVariant: "parliament-group",
+    }),
+    defineStat("groupes", "bilan-votes-groupe", {
+        scope: "entity",
+        title: "Bilan des votes du groupe",
+        category: "Votes",
+        keywords: ["bilan", "pour", "contre", "abstention", "non-votant", "absent", "nombre", "votes", "groupe"],
+        description: "Combien de fois les député·es de ce groupe ont voté pour, contre, se sont abstenu·es, étaient non-votant·es ou absent·es sur la législature.",
+        methodology: VOTES_BILAN_METHODOLOGIE,
+        dataShape: "distribution",
+        unit: "votes",
+        entityIdLabel: "Choisir un groupe",
+        // Pas de chartVariant "parliament-group" : les items sont des positions, pas des groupes.
     }),
     defineStat("groupes", "participation", {
         scope: "aggregate",
