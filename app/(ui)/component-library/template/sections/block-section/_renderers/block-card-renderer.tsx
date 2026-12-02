@@ -7,6 +7,7 @@ import {
 import {ArenaBadgeCaseLib} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 import {ScoreCardLib} from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import {assertNever} from "@/app/_shared/utils/assert-never";
 import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import {KpiBarCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
 import {SummaryListCardLib} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
@@ -178,5 +179,7 @@ export function BlockCardRenderer({config, data, loading}: BlockCardRendererProp
                 </div>
             );
         }
+        default:
+            return assertNever(config);
     }
 }

@@ -12,6 +12,7 @@ import {
     RadarData
 } from "../chart-config.types";
 import {useEffect} from "react";
+import {assertNever} from "@/app/_shared/utils/assert-never";
 import {
     CHART_DEFAULT_HEIGHT,
     ChartLoadingFrame,
@@ -116,5 +117,7 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
                 />
             );
         }
+        default:
+            return assertNever(config);
     }
 }

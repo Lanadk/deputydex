@@ -6,6 +6,7 @@ import {ParagraphItem} from "@/app/(ui)/component-library/template/sections/bloc
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {CalloutLib} from "@/app/(ui)/component-library/molecules/callout/callout-lib";
+import {assertNever} from "@/app/_shared/utils/assert-never";
 
 interface BlockParagraphRendererProps {
     items: ParagraphItem[];
@@ -125,7 +126,7 @@ export const BlockParagraphRenderer: React.FC<BlockParagraphRendererProps> = ({ 
                             </ul>
                         );
 
-                    case "kpi":
+                    case "kpi": {
                         const TrendIcon =
                             item.trend === "up" ? TrendingUp
                                 : item.trend === "down" ? TrendingDown
@@ -174,6 +175,10 @@ export const BlockParagraphRenderer: React.FC<BlockParagraphRendererProps> = ({ 
                                 </div>
                             </div>
                         );
+                    }
+
+                    default:
+                        return assertNever(item);
                 }
             })}
         </div>
