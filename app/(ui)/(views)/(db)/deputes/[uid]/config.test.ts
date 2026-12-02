@@ -174,3 +174,31 @@ describe("Fiche député — section Rémunération estimée", () => {
         expect(data["depute-remuneration-sessions-table"].map((s: { session: string }) => s.session)).toEqual(["2026-2027"]);
     });
 });
+
+describe("Fiche député — section Comportement au vote", () => {
+    const STATS = {
+        totalVotes: 10, totalPour: 4, totalContre: 3, totalAbstentions: 1, totalNonVotants: 2, rebelVotesCount: 0,
+        tauxFidelite: 90, tauxParticipation: 23.2, scrutinsVotables: 10040, votesExprimes: 2332, votesParDelegation: 20,
+    };
+    const votes = () => {
+        const found = DEPUTE_SECTIONS.find((s) => s.id === "votes-comportement");
+        if (!found) throw new Error("section votes-comportement absente");
+        return found;
+    };
+
+    it("rapporte les votes exprimés aux scrutins où il pouvait voter", async () => {
+        mockFetchJson(STATS);
+
+        const dataMap = await votes().gatewayFn!({ uid: "PA267780", legislature: 17 });
+
+        expect(dataMap["kpi-vote-total"]).toEqual({ data: { label: "votes exprimés, sur 10040 scrutins où il pouvait voter", value: 2332 } });
+    });
+
+    it("donnée manquante : « — » et pas de « sur null scrutins »", async () => {
+        mockFetchJson({ ...STATS, scrutinsVotables: null, votesExprimes: null, votesParDelegation: null });
+
+        const dataMap = await votes().gatewayFn!({ uid: "PA267780", legislature: 17 });
+
+        expect(dataMap["kpi-vote-total"]).toEqual({ data: { label: "votes exprimés", value: "—" } });
+    });
+});
