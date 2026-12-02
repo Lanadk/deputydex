@@ -2,6 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { CardBody, CardContainer, CardItem } from "@/app/(ui)/component-library/external/3d-card/3d-card";
 import {getCanonicalGroupCode, getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {CardHoloOverlay} from "@/app/(ui)/components/holo-effect/card-holo-overlay";
@@ -82,9 +84,10 @@ export default function DeputyCard({
                 <CardItem translateZ="100" className="w-full flex-1 flex items-center justify-center py-2 z-10">
                     <div className="w-3/4 aspect-3/4">
                         {image && (
-                            <img
+                            <Image
                                 src={image}
                                 alt={nom}
+                                {...PHOTO_DEPUTE}
                                 className="w-full h-full object-contain"
                             />
                         )}

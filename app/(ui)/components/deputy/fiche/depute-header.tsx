@@ -1,4 +1,6 @@
 import React from "react";
+import Image from "next/image";
+import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
@@ -31,9 +33,12 @@ export const DeputeHeader: React.FC<DeputeHeaderProps> = ({ identity }) => {
                 {/* PHOTO */}
                 <div className="flex items-center justify-center shrink-0 w-32 h-40 self-center sm:self-start">
                     {identity.photoUrl ? (
-                        <img
+                        <Image
                             src={identity.photoUrl}
                             alt={`${identity.prenom} ${identity.nom}`}
+                            {...PHOTO_DEPUTE}
+                            fetchPriority="high"
+                            loading="eager"
                             className="w-full h-full object-cover rounded-xl border border-main"
                         />
                     ) : (

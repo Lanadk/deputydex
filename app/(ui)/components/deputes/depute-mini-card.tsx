@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import {PHOTO_DEPUTE} from "@/app/(ui)/_shared/image/photo-depute";
 import React from "react";
 import {GroupTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.types";
 
@@ -32,9 +34,10 @@ export const DeputeMiniCard: React.FC<DeputeMiniCardProps> = (props) => {
                 style={{borderColor: accent}}
             >
                 {props.image ? (
-                    <img
+                    <Image
                         src={props.image}
                         alt={props.fullName}
+                        {...PHOTO_DEPUTE}
                         className="h-full w-full object-cover"
                     />
                 ) : (

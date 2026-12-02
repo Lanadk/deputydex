@@ -1,4 +1,6 @@
 import React from "react";
+import Image from "next/image";
+import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { ArrowRight, ArrowUpRight, Vote } from "lucide-react";
 import { BentoGridLib, BentoTileLib, BentoTileLibProps } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
@@ -162,8 +164,7 @@ function DeputeTile({ taille, label, record, unite }: { taille: Taille; label: s
             style={{ "--home-actu-g1": theme.bg[0], "--home-actu-g2": theme.bg[1] } as React.CSSProperties}
         >
             <span className="home-actu__portrait" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element -- photos servies telles quelles, comme sur les cartes */}
-                {depute.deputeImage && <img src={depute.deputeImage} alt="" loading="lazy" />}
+                {depute.deputeImage && <Image src={depute.deputeImage} alt="" {...PHOTO_DEPUTE} />}
             </span>
             <span className="home-actu__depute-texte">
                 <span className="home-actu__label">{label}</span>

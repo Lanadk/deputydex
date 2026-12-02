@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { GroupMiniCardLib } from "@/app/(ui)/component-library/molecules/group-mini-card/group-mini-card-lib";
+import { GroupMiniCardLib, groupMiniCardImageProps } from "@/app/(ui)/component-library/molecules/group-mini-card/group-mini-card-lib";
 import {
     getCanonicalGroupCode,
     getGroupCardTheme,
@@ -35,13 +35,15 @@ export function photosAffichees(columns: DeputesCardDTO[][], nbColonnes: number)
     return [...new Set(columns.slice(0, nbColonnes).flat().map((c) => c.deputeImage).filter(Boolean))];
 }
 
-/** Charge des images ; se résout quand toutes ont fini (chargées ou en erreur). */
+/** Charge les photos des cartes (le même fichier optimisé que la carte affichera) ; se résout quand toutes ont fini (chargées ou en erreur). */
 function precharger(urls: string[]): Promise<void> {
     return Promise.all(urls.map((url) => new Promise<void>((resolve) => {
+        const { src, srcSet } = groupMiniCardImageProps(url);
         const image = new Image();
         image.onload = () => resolve();
         image.onerror = () => resolve();
-        image.src = url;
+        if (srcSet) image.srcset = srcSet;
+        image.src = src;
     }))).then(() => undefined);
 }
 
