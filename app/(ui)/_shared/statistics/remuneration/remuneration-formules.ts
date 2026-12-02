@@ -35,3 +35,16 @@ export const F_REMUNERATION_RETENUE: FormulaLibProps = {
         "présidence de l'Assemblée ou de la séance) sont retirés du compte ; les motions de censure, où seuls les « pour » " +
         "sont enregistrés, sont exclues. Les autres excuses légales ne figurent pas dans les données ouvertes.",
 };
+
+export const F_REMUNERATION_RETENUE_SIMULEE: FormulaLibProps = {
+    label: "retenue simulée sur tous les scrutins (art. 159 étendu)",
+    result: "R'_{d,s}",
+    numerator: "F × (2/3 si π'_{d,s} < 1/2 ; 1/3 si π'_{d,s} < 2/3 ; 0 sinon)",
+    legend: [
+        { symbol: "F", description: "indemnité de fonction mensuelle, comme pour la retenue réelle" },
+        { symbol: "π'_{d,s}", description: "part de TOUS les scrutins publics de la session (ordinaires et solennels), tenus pendant son mandat, auxquels il a pris part" },
+    ],
+    note:
+        "Simulation : ce n'est pas la règle en vigueur. Mêmes paliers, même session, mêmes exclusions (motions de censure, " +
+        "scrutins où il ne pouvait pas voter) ; Congrès exclu.",
+};

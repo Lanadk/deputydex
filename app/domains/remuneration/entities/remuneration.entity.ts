@@ -137,3 +137,45 @@ export type AssembleeRemunerationDetailEntity = {
     sessions: AssembleeRemunerationSessionEntity[];
     seuil: AssembleeRemunerationSeuilEntity[];
 };
+
+/**
+ * `agg_assemblee_remuneration_simulation` : la retenue de l'art. 159 si elle
+ * s'appliquait à tous les scrutins publics, à côté de la règle réelle (votes
+ * solennels). Cas : sessions terminées d'au moins 10 votes solennels ;
+ * députés et montants : toute la législature.
+ */
+export type AssembleeRemunerationSimulationEntity = {
+    legislature: number;
+    nb_cas: number;
+    nb_cas_retenue: number;
+    nb_cas_retenue_deux_tiers: number;
+    nb_cas_retenue_simulee: number;
+    nb_cas_retenue_deux_tiers_simulee: number;
+    taux_solennels_moyen: number | null;
+    taux_participation_moyen: number | null;
+    nb_deputes_avec_retenue: number;
+    nb_deputes_avec_retenue_simulee: number;
+    retenues_total: number;
+    retenues_simulees_total: number;
+};
+
+/** Un député sur une session du périmètre « cas » (`agg_deputes_remuneration_simulation`). */
+export type DeputeSimulationSessionEntity = {
+    depute_uid: string;
+    depute_full_name: string | null;
+    depute_groupe_code: string | null;
+    session_libelle: string;
+    /** Votes solennels qu'il pouvait voter (hors non-votes statutaires). */
+    votes_solennels: number;
+    participations_solennels: number;
+    /** Scrutins publics (tous) qu'il pouvait voter. */
+    votes: number;
+    participations: number;
+    fraction_retenue: number;
+    fraction_retenue_simulee: number;
+};
+
+export type RemunerationSimulationDetailEntity = {
+    synthese: AssembleeRemunerationSimulationEntity;
+    points: DeputeSimulationSessionEntity[];
+};

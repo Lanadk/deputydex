@@ -103,7 +103,7 @@ export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayT
                         {
                             id: "series",
                             label: title ?? "",
-                            data: data.points.map((point, i) => ({ id: point.label ?? i, x: point.x, y: point.y })),
+                            data: data.points.map((point, i) => ({ id: i, x: point.x, y: point.y, label: point.label })),
                         },
                     ]}
                 />

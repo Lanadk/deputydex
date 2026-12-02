@@ -1,7 +1,7 @@
 import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 import { PRESENCE_METHODOLOGIE, presenceMoyenneStats } from "@/app/(ui)/_shared/statistics/catalog/domains/presence-moyenne.stats";
-import { REMUNERATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog/domains/remuneration.methodologie";
+import { REMUNERATION_METHODOLOGIE, REMUNERATION_SIMULATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog/domains/remuneration.methodologie";
 
 const PRESENCE_ANNEES =
     " Valeur = jours de présence (toutes sources, attendus ou non, un jour compté une fois) divisés par les mois " +
@@ -19,6 +19,28 @@ export const ACTEURS_STATS: StatDefinition[] = [
         dataShape: "timeseries",
         unit: "€",
         entityIdLabel: "Choisir un député",
+    }),
+    defineStat("acteurs", "remuneration-simulation-participation", {
+        scope: "aggregate",
+        title: "Et si la retenue portait sur tous les scrutins ? Participation de chaque député",
+        category: "Rémunération",
+        keywords: ["retenue", "absence", "simulation", "tous les scrutins", "votes solennels", "participation", "article 159", "députés"],
+        description: "Un point par député et par session terminée : en abscisse, sa participation aux votes solennels (règle réelle) ; " +
+            "en ordonnée, sa participation à tous les scrutins publics (règle simulée). Sous 66,7 % en ordonnée, la retenue simulée s'applique.",
+        methodology: REMUNERATION_SIMULATION_METHODOLOGIE,
+        dataShape: "points",
+        unit: "%",
+    }),
+    defineStat("acteurs", "remuneration-simulation-retenues", {
+        scope: "aggregate",
+        title: "Et si la retenue portait sur tous les scrutins ? Montant des retenues",
+        category: "Rémunération",
+        keywords: ["retenue", "absence", "simulation", "tous les scrutins", "montant", "article 159", "rémunération"],
+        description: "Total estimé des retenues sur la législature : règle réelle (votes solennels) et règle simulée (tous les scrutins publics).",
+        methodology: REMUNERATION_SIMULATION_METHODOLOGIE + " Montants : toutes les sessions de la législature, session en cours comprise (provisoire).",
+        dataShape: "distribution",
+        excludedDisplayTypes: ["pie", "donut"],
+        unit: "€",
     }),
     defineStat("acteurs", "age-distribution", {
         scope: "aggregate",

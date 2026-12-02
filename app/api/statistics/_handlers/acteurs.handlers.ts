@@ -19,7 +19,7 @@ import { PresenceTypePeriode } from "@/app/domains/presence/entities/presence-st
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 import { courbe, parEntite, sansToutes, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { lirePerimetreLegislature } from "@/app/_shared/statistics/perimetre-legislature";
-import { getDeputeRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { getDeputeRemunerationUseCase, getRemunerationSimulationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 /**
@@ -116,6 +116,31 @@ export const ACTEURS_STAT_HANDLERS: Record<string, StatHandler> = {
         const result = await getDeputeRemunerationUseCase(prismaRemunerationRepository, params.entityId, legislature);
         if (isErr(result)) return result;
         return ok({ shape: "timeseries", points: result.data.mois.map((m) => ({ label: m.mois, value: m.brut })) });
+    },
+    "remuneration-simulation-participation": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (typeof legislature !== "number") return err("INVALID_INPUT");
+
+        const result = await getRemunerationSimulationUseCase(prismaRemunerationRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({
+            shape: "points",
+            points: result.data.points.map((p) => ({ x: p.tauxSolennels, y: p.taux, label: `${p.nom} · ${p.session}` })),
+        });
+    },
+    "remuneration-simulation-retenues": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (typeof legislature !== "number") return err("INVALID_INPUT");
+
+        const result = await getRemunerationSimulationUseCase(prismaRemunerationRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({
+            shape: "distribution",
+            items: [
+                { label: "Règle réelle (votes solennels)", value: result.data.reel.retenuesTotal },
+                { label: "Simulation (tous les scrutins)", value: result.data.simule.retenuesTotal },
+            ],
+        });
     },
 
     // ── Présence moyenne de tous les députés (une législature) ──

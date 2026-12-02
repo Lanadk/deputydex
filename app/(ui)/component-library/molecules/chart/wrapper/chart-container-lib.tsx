@@ -18,6 +18,8 @@ interface ChartContainerLibProps {
      * la hauteur de la carte plutôt que de déborder dessus.
      */
     legend?: React.ReactNode;
+    /** Réglages du graphique (ex. choix des couleurs), sous le titre. */
+    toolbar?: React.ReactNode;
 }
 
 export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
@@ -29,6 +31,7 @@ export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
                                                                         height = 320,
                                                                         children,
                                                                         legend,
+                                                                        toolbar,
                                                                     }) => {
     return (
         <div className="chart-lib">
@@ -38,6 +41,8 @@ export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
                     {subtitle && <SpanLib className="chart-lib__subtitle">{subtitle}</SpanLib>}
                 </div>
             )}
+
+            {toolbar && <div className="chart-lib__toolbar">{toolbar}</div>}
 
             <div className="chart-lib__body" style={{ height }}>
                 {loading ? (
