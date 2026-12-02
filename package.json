@@ -15,7 +15,9 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "coverage:by-layer": "jest --coverage --silent && tsx scripts/coverage-by-layer.ts",
-    "perf:bench": "node scripts/perf-bench.mjs"
+    "perf:bench": "node scripts/perf-bench.mjs",
+    "analyze": "prisma generate && next analyze",
+    "analyze:report": "prisma generate && next analyze --output --snapshot courant && next analyze export --snapshot courant | node scripts/bundle-report.mjs --out .next/diagnostics/analyze/rapport.md"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
