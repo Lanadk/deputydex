@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Frontières de l'architecture hexagonale (voir CLAUDE.md, #139).
+  // Frontières de l'architecture hexagonale (voir CLAUDE.md).
   // Le domaine ne dépend ni de l'infrastructure, ni de l'UI, ni des routes, ni de Next.
   {
     files: ["app/domains/**/*.{ts,tsx}"],
