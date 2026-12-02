@@ -2,6 +2,7 @@
 
 import React from "react";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
+import { assertNever } from "@/app/_shared/utils/assert-never";
 import { ChartDisplayType } from "@/app/(ui)/_shared/statistics/comparator/comparator.types";
 import {
     ChartLoadingFrame,
@@ -110,6 +111,6 @@ export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayT
         }
 
         default:
-            return null;
+            return assertNever(data);
     }
 };

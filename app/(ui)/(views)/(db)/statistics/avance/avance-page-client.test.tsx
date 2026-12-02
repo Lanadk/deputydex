@@ -142,7 +142,7 @@ describe("AvancePageClient", () => {
 
         // Sélectionne une stat, dans le premier (et seul, pour l'instant) picker
         // — il faut d'abord choisir une législature pour que la catégorie apparaisse.
-        fireEvent.click(screen.getAllByText("Députés")[0]);
+        fireEvent.click(screen.getAllByText("Députés")[0]!);
         fireEvent.click(await screen.findByText("17ᵉ législature"));
         fireEvent.click(await screen.findByText("Répartition par âge"));
 
@@ -152,7 +152,7 @@ describe("AvancePageClient", () => {
 
         // Décoche la stat (sélection partagée entre les deux colonnes) : plus
         // rien à comparer, mais on doit pouvoir sortir du mode comparaison.
-        fireEvent.click(screen.getAllByText("Répartition par âge")[0]);
+        fireEvent.click(screen.getAllByText("Répartition par âge")[0]!);
 
         expect(screen.getByText("Quitter la comparaison")).toBeInTheDocument();
 
@@ -163,7 +163,7 @@ describe("AvancePageClient", () => {
     it("resetting one context's picker does not clear the shared stat selection (nor the other context's chart)", async () => {
         render(<AvancePageClient />);
 
-        fireEvent.click(screen.getAllByText("Députés")[0]);
+        fireEvent.click(screen.getAllByText("Députés")[0]!);
         fireEvent.click(await screen.findByText("17ᵉ législature"));
         fireEvent.click(await screen.findByText("Répartition par âge"));
         fireEvent.click(screen.getByText("Comparer"));
@@ -171,7 +171,7 @@ describe("AvancePageClient", () => {
         expect(screen.getByText("1 statistique sélectionnée")).toBeInTheDocument();
 
         // Réinitialise seulement le 2ᵉ contexte (celui-ci frais, jamais rempli).
-        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[1]);
+        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[1]!);
 
         // selectedStatIds est partagé : réinitialiser un seul contexte ne doit
         // jamais le vider, sinon l'autre colonne perdrait aussi son graphe.
@@ -186,7 +186,7 @@ describe("AvancePageClient", () => {
 
         // Contexte A : ouvre "Députés" (openDomain local du picker A =
         // "acteurs") puis sélectionne une stat -> comparaison.
-        fireEvent.click(screen.getAllByText("Députés")[0]);
+        fireEvent.click(screen.getAllByText("Députés")[0]!);
         fireEvent.click(await screen.findByText("17ᵉ législature"));
         fireEvent.click(await screen.findByText("Répartition par âge"));
         fireEvent.click(screen.getByText("Comparer"));
@@ -194,15 +194,15 @@ describe("AvancePageClient", () => {
         // Désélectionne la stat côté A : selectedStatIds redevient vide des
         // deux côtés, mais le picker A garde "acteurs" comme openDomain
         // local (jamais réinitialisé par un simple décochage).
-        fireEvent.click(screen.getAllByText("Répartition par âge")[0]);
+        fireEvent.click(screen.getAllByText("Répartition par âge")[0]!);
 
         // Contexte B choisit "Groupes" et sélectionne sa propre stat — ça
         // établit selectedStatIds (partagé) sur le domaine "groupes". 16ᵉ
         // (pas 17ᵉ, déjà pris par le contexte A — voir otherContext) pour ne
         // pas se heurter au grisage testé par ailleurs.
-        fireEvent.click(screen.getAllByText("Groupes")[1]);
+        fireEvent.click(screen.getAllByText("Groupes")[1]!);
         await waitFor(() => expect(screen.getAllByText("16ᵉ législature")).toHaveLength(2));
-        fireEvent.click(screen.getAllByText("16ᵉ législature")[1]);
+        fireEvent.click(screen.getAllByText("16ᵉ législature")[1]!);
         fireEvent.click(await screen.findByText("Effectifs par groupe"));
 
         // Le picker A doit désormais suivre la contrainte partagée
@@ -217,7 +217,7 @@ describe("AvancePageClient", () => {
         render(<AvancePageClient />);
 
         // Contexte A : Groupes -> 16ᵉ législature -> Effectifs par groupe.
-        fireEvent.click(screen.getAllByText("Groupes")[0]);
+        fireEvent.click(screen.getAllByText("Groupes")[0]!);
         fireEvent.click(await screen.findByText("16ᵉ législature"));
         fireEvent.click(await screen.findByText("Effectifs par groupe"));
         fireEvent.click(screen.getByText("Comparer"));
@@ -225,13 +225,13 @@ describe("AvancePageClient", () => {
         // Contexte B : même domaine (auto-ouvert via la sélection partagée),
         // une législature différente (17ᵉ, 16ᵉ déjà prise par A).
         await waitFor(() => expect(screen.getAllByText("17ᵉ législature")).toHaveLength(2));
-        fireEvent.click(screen.getAllByText("17ᵉ législature")[1]);
+        fireEvent.click(screen.getAllByText("17ᵉ législature")[1]!);
 
         // Les deux pickers affichent le resolver "Groupes" à ce stade.
         expect(screen.getAllByText("Tous les groupes")).toHaveLength(2);
 
         // Réinitialise SEULEMENT le contexte A.
-        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[0]);
+        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[0]!);
 
         // Le picker A revient au choix de domaine (plus de resolver ni de
         // catégories pour lui) — celui de B reste inchangé.
@@ -243,39 +243,39 @@ describe("AvancePageClient", () => {
         render(<AvancePageClient />);
 
         // Contexte A : Groupes -> 16ᵉ législature -> Effectifs par groupe.
-        fireEvent.click(screen.getAllByText("Groupes")[0]);
+        fireEvent.click(screen.getAllByText("Groupes")[0]!);
         fireEvent.click(await screen.findByText("16ᵉ législature"));
         fireEvent.click(await screen.findByText("Effectifs par groupe"));
         fireEvent.click(screen.getByText("Comparer"));
 
         // Contexte B : même domaine (auto-ouvert), 17ᵉ (16 déjà pris par A).
         await waitFor(() => expect(screen.getAllByText("17ᵉ législature")).toHaveLength(2));
-        fireEvent.click(screen.getAllByText("17ᵉ législature")[1]);
+        fireEvent.click(screen.getAllByText("17ᵉ législature")[1]!);
 
         // La sélection active verrouille le domaine : "Votes" indisponible
         // des deux côtés.
-        expect(screen.getAllByText("Votes")[0].closest("button")).toBeDisabled();
-        expect(screen.getAllByText("Votes")[1].closest("button")).toBeDisabled();
+        expect(screen.getAllByText("Votes")[0]!.closest("button")).toBeDisabled();
+        expect(screen.getAllByText("Votes")[1]!.closest("button")).toBeDisabled();
 
         // Réinitialise A seul : B garde encore ses filtres, la contrainte
         // domaine/scope doit donc persister.
-        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[0]);
-        expect(screen.getAllByText("Votes")[0].closest("button")).toBeDisabled();
+        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[0]!);
+        expect(screen.getAllByText("Votes")[0]!.closest("button")).toBeDisabled();
 
         // Réinitialise aussi B : plus aucun contexte n'a de filtre nulle
         // part, la contrainte tombe et "Votes" redevient choisissable.
-        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[1]);
+        fireEvent.click(screen.getAllByText("Réinitialiser ce contexte")[1]!);
 
-        expect(screen.getAllByText("Votes")[0].closest("button")).not.toBeDisabled();
-        expect(screen.getAllByText("Votes")[1].closest("button")).not.toBeDisabled();
+        expect(screen.getAllByText("Votes")[0]!.closest("button")).not.toBeDisabled();
+        expect(screen.getAllByText("Votes")[1]!.closest("button")).not.toBeDisabled();
         expect(screen.queryByText("1 statistique sélectionnée")).not.toBeInTheDocument();
     });
 
     it("hides 'Comparer' for a domain with no entity/population to vary between contexts", () => {
         render(<AvancePageClient />);
 
-        fireEvent.click(screen.getAllByText("Législatures")[0]);
-        fireEvent.click(screen.getAllByText("Évolution de la parité")[0]);
+        fireEvent.click(screen.getAllByText("Législatures")[0]!);
+        fireEvent.click(screen.getAllByText("Évolution de la parité")[0]!);
 
         expect(screen.queryByText("Comparer")).not.toBeInTheDocument();
         expect(
@@ -287,7 +287,7 @@ describe("AvancePageClient", () => {
         it("« Toutes » : seules les stats compatibles sont listées, et Comparer est désactivé avec son explication", async () => {
             render(<AvancePageClient />);
 
-            fireEvent.click(screen.getAllByText("Députés")[0]);
+            fireEvent.click(screen.getAllByText("Députés")[0]!);
             fireEvent.click(await screen.findByRole("button", { name: "Toutes (16ᵉ + 17ᵉ)" }));
 
             // La stat par législature n'est pas proposée en « Toutes ».
@@ -309,7 +309,7 @@ describe("AvancePageClient", () => {
         it("en comparaison, « Toutes » n'est proposé dans aucune des deux colonnes", async () => {
             render(<AvancePageClient />);
 
-            fireEvent.click(screen.getAllByText("Députés")[0]);
+            fireEvent.click(screen.getAllByText("Députés")[0]!);
             // Proposé hors comparaison…
             expect(await screen.findByRole("button", { name: "Toutes (16ᵉ + 17ᵉ)" })).toBeInTheDocument();
 
@@ -327,7 +327,7 @@ describe("AvancePageClient", () => {
     it("requires a legislature for 'votes' (VotesEntityResolver, filtre législature seul — pas de portée entité/population)", async () => {
         render(<AvancePageClient />);
 
-        fireEvent.click(screen.getAllByText("Votes")[0]);
+        fireEvent.click(screen.getAllByText("Votes")[0]!);
 
         // Pas encore prêt : la catégorie ne doit pas apparaître avant le choix
         // d'une législature (même règle que groupes/acteurs).
@@ -346,7 +346,7 @@ describe("AvancePageClient", () => {
     it("requires a legislature for 'scrutins' too (ScrutinsEntityResolver) — even for a stat that ignores it", async () => {
         render(<AvancePageClient />);
 
-        fireEvent.click(screen.getAllByText("Scrutins")[0]);
+        fireEvent.click(screen.getAllByText("Scrutins")[0]!);
 
         // Pas encore prêt : la catégorie ne doit pas apparaître avant le choix
         // d'une législature, même si `scrutins.participation` (la seule stat

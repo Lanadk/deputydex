@@ -36,10 +36,10 @@ describe("thème Participation & présence", () => {
         expect(kpis).toHaveLength(4);
         expect(kpis.every((b) => !b.formulas)).toBe(true);
 
-        const apres = vue[vue.indexOf(kpis[3]) + 1];
-        expect(apres.type).toBe("formulas");
-        expect(apres.colSpan).toBe(4);
-        expect(apres.type === "formulas" && apres.formulas.map((f) => f.label)).toEqual([
+        const apres = vue[vue.indexOf(kpis[3]!) + 1];
+        expect(apres!.type).toBe("formulas");
+        expect(apres!.colSpan).toBe(4);
+        expect(apres!.type === "formulas" && apres!.formulas!.map((f) => f.label)).toEqual([
             "taux de présence",
             "présence en séance",
             "présence en commission (et excusés)",
@@ -49,7 +49,7 @@ describe("thème Participation & présence", () => {
 
     it("prévient en tête de page que les chiffres sont des approximations", () => {
         expect(theme.notices).toEqual([expect.objectContaining({ variant: "warning", title: "Des estimations, pas un pointage" })]);
-        expect(theme.notices![0].paragraphs.join(" ")).toMatch(/approximation/);
+        expect(theme.notices![0]!.paragraphs.join(" ")).toMatch(/approximation/);
     });
 
     it("le thème séparé « présence des député·es » n'existe plus", () => {

@@ -67,7 +67,7 @@ describe("assignerDeputes", () => {
 
     it("avec indicateur : valeur décroissante, sans valeur en dernier", () => {
         const valeurs: Record<string, number | null> = { PA_A: 40, PA_B: 70, PA_C: null, PA_D: 10 };
-        expect(nomsParSiege(assignerDeputes(seats, GROUPES, null, (uid) => valeurs[uid]))).toEqual(["Bruno", "Alice", "David", "Chloé"]);
+        expect(nomsParSiege(assignerDeputes(seats, GROUPES, null, (uid) => valeurs[uid] ?? null))).toEqual(["Bruno", "Alice", "David", "Chloé"]);
     });
 
     it("la présidence siège au perchoir, retirée des rangées de son groupe", () => {

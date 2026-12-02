@@ -8,7 +8,7 @@ function entry(total_count: number, date = "2024-07-08"): GroupeActivityEntity {
 describe("mapEntityToGroupeActivityDTO", () => {
     it("formats the date as yyyy-mm-dd", () => {
         const dto = mapEntityToGroupeActivityDTO([entry(5, "2024-07-08")]);
-        expect(dto[0].date).toBe("2024-07-08");
+        expect(dto[0]!.date).toBe("2024-07-08");
     });
 
     it("returns an empty array for a null/undefined/empty entity list", () => {

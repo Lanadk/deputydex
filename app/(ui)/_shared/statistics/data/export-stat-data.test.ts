@@ -8,8 +8,8 @@ describe("toExportRows", () => {
 
         expect(rows).toEqual([{ label: "<30", value: 12 }]);
         expect(csvColumns.map((c) => c.header)).toEqual(["Libellé", "Valeur"]);
-        expect(csvColumns[0].value(rows[0])).toBe("<30");
-        expect(csvColumns[1].value(rows[0])).toBe(12);
+        expect(csvColumns[0]!.value(rows[0]!)).toBe("<30");
+        expect(csvColumns[1]!.value(rows[0]!)).toBe(12);
     });
 
     it("exports a timeseries as period/value rows", () => {

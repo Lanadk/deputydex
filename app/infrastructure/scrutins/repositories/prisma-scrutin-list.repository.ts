@@ -55,7 +55,7 @@ export const prismaScrutinListRepository: IScrutinListRepository = {
         const offset = (filters.page - 1) * filters.pageSize;
 
         // La pagination se fait en base : l'ordre (plus récent d'abord) est donc fixé ici.
-        const [rows, [{ total }]] = await Promise.all([
+        const [rows, [count]] = await Promise.all([
             prisma.$queryRaw<ScrutinListItemEntity[]>`
                 SELECT
                     s.uid,
@@ -85,6 +85,6 @@ export const prismaScrutinListRepository: IScrutinListRepository = {
             `,
         ]);
 
-        return { rows, total };
+        return { rows, total: count?.total ?? 0 };
     },
 };

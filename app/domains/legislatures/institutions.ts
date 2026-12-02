@@ -31,9 +31,9 @@ export function nommerGouvernements<T extends { acteur_uid: string; nom: string 
     return mandats.map((m, i) => {
         // Série de gouvernements consécutifs du même Premier ministre autour de celui-ci.
         let debutSerie = i;
-        while (debutSerie > 0 && mandats[debutSerie - 1].acteur_uid === m.acteur_uid) debutSerie--;
+        while (mandats[debutSerie - 1]?.acteur_uid === m.acteur_uid) debutSerie--;
         let finSerie = i;
-        while (finSerie < mandats.length - 1 && mandats[finSerie + 1].acteur_uid === m.acteur_uid) finSerie++;
+        while (mandats[finSerie + 1]?.acteur_uid === m.acteur_uid) finSerie++;
         const numero = finSerie > debutSerie ? ` ${CHIFFRES_ROMAINS[i - debutSerie + 1] ?? i - debutSerie + 1}` : "";
         return { ...m, libelle: `Gouvernement ${m.nom}${numero}` };
     });
@@ -101,17 +101,21 @@ export function sessionsDeLaLegislature(debut: string, fin: string | null, aujou
     let annee = debut >= `${anneeDebut}${OUVERTURE_SESSION}` ? anneeDebut : anneeDebut - 1;
     const ouvertures: string[] = [];
     for (let y = annee + 1; `${y}${OUVERTURE_SESSION}` <= borne; y++) ouvertures.push(`${y}${OUVERTURE_SESSION}`);
-    if (ouvertures.length > 0 && joursEntre(debut, ouvertures[0]) <= RATTACHEMENT_INSTALLATION_JOURS) {
+    const premiereOuverture = ouvertures[0];
+    if (premiereOuverture !== undefined && joursEntre(debut, premiereOuverture) <= RATTACHEMENT_INSTALLATION_JOURS) {
         ouvertures.shift();
         annee += 1;
     }
     const debuts = [debut, ...ouvertures];
-    return debuts.map((d, i) => ({
-        annee: annee + i,
-        debut: d,
-        fin: i < debuts.length - 1 ? veille(debuts[i + 1]) : fin,
-        renouvellement: i > 0,
-    }));
+    return debuts.map((d, i) => {
+        const suivant = debuts[i + 1];
+        return {
+            annee: annee + i,
+            debut: d,
+            fin: suivant !== undefined ? veille(suivant) : fin,
+            renouvellement: i > 0,
+        };
+    });
 }
 
 /** « Session 2025-2026 ». */

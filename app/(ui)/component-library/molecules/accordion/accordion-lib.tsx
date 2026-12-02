@@ -41,8 +41,8 @@ export function AccordionLib({ items, multiple = true, defaultOpenIds = [], clas
         });
 
     const focusHeader = (index: number) => {
-        const i = (index + items.length) % items.length;
-        document.getElementById(`${prefix}-header-${items[i].id}`)?.focus();
+        const item = items[(index + items.length) % items.length];
+        if (item) document.getElementById(`${prefix}-header-${item.id}`)?.focus();
     };
 
     const onKeyDown = (e: React.KeyboardEvent, index: number) => {

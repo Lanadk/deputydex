@@ -44,20 +44,20 @@ describe("exerceePendantLaSession", () => {
 
     it("un mandat clos par le renouvellement d'ouverture n'appartient qu'à la session précédente", () => {
         const sortant = { debut: "2024-07-20", fin: "2025-10-01" };
-        expect(exerceePendantLaSession(sortant, installation, "2026-11-22")).toBe(true);
-        expect(exerceePendantLaSession(sortant, renouvelee, "2026-11-22")).toBe(false);
+        expect(exerceePendantLaSession(sortant, installation!, "2026-11-22")).toBe(true);
+        expect(exerceePendantLaSession(sortant, renouvelee!, "2026-11-22")).toBe(false);
     });
 
     it("un départ en cours de session (au-delà du délai de renouvellement) y figure", () => {
-        expect(exerceePendantLaSession({ debut: "2025-10-02", fin: "2025-11-04" }, renouvelee, "2026-11-22")).toBe(true);
+        expect(exerceePendantLaSession({ debut: "2025-10-02", fin: "2025-11-04" }, renouvelee!, "2026-11-22")).toBe(true);
     });
 
     it("pas de délai à l'installation : un mandat bref en début de législature compte", () => {
-        expect(exerceePendantLaSession({ debut: "2024-07-20", fin: "2024-07-24" }, installation, "2026-11-22")).toBe(true);
+        expect(exerceePendantLaSession({ debut: "2024-07-20", fin: "2024-07-24" }, installation!, "2026-11-22")).toBe(true);
     });
 
     it("un mandat commencé après la session n'y figure pas", () => {
-        expect(exerceePendantLaSession({ debut: "2025-10-02", fin: null }, installation, "2026-11-22")).toBe(false);
+        expect(exerceePendantLaSession({ debut: "2025-10-02", fin: null }, installation!, "2026-11-22")).toBe(false);
     });
 });
 

@@ -4,10 +4,7 @@ export type ActivityCalendarDay = {
     level: number;
 };
 
-export type ActivityCalendarDisplayType =
-    | 'basic'
-    | 'tooltip'
-    | 'tooltip-and-href';
+export type ActivityCalendarDisplayType = 'tooltip-and-href';
 
 export type ActivityCalendarDataWrapper = {
     data: ActivityCalendarDay[];

@@ -13,13 +13,12 @@ export async function getGroupeInfosUseCase(
 
     const result = await fromRepository(() => repository.getGroupeInfos(groupeCode, legislature));
     if (isErr(result)) return result;
-    const entities = result.data;
+    const [row] = result.data;
 
     // Aucune ligne : le groupe n'existe pas dans cette législature.
-    if (entities.length === 0) {
+    if (!row) {
         return err("NOT_FOUND")
     }
 
-    const dtos = mapEntityToGroupeInfosDTO(legislature, entities);
-    return ok(dtos);
+    return ok(mapEntityToGroupeInfosDTO(legislature, row));
 }

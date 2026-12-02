@@ -24,7 +24,7 @@ export type PalierScore = (typeof PALIERS_SCORE)[number];
 export function palierScore(score: number | null, max = 100): PalierScore | null {
     if (score == null) return null;
     const sur100 = (score / max) * 100;
-    return PALIERS_SCORE.find((p) => sur100 >= p.min) ?? PALIERS_SCORE[PALIERS_SCORE.length - 1];
+    return PALIERS_SCORE.find((p) => Math.max(0, sur100) >= p.min) ?? null;
 }
 
 /** Couleur de la jauge (et des barres de détail) : celle du palier du score. */

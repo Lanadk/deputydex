@@ -20,7 +20,7 @@ export function sortDossierAmendements(entities: DeputeDossierAmendementEntity[]
     const byDateDesc = (a: DeputeDossierAmendementEntity, b: DeputeDossierAmendementEntity) =>
         depotTime(b) - depotTime(a) || b.uid.localeCompare(a.uid);
 
-    const groups = new Map<string, DeputeDossierAmendementEntity[]>();
+    const groups = new Map<string, [DeputeDossierAmendementEntity, ...DeputeDossierAmendementEntity[]]>();
     for (const entity of entities) {
         const group = groups.get(entity.texte_uid);
         if (group) group.push(entity);

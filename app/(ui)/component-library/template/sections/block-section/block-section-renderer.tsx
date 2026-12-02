@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import {assertNever} from "@/app/_shared/utils/assert-never";
 import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
 import {BlockChartRenderer} from "@/app/(ui)/component-library/template/sections/block-section/_renderers/block-chart-renderer";
 import {
@@ -251,6 +252,9 @@ export const BlockSectionRenderer: React.FC<BlockSectionRendererProps> = ({
             case "formulas":
                 // Rien à rendre au-dessus : l'accordéon des formules suffit (voir plus bas).
                 return null;
+
+            default:
+                return assertNever(block);
         }
     })();
 

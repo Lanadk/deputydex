@@ -17,11 +17,12 @@ export const AvatarLib: React.FC<AvatarLibProps> = ({
                                                         alt
                                                     }) => {
     const getInitials = (fullName: string): string => {
-        const names = fullName.trim().split(' ');
-        if (names.length === 1) {
-            return names[0].substring(0, 2).toUpperCase();
+        const [first = '', ...rest] = fullName.trim().split(' ');
+        const last = rest[rest.length - 1];
+        if (last === undefined) {
+            return first.substring(0, 2).toUpperCase();
         }
-        return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+        return (first.charAt(0) + last.charAt(0)).toUpperCase();
     };
 
     const [imageError, setImageError] = React.useState(false);

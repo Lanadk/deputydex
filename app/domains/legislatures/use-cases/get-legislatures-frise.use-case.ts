@@ -29,11 +29,12 @@ export async function getLegislaturesFriseUseCase(
     if (isErr(read)) return read;
     const [legislatures, premiersMinistres, presidentsAssemblee, mandatsPresidentiels, evenements] = read.data;
 
-    const plusAncienne = (dates: string[]) => [...dates].sort((a, b) => a.localeCompare(b))[0];
-    const debutLegislatures = plusAncienne(legislatures.map((l) => l.debut)) ?? aujourdhui;
+    const plusAncienne = (defaut: string, dates: string[]) => dates.reduce((min, d) => (d.localeCompare(min) < 0 ? d : min), defaut);
+    const [premiere, ...autres] = legislatures;
+    const debutLegislatures = premiere ? plusAncienne(premiere.debut, autres.map((l) => l.debut)) : aujourdhui;
     const gouvernements = nommerGouvernements(premiersMinistres)
         .filter((g) => chevauche(g.debut, g.fin, debutLegislatures, aujourdhui));
-    const debut = plusAncienne([debutLegislatures, ...gouvernements.map((g) => g.debut)]);
+    const debut = plusAncienne(debutLegislatures, gouvernements.map((g) => g.debut));
     const fin = aujourdhui;
 
     return ok({

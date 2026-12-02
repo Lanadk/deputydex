@@ -134,7 +134,7 @@ const components: Record<string, ComponentTheme[]> = {
 function ComponentGrid() {
     const searchParams = useSearchParams();
     const type = searchParams.get('type') || 'Atoms';
-    const currentComponents = components[type] || components.Atoms;
+    const currentComponents = components[type] ?? components.Atoms ?? [];
 
     return (
         <>

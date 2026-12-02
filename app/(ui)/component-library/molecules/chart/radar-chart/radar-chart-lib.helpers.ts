@@ -16,5 +16,6 @@ export function toggleRadarSelection(selected: readonly string[], id: string, ma
 export function initialRadarSelection(seriesIds: readonly string[], wanted: readonly string[] | undefined, max: number): string[] {
     const valid = (wanted ?? []).filter((id) => seriesIds.includes(id)).slice(0, Math.max(1, max));
     if (valid.length > 0) return valid;
-    return seriesIds.length > 0 ? [seriesIds[0]] : [];
+    const [premiere] = seriesIds;
+    return premiere !== undefined ? [premiere] : [];
 }

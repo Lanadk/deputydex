@@ -42,7 +42,7 @@ const pointAt = (cx: number, cy: number, r: number, deg: number): [number, numbe
 /** `count` sommets répartis sur un cercle, les rayons alternant selon `radii`. */
 const radialPoints = (radii: number[], count: number, cx: number, cy: number, startDeg: number) =>
     Array.from({ length: count }, (_, i) =>
-        pointAt(cx, cy, radii[i % radii.length], startDeg + (360 / count) * i),
+        pointAt(cx, cy, radii[i % radii.length] ?? 0, startDeg + (360 / count) * i),
     );
 
 const polygon = (points: [number, number][]) =>
@@ -102,7 +102,7 @@ export const ARENA_BADGE_STYLES: Record<ArenaBadgeVariant, ArenaBadgeStyle> = {
     octogone: {
         name: 'Badge Octogone',
         shape: polygon(OCTAGON),
-        facets: `${polygon(OCTAGON_INNER)} ${OCTAGON.map(([x, y], i) => `M${x} ${y} L${OCTAGON_INNER[i][0]} ${OCTAGON_INNER[i][1]}`).join(' ')}`,
+        facets: `${polygon(OCTAGON_INNER)} ${OCTAGON.map(([x, y], i) => { const [ix, iy] = OCTAGON_INNER[i] ?? [x, y]; return `M${x} ${y} L${ix} ${iy}`; }).join(' ')}`,
         face: ['var(--p1-white-1)', 'var(--p1-steel-1)', 'var(--p1-steel-2)'],
         rim: 'var(--p1-steel-3)',
     },

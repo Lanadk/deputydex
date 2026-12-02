@@ -69,11 +69,11 @@ export function comparatorReducer(
                 // (législature, entité...) doivent être choisis par
                 // l'utilisateur pour ce côté — sinon les deux colonnes
                 // affichent la même donnée le temps qu'il les édite.
-                contexts: [state.contexts[0], {}],
+                contexts: [state.contexts[0] ?? {}, {}],
                 // displayTypes, lui, reste cloné : le format d'un chart n'est
                 // pas un filtre de comparaison, comparer un bar à un donut
                 // n'aurait pas de sens par défaut (reste éditable ensuite).
-                displayTypes: [state.displayTypes[0], { ...state.displayTypes[0] }],
+                displayTypes: [state.displayTypes[0] ?? {}, { ...state.displayTypes[0] }],
             };
         }
 
@@ -82,8 +82,8 @@ export function comparatorReducer(
             return {
                 ...state,
                 mode: "single",
-                contexts: [state.contexts[0]],
-                displayTypes: [state.displayTypes[0]],
+                contexts: [state.contexts[0] ?? {}],
+                displayTypes: [state.displayTypes[0] ?? {}],
             };
         }
 

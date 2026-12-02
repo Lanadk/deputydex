@@ -49,6 +49,6 @@ export function buildLegendItems<T extends { label: string; color?: string }>(
 ): ChartLegendItem[] {
     return items.map((item, i) => ({
         label: item.label,
-        color: item.color ?? defaultColors[i % defaultColors.length],
+        color: item.color ?? defaultColors[i % defaultColors.length] ?? "",
     }));
 }

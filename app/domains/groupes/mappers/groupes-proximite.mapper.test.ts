@@ -34,7 +34,7 @@ describe("mapEntitiesToGroupesProximiteDTO", () => {
 
     it("falls back to the code when a label is missing", () => {
         const dto = mapEntitiesToGroupesProximiteDTO([{ ...row("A", "B", 500), groupe_a_label: null }], null);
-        expect(dto.paires[0].groupeALabel).toBe("A");
+        expect(dto.paires[0]!.groupeALabel).toBe("A");
     });
 
     describe("renamed groups (lineage)", () => {
@@ -60,7 +60,7 @@ describe("mapEntitiesToGroupesProximiteDTO", () => {
 
             expect(dto.paires).toHaveLength(1);
             expect(dto.paires[0]).toEqual(expect.objectContaining({ tauxProximite: 80, nbScrutinsCommuns: 500 }));
-            expect([dto.paires[0].groupeACode, dto.paires[0].groupeBCode].sort()).toEqual(["DR", "UDDPLR"]);
+            expect([dto.paires[0]!.groupeACode, dto.paires[0]!.groupeBCode].sort()).toEqual(["DR", "UDDPLR"]);
         });
 
         it("drops the pair made of the old and new code of the same group", () => {
@@ -79,7 +79,7 @@ describe("mapEntitiesToGroupesProximiteDTO", () => {
                 { "SOC-NUPES": "SOC" }
             );
 
-            expect(dto.paires[0].groupeBLabel).toBe("Socialistes et apparentés");
+            expect(dto.paires[0]!.groupeBLabel).toBe("Socialistes et apparentés");
         });
     });
 

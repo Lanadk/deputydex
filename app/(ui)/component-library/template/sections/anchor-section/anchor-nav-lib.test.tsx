@@ -42,7 +42,7 @@ describe("AnchorNavLib", () => {
     it("suit le défilement même quand les sections apparaissent après le montage de la nav", async () => {
         render(<Page />);
         const observer = observers[0];
-        expect(observer.observed.size).toBe(0);
+        expect(observer!.observed.size).toBe(0);
 
         await act(async () => {
             screen.getByText("charger").click();
@@ -50,9 +50,9 @@ describe("AnchorNavLib", () => {
         // MutationObserver : rappel en micro-tâche
         await act(async () => {});
 
-        expect(observer.observed.size).toBe(2);
+        expect(observer!.observed.size).toBe(2);
 
-        act(() => observer.callback([{ isIntersecting: true, target: document.getElementById("s-deux")! }]));
+        act(() => observer!.callback([{ isIntersecting: true, target: document.getElementById("s-deux")! }]));
 
         expect(screen.getByText("Section deux").closest("a")).toHaveClass("sidebar-link--active");
         expect(screen.getByText("Section un").closest("a")).not.toHaveClass("sidebar-link--active");

@@ -40,9 +40,8 @@ function parseDefaultQuery(
 
         const operation = condition[field];
         const operator = Object.keys(operation ?? {})[0];
-        const value = operation?.[operator];
-
         if (!operator) continue;
+        const value = operation[operator];
 
         activeFieldFilters[field] = { operator, value };
 

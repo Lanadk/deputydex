@@ -65,9 +65,9 @@ function enqueue(record: ClientPerfRecord) {
  */
 export function recordComponentRender(id: string, phase: "mount" | "update" | "nested-update", actualDuration: number) {
     if (!DEV_PERF_ENABLED || isIgnoredPath(window.location.pathname)) return;
-    const [blockType, blockId] = id.split("|");
+    const [blockType = "", blockId = ""] = id.split("|");
     const v = currentVisit();
-    enqueue({ kind: "render", at: Date.now(), visitId: v.id, path: v.path, blockType, blockId: blockId ?? "", phase, durationMs: actualDuration });
+    enqueue({ kind: "render", at: Date.now(), visitId: v.id, path: v.path, blockType, blockId, phase, durationMs: actualDuration });
 }
 
 /**

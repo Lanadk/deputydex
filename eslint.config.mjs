@@ -12,6 +12,19 @@ const eslintConfig = defineConfig([
     },
   },
 
+  {
+    files: ["**/*.{ts,tsx,mts}"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      "@typescript-eslint/switch-exhaustiveness-check": ["error", {
+        considerDefaultExhaustiveForUnions: true,
+        requireDefaultForNonUnion: false,
+      }],
+    },
+  },
+
   // Frontières de l'architecture hexagonale (voir CLAUDE.md).
   // Le domaine ne dépend ni de l'infrastructure, ni de l'UI, ni des routes, ni de Next.
   {

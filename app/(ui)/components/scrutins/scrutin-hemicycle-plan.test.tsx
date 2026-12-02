@@ -34,12 +34,12 @@ describe("ScrutinHemicyclePlan", () => {
         const { container } = render(<ScrutinHemicyclePlan ariaLabel="hémicycle" seats={SEATS} />);
         const [first] = seatElements(container);
 
-        fireEvent.mouseEnter(first, { clientX: 10, clientY: 10 });
+        fireEvent.mouseEnter(first!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("tooltip")).toHaveTextContent("Alice Martin");
         expect(screen.getByRole("tooltip")).toHaveTextContent("SOC · Pour");
-        expect(first.style.transform).not.toContain("translateZ");
+        expect(first!.style.transform).not.toContain("translateZ");
 
-        fireEvent.mouseLeave(first);
+        fireEvent.mouseLeave(first!);
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
 
@@ -47,28 +47,28 @@ describe("ScrutinHemicyclePlan", () => {
         const { container } = render(<ScrutinHemicyclePlan ariaLabel="hémicycle" seats={SEATS} />);
         const [first, second] = seatElements(container);
 
-        fireEvent.mouseEnter(first, { clientX: 10, clientY: 10 });
+        fireEvent.mouseEnter(first!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("img", { name: "Alice Martin" })).toBeInTheDocument();
 
-        fireEvent.mouseLeave(first);
-        fireEvent.mouseEnter(second, { clientX: 10, clientY: 10 });
+        fireEvent.mouseLeave(first!);
+        fireEvent.mouseEnter(second!, { clientX: 10, clientY: 10 });
         expect(screen.queryByRole("img", { name: "Bruno Petit" })).not.toBeInTheDocument();
         expect(screen.getByRole("tooltip")).toHaveTextContent("BP");
     });
 
     it("colore l'info-bulle avec le thème du siège, et garde les couleurs du site sans thème", () => {
         const themed: HemicycleSeatData[] = [
-            { ...SEATS[0], tooltipTheme: { background: "rgb(0, 49, 137)", text: "rgb(255, 255, 255)", border: "rgb(0, 49, 137)" } },
-            SEATS[1],
+            { ...SEATS[0]!, tooltipTheme: { background: "rgb(0, 49, 137)", text: "rgb(255, 255, 255)", border: "rgb(0, 49, 137)" } },
+            SEATS[1]!,
         ];
         const { container } = render(<ScrutinHemicyclePlan ariaLabel="hémicycle" seats={themed} />);
         const [first, second] = seatElements(container);
 
-        fireEvent.mouseEnter(first, { clientX: 10, clientY: 10 });
+        fireEvent.mouseEnter(first!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("tooltip")).toHaveStyle({ background: "rgb(0, 49, 137)", color: "rgb(255, 255, 255)" });
 
-        fireEvent.mouseLeave(first);
-        fireEvent.mouseEnter(second, { clientX: 10, clientY: 10 });
+        fireEvent.mouseLeave(first!);
+        fireEvent.mouseEnter(second!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("tooltip")).toHaveClass("bg-surface-1");
     });
 
@@ -87,8 +87,8 @@ describe("ScrutinHemicyclePlan", () => {
         const { container } = render(<ScrutinHemicyclePlan ariaLabel="hémicycle" seats={SEATS} liftOnHover />);
         const [first] = seatElements(container);
 
-        fireEvent.mouseEnter(first, { clientX: 10, clientY: 10 });
-        expect(first.style.transform).toContain("translateZ");
+        fireEvent.mouseEnter(first!, { clientX: 10, clientY: 10 });
+        expect(first!.style.transform).toContain("translateZ");
         expect(screen.getByRole("tooltip")).toBeInTheDocument();
     });
 
@@ -119,17 +119,17 @@ describe("ScrutinHemicyclePlan", () => {
         const { container } = render(<ScrutinHemicyclePlan ariaLabel="hémicycle" seats={SEATS} legend={LEGEND} />);
         const [first, second] = seatElements(container);
 
-        fireEvent.mouseEnter(first, { clientX: 10, clientY: 10 });
+        fireEvent.mouseEnter(first!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("tooltip")).toHaveTextContent("Alice Martin");
 
         // Mise en avant de « Contre » : Alice (Pour) est grisée, son info-bulle disparaît.
         fireEvent.click(screen.getByRole("button", { name: /Contre/ }));
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-        expect(first.style.pointerEvents).toBe("none");
+        expect(first!.style.pointerEvents).toBe("none");
 
-        fireEvent.mouseEnter(second, { clientX: 10, clientY: 10 });
+        fireEvent.mouseEnter(second!, { clientX: 10, clientY: 10 });
         expect(screen.getByRole("tooltip")).toHaveTextContent("Bruno Petit");
-        expect(second.style.pointerEvents).toBe("");
+        expect(second!.style.pointerEvents).toBe("");
     });
 
     it("affiche un titre et un sous-titre optionnels", () => {

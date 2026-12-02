@@ -22,7 +22,7 @@ describe("référence et comparaison", () => {
 
     it("fige la médiane et le p95 de chaque requête", () => {
         expect(before).toMatchObject({ kind: "deputydex-perf-baseline", version: 1, label: "avant", createdAt: "2026-11-21T10:00:00.000Z" });
-        expect(before.requests["groupe-members"].server).toEqual({ count: 2, p50Ms: 100, p95Ms: 300 });
+        expect(before.requests["groupe-members"]!.server).toEqual({ count: 2, p50Ms: 100, p95Ms: 300 });
     });
 
     it("compare par requête, régressions d'abord, et garde les requêtes apparues ou disparues", () => {
@@ -52,7 +52,7 @@ describe("référence et comparaison", () => {
         expect(server.map((r) => r.key)).toEqual(["groupe-members", "groupe-infos"]);
         expect(server[0]).toMatchObject({ fewSamples: false, p95: { trend: "slower" } });
         expect(server[1]).toMatchObject({ fewSamples: true, p95: { pct: null, trend: "uncertain" } });
-        expect(server[1].p95?.ms).toBeCloseTo(40.6);
+        expect(server[1]!.p95?.ms).toBeCloseTo(40.6);
     });
 
     it("donne l'écart en % (négatif = plus rapide), null sans référence exploitable", () => {

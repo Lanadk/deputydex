@@ -25,6 +25,7 @@ import {
     INDICATEURS_HEMICYCLE,
     IndicateursDepute,
     SourceIndicateurs,
+    THEMES_HEMICYCLE,
     themeDe,
 } from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
@@ -61,7 +62,7 @@ export default function HemicyclePageClient() {
     const [selection, setSelection] = useState<{ legislature: number; codes: string[] } | null>(null);
     const [mode, setMode] = useState<ModeHemicycle>("groupes");
     const [coalition, setCoalition] = useState(false);
-    const [indicateurId, setIndicateurId] = useState<string>(INDICATEURS_HEMICYCLE[0].id);
+    const [indicateurId, setIndicateurId] = useState<string>(THEMES_HEMICYCLE[0].indicateurs[0].id);
     const [indicateurs, setIndicateurs] = useState<IndicateursCharges | null>(null);
 
     useEffect(() => {

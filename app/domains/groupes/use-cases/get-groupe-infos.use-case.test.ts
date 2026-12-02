@@ -34,6 +34,17 @@ describe("getGroupeInfosUseCase", () => {
         expect(result.data.groupeCode).toBe("REN");
     });
 
+    it("maps the first row and ignores the next ones", async () => {
+        const repository: IGroupeInfosRepository = {
+            getGroupeInfos: jest.fn().mockResolvedValue([makeEntity({ groupe_code: "REN" }), makeEntity({ groupe_code: "RN" })]),
+        };
+
+        const result = await getGroupeInfosUseCase(repository, "REN", 17);
+
+        if (!result.success) throw new Error("expected success");
+        expect(result.data.groupeCode).toBe("REN");
+    });
+
     // Cas réel : un code de groupe existant dans une autre législature (ex:
     // "NI-16", "RE") mais absent de celle demandée. Le repository renvoie un
     // tableau vide — traité comme "not found".

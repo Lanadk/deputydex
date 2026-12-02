@@ -371,7 +371,7 @@ describe("présence par groupe — composantes", () => {
             "3 · Excusés en commission",
             "4 · Participation aux scrutins",
         ]);
-        expect(result.success && result.data.series[0].items.map((i) => i.label)).toEqual(["EPR", "LFI", "RN"]);
+        expect(result.success && result.data.series[0]!.items.map((i) => i.label)).toEqual(["EPR", "LFI", "RN"]);
     });
 });
 
@@ -476,7 +476,7 @@ describe("Présence d'un groupe", () => {
         expect(repo.getGroupes).toHaveBeenCalledWith(17);
         expect(repo.getAssemblee).toHaveBeenCalledWith(17);
         expect(result.success && result.data.series.map((s) => s.name)).toEqual(["RN", "Assemblée"]);
-        expect(result.success && result.data.series[0].items).toEqual([
+        expect(result.success && result.data.series[0]!.items).toEqual([
             { label: "1 · Présence (tous jours attendus)", value: 58.7 },
             { label: "2 · En séance", value: 55.1 },
             { label: "4 · Excusés en commission", value: 4.2 },

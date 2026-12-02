@@ -77,15 +77,18 @@ export default function ChiffresClesPageClient() {
 
                             {disponibles.length > 0 && (
                                 <BentoGridLib columns={4} rowMinHeight={170}>
-                                    {dispositionThemes(disponibles.length).map((taille, i) => (
-                                        <KeyFigureThemeTile
-                                            key={disponibles[i].slug}
-                                            theme={disponibles[i]}
-                                            taille={taille}
-                                            aDroite={grandeADroite.has(categorie.id)}
-                                            index={i}
-                                        />
-                                    ))}
+                                    {dispositionThemes(disponibles.length).map((taille, i) => {
+                                        const theme = disponibles[i];
+                                        return theme && (
+                                            <KeyFigureThemeTile
+                                                key={theme.slug}
+                                                theme={theme}
+                                                taille={taille}
+                                                aDroite={grandeADroite.has(categorie.id)}
+                                                index={i}
+                                            />
+                                        );
+                                    })}
                                 </BentoGridLib>
                             )}
 

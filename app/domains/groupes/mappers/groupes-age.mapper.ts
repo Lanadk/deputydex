@@ -18,6 +18,6 @@ export function mapEntitiesToGroupesAgeDTO(rows: GroupeStatAgeParGroupeRow[]): G
     return {
         groupes,
         plusJeune: groupes[0] ?? null,
-        plusAge: groupes.length > 0 ? groupes[groupes.length - 1] : null,
+        plusAge: groupes[groupes.length - 1] ?? null,
     };
 }

@@ -26,8 +26,9 @@ function extractConditions(where: FilterBarQuery["where"]) {
             const opObj = cond[field];
             if (!opObj || typeof opObj !== "object") return null;
 
-            const operator = Object.keys(opObj)[0];
-            const value = opObj[operator];
+            const [opEntry] = Object.entries(opObj);
+            if (!opEntry) return null;
+            const [operator, value] = opEntry;
 
             return { field, operator, value };
         })

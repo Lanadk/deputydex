@@ -25,13 +25,13 @@ describe("getLegislaturesFriseUseCase", () => {
 
         const [presidence, legislatures, gouvernements, assemblee] = frise.couloirs;
         // Le 1er mandat (fini le 13/05/2022) ne chevauche pas la frise (qui commence le 17/05/2022).
-        expect(presidence.periodes.map((p) => [p.libelle, p.detail])).toEqual([["Emmanuel Macron", "2e mandat"]]);
-        expect(legislatures.periodes.map((p) => p.libelle)).toEqual(["16ᵉ législature", "17ᵉ législature"]);
-        expect(gouvernements.periodes.map((p) => p.libelle)).toEqual([
+        expect(presidence!.periodes.map((p) => [p.libelle, p.detail])).toEqual([["Emmanuel Macron", "2e mandat"]]);
+        expect(legislatures!.periodes.map((p) => p.libelle)).toEqual(["16ᵉ législature", "17ᵉ législature"]);
+        expect(gouvernements!.periodes.map((p) => p.libelle)).toEqual([
             "Gouvernement Borne", "Gouvernement Attal", "Gouvernement Barnier", "Gouvernement Lecornu I", "Gouvernement Lecornu II",
         ]);
         // Triée chronologiquement, avec un lien vers la fiche.
-        expect(assemblee.periodes.map((p) => [p.debut, p.href])).toEqual([
+        expect(assemblee!.periodes.map((p) => [p.debut, p.href])).toEqual([
             ["2022-06-28", "/deputes/PA_YBP"],
             ["2024-07-18", "/deputes/PA_YBP"],
         ]);

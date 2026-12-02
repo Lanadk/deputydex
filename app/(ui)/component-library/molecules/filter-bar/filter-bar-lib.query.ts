@@ -16,12 +16,7 @@ export function buildQuery(
         .filter(([, f]) => f.value.trim() !== "")
         .map(([field, f]) => ({ [field]: { [f.operator]: f.value } }));
 
-    const where =
-        conditions.length === 0
-            ? {}
-            : conditions.length === 1
-                ? conditions[0]
-                : { AND: conditions };
+    const where = conditions.length > 1 ? { AND: conditions } : conditions[0] ?? {};
 
     return { orderBy, where };
 }

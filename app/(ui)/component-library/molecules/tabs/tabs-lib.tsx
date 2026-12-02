@@ -49,6 +49,7 @@ export function TabsLib({ tabs, activeId, onChange, ariaLabel, idPrefix, variant
 
     const select = (index: number) => {
         const tab = tabs[(index + tabs.length) % tabs.length];
+        if (!tab) return;
         onChange(tab.id);
         refs.current[(index + tabs.length) % tabs.length]?.focus();
     };

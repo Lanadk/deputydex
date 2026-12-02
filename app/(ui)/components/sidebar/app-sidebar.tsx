@@ -81,7 +81,7 @@ export default function AppSidebar() {
                     {NAVITEMS.map((item, i) => {
                         const Icon = item.icon;
                         const isActive = isNavItemActive(item.href, pathname);
-                        const showSeparator = i > 0 && NAVITEMS[i - 1].section !== item.section;
+                        const showSeparator = i > 0 && NAVITEMS[i - 1]?.section !== item.section;
 
                         return (
                             <div key={item.href}>

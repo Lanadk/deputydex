@@ -30,7 +30,7 @@ describe("ArenaBadgeCaseLib", () => {
     });
 
     it("puts earned badges first and locked ones last, keeping their order", () => {
-        render(<ArenaBadgeCaseLib badges={[BADGES[2], BADGES[0], BADGES[1]]} />);
+        render(<ArenaBadgeCaseLib badges={[BADGES[2]!, BADGES[0]!, BADGES[1]!]} />);
 
         expect(screen.getAllByRole("img").map((i) => i.getAttribute("aria-label")))
             .toEqual(["Tribun", "Frondeur", "Noctambule (non obtenu)"]);

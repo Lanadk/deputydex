@@ -47,7 +47,7 @@ export type ThemeHemicycle = {
     id: string;
     label: string;
     source: SourceIndicateurs;
-    indicateurs: IndicateurHemicycle[];
+    indicateurs: [IndicateurHemicycle, ...IndicateurHemicycle[]];
 };
 
 /**
@@ -73,7 +73,7 @@ const NOMS_TRANCHES_REMUNERATION: Record<RangTranche, string> = {
 
 const brutMoyen = (d: IndicateursDepute) => d.remuneration?.brutMensuelMoyen ?? null;
 
-export const THEMES_HEMICYCLE: ThemeHemicycle[] = [
+export const THEMES_HEMICYCLE: [ThemeHemicycle, ...ThemeHemicycle[]] = [
     {
         id: "presence",
         label: "Présence",
@@ -139,7 +139,8 @@ function percentile(tries: number[], p: number): number {
     const pos = (tries.length - 1) * p;
     const bas = Math.floor(pos);
     const haut = Math.ceil(pos);
-    return tries[bas] + (tries[haut] - tries[bas]) * (pos - bas);
+    const valeurBas = tries[bas] ?? 0;
+    return valeurBas + ((tries[haut] ?? valeurBas) - valeurBas) * (pos - bas);
 }
 
 export function quartiles(valeurs: number[]): Quartiles | null {

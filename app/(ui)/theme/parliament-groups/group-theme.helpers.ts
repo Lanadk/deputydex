@@ -106,14 +106,9 @@ function normalizeGroupKey(value: string | null | undefined): string {
 function getGroupTheme(group: string | null | undefined): GroupTheme {
     const normalized = normalizeGroupKey(group);
 
-    if (PARLIAMENTARY_GROUP_THEME_REGISTRY[normalized]) {
-        return PARLIAMENTARY_GROUP_THEME_REGISTRY[normalized];
-    }
-
-    const aliasKey = GROUP_ALIASES[normalized] ?? DEFAULT_GROUP_THEME_KEY;
-
     return (
-        PARLIAMENTARY_GROUP_THEME_REGISTRY[aliasKey] ??
+        PARLIAMENTARY_GROUP_THEME_REGISTRY[normalized] ??
+        PARLIAMENTARY_GROUP_THEME_REGISTRY[GROUP_ALIASES[normalized] ?? DEFAULT_GROUP_THEME_KEY] ??
         PARLIAMENTARY_GROUP_THEME_REGISTRY[DEFAULT_GROUP_THEME_KEY]
     );
 }

@@ -46,7 +46,8 @@ export function reperesLegislatures(debuts: DebutLegislatureRow[], echelle: Eche
         .flatMap(({ legislature, debut }) => {
             const cible = libelleDansEchelle(debut, echelle);
             const index = tries.findIndex((l) => l.localeCompare(cible) >= 0);
-            if (index <= 0) return [];
-            return [{ at: tries[index], label: `Début de la ${legislature}ᵉ législature` }];
+            const at = tries[index];
+            if (index <= 0 || at === undefined) return [];
+            return [{ at, label: `Début de la ${legislature}ᵉ législature` }];
         });
 }
