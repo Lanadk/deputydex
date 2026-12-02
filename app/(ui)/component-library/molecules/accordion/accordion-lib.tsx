@@ -55,7 +55,7 @@ export function AccordionLib({ items, multiple = true, defaultOpenIds = [], clas
     };
 
     return (
-        <div className={`flex flex-col divide-y rounded-lg border border-main ${className}`} style={{ borderColor: "var(--border-main)" }}>
+        <div className={`flex flex-col divide-y rounded-lg border border-main bg-surface-2 ${className}`} style={{ borderColor: "var(--border-main)" }}>
             {items.map((item, i) => {
                 const expanded = open.has(item.id);
                 const headerId = `${prefix}-header-${item.id}`;
