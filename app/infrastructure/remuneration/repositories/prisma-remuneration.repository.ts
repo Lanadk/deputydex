@@ -226,7 +226,6 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
                     FROM agg_assemblee_remuneration_simulation a
                     WHERE a.legislature = ${legislature}
                 `,
-                // Même périmètre que nb_cas de agg_assemblee_remuneration_simulation.
                 prisma.$queryRaw<DeputeSimulationSessionEntity[]>`
                     SELECT s.depute_uid,
                            COALESCE(c.depute_full_name, NULLIF(TRIM(CONCAT(a.prenom, ' ', a.nom)), '')) AS depute_full_name,
@@ -250,8 +249,7 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
                                        ON rg.groupe_id = d.groupe_id
                                            AND rg.groupe_legislature = d.legislature
                     WHERE s.legislature = ${legislature}
-                      AND NOT s.session_en_cours
-                      AND s.votes_solennels >= 10
+                      AND s.perimetre_seuil
                 `,
             ]);
             if (!synthese[0]) return null;

@@ -284,7 +284,7 @@ export function simulationKpis(s: RemunerationSimulationDTO) {
     };
 }
 
-/** Récit de la simulation : ce qui change, et pourquoi la participation à tous les scrutins est si basse. */
+/** Récit de la simulation : ce qui change, et l'écart de participation entre votes solennels et ensemble des scrutins. */
 export function buildSimulationRecit(s: RemunerationSimulationDTO | undefined): ParagraphItem[] {
     if (!s || s.nbCas === 0) return [{ type: "text", content: "Pas encore de session terminée à comparer pour cette législature." }];
     const fois = s.reel.retenuesTotal > 0 ? Math.round(s.simule.retenuesTotal / s.reel.retenuesTotal) : null;
@@ -299,10 +299,9 @@ export function buildSimulationRecit(s: RemunerationSimulationDTO | undefined): 
         {
             type: "text",
             content: `En moyenne, un·e député·e prend part à ${s.reel.tauxMoyen !== null ? pourcent(s.reel.tauxMoyen) : "—"} des votes solennels, ` +
-                `mais à ${s.simule.tauxMoyen !== null ? pourcent(s.simule.tauxMoyen) : "—"} de l'ensemble des scrutins publics. Les votes solennels ` +
-                "sont annoncés à l'avance et tenus à heure fixe ; les scrutins ordinaires (amendements, articles) se succèdent en séance, " +
-                "souvent tard, pendant que les député·es siègent aussi en commission ou en circonscription. La règle actuelle vise donc " +
-                "les votes où l'Assemblée attend tout le monde.",
+                `mais à ${s.simule.tauxMoyen !== null ? pourcent(s.simule.tauxMoyen) : "—"} de l'ensemble des scrutins publics. Les votes solennels, ` +
+                "décidés à l'avance par la Conférence des présidents, portent sur l'ensemble d'un texte ; les scrutins publics ordinaires " +
+                "(amendements, articles, motions) se comptent par milliers. La règle de l'article 159 ne vise que les premiers.",
         },
     ];
 }

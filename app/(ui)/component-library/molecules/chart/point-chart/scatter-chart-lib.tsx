@@ -103,15 +103,15 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
     const choix = colorings.length >= 2;
     const coloring = choix ? colorings.find((c) => c.id === coloringId) ?? colorings[0] : undefined;
-    if (coloring) series = coloring.series;
+    const affichees = coloring?.series ?? series;
     // Séries choisies dans la légende (vide = toutes), propres à chaque jeu de couleurs.
     const [selection, setSelection] = useState<{ coloring?: string; ids: string[] }>({ ids: [] });
     const choisies = selection.coloring === coloring?.id ? selection.ids : [];
     const choisir = (ids: string[]) => setSelection({ coloring: coloring?.id, ids });
-    const empty = series.length === 0 || series.every((s) => s.data.length === 0);
+    const empty = affichees.length === 0 || affichees.every((s) => s.data.length === 0);
 
     // Couleur fixée avant tout filtrage : une série masquée ne décale pas celles des autres.
-    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s, i) => {
+    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(affichees) : affichees).map((s, i) => {
         const labels = new Map(s.data.filter((p) => p.label).map((p) => [p.id, p.label as string]));
         return {
             ...s,
@@ -139,7 +139,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             legend={showLegend && (
                 <ChartLegendLib
                     items={buildLegendItems(seriesWithColors, defaultChartColors)}
-                    {...(series.length >= 2
+                    {...(affichees.length >= 2
                         ? { selected: choisies, onToggle: (id: string) => choisir(toggleLegendSelection(choisies, id)), onReset: () => choisir([]) }
                         : {})}
                 />

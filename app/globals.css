@@ -3457,6 +3457,12 @@
         overflow: hidden;
     }
 
+    .chart-lib__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
     .chart-legend-lib {
         display: flex;
         flex-wrap: wrap;
