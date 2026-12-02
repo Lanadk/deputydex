@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useEffect, useMemo, useRef} from "react";
+import React, {useMemo} from "react";
 import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
 import {AnchorSectionBlockLib, GRID_COLS_CLASS} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
 import {BlockSectionRenderer} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
@@ -11,7 +11,6 @@ import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/
 interface SectionBlockLoaderProps {
     section: PageSection;
     params: Record<string, unknown>;
-    onReady: () => void;
     /**
      * Masque l'en-tête propre à la section (icône/titre/description) — pour
      * une page qui n'a qu'UNE section, ce header duplique déjà le
@@ -22,24 +21,13 @@ interface SectionBlockLoaderProps {
     hideHeader?: boolean;
 }
 
-export function SectionBlockLoader({ section, params, onReady, hideHeader = false }: SectionBlockLoaderProps) {
+export function SectionBlockLoader({ section, params, hideHeader = false }: SectionBlockLoaderProps) {
     // Outil de perf (dev seulement) : chronomètre le chargement de la section ; sinon gatewayFn inchangé.
     const gatewayFn = useMemo(
         () => section.gatewayFn && measureSection(section.id, section.gatewayFn),
         [section]
     );
     const { dataMap, loading, error, retry } = useFetchSectionData(gatewayFn, params);
-
-    const hasCalledReady = useRef(false);
-
-    // Prête dès la fin du chargement, en erreur comprise : la page n'attend pas
-    // indéfiniment une section en échec, qui affiche son erreur à sa place.
-    useEffect(() => {
-        if (!loading && !hasCalledReady.current) {
-            hasCalledReady.current = true;
-            onReady();
-        }
-    }, [loading]);
 
     const blocks = error ? (
         <ErrorStateLib

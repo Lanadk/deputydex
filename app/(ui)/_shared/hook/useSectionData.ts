@@ -36,7 +36,7 @@ export function useFetchSectionData(
     gatewayFn: ((params: Record<string, unknown>) => Promise<Record<string, BlockDataWrapper>>) | undefined,
     params: Record<string, unknown>
 ) {
-    const [{ dataMap, loading, error }, dispatch] = useReducer(reducer, { dataMap: {}, loading: false, error: false });
+    const [{ dataMap, loading, error }, dispatch] = useReducer(reducer, { dataMap: {}, loading: Boolean(gatewayFn), error: false });
     const [retryToken, setRetryToken] = useState(0);
     const retry = useCallback(() => setRetryToken((n) => n + 1), []);
 

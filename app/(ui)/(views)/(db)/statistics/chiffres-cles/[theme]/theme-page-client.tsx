@@ -87,7 +87,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                 <PageContentLib>
                     {notices}
                     {sectionsReady ? theme.sections.map((section) => (
-                        <SectionBlockLoader key={section.id} section={section} params={params} onReady={() => {}} />
+                        <SectionBlockLoader key={section.id} section={section} params={params} />
                     )) : sectionsSpinner}
                 </PageContentLib>
             </AnchorLayout>
@@ -108,7 +108,6 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                         key={section.id}
                         section={section}
                         params={params}
-                        onReady={() => {}}
                         // Une seule section = son en-tête (icône/titre/description) ne
                         // ferait que répéter le PageHeaderLib juste au-dessus.
                         hideHeader

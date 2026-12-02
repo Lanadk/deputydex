@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { TabLayout } from "@/app/(ui)/component-library/template/sections/tab-section/tab-layout";
 import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
@@ -10,13 +10,12 @@ import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sectio
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { DEPUTE_ONGLETS, DEPUTE_SECTIONS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
+import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 
 export default function DeputePageClient({ uid }: { uid: string }) {
-    const [readyCount, setReadyCount] = useState(0);
     const { legislature, legislatures, setUnavailableLegislatureNumbers } = useLegislature();
     const { notify } = useNotifications();
     // null tant que la législature courante n'est pas chargée : ni en-tête ni
@@ -64,14 +63,6 @@ export default function DeputePageClient({ uid }: { uid: string }) {
         };
     }, [uid, legislatures, setUnavailableLegislatureNumbers, notify]);
 
-    const sectionsToAwait = useMemo(
-        () => DEPUTE_SECTIONS.filter((s) => s.gatewayFn && !s.lazy),
-        []
-    );
-    const allReady = readyCount >= sectionsToAwait.length;
-    const noopReady = useCallback(() => {}, []);
-    const handleReady = useCallback(() => setReadyCount((c) => c + 1), []);
-
     return (
         // Une thématique par onglet : la fiche complète, en défilement, était trop longue.
         <TabLayout
@@ -84,31 +75,19 @@ export default function DeputePageClient({ uid }: { uid: string }) {
             tabsLabel="Fiche du député"
         >
             <div className="mt-4">
-                {!allReady && (
+                {legislatureNum === null ? (
                     <div className="flex items-center justify-center h-64">
                         <SpinnerLib />
                     </div>
-                )}
-                <div className={allReady ? "" : "hidden"}>
-                    {legislatureNum !== null && DEPUTE_ONGLETS.map((onglet) => (
-                        // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau,
-                        // espacées par le panneau lui-même.
-                        <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
-                            {onglet.sections.map((section) => (
-                                <SectionBlockLoader
-                                    key={section.id}
-                                    section={section}
-                                    params={params}
-                                    onReady={
-                                        section.gatewayFn && !section.lazy
-                                            ? handleReady
-                                            : noopReady
-                                    }
-                                />
-                            ))}
-                        </TabPanelLib>
-                    ))}
-                </div>
+                ) : DEPUTE_ONGLETS.map((onglet) => (
+                    // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau,
+                    // espacées par le panneau lui-même.
+                    <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
+                        {onglet.sections.map((section) => (
+                            <SectionBlockLoader key={section.id} section={section} params={params} />
+                        ))}
+                    </TabPanelLib>
+                ))}
             </div>
         </TabLayout>
     );
