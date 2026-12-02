@@ -110,16 +110,20 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const choisir = (ids: string[]) => setSelection({ coloring: coloring?.id, ids });
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
 
-    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s) => {
+    // Couleur fixée avant tout filtrage : une série masquée ne décale pas celles des autres.
+    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s, i) => {
         const labels = new Map(s.data.filter((p) => p.label).map((p) => [p.id, p.label as string]));
         return {
             ...s,
+            color: s.color ?? defaultChartColors[i % defaultChartColors.length],
             ...(markerSize ? { markerSize } : {}),
             ...(labels.size > 0
                 ? { valueFormatter: (v: ScatterValueType | null) => (v ? (v.id != null ? labels.get(v.id) : undefined) ?? `(${v.x}, ${v.y})` : "") }
                 : {}),
         };
     });
+    // MUI plante sur une série sans point (« Unexpected numItems value: 0 ») : séries vides et masquées écartées.
+    const seriesDessinees = seriesWithColors.filter((s) => s.data.length > 0 && (choisies.length === 0 || choisies.includes(s.id)));
     const nomsY = yTicks ? new Map(yTicks.map((t) => [t.value, t.label])) : null;
     const graduation = (suffixe: string) => (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${suffixe}`;
 
@@ -207,8 +211,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         },
                     },
                 ]}
-                // Une série écartée garde sa place (vide) : sa couleur par défaut, liée au rang, ne change pas.
-                series={choisies.length > 0 ? seriesWithColors.map((s) => (choisies.includes(s.id) ? s : { ...s, data: [] })) : seriesWithColors}
+                series={seriesDessinees}
                 hideLegend
                 sx={cartesianChartSx}
             >

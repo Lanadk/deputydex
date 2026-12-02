@@ -2,11 +2,13 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
-// @mui/x-charts est en ESM : le dessin est remplacé par le nombre de points de chaque série.
+// @mui/x-charts est en ESM : le dessin est remplacé par le nombre de points de chaque série ;
+// comme le vrai, il refuse une série vide (« Unexpected numItems value: 0 »).
 jest.mock("@mui/x-charts/ScatterChart", () => ({
-    ScatterChart: ({ series }: { series: { id: string; data: unknown[] }[] }) => (
-        <ul>{series.map((s) => <li key={s.id} data-testid="serie">{`${s.id}:${s.data.length}`}</li>)}</ul>
-    ),
+    ScatterChart: ({ series }: { series: { id: string; data: unknown[] }[] }) => {
+        if (series.some((s) => s.data.length === 0)) throw new Error("Unexpected numItems value: 0.");
+        return <ul>{series.map((s) => <li key={s.id} data-testid="serie">{`${s.id}:${s.data.length}`}</li>)}</ul>;
+    },
 }));
 jest.mock("@mui/x-charts/ChartsReferenceLine", () => ({ ChartsReferenceLine: () => null }));
 
@@ -29,7 +31,7 @@ describe("ScatterChartLib", () => {
         render(<ScatterChartLib series={PAR_REGLE} />);
 
         fireEvent.click(screen.getByRole("button", { name: "Aucune" }));
-        expect(series()).toEqual(["retenue:0", "aucune:1"]);
+        expect(series()).toEqual(["aucune:1"]);
 
         fireEvent.click(screen.getByRole("button", { name: "Retenue" }));
         expect(series()).toEqual(["retenue:2", "aucune:1"]);
@@ -37,6 +39,12 @@ describe("ScatterChartLib", () => {
         fireEvent.click(screen.getByRole("button", { name: "Tout afficher" }));
         expect(series()).toEqual(["retenue:2", "aucune:1"]);
         expect(screen.queryByRole("button", { name: "Tout afficher" })).toBeNull();
+    });
+
+    it("série sans point : pas dessinée, mais gardée dans la légende", () => {
+        render(<ScatterChartLib series={[...PAR_REGLE, { id: "vide", label: "Vide", data: [] }]} />);
+        expect(series()).toEqual(["retenue:2", "aucune:1"]);
+        expect(screen.getByRole("button", { name: "Vide" })).toBeInTheDocument();
     });
 
     it("jeux de couleurs : choix « Groupe politique », puis un ou plusieurs groupes", () => {
@@ -51,7 +59,7 @@ describe("ScatterChartLib", () => {
         expect(series()).toEqual(["groupe-RN:2", "groupe-EPR:1"]);
 
         fireEvent.click(screen.getByRole("button", { name: "EPR" }));
-        expect(series()).toEqual(["groupe-RN:0", "groupe-EPR:1"]);
+        expect(series()).toEqual(["groupe-EPR:1"]);
         fireEvent.click(screen.getByRole("button", { name: "RN" }));
         expect(series()).toEqual(["groupe-RN:2", "groupe-EPR:1"]);
         expect(screen.getByRole("button", { name: "RN" })).toHaveAttribute("aria-pressed", "true");
