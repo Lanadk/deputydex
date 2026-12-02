@@ -2,19 +2,36 @@
 
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useEffect, useMemo} from "react";
-import {TabLayout} from "@/app/(ui)/component-library/template/sections/tab-section/tab-layout";
+import Image from "next/image";
+import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
+import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
 import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
-import {GroupeHeader} from "@/app/(ui)/components/groups/fiche/groupe-header";
+import {ArenaBadgeCaseLib} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+import {ScoreCardLib} from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
+import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
+import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeHeaderSkeleton} from "@/app/(ui)/components/groups/fiche/groupe-header-skeleton";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
+import {scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
+import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import {SectionBlockLoader} from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 
+/**
+ * Fiche du groupe en carte d'arène (bord à bord en mobile), comme la fiche
+ * député : identité sur le toit (couleur du groupe), score à gauche, chiffres
+ * clés et badges à droite, onglets dessous. Score et badges : maquettes
+ * (score.ts, badges.ts) en attendant les données de deputydex-data, donc
+ * floutés.
+ */
 export default function GroupePageClient({code}: { code: string }) {
     const {legislature, legislatures, setUnavailableLegislatureNumbers} = useLegislature();
     const {notify} = useNotifications();
@@ -59,31 +76,65 @@ export default function GroupePageClient({code}: { code: string }) {
         };
     }, [code, legislatures, setUnavailableLegislatureNumbers, notify]);
 
+    const groupe = infos.data;
+    const score = scoreGroupeApercu();
+
+    const roof = infos.error
+        ? <ErrorStateLib message="Impossible de charger les informations du groupe pour le moment." onRetry={infos.retry}/>
+        : groupe ? <GroupeArenaRoof groupeInfos={groupe}/> : <SpinnerLib/>;
+
     return (
-        // Un thème par onglet, comme la fiche député : la fiche complète, en défilement, était trop longue.
-        <TabLayout
-            header={
-                infos.error
-                    ? <ErrorStateLib message="Impossible de charger les informations du groupe pour le moment." onRetry={infos.retry}/>
-                    : infos.data ? <GroupeHeader groupeInfos={infos.data}/> : <GroupeHeaderSkeleton/>
-            }
-            sections={GROUPE_ONGLETS}
-            tabsLabel="Fiche du groupe"
-        >
-            <div className="mt-4">
-                {legislatureNum === null ? (
-                    <div className="flex items-center justify-center h-64">
-                        <SpinnerLib />
-                    </div>
-                ) : GROUPE_ONGLETS.map((onglet) => (
-                    // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
-                    <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
-                        {onglet.sections.map((section) => (
-                            <SectionBlockLoader key={section.id} section={section} params={params} />
-                        ))}
-                    </TabPanelLib>
-                ))}
-            </div>
-        </TabLayout>
+        <TabSectionProvider ids={GROUPE_ONGLETS.map((o) => o.id)}>
+            <BaseLayout bleedOnMobile>
+                <ArenaBadgeCaseLib
+                    title={groupe?.groupeLabel ?? "Fiche du groupe"}
+                    className="fiche-arena-page"
+                    frame={{ roofColor: groupe ? getGroupCardTheme(groupe.groupeCode).badgeBg : undefined, roof, emblem: "inline", studs: false }}
+                    showProgress={false}
+                    badges={badgesGroupeApercu()}
+                    badgeSize={44}
+                    comingSoon={{ blur: 3, zones: ["score", "badges"] }}
+                    score={
+                        <ScoreCardLib
+                            bare
+                            title="Score"
+                            score={score.score}
+                            verdict={verdictScore(score.score)}
+                            caption={score.percentile != null ? `Mieux que ${score.percentile} % des groupes de la législature` : undefined}
+                            badge={score.apercu ? "Aperçu" : undefined}
+                        />
+                    }
+                    highlights={
+                        groupe ? (
+                            <div className="grid h-full grid-cols-3 gap-3 items-stretch">
+                                <KpiCardLib size="sm" kpiValue={groupe.groupeCountMembers} kpiLabel="membres"/>
+                                <KpiCardLib size="sm" kpiValue={`${groupe.groupeRank}e`} kpiLabel="rang (nombre de membres)"/>
+                                <KpiCardLib size="sm" kpiValue={`${groupe.groupeSeatsSharePercent}%`} kpiLabel="de l'hémicycle"/>
+                            </div>
+                        ) : <SpinnerLib/>
+                    }
+                    details={
+                        <div className="flex flex-col gap-6">
+                            <FicheStickyHeader
+                                nom={groupe?.groupeLabel ?? ""}
+                                image={groupe?.groupeImg ? <Image src={groupe.groupeImg} alt="" fill sizes="36px" className="object-contain p-0.5"/> : null}
+                            >
+                                <TabBarLib sections={GROUPE_ONGLETS} label="Fiche du groupe"/>
+                            </FicheStickyHeader>
+                            {legislatureNum === null ? (
+                                <div className="flex items-center justify-center h-64"><SpinnerLib/></div>
+                            ) : GROUPE_ONGLETS.map((onglet) => (
+                                // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
+                                <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
+                                    {onglet.sections.map((section) => (
+                                        <SectionBlockLoader key={section.id} section={section} params={params}/>
+                                    ))}
+                                </TabPanelLib>
+                            ))}
+                        </div>
+                    }
+                />
+            </BaseLayout>
+        </TabSectionProvider>
     );
 }

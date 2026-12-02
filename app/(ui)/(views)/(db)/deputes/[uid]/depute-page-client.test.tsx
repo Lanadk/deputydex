@@ -18,11 +18,8 @@ jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/config", () => ({ DEPUTE_ONGLET
 jest.mock("@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-layout", () => ({
-    TabLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
-}));
-jest.mock("@/app/(ui)/components/deputy/fiche/depute-header", () => ({
-    DeputeHeader: ({ identity }: { identity: { nom: string } }) => <h1>{identity.nom}</h1>,
+jest.mock("@/app/(ui)/components/deputy/fiche/depute-arena-roof", () => ({
+    DeputeArenaRoof: ({ identity }: { identity: { nom: string } }) => <h1>{identity.nom}</h1>,
 }));
 
 import DeputePageClient from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-page-client";
@@ -65,7 +62,7 @@ describe("DeputePageClient — erreurs de chargement (#122)", () => {
 
         renderPage();
 
-        expect(await screen.findByRole("status")).toHaveTextContent("Les législatures où ce député a siégé n'ont pas pu être vérifiées.");
+        expect(await screen.findByText("Les législatures où ce député a siégé n'ont pas pu être vérifiées.")).toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: "Marie Dupont" })).toBeInTheDocument();
     });
 });

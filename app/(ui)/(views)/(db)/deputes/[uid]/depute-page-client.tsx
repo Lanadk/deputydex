@@ -1,94 +1,109 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
-import { TabLayout } from "@/app/(ui)/component-library/template/sections/tab-section/tab-layout";
-import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
+import React, { useMemo } from "react";
+import Image from "next/image";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
-import { DeputeHeader } from "@/app/(ui)/components/deputy/fiche/depute-header";
-import { DeputeHeaderSkeleton } from "@/app/(ui)/components/deputy/fiche/depute-header-skeleton";
-import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
-import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
+import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
+import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import { ArenaBadgeCaseLib } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+import { ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
+import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { TabSectionProvider } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
+import { TabBarLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
+import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
+import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
+import { DeputeArenaRoof } from "@/app/(ui)/components/deputy/fiche/depute-arena-roof";
+import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-header";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
+import { scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
+import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 
+/**
+ * Fiche du député en carte d'arène (bord à bord en mobile) : identité sur le
+ * toit (couleur du groupe), score à gauche, chiffres clés et badges à droite,
+ * onglets dessous. Score et badges : maquettes (score.ts, badges.ts) en
+ * attendant les données de deputydex-data, donc floutés.
+ */
 export default function DeputePageClient({ uid }: { uid: string }) {
-    const { legislature, legislatures, setUnavailableLegislatureNumbers } = useLegislature();
-    const { notify } = useNotifications();
-    // null tant que la législature courante n'est pas chargée : ni en-tête ni
-    // sections ne sont demandés d'ici là (sinon une requête part pour rien).
+    const { legislature } = useLegislature();
+    // null tant que la législature courante n'est pas chargée : ni identité ni
+    // sections ne sont demandées d'ici là (sinon une requête part pour rien).
     const legislatureNum = legislature?.number ?? null;
+    useGriserLegislaturesDepute(uid);
 
-    const params = useMemo(
-        () => ({ uid, legislature: legislatureNum }),
-        [uid, legislatureNum]
-    );
-
+    const params = useMemo(() => ({ uid, legislature: legislatureNum }), [uid, legislatureNum]);
     const identity = useAsyncData<DeputeIdentityDTO>(
         legislatureNum === null ? null : () => deputesGateway.getDeputeIdentity(uid, legislatureNum),
         `${uid}|${legislatureNum}`
     );
 
-    // Un député n'a pas forcément siégé sous toutes les législatures (élu
-    // en 17e seulement, par exemple) — appeler l'identité sur une
-    // législature où il n'existe pas fait échouer la requête serveur. On
-    // grise donc ces législatures dans le sélecteur global, comme pour les
-    // groupes (cf. groupe-page-client.tsx).
-    useEffect(() => {
-        // Liste des législatures pas encore chargée : rien à griser, et la
-        // requête serait refaite dès son arrivée.
-        if (legislatures.length === 0) return;
-        let cancelled = false;
+    const id = identity.data;
+    const roofColor = id ? getGroupCardTheme(getCanonicalGroupCode(id.groupeCode ?? "")).badgeBg : undefined;
+    const score = scoreDeputeApercu();
 
-        deputesGateway.getDeputeLegislatures(uid)
-            .then(availableNumbers => {
-                if (cancelled) return;
-                const available = new Set(availableNumbers);
-                const unavailable = new Set(
-                    legislatures.map(l => l.number).filter(n => !available.has(n))
-                );
-                setUnavailableLegislatureNumbers(unavailable);
-            })
-            .catch(() => {
-                // Non bloquant : la page s'affiche, seul le grisage du sélecteur manque.
-                if (!cancelled) notify({ message: "Les législatures où ce député a siégé n'ont pas pu être vérifiées.", variant: "warning" });
-            });
-
-        return () => {
-            cancelled = true;
-            setUnavailableLegislatureNumbers(new Set());
-        };
-    }, [uid, legislatures, setUnavailableLegislatureNumbers, notify]);
+    const roof = identity.error
+        ? <ErrorStateLib message="Impossible de charger les informations du député pour le moment." onRetry={identity.retry} />
+        : id ? <DeputeArenaRoof identity={id} /> : <SpinnerLib />;
 
     return (
-        // Une thématique par onglet : la fiche complète, en défilement, était trop longue.
-        <TabLayout
-            header={
-                identity.error
-                    ? <ErrorStateLib message="Impossible de charger les informations du député pour le moment." onRetry={identity.retry} />
-                    : identity.data ? <DeputeHeader identity={identity.data} /> : <DeputeHeaderSkeleton />
-            }
-            sections={DEPUTE_ONGLETS}
-            tabsLabel="Fiche du député"
-        >
-            <div className="mt-4">
-                {legislatureNum === null ? (
-                    <div className="flex items-center justify-center h-64">
-                        <SpinnerLib />
-                    </div>
-                ) : DEPUTE_ONGLETS.map((onglet) => (
-                    // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau,
-                    // espacées par le panneau lui-même.
-                    <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
-                        {onglet.sections.map((section) => (
-                            <SectionBlockLoader key={section.id} section={section} params={params} />
-                        ))}
-                    </TabPanelLib>
-                ))}
-            </div>
-        </TabLayout>
+        <TabSectionProvider ids={DEPUTE_ONGLETS.map((o) => o.id)}>
+            <BaseLayout bleedOnMobile>
+                <ArenaBadgeCaseLib
+                    title={id ? `${id.prenom} ${id.nom}` : "Fiche du député"}
+                    className="fiche-arena-page"
+                    frame={{ roofColor, roof, emblem: "inline", studs: false }}
+                    showProgress={false}
+                    badges={badgesDeputeApercu()}
+                    badgeSize={44}
+                    comingSoon={{ blur: 3, zones: ["score", "badges"] }}
+                    score={
+                        <ScoreCardLib
+                            bare
+                            title="Score"
+                            score={score.score}
+                            verdict={verdictScore(score.score)}
+                            caption={score.percentile != null ? `Mieux que ${score.percentile} % des députés de la législature` : undefined}
+                            badge={score.apercu ? "Aperçu" : undefined}
+                        />
+                    }
+                    highlights={
+                        id ? (
+                            <div className="grid h-full grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
+                                <KpiCardLib size="sm" kpiValue={`${id.legislature}e`} kpiLabel="législature" />
+                                <KpiCardLib size="sm" kpiValue={id.professionLibelle ?? "—"} kpiLabel="profession" />
+                                <KpiCardLib size="sm" kpiValue={id.professionCategorie ?? "—"} kpiLabel="catégorie" />
+                                <KpiCardLib size="sm" kpiValue={id.professionFamille ?? "—"} kpiLabel="famille CSP" />
+                            </div>
+                        ) : <SpinnerLib />
+                    }
+                    details={
+                        <div className="flex flex-col gap-6">
+                            <FicheStickyHeader
+                                nom={id ? `${id.prenom} ${id.nom}` : ""}
+                                image={id?.photoUrl ? <Image src={id.photoUrl} alt="" fill sizes="36px" className="object-cover" /> : null}
+                            >
+                                <TabBarLib sections={DEPUTE_ONGLETS} label="Fiche du député" />
+                            </FicheStickyHeader>
+                            {legislatureNum === null ? (
+                                <div className="flex items-center justify-center h-64"><SpinnerLib /></div>
+                            ) : DEPUTE_ONGLETS.map((onglet) => (
+                                // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
+                                <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
+                                    {onglet.sections.map((section) => (
+                                        <SectionBlockLoader key={section.id} section={section} params={params} />
+                                    ))}
+                                </TabPanelLib>
+                            ))}
+                        </div>
+                    }
+                />
+            </BaseLayout>
+        </TabSectionProvider>
     );
 }

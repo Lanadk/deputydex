@@ -934,7 +934,9 @@
         align-items: center;
         justify-content: center;
         padding: 16px;
-        background: color-mix(in srgb, var(--background) 25%, transparent);
+        /* Teinte du fond sur lequel le contenu est posé : fond de page par défaut,
+           fond de carte quand il est dans une carte (--coming-soon-tint). */
+        background: color-mix(in srgb, var(--coming-soon-tint, var(--background)) 25%, transparent);
     }
 
     .coming-soon__mention {
@@ -2205,6 +2207,36 @@
         --arena-roof-bar-fill: var(--p1-blue-4);
     }
 
+    /* Couleur libre du toit (`roofColor`, ex. celle d'un groupe) : dégradé vers
+       la même couleur assombrie, texte blanc. */
+    .arena-frame-lib--roof-color {
+        --arena-roof-from: var(--arena-roof-color);
+        --arena-roof-to: color-mix(in srgb, var(--arena-roof-color) 72%, var(--p1-steel-4));
+        --arena-roof-title: var(--p1-white-1);
+        --arena-roof-title-shadow: 0 1px 2px color-mix(in srgb, var(--p1-steel-4) 60%, transparent);
+        --arena-roof-count: var(--p1-white-1);
+    }
+
+    /* Médaillon dans le toit, à gauche (`emblem="inline"`) : plus de place
+       réservée au-dessus, le toit peut toucher le haut de la page. */
+    .arena-frame-lib--emblem-inline {
+        margin-top: 0;
+    }
+    .arena-frame-lib--emblem-inline .arena-frame-lib__roof {
+        @apply flex-nowrap items-center justify-start gap-4 py-4;
+    }
+    .arena-frame-lib--emblem-inline .arena-frame-lib__emblem {
+        position: static;
+        flex-shrink: 0;
+        width: 56px;
+        height: 56px;
+        transform: none;
+    }
+
+    .arena-frame-lib--no-studs .arena-frame-lib__stud {
+        display: none;
+    }
+
     /* Toit (rouge par défaut), médaillon au faîte. */
     .arena-frame-lib__roof {
         @apply relative flex flex-wrap items-end justify-between gap-3 px-5 pb-3;
@@ -2264,6 +2296,7 @@
         background: transparent;
         border: 3px solid var(--p1-blue-4);
         box-shadow: inset 0 0 0 1px var(--p1-blue-2);
+        --coming-soon-tint: var(--surface-2);
     }
 
     .arena-frame-lib__zone-body {
@@ -2306,6 +2339,155 @@
         stroke-linejoin: round;
     }
 
+    /* Fiche (député, groupe) en arène : carte dans les marges de la page en
+       desktop, bord à bord en mobile (ni bordure, ni arrondi). Intérieur au fond
+       de page, zones en carte ; les onglets restent sur le fond, leurs sections
+       étant elles-mêmes des cartes. */
+    .fiche-arena-page.arena-frame-lib {
+        background-color: var(--background);
+    }
+    /* Zones au style des cartes de la lib (bordure fine, fond de carte) plutôt
+       qu'en cadre bleu ; leur contenu n'a pas de bordure à lui (ScoreCardLib bare). */
+    .fiche-arena-page .arena-frame-lib__zone {
+        @apply rounded-lg;
+        border: 1px solid var(--border-main);
+        background-color: var(--surface-2);
+        box-shadow: none;
+    }
+    /* Chiffres clés et badges : pas de carte englobante ; une carte par chiffre
+       clé (KpiCardLib), une carte longue pour les badges. */
+    .fiche-arena-page .arena-badge-case-lib__zone--with-highlights {
+        @apply p-0;
+        border: 0;
+        background-color: transparent;
+    }
+    .fiche-arena-page .arena-badge-case-lib__badges {
+        @apply rounded-lg px-5 py-4;
+        border: 1px solid var(--border-main);
+        background-color: var(--surface-2);
+    }
+    .fiche-arena-page .arena-badge-case-lib__zone--with-highlights .arena-frame-lib__zone-body {
+        @apply gap-3;
+    }
+    .fiche-arena-page .arena-badge-case-lib__zone--details {
+        @apply px-0 pb-0;
+        border: 0;
+        background-color: transparent;
+    }
+    .fiche-arena-page .arena-frame-lib__body {
+        @apply gap-4 p-4 sm:p-5;
+    }
+    .fiche-arena-page .arena-frame-lib__socle {
+        display: none;
+    }
+    /* À droite du toit : place pour le sélecteur de législature (fixe, en haut à droite). */
+    .fiche-arena-page .arena-frame-lib__roof {
+        @apply md:pr-32;
+    }
+    @media (width < 40rem) {
+        .fiche-arena-page.arena-frame-lib {
+            min-height: 100vh;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .fiche-arena-page .arena-frame-lib__roof {
+            border-radius: 0;
+            border-bottom: 0;
+            box-shadow: none;
+        }
+        .fiche-arena-page .arena-frame-lib__emblem {
+            display: none;
+        }
+        .fiche-arena-roof__photo {
+            width: 56px;
+            height: 70px;
+        }
+        .fiche-arena-roof__photo--logo {
+            height: 56px;
+        }
+    }
+
+    /* En-tête collant de la fiche (FicheStickyHeader) : onglets, plus photo et
+       nom une fois collé. La nav des sections et les ancres se placent dessous
+       (--sticky-offset, lu par TabPanelLib et AnchorSectionBlockLib). */
+    .fiche-arena-page {
+        --sticky-offset: 5rem;
+    }
+    /* Un seul trait sous l'en-tête : celui de la barre d'onglets passe à l'en-tête,
+       pour souligner aussi la photo et le nom une fois collé. */
+    .fiche-sticky-header {
+        /* items-end : le soulignement de l'onglet actif reste posé sur le trait. */
+        @apply sticky top-0 z-20 flex items-end gap-4 md:pr-32;
+        background-color: var(--background);
+        box-shadow: inset 0 -1px 0 var(--border-main);
+    }
+    .fiche-sticky-header .section-tabs {
+        margin-bottom: 0;
+        box-shadow: none;
+    }
+    .fiche-sticky-header__identite {
+        @apply hidden shrink-0 items-center gap-2 py-2;
+    }
+    .fiche-sticky-header--stuck .fiche-sticky-header__identite {
+        @apply flex;
+    }
+    .fiche-sticky-header__image {
+        @apply relative block h-9 w-9 shrink-0 overflow-hidden rounded-lg;
+        border: 1px solid var(--border-main);
+        background-color: var(--p1-white-1);
+    }
+    .fiche-sticky-header__nom {
+        @apply max-w-48 truncate text-sm font-bold;
+        color: var(--foreground);
+    }
+
+    .fiche-arena-roof {
+        @apply flex flex-1 min-w-0 items-center gap-4;
+        color: var(--arena-roof-title);
+    }
+    .fiche-arena-roof__photo {
+        @apply relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl;
+        width: 72px;
+        height: 90px;
+        border: 3px solid var(--p1-steel-4);
+        background-color: var(--surface-3);
+    }
+    /* Logo de groupe : carré, sur blanc (les logos sont dessinés pour un fond blanc). */
+    .fiche-arena-roof__photo--logo {
+        width: 90px;
+        background-color: var(--p1-white-1);
+    }
+    .fiche-arena-roof__initiales {
+        @apply text-2xl font-bold;
+        color: var(--foreground);
+    }
+    .fiche-arena-roof__identite {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+    .fiche-arena-roof__nom {
+        @apply m-0 text-2xl sm:text-3xl font-extrabold;
+        color: var(--arena-roof-title);
+        text-shadow: var(--arena-roof-title-shadow);
+    }
+    .fiche-arena-roof__sous-titre {
+        @apply m-0 text-sm sm:text-base font-medium;
+        color: var(--arena-roof-title);
+        opacity: 0.92;
+    }
+    .fiche-arena-roof__etiquettes {
+        @apply mt-1 flex flex-wrap gap-2 p-0 list-none;
+    }
+    .fiche-arena-roof__etiquette {
+        @apply inline-block rounded-full px-3 py-0.5 text-xs font-semibold;
+        color: var(--arena-roof-title);
+        background-color: color-mix(in srgb, var(--p1-steel-4) 25%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p1-white-1) 30%, transparent);
+    }
+    .fiche-arena-roof__lien:hover {
+        background-color: color-mix(in srgb, var(--p1-steel-4) 40%, transparent);
+    }
+
     /* ArenaBadgeCaseLib (organisme) : étui à badges dans le cadre d'arène —
        compteur sur le toit (couleurs du ton du cadre), grille de badges. */
     .arena-badge-case-lib__progress {
@@ -2344,6 +2526,16 @@
                 calc((100% - (var(--arena-badge-case-cols, 6) - 1) * 16px) / var(--arena-badge-case-cols, 6))),
             1fr));
         row-gap: 20px;
+    }
+
+    /* Highlights au-dessus des badges, dans la même zone ; les deux se partagent
+       à parts égales la hauteur de la zone score à côté. */
+    .arena-badge-case-lib__zone--with-highlights .arena-frame-lib__zone-body {
+        @apply flex flex-col gap-5;
+    }
+    .arena-badge-case-lib__highlights,
+    .arena-badge-case-lib__badges {
+        @apply flex flex-1 flex-col justify-center;
     }
 
     .arena-badge-case-lib__slot {
