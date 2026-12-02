@@ -315,6 +315,34 @@ const CODE_SCATTER_CHART_SEUILS = `// Une rangée par catégorie : y = rang + pe
   ]}
 />`;
 
+const CODE_SCATTER_CHART_DEUX_AXES = `// Seuils sur les deux axes : repère vertical { x }, horizontal { y }.
+<ScatterChartLib
+  title="Votes solennels et tous les scrutins"
+  xMin={0} xMax={100} xSuffix="%"
+  yMin={0} yMax={100} ySuffix="%"
+  referenceLines={[{ x: 200 / 3, label: "2/3" }, { y: 200 / 3, label: "2/3" }]}
+  series={[{ id: "a", label: "Député·es", data: [{ id: "a-1", x: 92, y: 31 }] }]}
+/>`;
+
+const deuxAxesScatterSeries = [
+    {
+        id: "sans",
+        label: "Au-dessus des 2/3 sur les deux axes",
+        color: "var(--ui-success)",
+        data: [{ id: "d-1", x: 95, y: 78, label: "Député A" }, { id: "d-2", x: 88, y: 70, label: "Député B" }],
+    },
+    {
+        id: "simule",
+        label: "Sous les 2/3 en ordonnée seulement",
+        color: "var(--ui-danger)",
+        data: [
+            { id: "d-3", x: 92, y: 31, label: "Député C" },
+            { id: "d-4", x: 80, y: 18, label: "Député D" },
+            { id: "d-5", x: 70, y: 45, label: "Député E" },
+        ],
+    },
+];
+
 const CODE_SCATTER_CHART_PARLIAMENT = `const activitySeries = [
   {
     id: "lfi",
@@ -830,6 +858,26 @@ export const getChartSection = () => [
                 markerSize={4}
                 referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
                 series={seuilsScatterSeries}
+            />
+        ),
+    },
+    {
+        title: "Scatter chart · seuils sur les deux axes",
+        code: CODE_SCATTER_CHART_DEUX_AXES,
+        component: (
+            <ScatterChartLib
+                title="Votes solennels et tous les scrutins"
+                subtitle="Repères verticaux et horizontaux, unité sur les deux axes"
+                xLabel="Votes solennels"
+                yLabel="Tous les scrutins"
+                xMin={0}
+                xMax={100}
+                xSuffix="%"
+                yMin={0}
+                yMax={100}
+                ySuffix="%"
+                referenceLines={[{ x: 200 / 3, label: "2/3" }, { y: 200 / 3, label: "2/3" }]}
+                series={deuxAxesScatterSeries}
             />
         ),
     },

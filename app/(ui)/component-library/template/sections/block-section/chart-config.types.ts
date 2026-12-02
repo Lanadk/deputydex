@@ -20,6 +20,9 @@ export type ScatterOptions = {
     xMin?: number;
     xMax?: number;
     xSuffix?: string;
+    yMin?: number;
+    yMax?: number;
+    ySuffix?: string;
     yTicks?: ScatterAxisTick[];
     height?: number;
 };

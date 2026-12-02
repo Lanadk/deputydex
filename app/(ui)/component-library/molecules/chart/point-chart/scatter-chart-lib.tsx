@@ -32,8 +32,8 @@ export type ScatterSeriesLib = {
     color?: string;
 };
 
-/** Ligne verticale de repère (un seuil), avec son libellé en haut du graphique. */
-export type ScatterReferenceLine = { x: number; label: string };
+/** Ligne de repère (un seuil) : verticale avec `x`, horizontale avec `y` ; libellé en haut ou à gauche. */
+export type ScatterReferenceLine = { x: number; label: string } | { y: number; label: string };
 
 /** Graduation nommée de l'axe vertical (ex. une rangée par catégorie, nuage « en bandes »). */
 export type ScatterAxisTick = { value: number; label: string };
@@ -59,6 +59,10 @@ type ScatterChartLibProps = {
      * pas une fonction : le composant reste utilisable depuis un composant serveur.
      */
     xSuffix?: string;
+    yMin?: number;
+    yMax?: number;
+    /** Unité accolée aux graduations de l'axe vertical (ignorée avec `yTicks`). */
+    ySuffix?: string;
     /** Graduations nommées de l'axe vertical : seules celles-ci sont tracées. */
     yTicks?: ScatterAxisTick[];
 };
@@ -79,6 +83,9 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     xMin,
                                                                     xMax,
                                                                     xSuffix,
+                                                                    yMin,
+                                                                    yMax,
+                                                                    ySuffix,
                                                                     yTicks,
                                                                 }) => {
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
@@ -94,6 +101,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
         };
     });
     const nomsY = yTicks ? new Map(yTicks.map((t) => [t.value, t.label])) : null;
+    const graduation = (suffixe: string) => (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${suffixe}`;
 
     return (
         <ChartContainerLib
@@ -112,7 +120,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         label: xLabel,
                         min: xMin,
                         max: xMax,
-                        ...(xSuffix ? { valueFormatter: (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${xSuffix}` } : {}),
+                        ...(xSuffix ? { valueFormatter: graduation(xSuffix) } : {}),
                         // MUI ajoute 20px à la hauteur par défaut (25px) quand
                         // un `label` est fourni, soit 45px pour DEUX lignes de
                         // texte (ticks + libellé d'unité) — trop juste combiné
@@ -133,6 +141,9 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 yAxis={[
                     {
                         label: yLabel,
+                        min: yMin,
+                        max: yMax,
+                        ...(ySuffix && !yTicks ? { valueFormatter: graduation(ySuffix) } : {}),
                         ...(yTicks && nomsY
                             ? {
                                 min: Math.min(...yTicks.map((t) => t.value)) - 0.5,
@@ -163,8 +174,8 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             >
                 {referenceLines.map((r) => (
                     <ChartsReferenceLine
-                        key={`${r.x}-${r.label}`}
-                        x={r.x}
+                        key={"x" in r ? `x${r.x}-${r.label}` : `y${r.y}-${r.label}`}
+                        {...("x" in r ? { x: r.x } : { y: r.y })}
                         label={r.label}
                         labelAlign="start"
                         lineStyle={{ stroke: axisTextColor, strokeDasharray: "4 4" }}
