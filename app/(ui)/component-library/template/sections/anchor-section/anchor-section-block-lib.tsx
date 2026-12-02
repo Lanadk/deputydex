@@ -44,7 +44,7 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
         <section
             id={id}
             aria-labelledby={`section-title-${id}`}
-            className="scroll-mt-8"
+            className="scroll-mt-[var(--sticky-offset,2rem)]"
         >
             {/* ── Header de section ── */}
             <div

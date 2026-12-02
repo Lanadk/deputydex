@@ -80,6 +80,39 @@ describe("ArenaBadgeCaseLib", () => {
         expect(screen.getByRole("heading", { name: "Badges", level: 4 })).toBeInTheDocument();
     });
 
+    it("highlights: in the badges zone, above them, badges on two rows without title", () => {
+        const { container } = render(
+            <ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} highlights={<p>17e législature</p>} details={<p>Onglets</p>} />
+        );
+
+        const zones = [...container.querySelectorAll(".arena-frame-lib__zone")];
+        expect(zones.map((z) => z.className)).toEqual([
+            expect.stringContaining("--score"),
+            expect.stringContaining("--with-highlights"),
+            expect.stringContaining("--details"),
+        ]);
+        expect(within(zones[1] as HTMLElement).getByText("17e législature")).toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "Badges", level: 4 })).not.toBeInTheDocument();
+        const grille = container.querySelector<HTMLElement>(".arena-badge-case-lib__grid");
+        expect(grille?.style.getPropertyValue("--arena-badge-case-cols")).toBe("2");
+    });
+
+    it("highlights: blurring the badges leaves the highlights readable", () => {
+        render(
+            <ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} highlights={<p>17e législature</p>} comingSoon={{ zones: ["badges"] }} />
+        );
+
+        expect(screen.getAllByText("Disponible bientôt")).toHaveLength(1);
+        expect(screen.getByText("17e législature").closest(".coming-soon")).toBeNull();
+    });
+
+    it("without highlights: badges on two rows", () => {
+        const { container } = render(<ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} />);
+
+        const grille = container.querySelector<HTMLElement>(".arena-badge-case-lib__grid");
+        expect(grille?.style.getPropertyValue("--arena-badge-case-cols")).toBe("2");
+    });
+
     it("tone: red arena roof by default, light blue « centre » on demand", () => {
         const { rerender } = render(<ArenaBadgeCaseLib badges={BADGES} />);
         expect(screen.getByRole("region", { name: "Badges" })).toHaveClass("arena-frame-lib--arene");

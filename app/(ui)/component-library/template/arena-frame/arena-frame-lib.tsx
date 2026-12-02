@@ -14,11 +14,26 @@ export type ArenaFrameComingSoon = {
     blur?: number;
 };
 
+/**
+ * Place du médaillon : `crest` à cheval sur le haut du toit (défaut, le cadre
+ * réserve de la place au-dessus), `inline` dans le toit, à gauche (le toit
+ * peut alors toucher le haut de la page).
+ */
+export type ArenaEmblemPlacement = "crest" | "inline";
+
 export type ArenaFrameLibProps = {
     /** Titre, sur le toit ; c'est aussi le nom de la région */
     title: string;
     /** Couleur du toit (défaut : `arene`, rouge) */
     tone?: ArenaTone;
+    /** Couleur libre du toit (ex. celle d'un groupe), à la place de `tone` ; texte du toit en blanc */
+    roofColor?: string;
+    /** Contenu du toit à la place du titre (le titre reste le nom de la région) */
+    roof?: React.ReactNode;
+    /** Place du médaillon (défaut : `crest`) */
+    emblem?: ArenaEmblemPlacement;
+    /** Plots en losange dans les coins des zones (défaut : oui) */
+    studs?: boolean;
     /** À droite du titre, sur le toit (ex. un compteur) */
     headerAside?: React.ReactNode;
     /**
@@ -98,12 +113,35 @@ const Emblem = () => (
  * l'étui à badges (organisme ArenaBadgeCase) est un de ses usages. Palette 1
  * uniquement. Les zones s'empilent quand le cadre est étroit (container query).
  */
-export function ArenaFrameLib({ title, tone = "arene", headerAside, aside = false, children, className = "" }: ArenaFrameLibProps) {
+export function ArenaFrameLib({
+    title,
+    tone = "arene",
+    roofColor,
+    roof,
+    emblem = "crest",
+    studs = true,
+    headerAside,
+    aside = false,
+    children,
+    className = "",
+}: ArenaFrameLibProps) {
+    const classes = [
+        "arena-frame-lib",
+        `arena-frame-lib--${tone}`,
+        roofColor ? "arena-frame-lib--roof-color" : "",
+        `arena-frame-lib--emblem-${emblem}`,
+        studs ? "" : "arena-frame-lib--no-studs",
+        className,
+    ].filter(Boolean).join(" ");
     return (
-        <section className={`arena-frame-lib arena-frame-lib--${tone} ${className}`} aria-label={title}>
+        <section
+            className={classes}
+            aria-label={title}
+            style={roofColor ? ({ "--arena-roof-color": roofColor } as React.CSSProperties) : undefined}
+        >
             <header className="arena-frame-lib__roof">
                 <Emblem />
-                <h3 className="arena-frame-lib__title">{title}</h3>
+                {roof ?? <h3 className="arena-frame-lib__title">{title}</h3>}
                 {headerAside}
             </header>
 

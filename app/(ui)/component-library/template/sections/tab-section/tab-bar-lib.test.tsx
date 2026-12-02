@@ -75,7 +75,7 @@ describe("TabBarLib / TabPanelLib", () => {
         expect(screen.getByRole("tab", { name: "Présence" })).toHaveFocus();
     });
 
-    it("sections d'un onglet : une nav latérale à partir de deux, aucune pour une seule", () => {
+    it("sections d'un onglet : une nav latérale dès une section, aucune sans sections", () => {
         (global as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
             observe() {}
             unobserve() {}
@@ -92,12 +92,16 @@ describe("TabBarLib / TabPanelLib", () => {
                 <TabPanelLib id="mandats" navLabel="Mandats" sections={[{ id: "mandats-liste", label: "Historique", icon: BookOpen }]}>
                     <p>Une section</p>
                 </TabPanelLib>
+                <TabPanelLib id="autre" navLabel="Autre">
+                    <p>Sans sections</p>
+                </TabPanelLib>
             </TabSectionProvider>
         );
 
         expect(screen.getByRole("navigation", { name: "Navigation — Présence" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Mois par mois" })).toHaveAttribute("href", "#presence-mois");
-        expect(screen.queryByRole("navigation", { name: "Navigation — Mandats", hidden: true })).not.toBeInTheDocument();
+        expect(screen.getByRole("navigation", { name: "Navigation — Mandats", hidden: true })).toBeInTheDocument();
+        expect(screen.queryByRole("navigation", { name: "Navigation — Autre", hidden: true })).not.toBeInTheDocument();
     });
 
     it("lien direct : #section ouvre cet onglet ; un #inconnu laisse le premier", () => {

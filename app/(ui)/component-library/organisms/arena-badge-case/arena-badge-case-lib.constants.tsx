@@ -4,6 +4,7 @@ import { ArenaBadgeCaseItem, ArenaBadgeCaseLib } from "@/app/(ui)/component-libr
 import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 
 /** Démo : succès d'un député fictif, avec la date des badges obtenus. */
 const EARNED_ON: Partial<Record<string, string>> = {
@@ -72,7 +73,43 @@ export const ARENA_BADGE_CASE_CENTRE_CODE = `<ArenaBadgeCaseLib
     details={…}
 />`;
 
+export const ARENA_BADGE_CASE_PAGE_CODE = `<ArenaBadgeCaseLib
+    title="Jeanne Dupont"
+    showProgress={false}
+    frame={{ roofColor: "var(--chart-1)", emblem: "inline", studs: false, roof: <h1>Jeanne Dupont</h1> }}
+    badges={badges}
+    badgeSize={44}
+    score={…}                                        // sur deux rangées, à gauche
+    highlights={<div className="grid grid-cols-4 …">{kpis}</div>}  // au-dessus des badges
+    details={…}                                      // dessous, toute la largeur
+/>`;
+
+const DEMO_KPIS = (
+    <div className="grid h-full grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
+        <KpiCardLib size="sm" kpiValue="17e" kpiLabel="législature" />
+        <KpiCardLib size="sm" kpiValue="Professeur" kpiLabel="profession" />
+        <KpiCardLib size="sm" kpiValue="Enseignement" kpiLabel="catégorie" />
+        <KpiCardLib size="sm" kpiValue="Prof. intermédiaires" kpiLabel="famille CSP" />
+    </div>
+);
+
 export const getArenaBadgeCaseSections = () => [
+    {
+        title: "Page entière : toit sur mesure, chiffres clés (`highlights`) au-dessus des badges, score sur deux rangées",
+        code: ARENA_BADGE_CASE_PAGE_CODE,
+        component: (
+            <ArenaBadgeCaseLib
+                title="Jeanne Dupont"
+                showProgress={false}
+                frame={{ roofColor: "var(--chart-1)", emblem: "inline", studs: false, roof: <h1 className="m-0 text-2xl font-extrabold" style={{ color: "var(--arena-roof-title)" }}>Jeanne Dupont</h1> }}
+                badges={DEMO_BADGES}
+                badgeSize={44}
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés de la législature" />}
+                highlights={DEMO_KPIS}
+                details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
+            />
+        ),
+    },
     {
         title: "Carte d'arène : score, badges et détail du score",
         code: ARENA_BADGE_CASE_FULL_CODE,
