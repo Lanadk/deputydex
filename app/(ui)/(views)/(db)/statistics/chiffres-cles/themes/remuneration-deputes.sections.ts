@@ -21,6 +21,8 @@ import {
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE, F_REMUNERATION_RETENUE_SIMULEE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { card, chart, SeuilTableRow, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
+import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 
 type AssembleeRecitData = { legislature: number; assemblee: AssembleeRemunerationDTO };
 type GroupesRecitData = { legislature: number; groupes: GroupeRemunerationDTO[] };
@@ -130,6 +132,40 @@ function decalage(cle: string): number {
     return (h % 1000) / 1000 - 0.5;
 }
 
+type PointNuage = { id: string; x: number; y: number; label: string };
+type CategorieNuage<P> = { id: string; label: string; color: string; garder: (p: P) => boolean };
+
+const SANS_GROUPE = "Sans groupe";
+
+/**
+ * Les deux jeux de couleurs d'un nuage de députés, au choix du lecteur : par
+ * catégorie de la règle (`regle`, affiché d'abord) ou par groupe politique,
+ * de la gauche vers la droite de l'hémicycle.
+ */
+function couleursNuage<P extends { groupeCode: string | null }>(
+    points: P[],
+    point: (p: P) => PointNuage,
+    regle: { label: string; categories: CategorieNuage<P>[] },
+) {
+    const parRegle = regle.categories.map(({ id, label, color, garder }) => ({ id, label, color, data: points.filter(garder).map(point) }));
+    const groupe = (p: P) => p.groupeCode ?? SANS_GROUPE;
+    const parGroupe = Array.from(new Set(points.map(groupe)))
+        .sort(compareGroupesGaucheDroite)
+        .map((code) => ({
+            id: `groupe-${code}`,
+            label: code,
+            color: getCanonicalGroupChartColor(code === SANS_GROUPE ? null : code),
+            data: points.filter((p) => groupe(p) === code).map(point),
+        }));
+    return {
+        series: parRegle,
+        colorings: [
+            { id: "regle", label: regle.label, series: parRegle },
+            { id: "groupe", label: "Groupe politique", series: parGroupe },
+        ],
+    };
+}
+
 /**
  * Nuage de points : un point par député et par session terminée ; abscisse =
  * sa participation aux votes solennels, une rangée par session (décalage
@@ -140,19 +176,16 @@ export function participationsNuage(sessions: string[], points: DeputeParticipat
     const rang = new Map(sessions.map((s, i) => [s, i]));
     const plusBas = points.reduce((min, p) => Math.min(min, p.taux), 100);
     return {
-        series: ZONES_SEUIL.map(({ zone, label, color }) => ({
-            id: zone,
-            label,
-            color,
-            data: points
-                .filter((p) => p.zone === zone)
-                .map((p) => ({
-                    id: `${p.uid}-${p.session}`,
-                    x: p.taux,
-                    y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7,
-                    label: `${p.nom}${p.groupeCode ? ` (${p.groupeCode})` : ""} · ${p.session} : ${p.participations} votes sur ${p.votes} (${formatNombreFr(p.taux, { max: 1 })} %)`,
-                })),
-        })),
+        ...couleursNuage(
+            points,
+            (p) => ({
+                id: `${p.uid}-${p.session}`,
+                x: p.taux,
+                y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7,
+                label: `${p.nom}${p.groupeCode ? ` (${p.groupeCode})` : ""} · ${p.session} : ${p.participations} votes sur ${p.votes} (${formatNombreFr(p.taux, { max: 1 })} %)`,
+            }),
+            { label: "Seuil des 2/3", categories: ZONES_SEUIL.map(({ zone, label, color }) => ({ id: zone, label, color, garder: (p) => p.zone === zone })) },
+        ),
         referenceLines: [
             { x: 50, label: "½ : retenue doublée" },
             { x: 200 / 3, label: "2/3 : seuil" },
@@ -181,16 +214,16 @@ function libelleSimulation(p: DeputeSimulationSessionDTO): string {
         `${p.participationsSolennels} votes solennels sur ${p.votesSolennels} (${pourcent(p.tauxSolennels)})`;
 }
 
-/** Séries d'un nuage de la simulation : une par palier simulé ; `position` place chaque point. */
-function seriesSimulation(points: DeputeSimulationSessionDTO[], position: (p: DeputeSimulationSessionDTO) => { x: number; y: number }) {
-    return PALIERS_SIMULATION.map(({ palier, label, color }) => ({
-        id: palier,
-        label,
-        color,
-        data: points
-            .filter((p) => p.palierSimule === palier)
-            .map((p) => ({ id: `${p.uid}-${p.session}`, ...position(p), label: libelleSimulation(p) })),
-    }));
+/** Couleurs d'un nuage de la simulation : palier simulé ou groupe ; `position` place chaque point. */
+function couleursSimulation(points: DeputeSimulationSessionDTO[], position: (p: DeputeSimulationSessionDTO) => { x: number; y: number }) {
+    return couleursNuage(
+        points,
+        (p) => ({ id: `${p.uid}-${p.session}`, ...position(p), label: libelleSimulation(p) }),
+        {
+            label: "Retenue simulée",
+            categories: PALIERS_SIMULATION.map(({ palier, label, color }) => ({ id: palier, label, color, garder: (p) => p.palierSimule === palier })),
+        },
+    );
 }
 
 /**
@@ -202,7 +235,7 @@ function seriesSimulation(points: DeputeSimulationSessionDTO[], position: (p: De
 export function simulationComparaisonNuage(points: DeputeSimulationSessionDTO[]) {
     const plusBas = points.reduce((min, p) => Math.min(min, p.tauxSolennels), 100);
     return {
-        series: seriesSimulation(points, (p) => ({ x: p.tauxSolennels, y: p.taux })),
+        ...couleursSimulation(points, (p) => ({ x: p.tauxSolennels, y: p.taux })),
         referenceLines: [
             { x: 200 / 3, label: "2/3 des votes solennels : seuil réel" },
             { y: 200 / 3, label: "2/3 de tous les scrutins" },
@@ -225,7 +258,7 @@ export function simulationComparaisonNuage(points: DeputeSimulationSessionDTO[])
 export function simulationSessionsNuage(sessions: string[], points: DeputeSimulationSessionDTO[]) {
     const rang = new Map(sessions.map((s, i) => [s, i]));
     return {
-        series: seriesSimulation(points, (p) => ({ x: p.taux, y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7 })),
+        ...couleursSimulation(points, (p) => ({ x: p.taux, y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7 })),
         referenceLines: [
             { x: 50, label: "½ : retenue doublée" },
             { x: 200 / 3, label: "2/3 : seuil" },

@@ -114,6 +114,10 @@ describe("Chiffres clés — rémunération des député·es", () => {
             const [p1] = nuage.series[0]!.data;
             expect([p1!.x, p1!.y]).toEqual([95, 20]);
             expect(p1!.label).toBe("Député PA1 (RN) · 2024-2025 : 800 scrutins sur 4000 (20 %), 38 votes solennels sur 40 (95 %)");
+            expect(nuage.colorings.map((c) => [c.id, c.label])).toEqual([["regle", "Retenue simulée"], ["groupe", "Groupe politique"]]);
+            const parGroupe = nuage.colorings[1]!.series;
+            expect(parGroupe.map((s) => [s.label, s.data.length])).toEqual([["RN", 3]]);
+            expect(parGroupe[0]!.color).toMatch(/\S/);
             expect(nuage.referenceLines).toEqual([
                 { x: 200 / 3, label: "2/3 des votes solennels : seuil réel" }, { y: 200 / 3, label: "2/3 de tous les scrutins" }, { y: 50, label: "½" },
             ]);
