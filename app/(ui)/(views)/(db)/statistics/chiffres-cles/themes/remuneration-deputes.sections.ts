@@ -22,7 +22,8 @@ import {
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE, F_REMUNERATION_RETENUE_SIMULEE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { card, chart, SeuilTableRow, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
-import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { maxBy } from "@/app/_shared/utils/max-by";
 
 type AssembleeRecitData = { legislature: number; assemblee: AssembleeRemunerationDTO };
 type GroupesRecitData = { legislature: number; groupes: GroupeRemunerationDTO[] };
@@ -49,8 +50,8 @@ export function buildAssembleeRecit(dto: AssembleeRecitData | undefined): Paragr
 export function buildGroupesRecit(dto: GroupesRecitData | undefined): ParagraphItem[] {
     const premier = dto?.groupes[0];
     const dernier = dto?.groupes[dto.groupes.length - 1];
-    if (!dto || !premier || !dernier) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
-    const plusRetenu = dto.groupes.reduce((max, g) => (g.retenueMensuelleMoyenne > max.retenueMensuelleMoyenne ? g : max));
+    const plusRetenu = maxBy(dto?.groupes ?? [], (g) => g.retenueMensuelleMoyenne);
+    if (!dto || !premier || !dernier || !plusRetenu) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     return [
         {
             type: "highlight",

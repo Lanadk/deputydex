@@ -13,7 +13,8 @@ import {
     table,
     GroupeProximiteGouvernementTableRow,
     GroupeProximitePaireTableRow,
-} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { maxBy } from "@/app/_shared/utils/max-by";
 
 function toGroupCardData(code: string, label: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
     const found = cards.find((c) => c.groupeCode === code);
@@ -81,7 +82,8 @@ export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: 
         const dernier = axes[axes.length - 1];
         // Sans axe précédent, le groupe le moins proche des autres en moyenne ; sinon le plus proche du précédent.
         const score = (code: string) => (dernier === undefined ? -moyenne(code) : proximite(dernier, code));
-        const meilleur = restants.reduce((best, code) => (score(code) > score(best) ? code : best));
+        const meilleur = maxBy(restants, score);
+        if (meilleur === undefined) break;
         axes.push(meilleur);
         restants.splice(restants.indexOf(meilleur), 1);
     }
