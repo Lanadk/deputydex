@@ -57,6 +57,19 @@ npm run test:watch          # jest --watch
 npm run test:coverage       # jest --coverage
 ```
 
+### Analyse du bundle
+
+L'analyseur de bundle de Next (Turbopack) donne le poids du JS par route et la chaîne d'import de chaque module.
+
+```bash
+npm run analyze          # interface interactive sur http://localhost:4000
+npm run analyze:report   # rapport Markdown dans .next/diagnostics/analyze/rapport.md
+```
+
+`analyze:report` enregistre un snapshot `courant`, l'exporte (`next analyze export`) et le résume avec `scripts/bundle-report.mjs` : JS initial par page, composition du JS commun, paquets les plus lourds. Pour comparer avant/après une optimisation, copier le rapport de chaque état.
+
+Comme `npm run build`, ne pas lancer l'analyse dans une copie de travail où `npm run dev` tourne : utiliser un `git worktree`.
+
 ## 🔁 CI/CD
 
 `.github/workflows/ci.yml` tourne sur chaque push vers `main` :
