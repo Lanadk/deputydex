@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId, useState } from "react";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import type { ScatterValueType } from "@mui/x-charts/models";
@@ -14,6 +14,8 @@ import {
     cartesianChartSx,
 } from "@/app/(ui)/theme/charts/chart.config";
 import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
+import { TabsLib } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 
 export type ScatterPoint = {
     id: string | number;
@@ -34,6 +36,9 @@ export type ScatterSeriesLib = {
 
 /** Ligne de repère (un seuil) : verticale avec `x`, horizontale avec `y` ; libellé en haut ou à gauche. */
 export type ScatterReferenceLine = { x: number; label: string } | { y: number; label: string };
+
+/** Un jeu de couleurs proposé au lecteur : les mêmes points, répartis en d'autres séries (ex. par groupe politique). */
+export type ScatterColoring = { id: string; label: string; series: ScatterSeriesLib[] };
 
 /** Graduation nommée de l'axe vertical (ex. une rangée par catégorie, nuage « en bandes »). */
 export type ScatterAxisTick = { value: number; label: string };
@@ -65,6 +70,11 @@ type ScatterChartLibProps = {
     ySuffix?: string;
     /** Graduations nommées de l'axe vertical : seules celles-ci sont tracées. */
     yTicks?: ScatterAxisTick[];
+    /**
+     * Jeux de couleurs au choix du lecteur (sélecteur sous le titre) ; le premier
+     * est affiché d'abord. Avec deux jeux ou plus, ils remplacent `series`.
+     */
+    colorings?: ScatterColoring[];
 };
 
 export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
@@ -87,7 +97,13 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     yMax,
                                                                     ySuffix,
                                                                     yTicks,
+                                                                    colorings = [],
                                                                 }) => {
+    const idPrefix = useId();
+    const [coloringId, setColoringId] = useState(colorings[0]?.id);
+    const choix = colorings.length >= 2;
+    const coloring = choix ? colorings.find((c) => c.id === coloringId) ?? colorings[0] : undefined;
+    if (coloring) series = coloring.series;
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
 
     const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s) => {
@@ -111,6 +127,18 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             empty={empty}
             emptyLabel={emptyLabel}
             height={height}
+            // Légende HTML sous le dessin : celle de MUI s'ajoute à `height` et poussait le titre de l'axe horizontal hors du cadre.
+            legend={showLegend && <ChartLegendLib items={buildLegendItems(seriesWithColors, defaultChartColors)} />}
+            toolbar={choix && coloring ? (
+                <TabsLib
+                    tabs={colorings.map(({ id, label }) => ({ id, label }))}
+                    activeId={coloring.id}
+                    onChange={setColoringId}
+                    ariaLabel="Couleur des points"
+                    idPrefix={idPrefix}
+                    variant="segmented"
+                />
+            ) : undefined}
         >
             <ScatterChart
                 height={height}
@@ -169,7 +197,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                     },
                 ]}
                 series={seriesWithColors}
-                hideLegend={!showLegend}
+                hideLegend
                 sx={cartesianChartSx}
             >
                 {referenceLines.map((r) => (

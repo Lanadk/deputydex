@@ -1,6 +1,7 @@
 import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import type {
     ScatterAxisTick,
+    ScatterColoring,
     ScatterPoint,
     ScatterReferenceLine,
 } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
@@ -24,6 +25,7 @@ export type ScatterOptions = {
     yMax?: number;
     ySuffix?: string;
     yTicks?: ScatterAxisTick[];
+    colorings?: ScatterColoring[];
     height?: number;
 };
 
