@@ -122,3 +122,49 @@ export type AssembleeRemunerationDTO = {
      */
     repartitionSeuil: { ecart: number; nbCas: number; part: number }[];
 };
+
+/** Un député sur une session terminée : participation et palier aux votes solennels (réel) et à tous les scrutins (simulé). */
+export type DeputeSimulationSessionDTO = {
+    uid: string;
+    nom: string;
+    groupeCode: string | null;
+    session: string;
+    votesSolennels: number;
+    participationsSolennels: number;
+    /** En %. */
+    tauxSolennels: number;
+    votes: number;
+    participations: number;
+    /** Participation à tous les scrutins publics, en %. */
+    taux: number;
+    palier: PalierRetenue;
+    palierSimule: PalierRetenue;
+};
+
+/** Une règle (réelle ou simulée) sur la législature. */
+export type RetenuesRegleDTO = {
+    /** Cas (député × session) sous les 2/3, et part des cas en %. */
+    nbCasRetenue: number;
+    partRetenue: number;
+    /** Dont sous la moitié (retenue de deux tiers). */
+    nbCasRetenueDeuxTiers: number;
+    partRetenueDeuxTiers: number;
+    tauxMoyen: number | null;
+    nbDeputesAvecRetenue: number;
+    retenuesTotal: number;
+};
+
+/**
+ * SIMULATION : la retenue de l'art. 159 appliquée à tous les scrutins publics
+ * (ordinaires et solennels) au lieu des seuls scrutins solennels.
+ */
+export type RemunerationSimulationDTO = {
+    legislature: number;
+    /** Cas (député × session terminée, au moins 10 votes solennels). */
+    nbCas: number;
+    reel: RetenuesRegleDTO;
+    simule: RetenuesRegleDTO;
+    /** Sessions des points, dans l'ordre chronologique. */
+    sessions: string[];
+    points: DeputeSimulationSessionDTO[];
+};

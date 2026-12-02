@@ -3,19 +3,25 @@ import {
     DeputeParticipationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationLigneEntity,
+    DeputeSimulationSessionEntity,
     GroupeRemunerationEntity,
+    RemunerationSimulationDetailEntity,
 } from "@/app/domains/remuneration/entities/remuneration.entity";
 import {
     AssembleeRemunerationDTO,
     DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
+    DeputeSimulationSessionDTO,
     GroupeRemunerationDTO,
+    RemunerationSimulationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 import { palierRetenue, seuilsParticipation, zoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 
 const jour = (d: Date) => d.toISOString().slice(0, 10);
 const arrondi = (n: number) => Math.round(n * 100) / 100;
+/** `n ÷ total` en %, au dixième ; 0 sans total. */
+const pourcentage = (n: number, total: number) => (total > 0 ? Math.round((n / total) * 1000) / 10 : 0);
 
 export function mapEntityToDeputeRemunerationDTO({ synthese: s, mois, sessions }: DeputeRemunerationDetailEntity): DeputeRemunerationDTO {
     return {
@@ -89,7 +95,7 @@ export function mapEntityToDeputeParticipationSessionDTO(e: DeputeParticipationS
         session: e.session_libelle,
         votes: e.votes,
         participations: e.participations,
-        taux: e.votes > 0 ? Math.round((e.participations / e.votes) * 1000) / 10 : 0,
+        taux: pourcentage(e.participations, e.votes),
         ecart: e.participations - seuilsParticipation(e.votes).sansRetenue,
         zone: zoneSeuil(e.participations, e.votes),
     };
@@ -136,7 +142,50 @@ export function mapEntityToAssembleeRemunerationDTO({ synthese: s, sessions, seu
         repartitionSeuil: seuil.map((x) => ({
             ecart: x.ecart,
             nbCas: x.nb_cas,
-            part: x.nb_cas_legislature > 0 ? Math.round((x.nb_cas / x.nb_cas_legislature) * 1000) / 10 : 0,
+            part: pourcentage(x.nb_cas, x.nb_cas_legislature),
         })),
+    };
+}
+
+export function mapEntityToDeputeSimulationSessionDTO(e: DeputeSimulationSessionEntity): DeputeSimulationSessionDTO {
+    return {
+        uid: e.depute_uid,
+        nom: e.depute_full_name ?? e.depute_uid,
+        groupeCode: e.depute_groupe_code,
+        session: e.session_libelle,
+        votesSolennels: e.votes_solennels,
+        participationsSolennels: e.participations_solennels,
+        tauxSolennels: pourcentage(e.participations_solennels, e.votes_solennels),
+        votes: e.votes,
+        participations: e.participations,
+        taux: pourcentage(e.participations, e.votes),
+        palier: palierRetenue(e.fraction_retenue),
+        palierSimule: palierRetenue(e.fraction_retenue_simulee),
+    };
+}
+
+export function mapEntityToRemunerationSimulationDTO({ synthese: s, points }: RemunerationSimulationDetailEntity): Omit<RemunerationSimulationDTO, "sessions"> {
+    return {
+        legislature: s.legislature,
+        nbCas: s.nb_cas,
+        reel: {
+            nbCasRetenue: s.nb_cas_retenue,
+            partRetenue: pourcentage(s.nb_cas_retenue, s.nb_cas),
+            nbCasRetenueDeuxTiers: s.nb_cas_retenue_deux_tiers,
+            partRetenueDeuxTiers: pourcentage(s.nb_cas_retenue_deux_tiers, s.nb_cas),
+            tauxMoyen: s.taux_solennels_moyen,
+            nbDeputesAvecRetenue: s.nb_deputes_avec_retenue,
+            retenuesTotal: s.retenues_total,
+        },
+        simule: {
+            nbCasRetenue: s.nb_cas_retenue_simulee,
+            partRetenue: pourcentage(s.nb_cas_retenue_simulee, s.nb_cas),
+            nbCasRetenueDeuxTiers: s.nb_cas_retenue_deux_tiers_simulee,
+            partRetenueDeuxTiers: pourcentage(s.nb_cas_retenue_deux_tiers_simulee, s.nb_cas),
+            tauxMoyen: s.taux_participation_moyen,
+            nbDeputesAvecRetenue: s.nb_deputes_avec_retenue_simulee,
+            retenuesTotal: s.retenues_simulees_total,
+        },
+        points: points.map(mapEntityToDeputeSimulationSessionDTO),
     };
 }

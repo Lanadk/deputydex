@@ -1,15 +1,17 @@
-import { Landmark, ListOrdered, Target, UsersRound, Wallet } from "lucide-react";
+import { FlaskConical, Landmark, ListOrdered, Target, UsersRound, Wallet } from "lucide-react";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
-import { MARGE_JUSTE_AU_DESSUS, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
+import { MARGE_JUSTE_AU_DESSUS, PalierRetenue, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 import {
     AssembleeRemunerationDTO,
     AssembleeRemunerationSessionDTO,
     DeputeParticipationSessionDTO,
     DeputeRemunerationLigneDTO,
+    DeputeSimulationSessionDTO,
     GroupeRemunerationDTO,
+    RemunerationSimulationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 import {
     avertissementRemuneration,
@@ -17,7 +19,7 @@ import {
     explicationRetenues,
     sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
-import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
+import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE, F_REMUNERATION_RETENUE_SIMULEE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { card, chart, SeuilTableRow, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
 type AssembleeRecitData = { legislature: number; assemblee: AssembleeRemunerationDTO };
@@ -163,6 +165,113 @@ export function participationsNuage(sessions: string[], points: DeputeParticipat
         markerSize: 3,
         height: 140 + sessions.length * 120,
     };
+}
+
+const pourcent = (taux: number) => `${formatNombreFr(taux, { max: 1 })} %`;
+
+/** Paliers de la retenue simulée : libellé de légende et couleur d'état (design system). */
+export const PALIERS_SIMULATION: { palier: PalierRetenue; label: string; color: string }[] = [
+    { palier: "deux_tiers", label: "Retenue de deux tiers : moins de la moitié des scrutins", color: "var(--ui-danger)" },
+    { palier: "tiers", label: "Retenue d'un tiers : moins des 2/3", color: "var(--ui-warning)" },
+    { palier: "aucune", label: "Pas de retenue : 2/3 des scrutins ou plus", color: "var(--ui-success)" },
+];
+
+function libelleSimulation(p: DeputeSimulationSessionDTO): string {
+    return `${p.nom}${p.groupeCode ? ` (${p.groupeCode})` : ""} · ${p.session} : ${p.participations} scrutins sur ${p.votes} (${pourcent(p.taux)}), ` +
+        `${p.participationsSolennels} votes solennels sur ${p.votesSolennels} (${pourcent(p.tauxSolennels)})`;
+}
+
+/** Séries d'un nuage de la simulation : une par palier simulé ; `position` place chaque point. */
+function seriesSimulation(points: DeputeSimulationSessionDTO[], position: (p: DeputeSimulationSessionDTO) => { x: number; y: number }) {
+    return PALIERS_SIMULATION.map(({ palier, label, color }) => ({
+        id: palier,
+        label,
+        color,
+        data: points
+            .filter((p) => p.palierSimule === palier)
+            .map((p) => ({ id: `${p.uid}-${p.session}`, ...position(p), label: libelleSimulation(p) })),
+    }));
+}
+
+/**
+ * Nuage « règle réelle contre règle simulée » : abscisse = participation aux
+ * votes solennels, ordonnée = participation à tous les scrutins publics ;
+ * couleur = palier simulé. Un point à droite de la ligne verticale et sous les
+ * lignes horizontales échappe à la retenue réelle mais pas à la simulée.
+ */
+export function simulationComparaisonNuage(points: DeputeSimulationSessionDTO[]) {
+    const plusBas = points.reduce((min, p) => Math.min(min, p.tauxSolennels), 100);
+    return {
+        series: seriesSimulation(points, (p) => ({ x: p.tauxSolennels, y: p.taux })),
+        referenceLines: [
+            { x: 200 / 3, label: "2/3 des votes solennels : seuil réel" },
+            { y: 200 / 3, label: "2/3 de tous les scrutins" },
+            { y: 50, label: "½" },
+        ],
+        xMin: Math.min(40, Math.floor(plusBas / 10) * 10),
+        xMax: 100,
+        xSuffix: "%",
+        yMin: 0,
+        yMax: 100,
+        ySuffix: "%",
+        xLabel: "Participation aux votes solennels (règle réelle)",
+        yLabel: "Participation à tous les scrutins",
+        markerSize: 3,
+        height: 480,
+    };
+}
+
+/** Le nuage « Autour du seuil des 2/3 », avec la participation à tous les scrutins publics en abscisse. */
+export function simulationSessionsNuage(sessions: string[], points: DeputeSimulationSessionDTO[]) {
+    const rang = new Map(sessions.map((s, i) => [s, i]));
+    return {
+        series: seriesSimulation(points, (p) => ({ x: p.taux, y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7 })),
+        referenceLines: [
+            { x: 50, label: "½ : retenue doublée" },
+            { x: 200 / 3, label: "2/3 : seuil" },
+        ],
+        xMin: 0,
+        xMax: 100,
+        xSuffix: "%",
+        xLabel: "Participation à tous les scrutins publics de la session",
+        yTicks: sessions.map((s, i) => ({ value: i, label: s })),
+        markerSize: 3,
+        height: 140 + sessions.length * 120,
+    };
+}
+
+/** KPI « règle réelle → simulation ». */
+export function simulationKpis(s: RemunerationSimulationDTO) {
+    const kpi = (label: string, value: string) => ({ data: { label, value } });
+    return {
+        "kpi-simulation-cas": kpi(`cas sous le seuil des 2/3, sur ${s.nbCas} : réel → simulé`, `${pourcent(s.reel.partRetenue)} → ${pourcent(s.simule.partRetenue)}`),
+        "kpi-simulation-deux-tiers": kpi("dont sous la moitié (retenue de deux tiers) : réel → simulé", `${pourcent(s.reel.partRetenueDeuxTiers)} → ${pourcent(s.simule.partRetenueDeuxTiers)}`),
+        "kpi-simulation-deputes": kpi("député·es avec au moins une retenue : réel → simulé", `${s.reel.nbDeputesAvecRetenue} → ${s.simule.nbDeputesAvecRetenue}`),
+        "kpi-simulation-montant": kpi(`retenues sur la ${s.legislature}ᵉ législature : réel → simulé`, `${euros(s.reel.retenuesTotal)} → ${euros(s.simule.retenuesTotal)}`),
+    };
+}
+
+/** Récit de la simulation : ce qui change, et pourquoi la participation à tous les scrutins est si basse. */
+export function buildSimulationRecit(s: RemunerationSimulationDTO | undefined): ParagraphItem[] {
+    if (!s || s.nbCas === 0) return [{ type: "text", content: "Pas encore de session terminée à comparer pour cette législature." }];
+    const fois = s.reel.retenuesTotal > 0 ? Math.round(s.simule.retenuesTotal / s.reel.retenuesTotal) : null;
+    return [
+        {
+            type: "highlight",
+            content: `Si la règle des 2/3 portait sur tous les scrutins, ${pourcent(s.simule.partRetenue)} des cas tomberaient sous le seuil, ` +
+                `contre ${pourcent(s.reel.partRetenue)} avec les seuls votes solennels : ${s.simule.nbDeputesAvecRetenue} député·es auraient au moins ` +
+                `une retenue, et ${euros(s.simule.retenuesTotal)} seraient retenus sur la législature` +
+                `${fois && fois > 1 ? `, environ ${fois} fois plus` : ""}.`,
+        },
+        {
+            type: "text",
+            content: `En moyenne, un·e député·e prend part à ${s.reel.tauxMoyen !== null ? pourcent(s.reel.tauxMoyen) : "—"} des votes solennels, ` +
+                `mais à ${s.simule.tauxMoyen !== null ? pourcent(s.simule.tauxMoyen) : "—"} de l'ensemble des scrutins publics. Les votes solennels ` +
+                "sont annoncés à l'avance et tenus à heure fixe ; les scrutins ordinaires (amendements, articles) se succèdent en séance, " +
+                "souvent tard, pendant que les député·es siègent aussi en commission ou en circonscription. La règle actuelle vise donc " +
+                "les votes où l'Assemblée attend tout le monde.",
+        },
+    ];
 }
 
 /**
@@ -377,6 +486,40 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                     ],
                 },
             } satisfies SectionBlock<SeuilTableRow>,
+        ],
+    },
+    {
+        id: "remuneration-simulation",
+        label: "Et si la retenue portait sur tous les scrutins ?",
+        icon: FlaskConical,
+        description: "Simulation : la règle de l'article 159 (retenue sous 2/3 de participation, doublée sous la moitié) appliquée à " +
+            "tous les scrutins publics de l'Assemblée, ordinaires et solennels, et non plus aux seuls scrutins solennels. " +
+            "Ce n'est pas la règle en vigueur.",
+        cols: 4,
+        lazy: true,
+        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
+            const s = await remunerationGateway.getRemunerationSimulation(legislature as number);
+            return {
+                ...simulationKpis(s),
+                "remuneration-simulation-recit": s,
+                "chart-remuneration-simulation-comparaison": simulationComparaisonNuage(s.points),
+                "chart-remuneration-simulation-sessions": simulationSessionsNuage(s.sessions, s.points),
+            } as unknown as Record<string, BlockDataWrapper>;
+        },
+        blocks: [
+            { type: "card", colSpan: 1, config: card("kpi-simulation-cas") },
+            { type: "card", colSpan: 1, config: card("kpi-simulation-deux-tiers") },
+            { type: "card", colSpan: 1, config: card("kpi-simulation-deputes") },
+            { type: "card", colSpan: 1, config: card("kpi-simulation-montant") },
+            {
+                type: "paragraph",
+                colSpan: 4,
+                dataId: "remuneration-simulation-recit",
+                render: (data) => buildSimulationRecit(data as unknown as RemunerationSimulationDTO | undefined),
+            },
+            { type: "chart", colSpan: 4, config: chart("chart-remuneration-simulation-comparaison") },
+            { type: "chart", colSpan: 4, config: chart("chart-remuneration-simulation-sessions") },
+            { type: "formulas", colSpan: 4, formulas: [F_REMUNERATION_RETENUE_SIMULEE] },
         ],
     },
 ];

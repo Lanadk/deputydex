@@ -4,9 +4,16 @@ import {
     getDeputesRemunerationUseCase,
     getGroupesRemunerationUseCase,
     getParticipationsSessionsUseCase,
+    getRemunerationSimulationUseCase,
 } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
 import { IRemunerationRepository } from "@/app/domains/remuneration/repositories/IRemunerationRepository";
-import { DeputeRemunerationDetailEntity, DeputeRemunerationLigneEntity, GroupeRemunerationEntity } from "@/app/domains/remuneration/entities/remuneration.entity";
+import {
+    DeputeRemunerationDetailEntity,
+    DeputeRemunerationLigneEntity,
+    DeputeSimulationSessionEntity,
+    GroupeRemunerationEntity,
+    RemunerationSimulationDetailEntity,
+} from "@/app/domains/remuneration/entities/remuneration.entity";
 
 function makeRepository(overrides: Partial<IRemunerationRepository> = {}): IRemunerationRepository {
     return {
@@ -15,6 +22,7 @@ function makeRepository(overrides: Partial<IRemunerationRepository> = {}): IRemu
         getGroupes: jest.fn().mockResolvedValue([]),
         getParticipationsSessions: jest.fn().mockResolvedValue([]),
         getAssemblee: jest.fn().mockResolvedValue(null),
+        getSimulation: jest.fn().mockResolvedValue(null),
         ...overrides,
     };
 }
@@ -114,5 +122,44 @@ describe("getGroupesRemunerationUseCase / getAssembleeRemunerationUseCase", () =
         if (!groupes.success) throw new Error("expected success");
         expect(groupes.data.map((x) => [x.groupeCode, x.groupeLabel])).toEqual([["EPR", "EPR"], ["RN", "RN"]]);
         expect(await getAssembleeRemunerationUseCase(repository, 17)).toEqual({ success: false, error: "NOT_FOUND" });
+    });
+});
+
+describe("getRemunerationSimulationUseCase", () => {
+    const point = (uid: string, session: string, fractionSimulee: number): DeputeSimulationSessionEntity => ({
+        depute_uid: uid, depute_full_name: null, depute_groupe_code: "RN", session_libelle: session,
+        votes_solennels: 40, participations_solennels: 36, votes: 4000, participations: 1000,
+        fraction_retenue: 0, fraction_retenue_simulee: fractionSimulee,
+    });
+    const SIMULATION: RemunerationSimulationDetailEntity = {
+        synthese: {
+            legislature: 17, nb_cas: 1178,
+            nb_cas_retenue: 16, nb_cas_retenue_deux_tiers: 3,
+            nb_cas_retenue_simulee: 1168, nb_cas_retenue_deux_tiers_simulee: 1118,
+            taux_solennels_moyen: 89.8, taux_participation_moyen: 25.5,
+            nb_deputes_avec_retenue: 130, nb_deputes_avec_retenue_simulee: 648,
+            retenues_total: 247714.58, retenues_simulees_total: 14739896.07,
+        },
+        points: [point("PA1", "2025-2026", 2 / 3), point("PA2", "2024-2025", 1 / 3)],
+    };
+
+    it("parts des cas réelles et simulées, taux et paliers par point ; sessions dans l'ordre chronologique", async () => {
+        const repository = makeRepository({ getSimulation: jest.fn().mockResolvedValue(SIMULATION) });
+
+        const result = await getRemunerationSimulationUseCase(repository, 17);
+
+        expect(repository.getSimulation).toHaveBeenCalledWith(17);
+        if (!result.success) throw new Error("expected success");
+        expect(result.data.reel).toEqual(expect.objectContaining({ partRetenue: 1.4, partRetenueDeuxTiers: 0.3, nbDeputesAvecRetenue: 130 }));
+        expect(result.data.simule).toEqual(expect.objectContaining({ partRetenue: 99.2, partRetenueDeuxTiers: 94.9, retenuesTotal: 14739896.07 }));
+        expect(result.data.sessions).toEqual(["2024-2025", "2025-2026"]);
+        expect(result.data.points[0]).toEqual(expect.objectContaining({
+            uid: "PA1", nom: "PA1", tauxSolennels: 90, taux: 25, palier: "aucune", palierSimule: "deux_tiers",
+        }));
+        expect(result.data.points[1]?.palierSimule).toBe("tiers");
+    });
+
+    it("NOT_FOUND sans donnée pour la législature", async () => {
+        expect(await getRemunerationSimulationUseCase(makeRepository(), 17)).toEqual({ success: false, error: "NOT_FOUND" });
     });
 });

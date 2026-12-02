@@ -7,6 +7,7 @@ import {
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
+    RemunerationSimulationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 import {
     mapEntityToAssembleeRemunerationDTO,
@@ -14,6 +15,7 @@ import {
     mapEntityToDeputeRemunerationDTO,
     mapEntityToDeputeRemunerationLigneDTO,
     mapEntityToGroupeRemunerationDTO,
+    mapEntityToRemunerationSimulationDTO,
 } from "@/app/domains/remuneration/mappers/remuneration.mapper";
 import { sortDeputesRemuneration, sortGroupesRemuneration } from "@/app/domains/remuneration/remuneration-rules";
 
@@ -57,9 +59,24 @@ export async function getParticipationsSessionsUseCase(
     const result = await fromRepository(() => repository.getParticipationsSessions(legislature));
     if (isErr(result)) return result;
     const points = result.data.map(mapEntityToDeputeParticipationSessionDTO);
-    // « 2024-2025 » : l'ordre alphabétique est l'ordre chronologique.
-    const sessions = Array.from(new Set(points.map((p) => p.session))).sort((a, b) => a.localeCompare(b));
-    return ok({ sessions, points });
+    return ok({ sessions: sessionsChronologiques(points), points });
+}
+
+/** Sessions distinctes des points ; « 2024-2025 » : l'ordre alphabétique est l'ordre chronologique. */
+export function sessionsChronologiques(points: { session: string }[]): string[] {
+    return Array.from(new Set(points.map((p) => p.session))).sort((a, b) => a.localeCompare(b));
+}
+
+/** Simulation de la retenue de l'art. 159 sur tous les scrutins publics. NOT_FOUND : aucune donnée pour la législature. */
+export async function getRemunerationSimulationUseCase(
+    repository: IRemunerationRepository,
+    legislature: number
+): Promise<Result<RemunerationSimulationDTO, "NOT_FOUND" | "DB_ERROR">> {
+    const result = await fromRepository(() => repository.getSimulation(legislature));
+    if (isErr(result)) return result;
+    if (!result.data) return err("NOT_FOUND");
+    const dto = mapEntityToRemunerationSimulationDTO(result.data);
+    return ok({ ...dto, sessions: sessionsChronologiques(dto.points) });
 }
 
 /** Ensemble de l'Assemblée. NOT_FOUND : aucune donnée pour la législature. */

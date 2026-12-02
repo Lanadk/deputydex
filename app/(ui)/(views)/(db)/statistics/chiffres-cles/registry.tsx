@@ -163,6 +163,10 @@ const KEY_FIGURES_CARDS: CardConfig[] = [
     { id: "kpi-seuil-limite", displayType: "kpi-card" },
     { id: "kpi-seuil-dessous", displayType: "kpi-card" },
     { id: "kpi-seuil-marge", displayType: "kpi-card" },
+    { id: "kpi-simulation-cas", displayType: "kpi-card" },
+    { id: "kpi-simulation-deux-tiers", displayType: "kpi-card" },
+    { id: "kpi-simulation-deputes", displayType: "kpi-card" },
+    { id: "kpi-simulation-montant", displayType: "kpi-card" },
 ];
 
 const KEY_FIGURES_CHARTS: ChartConfig[] = [
@@ -316,6 +320,20 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
     {
         id: "chart-remuneration-seuil",
         title: "Participation de chaque député aux votes solennels, session par session",
+        subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
+        theme: "remuneration",
+        displayType: "scatter",
+    },
+    {
+        id: "chart-remuneration-simulation-comparaison",
+        title: "Votes solennels ou tous les scrutins : la participation de chaque député",
+        subtitle: "Un point = un député sur une session terminée ; couleur = retenue s'il fallait 2/3 de tous les scrutins",
+        theme: "remuneration",
+        displayType: "scatter",
+    },
+    {
+        id: "chart-remuneration-simulation-sessions",
+        title: "Participation de chaque député à tous les scrutins, session par session",
         subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
         theme: "remuneration",
         displayType: "scatter",

@@ -5,6 +5,7 @@ import {
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
+    RemunerationSimulationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 async function lire<T>(url: string, erreur: string): Promise<T> {
@@ -27,4 +28,6 @@ export const remunerationGateway: IRemunerationGateways = {
             `/api/deputes/remuneration/${legislature}/participations`,
             "Failed to get participations sessions"
         ),
+    getRemunerationSimulation: (legislature: number) =>
+        lire<RemunerationSimulationDTO>(`/api/legislatures/${legislature}/remuneration/simulation`, "Failed to get remuneration simulation"),
 };

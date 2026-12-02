@@ -7,13 +7,16 @@ import {
     AssembleeRemunerationEntity,
     AssembleeRemunerationSeuilEntity,
     AssembleeRemunerationSessionEntity,
+    AssembleeRemunerationSimulationEntity,
     DeputeParticipationSessionEntity,
     DeputeRemunerationDetailEntity,
     DeputeRemunerationEntity,
     DeputeRemunerationLigneEntity,
     DeputeRemunerationMoisEntity,
     DeputeRemunerationSessionEntity,
+    DeputeSimulationSessionEntity,
     GroupeRemunerationEntity,
+    RemunerationSimulationDetailEntity,
 } from "@/app/domains/remuneration/entities/remuneration.entity";
 
 // Montants NUMERIC : ::float impératif (sinon chaînes, voir prisma-groupes-stats.repository).
@@ -207,6 +210,54 @@ export const prismaRemunerationRepository: IRemunerationRepository = {
             return { synthese: synthese[0], sessions, seuil };
         } catch (error) {
             throw new Error("Failed to fetch assemblee remuneration", { cause: error });
+        }
+    },
+
+    async getSimulation(legislature: number): Promise<RemunerationSimulationDetailEntity | null> {
+        try {
+            const [synthese, points] = await Promise.all([
+                prisma.$queryRaw<AssembleeRemunerationSimulationEntity[]>`
+                    SELECT a.legislature, a.nb_cas,
+                           a.nb_cas_retenue, a.nb_cas_retenue_deux_tiers,
+                           a.nb_cas_retenue_simulee, a.nb_cas_retenue_deux_tiers_simulee,
+                           a.taux_solennels_moyen::float, a.taux_participation_moyen::float,
+                           a.nb_deputes_avec_retenue, a.nb_deputes_avec_retenue_simulee,
+                           a.retenues_total::float, a.retenues_simulees_total::float
+                    FROM agg_assemblee_remuneration_simulation a
+                    WHERE a.legislature = ${legislature}
+                `,
+                // Même périmètre que nb_cas de agg_assemblee_remuneration_simulation.
+                prisma.$queryRaw<DeputeSimulationSessionEntity[]>`
+                    SELECT s.depute_uid,
+                           COALESCE(c.depute_full_name, NULLIF(TRIM(CONCAT(a.prenom, ' ', a.nom)), '')) AS depute_full_name,
+                           COALESCE(c.depute_groupe_code, rg.code) AS depute_groupe_code,
+                           s.session_libelle,
+                           s.votes_solennels,
+                           s.participations_solennels,
+                           s.votes,
+                           s.participations,
+                           s.fraction_retenue::float,
+                           s.fraction_retenue_simulee::float
+                    FROM agg_deputes_remuneration_simulation s
+                             JOIN agg_deputes_remuneration d
+                                  ON d.depute_uid = s.depute_uid
+                                      AND d.legislature = s.legislature
+                             LEFT JOIN agg_deputes_cards c
+                                       ON c.depute_uid = s.depute_uid
+                                           AND c.legislature = s.legislature
+                             LEFT JOIN acteurs a ON a.uid = s.depute_uid
+                             LEFT JOIN ref_groupes rg
+                                       ON rg.groupe_id = d.groupe_id
+                                           AND rg.groupe_legislature = d.legislature
+                    WHERE s.legislature = ${legislature}
+                      AND NOT s.session_en_cours
+                      AND s.votes_solennels >= 10
+                `,
+            ]);
+            if (!synthese[0]) return null;
+            return { synthese: synthese[0], points };
+        } catch (error) {
+            throw new Error("Failed to fetch remuneration simulation", { cause: error });
         }
     },
 };
