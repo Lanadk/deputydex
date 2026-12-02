@@ -337,8 +337,10 @@ const VOTES: PageSection[] = [
                 // Ses votes exprimés, rapportés aux scrutins où il pouvait voter (dénominateur du taux).
                 "kpi-vote-total": {
                     data: {
-                        label: `votes exprimés, sur ${stats.scrutinsVotables} scrutins où il pouvait voter`,
-                        value: stats.votesExprimes,
+                        label: stats.scrutinsVotables !== null
+                            ? `votes exprimés, sur ${stats.scrutinsVotables} scrutins où il pouvait voter`
+                            : "votes exprimés",
+                        value: stats.votesExprimes ?? "—",
                     },
                 },
                 "kpi-vote-breakdown": {
