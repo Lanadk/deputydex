@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import React from "react";
 import {GroupTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.types";
 import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
@@ -66,9 +67,11 @@ export const GroupCard: React.FC<GroupCardProps> = (props) => {
                             shadow-[0_4px_16px_rgba(0,0,0,0.38)]"
                         >
                             {props.image ? (
-                                <img
+                                <Image
                                     src={props.image}
-                                    alt={props.libelle}
+                                    alt={props.libelle ?? ""}
+                                    width={66}
+                                    height={66}
                                     className="h-16.5 w-16.5 object-contain"
                                 />
                             ) : (

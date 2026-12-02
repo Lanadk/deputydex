@@ -1,4 +1,5 @@
 import React from "react";
+import { getImageProps } from "next/image";
 import { GroupTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.types";
 
 /**
@@ -24,6 +25,14 @@ export type GroupMiniCardLibProps = {
 };
 
 const IMAGE_SIZE = { sm: 104, md: 120 } as const;
+
+/**
+ * Attributs de la photo (adresse optimisée par next/image, srcSet, dimensions). Exporté pour
+ * précharger exactement le même fichier que celui affiché (voir `CardWall`).
+ */
+export function groupMiniCardImageProps(image: string, size: GroupMiniCardLibProps["size"] = "sm") {
+    return getImageProps({ src: image, alt: "", width: IMAGE_SIZE[size], height: IMAGE_SIZE[size] }).props;
+}
 
 function isLightText(color: string): boolean {
     const hex = color.replace("#", "");
@@ -71,15 +80,8 @@ export const GroupMiniCardLib: React.FC<GroupMiniCardLibProps> = ({
             </span>
             <HexRF />
             {image ? (
-                <img
-                    className="group-mini-card__person"
-                    src={image}
-                    alt=""
-                    width={IMAGE_SIZE[size]}
-                    height={IMAGE_SIZE[size]}
-                    loading="lazy"
-                    decoding="async"
-                />
+                // eslint-disable-next-line @next/next/no-img-element -- attributs de next/image (getImageProps), partagés avec le préchargement
+                <img {...groupMiniCardImageProps(image, size)} alt="" className="group-mini-card__person" />
             ) : (
                 <Silhouette />
             )}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
@@ -22,11 +23,15 @@ export const GroupeHeader: React.FC<GroupeHeaderProps> = ({groupeInfos}: GroupeH
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
 
                 {/* LOGO */}
-                <div className="flex items-center justify-center shrink-0 w-36 h-36 self-center sm:self-auto">
-                    <img
+                <div className="relative flex items-center justify-center shrink-0 w-36 h-36 self-center sm:self-auto">
+                    <Image
                         src={groupeInfos.groupeImg}
                         alt={groupeInfos.groupeLabel}
-                        className="border border-main w-full h-full object-contain rounded-xl"
+                        fill
+                        sizes="144px"
+                        fetchPriority="high"
+                        loading="eager"
+                        className="border border-main object-contain rounded-xl"
                     />
                 </div>
 

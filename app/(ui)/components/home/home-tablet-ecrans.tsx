@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Image from "next/image";
+import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { Search } from "lucide-react";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
@@ -106,8 +108,7 @@ export function EcranActivite({ fiche }: { fiche: HomeTabletFiche }) {
         <div className="home-tablet__fiche">
             <div className="home-tablet__fiche-tete">
                 <span className="home-tablet__fiche-photo" style={{ background: `linear-gradient(160deg, ${theme.bg[0]}, ${theme.bg[1]})` }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- photos servies telles quelles, comme sur les cartes */}
-                    {depute.deputeImage && <img src={depute.deputeImage} alt="" />}
+                    {depute.deputeImage && <Image src={depute.deputeImage} alt="" {...PHOTO_DEPUTE} />}
                 </span>
                 <span className="flex min-w-0 flex-col">
                     <span className="home-tablet__fiche-nom">{depute.deputeFullName}</span>
