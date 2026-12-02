@@ -3489,6 +3489,61 @@
         overflow-wrap: break-word;
     }
 
+    /* Radar (RadarChartLib) : puces de sélection des séries, qui servent aussi de légende */
+    .radar-chart-lib__selector {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 4px;
+    }
+
+    .radar-chart-lib__selector-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--subtitle-accent);
+    }
+
+    .radar-chart-lib__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .radar-chart-lib__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-main);
+        font-size: 12px;
+        font-weight: 600;
+        /* Le nom du groupe dans sa couleur, comme sur les axes du radar */
+        color: var(--radar-chip-color, var(--foreground));
+        background: transparent;
+        opacity: 0.6;
+        cursor: pointer;
+        transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .radar-chart-lib__chip:hover,
+    .radar-chart-lib__chip:focus-visible {
+        opacity: 1;
+    }
+
+    .radar-chart-lib__chip--active {
+        opacity: 1;
+        font-weight: 700;
+        border-color: var(--radar-chip-color);
+    }
+
+    .radar-chart-lib__chip-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        background-color: var(--radar-chip-color);
+    }
+
     /* -------------------------------------------------------
        Link card (carte cliquable menant vers un lien externe)
        ------------------------------------------------------- */

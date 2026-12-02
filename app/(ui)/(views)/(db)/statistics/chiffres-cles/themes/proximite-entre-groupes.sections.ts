@@ -5,8 +5,11 @@ import { GroupCardData } from "@/app/(ui)/component-library/template/sections/bl
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
+import { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import { RadarData } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import {
     card,
+    chart,
     table,
     GroupeProximiteGouvernementTableRow,
     GroupeProximitePaireTableRow,
@@ -45,6 +48,52 @@ function isSamePaire(a: GroupeProximitePaireDTO | null, b: GroupeProximitePaireD
 }
 
 type ProximiteRecitData = { legislature: number } & GroupesProximiteDTO;
+
+/**
+ * Radar de proximité : un axe par groupe, une série par groupe (sa proximité
+ * avec chacun des autres, 100 % sur son propre axe ; 0 si la paire n'a aucun
+ * scrutin comparable).
+ *
+ * Ordre des axes : sans ordre politique de référence, on enchaîne les
+ * groupes de proche en proche — on part du groupe le plus isolé (proximité
+ * moyenne la plus basse), puis on prend chaque fois le groupe le plus proche
+ * du dernier placé. Des voisins sur le cercle votent donc souvent pareil, et
+ * le polygone d'un groupe garde une forme lisible (un « côté » du radar)
+ * plutôt qu'une étoile en dents de scie.
+ */
+export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: string[]; series: RadarSeriesLib[] } {
+    const taux = new Map<string, number>();
+    const codes = new Set<string>();
+    for (const p of paires) {
+        codes.add(p.groupeACode);
+        codes.add(p.groupeBCode);
+        taux.set(`${p.groupeACode}|${p.groupeBCode}`, p.tauxProximite);
+        taux.set(`${p.groupeBCode}|${p.groupeACode}`, p.tauxProximite);
+    }
+    const proximite = (a: string, b: string) => (a === b ? 100 : taux.get(`${a}|${b}`) ?? 0);
+
+    const restants = [...codes].sort((a, b) => a.localeCompare(b));
+    const moyenne = (code: string) =>
+        restants.filter((c) => c !== code).reduce((s, c) => s + proximite(code, c), 0) / Math.max(1, restants.length - 1);
+
+    const axes: string[] = [];
+    while (restants.length > 0) {
+        const dernier = axes[axes.length - 1];
+        let meilleur = 0;
+        for (let i = 1; i < restants.length; i++) {
+            const mieux = dernier === undefined
+                ? moyenne(restants[i]) < moyenne(restants[meilleur])
+                : proximite(dernier, restants[i]) > proximite(dernier, restants[meilleur]);
+            if (mieux) meilleur = i;
+        }
+        axes.push(restants.splice(meilleur, 1)[0]);
+    }
+
+    return {
+        axes,
+        series: axes.map((code) => ({ id: code, label: code, data: axes.map((axe) => proximite(code, axe)) })),
+    };
+}
 
 function buildPairesRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
     const dto = data as unknown as ProximiteRecitData | undefined;
@@ -153,8 +202,21 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                 groupes: [p.groupeACode, p.groupeBCode],
             }));
 
+            const radarData = buildProximiteRadar(proximite.paires);
+            const radar: RadarData = {
+                ...radarData,
+                valueSuffix: "%",
+                defaultSelected: proximite.plusProches ? [proximite.plusProches.groupeACode] : [],
+                // Pas de limite : tous les groupes peuvent être superposés.
+                maxSelected: radarData.series.length,
+                selectLabel: "Groupe(s) affiché(s) — cliquez pour en ajouter ou en retirer",
+                height: 460,
+                coloredAxes: true,
+            };
+
             return {
                 "proximite-paires-recit": { legislature: leg, ...proximite },
+                "chart-proximite-radar": radar,
                 "table-proximite-paires": tableRows,
                 "card-groupes-proximite-plus-proches": toPaireCards(proximite.plusProches, cards, "Les plus proches"),
                 "card-groupes-proximite-plus-eloignes": toPaireCards(
@@ -173,6 +235,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                 dataId: "proximite-paires-recit",
                 render: buildPairesRecit,
             },
+            { type: "chart" as const, colSpan: 4, config: chart("chart-proximite-radar") },
             {
                 type: "table" as const,
                 colSpan: 4,

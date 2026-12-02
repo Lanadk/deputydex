@@ -43,4 +43,5 @@ export const DISPLAY_TYPE_LABELS: Record<ChartDisplayType, string> = {
     "line-multi": "Courbes multiples",
     "line-dashed-multi": "Courbes pointillées multiples",
     scatter: "Nuage de points",
+    radar: "Radar",
 };
