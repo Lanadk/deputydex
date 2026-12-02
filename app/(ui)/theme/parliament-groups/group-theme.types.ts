@@ -10,4 +10,4 @@ export type GroupTheme = {
     badgeText: string;
 };
 
-export type GroupThemeRegistry = Record<string, GroupTheme>;
+export type GroupThemeRegistry = Record<string, GroupTheme> & { DEFAULT: GroupTheme };

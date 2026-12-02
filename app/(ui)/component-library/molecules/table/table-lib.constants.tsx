@@ -28,9 +28,9 @@ function makeMockActeurs(count: number): MockActeur[] {
     const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
     return Array.from({length: count}).map((_, i) => {
-        const prenom = prenoms[i % prenoms.length];
-        const nom = noms[(i * 3) % noms.length];
-        const profession_categorie = profs[(i * 7) % profs.length];
+        const prenom = prenoms[i % prenoms.length] ?? "";
+        const nom = noms[(i * 3) % noms.length] ?? "";
+        const profession_categorie = profs[(i * 7) % profs.length] ?? "";
 
         const year = 1970 + (i % 30);
         const month = 1 + (i % 12);

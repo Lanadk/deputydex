@@ -42,8 +42,8 @@ describe("mapEntityToDeputeActivityDetailsDTO", () => {
 
         const [dto] = mapEntityToDeputeActivityDetailsDTO(entities, 17);
 
-        expect(dto.lienAN).toBe("https://www.assemblee-nationale.fr/dyn/17/scrutins/3878");
-        expect(dto.dossier).toBeNull();
+        expect(dto!.lienAN).toBe("https://www.assemblee-nationale.fr/dyn/17/scrutins/3878");
+        expect(dto!.dossier).toBeNull();
     });
 
     it("keeps the dossier of a texte opened in an earlier legislature on that legislature's AN page", () => {
@@ -58,7 +58,7 @@ describe("mapEntityToDeputeActivityDetailsDTO", () => {
             dossier_legislature: 16,
         }];
 
-        expect(mapEntityToDeputeActivityDetailsDTO(entities, 17)[0].dossier?.lienAN)
+        expect(mapEntityToDeputeActivityDetailsDTO(entities, 17)[0]!.dossier?.lienAN)
             .toBe("https://www.assemblee-nationale.fr/dyn/16/dossiers/DLR5L16N47000");
     });
 });

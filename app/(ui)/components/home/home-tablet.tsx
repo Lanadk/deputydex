@@ -32,7 +32,7 @@ type EcranId = "deputes" | "activite" | "groupes" | "stats" | "scrutin";
  */
 type Ecran = { id: EcranId; titre: string; href: string; accroche: string; texte: string; lien: string };
 
-const ECRANS: Ecran[] = [
+const ECRANS: [Ecran, ...Ecran[]] = [
     {
         id: "deputes",
         titre: "DéputéDex",
@@ -150,7 +150,7 @@ type TabletAppProps = {
 
 /** L'écran de l'appareil : barre latérale du site (tablette), en-tête, écrans superposés, points de pagination. */
 function TabletApp({ ecrans, position, cards, legislature, scrutin, groupes, fiche, telephone = false }: TabletAppProps) {
-    const actif = ecrans[position];
+    const actif = ecrans[position] ?? ECRANS[0];
     return (
         <div className={`home-tablet__app${telephone ? " home-tablet__app--phone" : ""}`}>
             {!telephone && (
@@ -217,11 +217,11 @@ export function HomeTablet({ cards, legislature, scrutin = null, groupes = [], f
     const reduit = usePrefersReducedMotion();
     // Écran suivi par son id : un écran qui apparaît en cours de route (données
     // chargées après coup) ne fait pas sauter l'écran affiché.
-    const [actifId, setActifId] = useState<EcranId>(ecrans[0].id);
+    const [actifId, setActifId] = useState<EcranId>(ECRANS[0].id);
     const position = Math.max(ecrans.findIndex((e) => e.id === actifId), 0);
-    const actif = ecrans[position];
+    const actif = ecrans[position] ?? ECRANS[0];
     /** Change de sujet de `pas` écrans (±1), en boucle. La barre de progression repart de zéro. */
-    const aller = (pas: number) => setActifId(ecrans[(position + pas + ecrans.length) % ecrans.length].id);
+    const aller = (pas: number) => setActifId((ecrans[(position + pas + ecrans.length) % ecrans.length] ?? actif).id);
     const suivant = () => aller(1);
     const glisser = useGlissementHorizontal(aller);
 

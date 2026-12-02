@@ -35,14 +35,14 @@ function buildProfessionsRecit(data: BlockDataWrapper | undefined): ParagraphIte
     const nonRenseignee = dto.items.find((i) => i.label === NON_RENSEIGNEE);
 
     if (renseignees.length > 0) {
-        const plusRepresentee = renseignees.reduce((best, i) => (i.value > best.value ? i : best), renseignees[0]);
+        const plusRepresentee = renseignees.reduce((best, i) => (i.value > best.value ? i : best));
         items.push({
             type: "highlight",
             content: `${plusRepresentee.label} est la catégorie la plus représentée, avec ${pct(plusRepresentee.value, dto.total)}% des député·es (${plusRepresentee.value}).`,
         });
 
         if (renseignees.length > 1) {
-            const moinsRepresentee = renseignees.reduce((worst, i) => (i.value < worst.value ? i : worst), renseignees[0]);
+            const moinsRepresentee = renseignees.reduce((worst, i) => (i.value < worst.value ? i : worst));
             if (moinsRepresentee.label !== plusRepresentee.label) {
                 items.push({
                     type: "text",
@@ -126,7 +126,7 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
 
             const renseignees = items.filter((i) => i.label !== NON_RENSEIGNEE);
             const dominante = renseignees.length > 0
-                ? renseignees.reduce((best, i) => (i.value > best.value ? i : best), renseignees[0])
+                ? renseignees.reduce((best, i) => (i.value > best.value ? i : best))
                 : null;
 
             return {

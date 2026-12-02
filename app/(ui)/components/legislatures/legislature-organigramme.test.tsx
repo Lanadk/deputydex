@@ -62,29 +62,29 @@ describe("organigrammes de la législature", () => {
         expect(arbre.avatar).toEqual({ src: "/president.jpg" });
         const pm = arbre.children![0];
         expect(pm).toMatchObject({ title: "Sébastien Lecornu", href: "/deputes/PA_L" });
-        expect(pm.subtitle).toContain("Gouvernement Lecornu II, depuis le 10/10/2025");
-        expect(pm.children![0]).toMatchObject({ title: "Ministres", variant: "group", subtitle: "1" });
-        expect(pm.children![0].children![0]).toMatchObject({ title: "Catherine Vautrin", note: "jusqu'au 01/03/2026" });
+        expect(pm!.subtitle).toContain("Gouvernement Lecornu II, depuis le 10/10/2025");
+        expect(pm!.children![0]).toMatchObject({ title: "Ministres", variant: "group", subtitle: "1" });
+        expect(pm!.children![0]!.children![0]).toMatchObject({ title: "Catherine Vautrin", note: "jusqu'au 01/03/2026" });
     });
 
     it("Assemblée : présidence puis branches non vides seulement", () => {
-        const arbre = arbreAssemblee(ORGANISATION.sessions[0]);
+        const arbre = arbreAssemblee(ORGANISATION.sessions[0]!);
 
         expect(arbre).toMatchObject({ title: "Yaël Braun-Pivet", href: "/deputes/PA_YBP" });
         expect(arbre.children!.map((c) => c.title)).toEqual([
             "Vice-présidences", "Présidences de groupe", "Présidences de commission permanente",
         ]);
-        expect(arbre.children![1].children![0]).toMatchObject({ title: "Gabriel Attal", subtitle: "Ensemble pour la République" });
+        expect(arbre.children![1]!.children![0]).toMatchObject({ title: "Gabriel Attal", subtitle: "Ensemble pour la République" });
     });
 
     it("définitions du référentiel en bulle, sur les fonctions connues seulement", () => {
-        const assemblee = arbreAssemblee(ORGANISATION.sessions[0], ORGANISATION.definitions);
-        expect(assemblee.children![0].info?.subject).toBe("Vice-présidence");
-        expect(assemblee.children![1].info).toBeNull();
+        const assemblee = arbreAssemblee(ORGANISATION.sessions[0]!, ORGANISATION.definitions);
+        expect(assemblee.children![0]!.info?.subject).toBe("Vice-présidence");
+        expect(assemblee.children![1]!.info).toBeNull();
         expect(assemblee.info).toBeNull();
 
         const executif = arbreExecutif(ORGANISATION, ORGANISATION.gouvernements[0]);
-        expect(executif.children![0].children![0].info?.subject).toBe("Ministre");
+        expect(executif.children![0]!.children![0]!.info?.subject).toBe("Ministre");
     });
 
     it("la bulle de définition s'ouvre au clic, avec sa source", () => {
@@ -98,13 +98,13 @@ describe("organigrammes de la législature", () => {
     });
 
     it("Assemblée : départ en cours de session signalé", () => {
-        const arbre = arbreAssemblee(ORGANISATION.sessions[1]);
+        const arbre = arbreAssemblee(ORGANISATION.sessions[1]!);
 
-        expect(arbre.children![0].children![0]).toMatchObject({ title: "Clémence Guetté", note: "jusqu'au 21/10/2024" });
+        expect(arbre.children![0]!.children![0]).toMatchObject({ title: "Clémence Guetté", note: "jusqu'au 21/10/2024" });
     });
 
     it("photo et pastille du groupe politique, aux couleurs du groupe", () => {
-        const session = ORGANISATION.sessions[0];
+        const session = ORGANISATION.sessions[0]!;
         const arbre = arbreAssemblee({
             ...session,
             president: { ...session.president!, photoUrl: "/photo.jpg", groupe: { code: "EPR", libelle: "Ensemble pour la République" } },
@@ -114,7 +114,7 @@ describe("organigrammes de la législature", () => {
         expect(arbre.badge).toMatchObject({ label: "EPR", title: "Groupe : Ensemble pour la République" });
         expect(arbre.badge!.background).toBeTruthy();
         // Sans groupe : pas de pastille, mais un avatar (initiales).
-        expect(arbre.children![0].children![0]).toMatchObject({ badge: null, avatar: { src: null } });
+        expect(arbre.children![0]!.children![0]).toMatchObject({ badge: null, avatar: { src: null } });
     });
 
     it("un onglet par institution : l'Assemblée nationale d'abord, puis l'exécutif", () => {

@@ -24,7 +24,7 @@ describe("mapEntityToGroupeActivityDetailsDTO", () => {
             { ...NO_LINK, activity_date: new Date("2024-07-08"), domain: "amendement", ref_id: "AMANR5L17PO12345", meta },
         ];
 
-        expect(mapEntityToGroupeActivityDetailsDTO(entities, 17)[0].meta).toBe(meta);
+        expect(mapEntityToGroupeActivityDetailsDTO(entities, 17)[0]!.meta).toBe(meta);
     });
 
     it("links a scrutin of the groupe to its AN page, and to its dossier when known", () => {

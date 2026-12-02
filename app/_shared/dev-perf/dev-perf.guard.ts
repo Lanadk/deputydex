@@ -26,7 +26,7 @@ function isLoopbackAddress(address: string): boolean {
 function hostname(host: string): string {
     const h = host.trim().toLowerCase();
     if (h.startsWith("[")) return h.slice(0, h.indexOf("]") + 1);
-    return h.split(":")[0];
+    return h.split(":")[0] ?? h;
 }
 
 export function isLocalRequest(headers: Headers): boolean {

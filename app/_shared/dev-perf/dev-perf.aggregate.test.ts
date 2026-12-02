@@ -101,8 +101,8 @@ describe("summarizeByDomain", () => {
             [fetchOf("groupe-members", 150), fetchOf("groupe-members", 350)],
         );
 
-        expect(groupes.domain).toBe("groupes");
-        expect(groupes.requests[0]).toMatchObject({
+        expect(groupes!.domain).toBe("groupes");
+        expect(groupes!.requests[0]).toMatchObject({
             family: "groupe-members",
             server: { count: 3, maxMs: 300 },
             withoutCache: { count: 2, avgMs: 200, p95Ms: 300, avgSqlMs: 160, avgSqlCount: 2 },
@@ -115,7 +115,7 @@ describe("summarizeByDomain", () => {
         const domains = summarizeByDomain([call("scrutin-detail", 5), call("groupe-cohesion", 10), call("groupe-members", 300)], []);
 
         expect(domains.map((d) => d.domain)).toEqual(["groupes", "scrutins"]);
-        expect(domains[0].requests.map((r) => r.family)).toEqual(["groupe-members", "groupe-cohesion"]);
+        expect(domains[0]!.requests.map((r) => r.family)).toEqual(["groupe-members", "groupe-cohesion"]);
     });
 });
 
@@ -123,10 +123,10 @@ describe("cacheSpeedup", () => {
     const [request] = summarizeByDomain([
         call("groupe-members", 52, { sqlMs: 46 }),
         call("groupe-members", 0.4, { cacheHit: true, sqlMs: 0 }),
-    ], [])[0].requests;
+    ], [])[0]!.requests;
 
     it("donne les durées sans et avec cache et le facteur d'accélération (pas un pourcentage négatif)", () => {
-        const speedup = cacheSpeedup(request)!;
+        const speedup = cacheSpeedup(request!)!;
 
         expect(speedup.withoutMs).toBe(52);
         expect(speedup.withMs).toBe(0.4);
@@ -135,15 +135,15 @@ describe("cacheSpeedup", () => {
     });
 
     it("plafonne le facteur quand la réponse du cache mesure 0 ms", () => {
-        const [instant] = summarizeByDomain([call("a-b", 10), call("a-b", 0, { cacheHit: true })], [])[0].requests;
+        const [instant] = summarizeByDomain([call("a-b", 10), call("a-b", 0, { cacheHit: true })], [])[0]!.requests;
 
-        expect(cacheSpeedup(instant)!.factor).toBe(1000);
+        expect(cacheSpeedup(instant!)!.factor).toBe(1000);
     });
 
     it("vaut null tant qu'il manque des appels avec ou sans cache", () => {
-        const [missOnly] = summarizeByDomain([call("groupe-members", 52)], [])[0].requests;
+        const [missOnly] = summarizeByDomain([call("groupe-members", 52)], [])[0]!.requests;
 
-        expect(cacheSpeedup(missOnly)).toBeNull();
+        expect(cacheSpeedup(missOnly!)).toBeNull();
     });
 });
 
@@ -180,7 +180,7 @@ describe("summarizePages", () => {
             first: { durationMs: 400, apiCalls: 2, cachedCalls: 0, sqlMs: 450 },
             last: { durationMs: 30, apiCalls: 2, cachedCalls: 2, sqlMs: 0 },
         });
-        expect(pages[0].lastVisit.visitId).toBe("v3");
+        expect(pages[0]!.lastVisit.visitId).toBe("v3");
     });
 });
 
@@ -218,16 +218,16 @@ describe("pages : attente réseau, appels simultanés, Web Vitals", () => {
         const [page] = summarizePages(records);
 
         // v1 : 0–100 et 10–90 se chevauchent ; attente (100 − 40) et (80 − 70) → 35 ms en moyenne.
-        expect(page.first).toMatchObject({ maxConcurrent: 2, avgWaitMs: 35 });
-        expect(page.last).toMatchObject({ maxConcurrent: 1, avgWaitMs: 10 });
+        expect(page!.first).toMatchObject({ maxConcurrent: 2, avgWaitMs: 35 });
+        expect(page!.last).toMatchObject({ maxConcurrent: 1, avgWaitMs: 10 });
     });
 
     it("donne le p75 de chaque Web Vital sur les visites de la page", () => {
         const [page] = summarizePages(records);
 
-        expect(page.vitals).toEqual({ LCP: { count: 2, p75: 1200 }, CLS: { count: 1, p75: 0.02 } });
+        expect(page!.vitals).toEqual({ LCP: { count: 2, p75: 1200 }, CLS: { count: 1, p75: 0.02 } });
         // Les Web Vitals n'allongent pas la « durée jusqu'à la dernière donnée ».
-        expect(page.first.durationMs).toBe(100);
+        expect(page!.first.durationMs).toBe(100);
     });
 });
 
@@ -236,19 +236,19 @@ describe("alertes : beaucoup de SQL, réponses lourdes", () => {
         const [composition, members] = summarizeByDomain([
             call("groupe-composition", 100, { sqlCount: 12 }),
             call("groupe-members", 50, { sqlCount: 1 }),
-        ], [])[0].requests;
+        ], [])[0]!.requests;
 
-        expect(hasManySqlQueries(composition)).toBe(true);
-        expect(hasManySqlQueries(members)).toBe(false);
+        expect(hasManySqlQueries(composition!)).toBe(true);
+        expect(hasManySqlQueries(members!)).toBe(false);
     });
 
     it("donne le poids moyen et maximal des réponses", () => {
         const [members] = summarizeByDomain([
             call("groupe-members", 10, { bytes: 1000 }),
             call("groupe-members", 10, { bytes: 3000 }),
-        ], [])[0].requests;
+        ], [])[0]!.requests;
 
-        expect(members.bytes).toEqual({ avg: 2000, max: 3000 });
+        expect(members!.bytes).toEqual({ avg: 2000, max: 3000 });
         expect(HEAVY_RESPONSE_BYTES).toBe(102400);
     });
 });
@@ -286,7 +286,7 @@ describe("rendu des composants", () => {
             render("table", "table-lourde", "update", 30),
         ]);
 
-        expect(slowest.blockId).toBe("table-lourde");
+        expect(slowest!.blockId).toBe("table-lourde");
     });
 
     it("résume les rendus par type de bloc, du plus coûteux au moins coûteux (p95)", () => {
@@ -302,7 +302,7 @@ describe("rendu des composants", () => {
             ...records.map((r) => ({ ...r, visitId: "v" })),
         ]);
 
-        expect(page.first.durationMs).toBe(100);
+        expect(page!.first.durationMs).toBe(100);
     });
 });
 

@@ -157,8 +157,8 @@ describe("HemicyclePageClient — coalition et couleur des sièges", () => {
         renderPage();
 
         const [lfi, epr] = await screen.findAllByRole("button", { name: /: \d+ sièges$/ });
-        await user.click(lfi);
-        await user.click(epr);
+        await user.click(lfi!);
+        await user.click(epr!);
 
         expect(epr).toHaveAttribute("aria-pressed", "true");
         expect(lfi).toHaveAttribute("aria-pressed", "false");
@@ -175,9 +175,9 @@ describe("HemicyclePageClient — coalition et couleur des sièges", () => {
         expect(screen.getByText("Mode coalition", { selector: ".hemicycle-detail__big" })).toBeInTheDocument();
 
         const [lfi, epr] = screen.getAllByRole("button", { name: /: \d+ sièges$/ });
-        await user.click(epr);
+        await user.click(epr!);
         expect(screen.getByText("Coalition EPR")).toBeInTheDocument();
-        await user.click(lfi);
+        await user.click(lfi!);
         expect(screen.getByText("Coalition LFI-NFP + EPR")).toBeInTheDocument();
         expect(screen.getByText("Majorité absolue atteinte : 2 sièges requis, 1 de plus.")).toBeInTheDocument();
 

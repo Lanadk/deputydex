@@ -23,10 +23,10 @@ type PagesTabProps = {
 
 /** Onglet « Pages & rendu » : chargement de chaque page, appels simultanés, Web Vitals, cascade. */
 export function PagesTab({ pages, selectedPath, onSelectPath }: PagesTabProps) {
-    if (pages.length === 0) {
+    const shown = pages.find((p) => p.path === selectedPath) ?? pages[0];
+    if (!shown) {
         return <p className="text-sm text-subtitle-accent">Aucune page mesurée : navigue sur le site dans un autre onglet.</p>;
     }
-    const shown = pages.find((p) => p.path === selectedPath) ?? pages[0];
 
     return (
         <section className="flex flex-col gap-4">

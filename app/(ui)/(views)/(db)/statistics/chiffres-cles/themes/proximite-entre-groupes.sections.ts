@@ -79,14 +79,11 @@ export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: 
     const axes: string[] = [];
     while (restants.length > 0) {
         const dernier = axes[axes.length - 1];
-        let meilleur = 0;
-        for (let i = 1; i < restants.length; i++) {
-            const mieux = dernier === undefined
-                ? moyenne(restants[i]) < moyenne(restants[meilleur])
-                : proximite(dernier, restants[i]) > proximite(dernier, restants[meilleur]);
-            if (mieux) meilleur = i;
-        }
-        axes.push(restants.splice(meilleur, 1)[0]);
+        // Sans axe précédent, le groupe le moins proche des autres en moyenne ; sinon le plus proche du précédent.
+        const score = (code: string) => (dernier === undefined ? -moyenne(code) : proximite(dernier, code));
+        const meilleur = restants.reduce((best, code) => (score(code) > score(best) ? code : best));
+        axes.push(meilleur);
+        restants.splice(restants.indexOf(meilleur), 1);
     }
 
     return {
@@ -130,13 +127,13 @@ function buildGouvernementRecit(data: BlockDataWrapper | undefined): ParagraphIt
     if (!dto.gouvernementReference) {
         return [{ type: "text", content: `Pas de groupe de référence du gouvernement défini pour la ${dto.legislature}ᵉ législature.` }];
     }
-    if (dto.proximiteGouvernement.length === 0) {
+    const plusProche = dto.proximiteGouvernement[0];
+    const plusEloigne = dto.proximiteGouvernement[dto.proximiteGouvernement.length - 1];
+    if (!plusProche || !plusEloigne) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
 
     const ref = dto.gouvernementReference;
-    const plusProche = dto.proximiteGouvernement[0];
-    const plusEloigne = dto.proximiteGouvernement[dto.proximiteGouvernement.length - 1];
 
     const items: ParagraphItem[] = [
         {

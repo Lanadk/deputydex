@@ -43,10 +43,10 @@ export function buildAssembleeRecit(dto: AssembleeRecitData | undefined): Paragr
 
 /** Récit des groupes : le mieux et le moins bien payé, et pourquoi (fonctions, retenues). */
 export function buildGroupesRecit(dto: GroupesRecitData | undefined): ParagraphItem[] {
-    if (!dto || dto.groupes.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
-    const [premier] = dto.groupes;
-    const dernier = dto.groupes[dto.groupes.length - 1];
-    const plusRetenu = dto.groupes.reduce((max, g) => (g.retenueMensuelleMoyenne > max.retenueMensuelleMoyenne ? g : max), dto.groupes[0]);
+    const premier = dto?.groupes[0];
+    const dernier = dto?.groupes[dto.groupes.length - 1];
+    if (!dto || !premier || !dernier) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
+    const plusRetenu = dto.groupes.reduce((max, g) => (g.retenueMensuelleMoyenne > max.retenueMensuelleMoyenne ? g : max));
     return [
         {
             type: "highlight",

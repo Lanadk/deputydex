@@ -77,7 +77,7 @@ describe("LegislaturesPageClient", () => {
         expect(onglets[1]).toHaveAccessibleName("16ᵉ législature");
         expect(onglets[0]).toHaveAttribute("aria-selected", "true");
 
-        fireEvent.click(onglets[1]);
+        fireEvent.click(onglets[1]!);
 
         expect(await screen.findByRole("heading", { name: "La 16ᵉ législature en chiffres" })).toBeInTheDocument();
         expect(gateway.getChiffres).toHaveBeenLastCalledWith(16);

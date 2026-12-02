@@ -43,12 +43,14 @@ function computeSeatPoints(total: number): Point[] {
     const radii = Array.from({ length: ROWS }, (_, k) => R_MIN + (k * (R_MAX - R_MIN)) / (ROWS - 1));
     const sum = radii.reduce((a, b) => a + b, 0);
     const counts = radii.map((r) => Math.round((total * r) / sum));
-    counts[ROWS - 1] = Math.max(0, counts[ROWS - 1] + total - counts.reduce((a, b) => a + b, 0));
+    const derniere = counts.length - 1;
+    counts[derniere] = Math.max(0, (counts[derniere] ?? 0) + total - counts.reduce((a, b) => a + b, 0));
 
     const points: Point[] = [];
     radii.forEach((radius, k) => {
-        for (let j = 0; j < counts[k]; j++) {
-            const theta = Math.PI * (1 - (j + 0.5) / counts[k]);
+        const count = counts[k] ?? 0;
+        for (let j = 0; j < count; j++) {
+            const theta = Math.PI * (1 - (j + 0.5) / count);
             points.push({
                 theta,
                 radius,
@@ -82,7 +84,7 @@ export function computeHemicycleSeats(
     for (const groupe of rangees) {
         for (let rank = 0; rank < groupe.count; rank++) {
             const p = points[index];
-            seats.push({
+            if (p) seats.push({
                 groupeCode: groupe.code,
                 rank,
                 index,

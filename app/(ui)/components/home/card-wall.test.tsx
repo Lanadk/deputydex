@@ -39,7 +39,7 @@ describe("buildCardWallColumns", () => {
 
 describe("photosAffichees", () => {
     it("only the photos of the displayed columns, without duplicates or empty ones", () => {
-        const columns = [[CARTES[0], CARTES[1]], [CARTES[1], { ...CARTES[2], deputeImage: "" }], [CARTES[3]]];
+        const columns = [[CARTES[0]!, CARTES[1]!], [CARTES[1]!, { ...CARTES[2]!, deputeImage: "" }], [CARTES[3]!]];
 
         expect(photosAffichees(columns, 2)).toEqual(["/img/0.png", "/img/1.png"]);
     });
@@ -58,7 +58,7 @@ describe("CardWall", () => {
         expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
         const columns = container.querySelectorAll(".card-wall__col");
         expect(columns).toHaveLength(CARD_WALL_COLUMNS);
-        expect(columns[0].querySelectorAll(".group-mini-card")).toHaveLength(CARD_WALL_CARDS_PER_COLUMN * 2);
+        expect(columns[0]!.querySelectorAll(".group-mini-card")).toHaveLength(CARD_WALL_CARDS_PER_COLUMN * 2);
         expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
     });
 

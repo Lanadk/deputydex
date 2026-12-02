@@ -26,7 +26,7 @@ export function buildCardWallColumns<T>(cards: T[], columns: number, perColumn: 
     if (cards.length === 0) return [];
     const offset = cards.length >= columns * perColumn ? perColumn : 5;
     return Array.from({ length: columns }, (_, k) =>
-        Array.from({ length: perColumn }, (_, i) => cards[(k * offset + i) % cards.length])
+        Array.from({ length: perColumn }, (_, i) => cards[(k * offset + i) % cards.length]).filter((c): c is T => c !== undefined)
     );
 }
 

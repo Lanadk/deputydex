@@ -7,7 +7,7 @@ export function mapEntityToDeputeActivityDetailsDTO(
     legislature: number
 ): DeputeActivityDetailsDTO[] {
     return entities.map((e) => ({
-        date: e.activity_date.toISOString().split("T")[0],
+        date: e.activity_date.toISOString().slice(0, 10),
         domain: e.domain as DeputeActivityDetailsDTO["domain"],
         refId: e.ref_id,
         meta: e.meta,

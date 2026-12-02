@@ -92,7 +92,7 @@ export function mapEntitiesToGroupesProximiteDTO(
     return {
         paires,
         plusProches: paires[0] ?? null,
-        plusEloignes: paires.length > 0 ? paires[paires.length - 1] : null,
+        plusEloignes: paires[paires.length - 1] ?? null,
         gouvernementReference,
         proximiteGouvernement,
     };

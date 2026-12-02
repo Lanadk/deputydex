@@ -52,7 +52,7 @@ describe("mapDeputeDossierContributionEntityToDTO", () => {
 
     it("keeps an unknown étape code as is rather than hiding it", () => {
         const dto = mapDeputeDossierContributionEntityToDTO({ ...baseEntity, rapporteurs: [{ type: "rapporteur", etape: "XYZ9" }] });
-        expect(dto.rapporteurs[0].etape).toBe("XYZ9");
+        expect(dto.rapporteurs[0]!.etape).toBe("XYZ9");
     });
 
     it("builds the AN link from the dossier's own legislature, not the contribution's", () => {

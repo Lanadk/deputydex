@@ -76,7 +76,7 @@ describe("HemicyclePlan — perchoir", () => {
         const [premier, second, troisieme] = Array.from(container.querySelectorAll<HTMLElement>(".hemicycle-seat"));
 
         expect(premier).toHaveAttribute("title", "Alice · LFI-NFP\nTaux de présence : 80,0 %");
-        expect(premier.style.background).toBe("rgb(63, 168, 101)");
+        expect(premier!.style.background).toBe("rgb(63, 168, 101)");
         expect(premier).not.toHaveClass("hemicycle-seat--peu-fiable");
         expect(second).toHaveClass("hemicycle-seat--peu-fiable");
         // Sans habillage : couleur du groupe, pas d'info-bulle.

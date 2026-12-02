@@ -54,8 +54,8 @@ describe("buildHemicycleGroupes", () => {
             [groupe("XYZ")]
         );
 
-        expect(lfi.label).toBe("La France insoumise");
-        expect(inconnu.label).toBe("API XYZ");
+        expect(lfi!.label).toBe("La France insoumise");
+        expect(inconnu!.label).toBe("API XYZ");
         expect(ni).toMatchObject({ shortLabel: "NI", label: "Non inscrits", presidence: null });
     });
 
@@ -65,9 +65,9 @@ describe("buildHemicycleGroupes", () => {
             [groupe("LFI-NFP", { groupePresidentFullName: "Mathilde Panot", groupeQualitySexLabel: "Présidente du" })]
         );
 
-        expect(lfi.presidence).toBe("Présidente du groupe : Mathilde Panot");
-        expect(lfi.presidentRole).toBe("Présidente du groupe");
-        expect(lfi.president).toMatchObject({ deputeUID: "PA1", deputeImage: "/img/PA1.png" });
+        expect(lfi!.presidence).toBe("Présidente du groupe : Mathilde Panot");
+        expect(lfi!.presidentRole).toBe("Présidente du groupe");
+        expect(lfi!.president).toMatchObject({ deputeUID: "PA1", deputeImage: "/img/PA1.png" });
     });
 });
 

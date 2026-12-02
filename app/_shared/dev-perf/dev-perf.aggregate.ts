@@ -37,7 +37,7 @@ const DOMAIN_BY_PREFIX: Record<string, string> = {
 
 /** Domaine d'une requête (préfixe de son nom : "groupe-cohesion" → "groupes"). */
 export function endpointDomain(family: string): string {
-    const prefix = family.split(/[-/]/)[0];
+    const [prefix = ""] = family.split(/[-/]/);
     return DOMAIN_BY_PREFIX[prefix] ?? "autres";
 }
 
@@ -53,7 +53,7 @@ export function percentile(values: number[], p: number): number {
     if (values.length === 0) return 0;
     const sorted = [...values].sort((a, b) => a - b);
     const rank = Math.ceil((p / 100) * sorted.length);
-    return sorted[Math.min(sorted.length, Math.max(1, rank)) - 1];
+    return sorted[Math.min(sorted.length, Math.max(1, rank)) - 1] ?? 0;
 }
 
 const average = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
@@ -87,9 +87,13 @@ export function durationStats(values: number[]): DurationStats {
     };
 }
 
-function groupBy<T>(list: T[], key: (item: T) => string): Map<string, T[]> {
-    const groups = new Map<string, T[]>();
-    for (const item of list) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
+function groupBy<T>(list: T[], key: (item: T) => string): Map<string, [T, ...T[]]> {
+    const groups = new Map<string, [T, ...T[]]>();
+    for (const item of list) {
+        const group = groups.get(key(item));
+        if (group) group.push(item);
+        else groups.set(key(item), [item]);
+    }
     return groups;
 }
 
@@ -327,7 +331,7 @@ export type PageSummary = {
 export function summarizePages(records: ClientPerfRecord[]): PageSummary[] {
     return [...groupBy(buildVisits(records), (v) => v.path).entries()]
         .map(([path, visits]) => {
-            const lastVisit = visits[visits.length - 1];
+            const lastVisit = visits[visits.length - 1] ?? visits[0];
             return {
                 path,
                 visits: visits.length,

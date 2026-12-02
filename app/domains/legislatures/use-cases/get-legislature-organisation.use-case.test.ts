@@ -117,13 +117,13 @@ describe("getLegislatureOrganisationUseCase", () => {
 
         if (!result.success) throw new Error("succès attendu");
         const lecornuII = result.data.gouvernements[0];
-        expect(lecornuII.premierMinistre).toMatchObject({ nom: "Sébastien Lecornu", href: "/deputes/PA_LECORNU" });
-        expect(lecornuII.rangs.map((r) => [r.libelle, r.membres.map((m) => m.nom)])).toEqual([
+        expect(lecornuII!.premierMinistre).toMatchObject({ nom: "Sébastien Lecornu", href: "/deputes/PA_LECORNU" });
+        expect(lecornuII!.rangs.map((r) => [r.libelle, r.membres.map((m) => m.nom)])).toEqual([
             ["Ministres", ["P. Darmanin", "P. Nunez", "P. Vautrin"]],
             ["Ministres délégués", ["P. Moutchou"]],
         ]);
-        expect(lecornuII.rangs[1].membres[0].jusqua).toBe("2026-03-01");
-        expect(lecornuII.rangs[0].membres.find((m) => m.nom === "P. Nunez")?.href).toBeNull();
+        expect(lecornuII!.rangs[1]!.membres[0]!.jusqua).toBe("2026-03-01");
+        expect(lecornuII!.rangs[0]!.membres.find((m) => m.nom === "P. Nunez")?.href).toBeNull();
     });
 
     it("une personne une seule fois par rang (son dernier mandat), mais dans chaque rang qu'elle a occupé", async () => {
@@ -141,7 +141,7 @@ describe("getLegislatureOrganisationUseCase", () => {
         const result = await getLegislatureOrganisationUseCase(repository, 17, AUJOURDHUI);
 
         if (!result.success) throw new Error("succès attendu");
-        const rangs = result.data.gouvernements[0].rangs;
+        const rangs = result.data.gouvernements[0]!.rangs;
         expect(rangs.map((r) => [r.rang, r.membres.map((m) => [m.uid, m.jusqua])])).toEqual([
             ["ministre-delegue", [["PA_R", null], ["PA_V", null]]],
             ["secretaire-etat", [["PA_R", "2026-02-26"]]],
@@ -169,12 +169,12 @@ describe("getLegislatureOrganisationUseCase", () => {
 
         if (!result.success) throw new Error("succès attendu");
         const a = result.data.sessions[0];
-        expect(a.president).toMatchObject({ nom: "P. Braun-Pivet", href: "/deputes/PA_YBP" });
-        expect(a.vicePresidents.map((p) => p.nom)).toEqual(["P. Chenu", "P. Guetté"]);
-        expect(a.questeurs.map((p) => p.nom)).toEqual(["P. Klinkert"]);
-        expect(a.secretaires.map((p) => p.nom)).toEqual(["P. Breton"]);
-        expect(a.presidentsGroupe.map((p) => p.groupeCode)).toEqual(["EPR", "LFI-NFP"]);
-        expect(a.presidentsCommission.map((p) => p.commission)).toEqual([
+        expect(a!.president).toMatchObject({ nom: "P. Braun-Pivet", href: "/deputes/PA_YBP" });
+        expect(a!.vicePresidents.map((p) => p.nom)).toEqual(["P. Chenu", "P. Guetté"]);
+        expect(a!.questeurs.map((p) => p.nom)).toEqual(["P. Klinkert"]);
+        expect(a!.secretaires.map((p) => p.nom)).toEqual(["P. Breton"]);
+        expect(a!.presidentsGroupe.map((p) => p.groupeCode)).toEqual(["EPR", "LFI-NFP"]);
+        expect(a!.presidentsCommission.map((p) => p.commission)).toEqual([
             "Affaires étrangères",
             "Finances, économie générale et contrôle budgétaire",
         ]);
@@ -207,13 +207,13 @@ describe("getLegislatureOrganisationUseCase", () => {
             ["Session 2024-2025", "2024-07-18", "2025-09-30"],
         ]);
         const [, s2025, s2024] = sessions;
-        expect(s2024.president).toMatchObject({ nom: "P. Braun-Pivet", jusqua: null });
-        expect(s2024.secretaires.map((p) => [p.nom, p.jusqua])).toEqual([["P. Sortante", null]]);
-        expect(s2025.secretaires.map((p) => p.nom)).toEqual(["P. Entrante"]);
-        expect(s2024.vicePresidents.map((p) => [p.nom, p.jusqua])).toEqual([["P. Parti", "2024-10-21"], ["P. Remplacant", null]]);
-        expect(s2025.vicePresidents).toEqual([]);
-        expect(s2024.questeurs.map((p) => p.nom)).toEqual(["P. Reelue"]);
-        expect(s2025.questeurs.map((p) => p.nom)).toEqual(["P. Reelue"]);
+        expect(s2024!.president).toMatchObject({ nom: "P. Braun-Pivet", jusqua: null });
+        expect(s2024!.secretaires.map((p) => [p.nom, p.jusqua])).toEqual([["P. Sortante", null]]);
+        expect(s2025!.secretaires.map((p) => p.nom)).toEqual(["P. Entrante"]);
+        expect(s2024!.vicePresidents.map((p) => [p.nom, p.jusqua])).toEqual([["P. Parti", "2024-10-21"], ["P. Remplacant", null]]);
+        expect(s2025!.vicePresidents).toEqual([]);
+        expect(s2024!.questeurs.map((p) => p.nom)).toEqual(["P. Reelue"]);
+        expect(s2025!.questeurs.map((p) => p.nom)).toEqual(["P. Reelue"]);
     });
 
     it("16ᵉ (close) : la dernière session finit avec la législature", async () => {

@@ -51,8 +51,9 @@ function sanitizeOrderBy(
         .map((rule) => {
             if (!isNonEmptyObject(rule)) return null;
 
-            const field = Object.keys(rule)[0];
-            const dir = (rule as any)[field];
+            const [entry] = Object.entries(rule);
+            if (!entry) return null;
+            const [field, dir] = entry;
 
             if (!allowedSortFields.has(field)) return null;
             if (dir !== "asc" && dir !== "desc") return null;
@@ -76,14 +77,16 @@ function sanitizeWhere(
         .map((cond) => {
             if (!isNonEmptyObject(cond)) return null;
 
-            const field = Object.keys(cond)[0];
-            const opObj = (cond as any)[field];
+            const [entry] = Object.entries(cond);
+            if (!entry) return null;
+            const [field, opObj] = entry;
 
             if (!allowedFilterFields.has(field)) return null;
             if (!isNonEmptyObject(opObj)) return null;
 
-            const operator = Object.keys(opObj)[0];
-            const value = opObj[operator];
+            const [opEntry] = Object.entries(opObj);
+            if (!opEntry) return null;
+            const [operator, value] = opEntry;
 
             if (!allowedOperators.has(operator)) return null;
 

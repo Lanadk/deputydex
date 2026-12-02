@@ -33,7 +33,7 @@ export function TabPanelLib({ id, sections = [], navLabel, children }: TabPanelL
     return (
         <div role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabId(id)} hidden={activeId !== id}>
             {sections.length > 1 ? (
-                <AnchorSectionProvider initialId={sections[0].id}>
+                <AnchorSectionProvider initialId={sections[0]?.id}>
                     <div className="flex gap-8 items-start">
                         <aside className="hidden xl:block w-52 shrink-0 sticky top-8 self-start">
                             <AnchorNavLib sections={sections} label={navLabel} />

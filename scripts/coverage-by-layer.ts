@@ -46,11 +46,12 @@ for (const [file, metrics] of Object.entries(data)) {
     if (file === "total") continue;
     const norm = file.replace(/\\/g, "/");
     for (const [name, test] of Object.entries(buckets)) {
-        if (test(norm)) {
-            totals[name].files++;
+        const total = totals[name];
+        if (total && test(norm)) {
+            total.files++;
             for (const k of ["statements", "branches", "functions", "lines"] as const) {
-                totals[name][k][0] += metrics[k].covered;
-                totals[name][k][1] += metrics[k].total;
+                total[k][0] += metrics[k].covered;
+                total[k][1] += metrics[k].total;
             }
             break;
         }
@@ -71,10 +72,10 @@ for (const [name, t] of Object.entries(totals)) {
     rows.push([name, String(t.files), pct(t.statements), pct(t.branches), pct(t.functions), pct(t.lines)]);
 }
 
-const widths = headers.map((_, col) => Math.max(...rows.map((row) => row[col].length)));
+const widths = headers.map((_, col) => Math.max(...rows.map((row) => row[col]?.length ?? 0)));
 
 function printRow(row: string[]): void {
-    const cells = row.map((cell, col) => cell.padEnd(widths[col]));
+    const cells = row.map((cell, col) => cell.padEnd(widths[col] ?? 0));
     console.log(`| ${cells.join(" | ")} |`);
 }
 

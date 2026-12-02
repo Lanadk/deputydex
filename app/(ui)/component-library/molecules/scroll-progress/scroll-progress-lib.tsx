@@ -38,7 +38,7 @@ export function indexSectionActive(tops: number[], repere: number): number {
 }
 
 const memes = (a: number[] | null, b: number[]) =>
-    a !== null && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.001);
+    a !== null && a.length === b.length && a.every((v, i) => Math.abs(v - (b[i] ?? Number.NaN)) < 0.001);
 
 /**
  * Barre de défilement verticale : son remplissage suit la position de la vue

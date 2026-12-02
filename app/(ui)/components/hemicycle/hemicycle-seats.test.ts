@@ -46,7 +46,7 @@ describe("computeHemicycleSeats", () => {
         // Sur l'axe, devant la première rangée : plus bas que les sièges du centre de l'hémicycle.
         const auCentre = seats.filter((s) => !s.perchoir && Math.abs(s.left - 50) < 5);
         expect(auCentre.length).toBeGreaterThan(0);
-        expect(perchoir[0].top).toBeGreaterThan(Math.max(...auCentre.map((s) => s.top)));
+        expect(perchoir[0]!.top).toBeGreaterThan(Math.max(...auCentre.map((s) => s.top)));
         // Les rangs restent uniques dans le groupe (clé du siège, concordance siège ↔ député).
         expect(new Set(seats.filter((s) => s.groupeCode === "EPR").map((s) => s.rank)).size).toBe(90);
     });

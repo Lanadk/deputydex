@@ -18,7 +18,7 @@ export function mapEntityToDeputeActivityDTO(
         const count = Number(e.total_count ?? 0);
 
         return {
-            date: e.activity_date.toISOString().split("T")[0],
+            date: e.activity_date.toISOString().slice(0, 10),
             count,
             level: toLevel(count),
         };

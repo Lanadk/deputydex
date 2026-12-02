@@ -5,8 +5,8 @@ import { FriseLegislatureDTO } from "@/app/domains/legislatures/dto/legislatures
 
 /** Durée lisible entre deux dates AAAA-MM-JJ : « 1 an et 11 mois », « 4 mois ». */
 export function dureeLisible(debut: string, fin: string): string {
-    const [ad, md, jd] = debut.split("-").map(Number);
-    const [af, mf, jf] = fin.split("-").map(Number);
+    const [ad = 0, md = 0, jd = 0] = debut.split("-").map(Number);
+    const [af = 0, mf = 0, jf = 0] = fin.split("-").map(Number);
     const mois = Math.max(0, (af - ad) * 12 + (mf - md) - (jf < jd ? 1 : 0));
     const ans = Math.floor(mois / 12);
     const reste = mois % 12;

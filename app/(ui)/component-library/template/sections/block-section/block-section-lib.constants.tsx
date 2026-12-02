@@ -163,7 +163,7 @@ const WireframeChartBlock = () => (
                         [3, 5, 2],
                         [7, 2, 1],
                     ].map((stack, i) => (
-                        <div key={i} className="flex-1 flex flex-col-reverse gap-0 rounded-sm overflow-hidden" style={{ height: `${(stack[0] + stack[1] + stack[2]) * 8}%` }}>
+                        <div key={i} className="flex-1 flex flex-col-reverse gap-0 rounded-sm overflow-hidden" style={{ height: `${stack.reduce((a, b) => a + b, 0) * 8}%` }}>
                             {stack.map((h, j) => (
                                 <div key={j} className="w-full" style={{ flex: h, backgroundColor: "var(--accent)", opacity: 0.3 + j * 0.25 }} />
                             ))}

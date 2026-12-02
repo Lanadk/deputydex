@@ -1,9 +1,7 @@
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {GroupeInfosEntity} from "@/app/domains/groupes/entities/groupe-infos.entity";
 
-export function mapEntityToGroupeInfosDTO(legislature: number, entities: GroupeInfosEntity[]): GroupeInfosDTO {
-    const row = entities?.[0];
-
+export function mapEntityToGroupeInfosDTO(legislature: number, row: GroupeInfosEntity): GroupeInfosDTO {
     return {
         legislature: row.legislature,
         groupeLabel: row.groupe_label,

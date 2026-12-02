@@ -39,7 +39,8 @@ function StatisticsAdvancedHub() {
     // variable à faire différer entre les deux contextes (une entité à
     // choisir, une législature...) — voir ENTITY_RESOLVERS. Sans ça, les
     // deux colonnes afficheraient strictement la même donnée non filtrée.
-    const domainCanCompare = selectedDefinitions.length > 0 && !!ENTITY_RESOLVERS[selectedDefinitions[0].domain];
+    const premiereDefinition = selectedDefinitions[0];
+    const domainCanCompare = !!premiereDefinition && !!ENTITY_RESOLVERS[premiereDefinition.domain];
     // « Toutes les législatures » réunit déjà toutes les législatures dans un
     // seul graphe : rien à mettre en face. Comparer est alors désactivé (et,
     // en comparaison, StatPicker ne propose pas « Toutes »).

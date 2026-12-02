@@ -42,7 +42,7 @@ export function mapEntitiesToGroupesFeminisationDTO(
     return {
         groupes,
         plusFeminise: groupes[0] ?? null,
-        moinsFeminise: groupes.length > 0 ? groupes[groupes.length - 1] : null,
+        moinsFeminise: groupes[groupes.length - 1] ?? null,
         plusDeFemmesIntegrees: maxBy(groupes.filter((g) => g.femmesArrivees > 0), (g) => g.femmesArrivees),
         plusDeFemmesParties: maxBy(groupes.filter((g) => g.femmesParties > 0), (g) => g.femmesParties),
     };

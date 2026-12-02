@@ -36,7 +36,10 @@ export function BlockTableRenderer({config, data, loading}: BlockTableRendererPr
         const fromRows = config.filter?.selectOptionsFromRows;
         if (!fields || !fromRows) return fields;
         const allRows = (data ?? []) as never[];
-        return fields.map((f) => (fromRows[f.field] ? {...f, selectOptions: fromRows[f.field](allRows)} : f));
+        return fields.map((f) => {
+            const options = fromRows[f.field];
+            return options ? {...f, selectOptions: options(allRows)} : f;
+        });
     }, [config.filter, data]);
 
     const handleQueryChange = (q: FilterBarQuery) => {

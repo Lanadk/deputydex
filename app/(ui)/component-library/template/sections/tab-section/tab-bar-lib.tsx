@@ -22,6 +22,7 @@ export function TabBarLib({ sections, label = "Sections" }: TabBarLibProps) {
 
     const activer = (index: number) => {
         const section = sections[(index + sections.length) % sections.length];
+        if (!section) return;
         select(section.id);
         refs.current.get(section.id)?.focus();
     };

@@ -14,7 +14,7 @@ const DEMO_NAV_SECTIONS: AnchorSection[] = [
 // Rendu réel de la nav : la première section est active (pas de cible à faire défiler ici).
 const AnchorNavDemo = () => (
     <div className="w-52">
-        <AnchorSectionProvider initialId={DEMO_NAV_SECTIONS[0].id}>
+        <AnchorSectionProvider initialId={DEMO_NAV_SECTIONS[0]?.id}>
             <AnchorNavLib sections={DEMO_NAV_SECTIONS} label="Sections" />
         </AnchorSectionProvider>
     </div>

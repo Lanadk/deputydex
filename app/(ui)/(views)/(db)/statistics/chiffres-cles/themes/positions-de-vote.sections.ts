@@ -24,7 +24,7 @@ type PositionsRecitData = { legislature: number; rows: StackedBarDatum[] };
 
 function maxBy(rows: StackedBarDatum[], key: "pour" | "contre" | "abstention"): StackedBarDatum | null {
     if (rows.length === 0) return null;
-    return rows.reduce((best, r) => (r[key] > best[key] ? r : best), rows[0]);
+    return rows.reduce((best, r) => (r[key] > best[key] ? r : best));
 }
 
 /**
@@ -191,7 +191,7 @@ export function buildBilanRecit(dto: BilanRecitData | undefined): ParagraphItem[
         { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, groupes politiques ayant encore des membres.` },
     ];
 
-    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best), dto.bilans[0]);
+    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best));
     items.push({
         type: "highlight",
         content: `${plusPresent.groupeLabel} est le groupe qui a pris part au plus grand nombre de scrutins : ${scrutinsParticipes(plusPresent)}.`,

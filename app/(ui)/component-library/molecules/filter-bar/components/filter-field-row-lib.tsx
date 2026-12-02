@@ -17,7 +17,7 @@ export function FilterFieldRowLib({
     onChangeAction: (field: string, value: ActiveFieldFilter | null) => void;
 }) {
     const operators = OPERATORS[field.type];
-    const currentOperator = active?.operator ?? operators[0].value;
+    const currentOperator = active?.operator ?? operators[0]?.value ?? "";
     const currentValue = active?.value ?? "";
 
     return (

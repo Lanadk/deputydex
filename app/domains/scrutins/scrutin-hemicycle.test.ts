@@ -41,8 +41,8 @@ describe("buildScrutinHemicycle", () => {
         const a = buildScrutinHemicycle([siege(42, "PA2", null), siege(42, "PA1", null)]);
         const b = buildScrutinHemicycle([siege(42, "PA1", null), siege(42, "PA2", null)]);
 
-        expect(a.sieges[0].deputeUid).toBe("PA1");
-        expect(b.sieges[0].deputeUid).toBe("PA1");
+        expect(a.sieges[0]!.deputeUid).toBe("PA1");
+        expect(b.sieges[0]!.deputeUid).toBe("PA1");
     });
 
     it("compose le nom complet, et retombe sur l'uid et le code du groupe quand ils manquent", () => {

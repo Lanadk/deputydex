@@ -20,8 +20,8 @@ function makeEntity(overrides: Partial<GroupeInfosEntity> = {}): GroupeInfosEnti
 }
 
 describe("mapEntityToGroupeInfosDTO", () => {
-    it("maps the first row of the entity list, building the group logo path from legislature + code", () => {
-        const dto = mapEntityToGroupeInfosDTO(17, [makeEntity({ groupe_code: "REN" })]);
+    it("maps the row, building the group logo path from legislature + code", () => {
+        const dto = mapEntityToGroupeInfosDTO(17, makeEntity({ groupe_code: "REN" }));
 
         expect(dto).toEqual({
             legislature: 17,
@@ -39,19 +39,8 @@ describe("mapEntityToGroupeInfosDTO", () => {
         });
     });
 
-    it("ignores any row beyond the first one", () => {
-        const dto = mapEntityToGroupeInfosDTO(17, [
-            makeEntity({ groupe_code: "REN" }),
-            makeEntity({ groupe_code: "RN" }),
-        ]);
-
-        expect(dto.groupeCode).toBe("REN");
-    });
-
     it("passes through null groupeYearOfCreation/groupeWebSite when the group has no référentiel row yet", () => {
-        const dto = mapEntityToGroupeInfosDTO(17, [
-            makeEntity({ groupe_year_of_creation: null, groupe_web_site: null }),
-        ]);
+        const dto = mapEntityToGroupeInfosDTO(17, makeEntity({ groupe_year_of_creation: null, groupe_web_site: null }));
 
         expect(dto.groupeYearOfCreation).toBeNull();
         expect(dto.groupeWebSite).toBeNull();
@@ -67,7 +56,7 @@ describe("mapEntityToGroupeInfosDTO", () => {
             groupe_seats_share_percent: "15.3",
         } as unknown as GroupeInfosEntity;
 
-        const dto = mapEntityToGroupeInfosDTO(17, [rawRow]);
+        const dto = mapEntityToGroupeInfosDTO(17, rawRow);
 
         expect(dto.groupeCountMembers).toBe(88);
         expect(dto.groupeSeatsSharePercent).toBe(15.3);

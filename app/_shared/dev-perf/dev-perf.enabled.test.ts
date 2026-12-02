@@ -55,7 +55,7 @@ describe("outil de perf activé (NEXT_PUBLIC_DEV_PERF=true)", () => {
         resultToResponse(await cachedResult(async () => ok({ nom: "Élodie" }), ["depute-identity", "PA1", "17"]));
 
         // {"nom":"Élodie"} : 16 caractères, dont « É » sur 2 octets en UTF-8.
-        expect(getDevPerfSnapshot().apiCalls[0].bytes).toBe(17);
+        expect(getDevPerfSnapshot().apiCalls[0]!.bytes).toBe(17);
     });
 
     it("vide le cache serveur tout de suite (expire: 0), pour mesurer une page à froid", async () => {

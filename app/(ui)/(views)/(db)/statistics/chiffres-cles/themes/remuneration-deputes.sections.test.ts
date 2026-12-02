@@ -79,9 +79,9 @@ describe("Chiffres clés — rémunération des député·es", () => {
         ]);
         expect(nuage.yTicks).toEqual([{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]);
         expect(nuage.referenceLines.map((r) => r.x)).toEqual([50, 200 / 3]);
-        const [p1] = nuage.series[0].data;
-        expect(Math.abs(p1.y - 0)).toBeLessThanOrEqual(0.35);
-        expect(p1.label).toBe("Député PA1 (RN) · 2024-2025 : 27 votes sur 42 (64,3 %)");
+        const [p1] = nuage.series[0]!.data;
+        expect(Math.abs(p1!.y - 0)).toBeLessThanOrEqual(0.35);
+        expect(p1!.label).toBe("Député PA1 (RN) · 2024-2025 : 27 votes sur 42 (64,3 %)");
         expect(nuage.xMin).toBe(40);
     });
 

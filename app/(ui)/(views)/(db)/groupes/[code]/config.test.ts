@@ -61,7 +61,7 @@ describe("Fiche groupe — onglet Score", () => {
     it("carte au ton « centre » (bleu clair), en aperçu flouté, score et badges du groupe", async () => {
         const arene = GROUPES_SECTIONS.find((s) => s.id === "groupe-arene")!;
         const data = (await arene.gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data: Record<string, any> }>;
-        const carte = data["card-arene-groupe"].data;
+        const carte = data["card-arene-groupe"]!.data;
 
         expect(carte.tone).toBe("centre");
         expect(carte.comingSoon).toEqual({ blur: 3 });
@@ -82,11 +82,11 @@ describe("Fiche groupe — section Bilan des votes", () => {
         const data = (await bilan.gatewayFn!({ code: "SOC", legislature: 17 })) as unknown as Record<string, { data: unknown }>;
 
         expect(getGroupeVotesBilan).toHaveBeenCalledWith("SOC", 17);
-        expect(data["kpi-bilan-scrutins-participes"].data).toEqual({ label: "scrutins participés", value: "9 958 sur 10 040" });
-        expect(data["kpi-bilan-exprimes"].data).toEqual({ label: "votes exprimés", value: "1 000" });
-        expect(data["kpi-bilan-absent"].data).toEqual({ label: "absences · 50 % des positions", value: "1 000" });
-        expect(data["kpi-bilan-total"].data).toEqual({ label: "positions au total", value: "2 000" });
-        expect(data["chart-bilan-votes-groupe"].data).toEqual([
+        expect(data["kpi-bilan-scrutins-participes"]!.data).toEqual({ label: "scrutins participés", value: "9 958 sur 10 040" });
+        expect(data["kpi-bilan-exprimes"]!.data).toEqual({ label: "votes exprimés", value: "1 000" });
+        expect(data["kpi-bilan-absent"]!.data).toEqual({ label: "absences · 50 % des positions", value: "1 000" });
+        expect(data["kpi-bilan-total"]!.data).toEqual({ label: "positions au total", value: "2 000" });
+        expect(data["chart-bilan-votes-groupe"]!.data).toEqual([
             { label: "Pour", value: 600 },
             { label: "Contre", value: 300 },
             { label: "Abstention", value: 100 },
@@ -106,14 +106,14 @@ describe("Fiche groupe — section Présence", () => {
         const data = (await section().gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data?: unknown }>;
 
         expect(fetchStat).toHaveBeenCalledWith("groupes", "presence-evolution", { entityId: "RN", filters: { legislature: 17 } });
-        expect(data["kpi-presence-taux"].data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
-        expect(data["kpi-presence-seance"].data).toEqual({ label: "présence en séance", value: "55.1%" });
-        expect(data["kpi-presence-scrutins"].data).toEqual({ label: "participation aux scrutins", value: "21%" });
+        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
+        expect(data["kpi-presence-seance"]!.data).toEqual({ label: "présence en séance", value: "55.1%" });
+        expect(data["kpi-presence-scrutins"]!.data).toEqual({ label: "participation aux scrutins", value: "21%" });
         expect(data["chart-presence-comparaison"]).toEqual(expect.objectContaining({
             series: [{ dataKey: "s0", label: "Groupe RN" }, { dataKey: "s1", label: "Assemblée" }],
         }));
-        expect(data["chart-presence-evolution"].data).toEqual([{ label: "2024-09", value: 63.1 }]);
-        expect(data["chart-presence-annee-parlementaire"].data).toEqual([{ label: "2024-2025", value: 7.4 }]);
+        expect(data["chart-presence-evolution"]!.data).toEqual([{ label: "2024-09", value: 63.1 }]);
+        expect(data["chart-presence-annee-parlementaire"]!.data).toEqual([{ label: "2024-2025", value: 7.4 }]);
     });
 
     it("une stat en échec laisse les autres s'afficher", async () => {
@@ -124,13 +124,13 @@ describe("Fiche groupe — section Présence", () => {
 
         const data = (await section().gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data?: unknown }>;
 
-        expect(data["kpi-presence-taux"].data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
-        expect(data["kpi-presence-seance"].data).toEqual({ label: "présence en séance", value: "—" });
+        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
+        expect(data["kpi-presence-seance"]!.data).toEqual({ label: "présence en séance", value: "—" });
     });
 
     it("non-inscrits : pas de classement, avertissement dédié", async () => {
         const data = (await section().gatewayFn!({ code: "NI-17", legislature: 17 })) as unknown as Record<string, { data?: unknown }>;
-        expect(data["kpi-presence-taux"].data).toEqual({ label: "taux de présence", value: "—" });
+        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence", value: "—" });
 
         const bloc = section().blocks.find((b) => b.type === "paragraph");
         if (!bloc || bloc.type !== "paragraph" || !("render" in bloc) || !bloc.render) throw new Error("bloc avertissement absent");
