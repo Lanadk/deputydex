@@ -1,20 +1,15 @@
 import {prisma} from "@/app/infrastructure/db/prisma/prisma";
 import {IGroupeCompositionRepository} from "@/app/domains/groupes/repositories/IGroupeCompositionRepository";
-import {GroupeCompositionEntity} from "@/app/domains/groupes/entities/groupe-composition.entity";
-
-export type ProfessionFamilleRow = {
-    profession_famille: string;
-    nb_acteurs: number;
-    nb_total_groupe: number;
-    pct_dans_groupe: number;
-};
-
-export type ProfessionCategorieRow = {
-    profession_categorie: string;
-    nb_acteurs: number;
-    nb_total_groupe: number;
-    pct_dans_groupe: number;
-};
+import {
+    DepartemenBirthtRow,
+    DepartementElectionRow,
+    ExtremeAgeRow,
+    GroupeCompositionEntity,
+    PaysNaissanceRow,
+    ProfessionCategorieRow,
+    ProfessionFamilleRow,
+    TrancheAgeRow,
+} from "@/app/domains/groupes/entities/groupe-composition.entity";
 
 export type AgeRow = {
     average_age: number;
@@ -30,36 +25,6 @@ export type PariteRow = {
 
 export type MandatsRow = {
     average_cumulated_years: number;
-};
-
-export type DepartemenBirthtRow = {
-    departement: string;
-    nb_acteurs: number;
-    pct_dans_groupe: number;
-};
-
-export type DepartementElectionRow = {
-    election_departement: string;
-    nb_acteurs: number;
-    pct_dans_groupe: number;
-};
-
-export type PaysNaissanceRow = {
-    pays: string;
-    nb_acteurs: number;
-    pct_dans_groupe: number;
-};
-
-export type TrancheAgeRow = {
-    tranche_age: string;
-    nb_acteurs: number;
-    pourcentage: number;
-};
-
-export type ExtremeAgeRow = {
-    nom: string;
-    prenom: string;
-    age: number;
 };
 
 export const prismaGroupeCompositionRepository: IGroupeCompositionRepository = {

@@ -1,11 +1,9 @@
 import {prisma} from "@/app/infrastructure/db/prisma/prisma";
 import {IGroupeComportementRepository} from "@/app/domains/groupes/repositories/IGroupeComportementRepository";
-import {GroupeComportementEntity} from "@/app/domains/groupes/entities/groupe-comportement.entity";
-
-export type GroupeParticipationLegislatureRow = {
-    mois: Date;
-    taux_participation_moyen_deputes: number | null;
-}
+import {
+    GroupeComportementEntity,
+    GroupeParticipationLegislatureRow,
+} from "@/app/domains/groupes/entities/groupe-comportement.entity";
 
 const prismaGroupeComportementRepository: IGroupeComportementRepository = {
 
