@@ -3489,6 +3489,42 @@
         overflow-wrap: break-word;
     }
 
+    /* Légende cliquable : chaque item filtre les séries affichées */
+    .chart-legend-lib__item--toggle {
+        padding: 2px 6px;
+        margin: -2px -6px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .chart-legend-lib__item--toggle:hover,
+    .chart-legend-lib__item--toggle:focus-visible {
+        border-color: var(--border-main);
+    }
+
+    .chart-legend-lib__item--toggle[aria-pressed="true"] {
+        border-color: var(--border-main);
+        font-weight: 700;
+    }
+
+    .chart-legend-lib__item--off {
+        opacity: 0.4;
+    }
+
+    .chart-legend-lib__reset {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--subtitle-accent);
+        background: transparent;
+        border: none;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
     /* Radar (RadarChartLib) : puces de sélection des séries, qui servent aussi de légende */
     .radar-chart-lib__selector {
         display: flex;

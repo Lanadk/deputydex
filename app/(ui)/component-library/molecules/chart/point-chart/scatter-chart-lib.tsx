@@ -14,7 +14,7 @@ import {
     cartesianChartSx,
 } from "@/app/(ui)/theme/charts/chart.config";
 import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
-import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
+import { ChartLegendLib, buildLegendItems, toggleLegendSelection } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import { TabsLib } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 
 export type ScatterPoint = {
@@ -104,6 +104,10 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const choix = colorings.length >= 2;
     const coloring = choix ? colorings.find((c) => c.id === coloringId) ?? colorings[0] : undefined;
     if (coloring) series = coloring.series;
+    // Séries choisies dans la légende (vide = toutes), propres à chaque jeu de couleurs.
+    const [selection, setSelection] = useState<{ coloring?: string; ids: string[] }>({ ids: [] });
+    const choisies = selection.coloring === coloring?.id ? selection.ids : [];
+    const choisir = (ids: string[]) => setSelection({ coloring: coloring?.id, ids });
     const empty = series.length === 0 || series.every((s) => s.data.length === 0);
 
     const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series).map((s) => {
@@ -128,7 +132,14 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             emptyLabel={emptyLabel}
             height={height}
             // Légende HTML sous le dessin : celle de MUI s'ajoute à `height` et poussait le titre de l'axe horizontal hors du cadre.
-            legend={showLegend && <ChartLegendLib items={buildLegendItems(seriesWithColors, defaultChartColors)} />}
+            legend={showLegend && (
+                <ChartLegendLib
+                    items={buildLegendItems(seriesWithColors, defaultChartColors)}
+                    {...(series.length >= 2
+                        ? { selected: choisies, onToggle: (id: string) => choisir(toggleLegendSelection(choisies, id)), onReset: () => choisir([]) }
+                        : {})}
+                />
+            )}
             toolbar={choix && coloring ? (
                 <TabsLib
                     tabs={colorings.map(({ id, label }) => ({ id, label }))}
@@ -196,7 +207,8 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         },
                     },
                 ]}
-                series={seriesWithColors}
+                // Une série écartée garde sa place (vide) : sa couleur par défaut, liée au rang, ne change pas.
+                series={choisies.length > 0 ? seriesWithColors.map((s) => (choisies.includes(s.id) ? s : { ...s, data: [] })) : seriesWithColors}
                 hideLegend
                 sx={cartesianChartSx}
             >
