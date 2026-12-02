@@ -3,7 +3,8 @@ import { PageSection } from "@/app/(ui)/component-library/template/sections/anch
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { getPopulationFrancaiseProfessionFamillePct, getPopulationFrancaiseProfessionSource } from "@/app/domains/acteurs/constants/population-francaise-professions.constants";
-import { card, chart, table, ProfessionPopulationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { card, chart, table, ProfessionPopulationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { maxBy, minBy } from "@/app/_shared/utils/max-by";
 
 const NON_RENSEIGNEE = "Non renseignée";
 
@@ -34,16 +35,16 @@ function buildProfessionsRecit(data: BlockDataWrapper | undefined): ParagraphIte
     const renseignees = dto.items.filter((i) => i.label !== NON_RENSEIGNEE);
     const nonRenseignee = dto.items.find((i) => i.label === NON_RENSEIGNEE);
 
-    if (renseignees.length > 0) {
-        const plusRepresentee = renseignees.reduce((best, i) => (i.value > best.value ? i : best));
+    const plusRepresentee = maxBy(renseignees, (i) => i.value);
+    if (plusRepresentee) {
         items.push({
             type: "highlight",
             content: `${plusRepresentee.label} est la catégorie la plus représentée, avec ${pct(plusRepresentee.value, dto.total)}% des député·es (${plusRepresentee.value}).`,
         });
 
         if (renseignees.length > 1) {
-            const moinsRepresentee = renseignees.reduce((worst, i) => (i.value < worst.value ? i : worst));
-            if (moinsRepresentee.label !== plusRepresentee.label) {
+            const moinsRepresentee = minBy(renseignees, (i) => i.value);
+            if (moinsRepresentee && moinsRepresentee.label !== plusRepresentee.label) {
                 items.push({
                     type: "text",
                     content: `À l'inverse, ${moinsRepresentee.label} est la moins représentée, avec ${pct(moinsRepresentee.value, dto.total)}% (${moinsRepresentee.value}).`,
@@ -125,9 +126,7 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
             const total = items.reduce((sum, i) => sum + i.value, 0);
 
             const renseignees = items.filter((i) => i.label !== NON_RENSEIGNEE);
-            const dominante = renseignees.length > 0
-                ? renseignees.reduce((best, i) => (i.value > best.value ? i : best))
-                : null;
+            const dominante = maxBy(renseignees, (i) => i.value) ?? null;
 
             return {
                 "profession-recit": { legislature: leg, items, total },

@@ -8,7 +8,8 @@ import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
-import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
+import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
+import { maxBy } from "@/app/_shared/utils/max-by";
 
 /** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe pour `StackedBarChartLib`, figé sur pour/contre/abstention. */
 function toStackedBarData(series: { name: string; items: { label: string; value: number }[] }[]): StackedBarDatum[] {
@@ -22,9 +23,8 @@ function toStackedBarData(series: { name: string; items: { label: string; value:
 
 type PositionsRecitData = { legislature: number; rows: StackedBarDatum[] };
 
-function maxBy(rows: StackedBarDatum[], key: "pour" | "contre" | "abstention"): StackedBarDatum | null {
-    if (rows.length === 0) return null;
-    return rows.reduce((best, r) => (r[key] > best[key] ? r : best));
+function plusHaut(rows: StackedBarDatum[], key: "pour" | "contre" | "abstention"): StackedBarDatum | null {
+    return maxBy(rows, (r) => r[key]) ?? null;
 }
 
 /**
@@ -41,9 +41,9 @@ function buildPositionsRecit(data: BlockDataWrapper | undefined): ParagraphItem[
         { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, hors non-votants.` },
     ];
 
-    const plusPour = maxBy(dto.rows, "pour");
-    const plusContre = maxBy(dto.rows, "contre");
-    const plusAbstention = maxBy(dto.rows, "abstention");
+    const plusPour = plusHaut(dto.rows, "pour");
+    const plusContre = plusHaut(dto.rows, "contre");
+    const plusAbstention = plusHaut(dto.rows, "abstention");
 
     if (plusPour) {
         items.push({ type: "highlight", content: `${plusPour.label} est le groupe qui vote le plus souvent "pour", dans ${plusPour.pour}% des votes exprimés.` });
@@ -191,7 +191,8 @@ export function buildBilanRecit(dto: BilanRecitData | undefined): ParagraphItem[
         { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, groupes politiques ayant encore des membres.` },
     ];
 
-    const plusPresent = dto.bilans.reduce((best, b) => (b.nbScrutinsParticipes > best.nbScrutinsParticipes ? b : best));
+    const plusPresent = maxBy(dto.bilans, (b) => b.nbScrutinsParticipes);
+    if (!plusPresent) return items;
     items.push({
         type: "highlight",
         content: `${plusPresent.groupeLabel} est le groupe qui a pris part au plus grand nombre de scrutins : ${scrutinsParticipes(plusPresent)}.`,
