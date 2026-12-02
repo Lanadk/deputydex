@@ -1,8 +1,46 @@
-import {
-    DepartementElectionRow, DepartemenBirthtRow,
-    ProfessionCategorieRow,
-    ProfessionFamilleRow, PaysNaissanceRow, TrancheAgeRow, ExtremeAgeRow
-} from "@/app/infrastructure/groupes/repositories/prisma-groupe-composition.repository";
+export type ProfessionFamilleRow = {
+    profession_famille: string;
+    nb_acteurs: number;
+    nb_total_groupe: number;
+    pct_dans_groupe: number;
+};
+
+export type ProfessionCategorieRow = {
+    profession_categorie: string;
+    nb_acteurs: number;
+    nb_total_groupe: number;
+    pct_dans_groupe: number;
+};
+
+export type DepartemenBirthtRow = {
+    departement: string;
+    nb_acteurs: number;
+    pct_dans_groupe: number;
+};
+
+export type DepartementElectionRow = {
+    election_departement: string;
+    nb_acteurs: number;
+    pct_dans_groupe: number;
+};
+
+export type PaysNaissanceRow = {
+    pays: string;
+    nb_acteurs: number;
+    pct_dans_groupe: number;
+};
+
+export type TrancheAgeRow = {
+    tranche_age: string;
+    nb_acteurs: number;
+    pourcentage: number;
+};
+
+export type ExtremeAgeRow = {
+    nom: string;
+    prenom: string;
+    age: number;
+};
 
 export type GroupeCompositionEntity = {
     groupeCountMembers: number;

@@ -1,33 +1,16 @@
 import {prisma} from "@/app/infrastructure/db/prisma/prisma";
 import {IGroupeCohesionRepository} from "@/app/domains/groupes/repositories/IGroupeCohesionRepository";
-import {GroupeCohesionEntity} from "@/app/domains/groupes/entities/groupe-cohesion.entity";
+import {
+    CohesionLegislatureRow,
+    CouvertureScrutinsRow,
+    EvolutionCohesionLegislatureRow,
+    GroupeCohesionEntity,
+    ParticipationLegislatureRow,
+    ProximiteGouvernementRow,
+} from "@/app/domains/groupes/entities/groupe-cohesion.entity";
 import {
     getGroupeGouvernementReferenceCode
 } from "@/app/domains/groupes/constants/groupe-gouvernement-reference.constants";
-
-export type EvolutionCohesionLegislatureRow = {
-    mois: Date;
-    taux_cohesion: number | null;
-}
-
-export type CohesionLegislatureRow = {
-    nb_scrutins_couverts: number;
-    taux_cohesion: number | null;
-}
-
-export type CouvertureScrutinsRow = {
-    nb_scrutins_couverts: number;
-    nb_scrutins_legislature: number;
-    taux_couverture_scrutins: number | null;
-}
-
-export type ParticipationLegislatureRow = {
-    taux_participation_legislature: number | null;
-}
-
-export type ProximiteGouvernementRow = {
-    taux_proximite: number | null;
-}
 
 export const prismaGroupeCohesionRepository: IGroupeCohesionRepository = {
 

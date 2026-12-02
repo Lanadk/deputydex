@@ -12,6 +12,43 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // Frontières de l'architecture hexagonale (voir CLAUDE.md).
+  // Le domaine ne dépend ni de l'infrastructure, ni de l'UI, ni des routes, ni de Next.
+  {
+    files: ["app/domains/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          {
+            regex: "^(@/app/|(\\.\\./)+)(infrastructure|\\(ui\\)|api)(/|$)",
+            message: "Le domaine ne dépend pas de l'infrastructure, de l'UI ni des routes : définissez le type dans le domaine (port, entité) et faites-le implémenter par l'infra.",
+          },
+          {
+            regex: "^next(/|$)",
+            message: "Le domaine ne dépend pas de Next.",
+          },
+        ],
+      }],
+    },
+  },
+  // L'UI passe par les gateways. Exceptions : les page.tsx serveur, racines de
+  // composition qui appellent un use-case avec son repository (generateMetadata),
+  // et leurs tests qui mockent ce repository.
+  {
+    files: ["app/(ui)/**/*.{ts,tsx}"],
+    ignores: ["app/(ui)/**/page.tsx", "app/(ui)/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          {
+            regex: "^(@/app/|(\\.\\./)+)infrastructure(/|$)",
+            message: "L'UI n'importe pas l'infrastructure : passez par une gateway (app/(ui)/gateways) et une route API.",
+          },
+        ],
+      }],
+    },
+  },
+
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
