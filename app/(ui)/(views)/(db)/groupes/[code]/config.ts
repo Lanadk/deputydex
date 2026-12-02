@@ -88,7 +88,7 @@ const SECTIONS: PageSection[] = [
         icon: Trophy,
         description: "Son score pour en avoir une première idée, et les badges qu'il a obtenus sur cette législature",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async () => {
             const score = scoreGroupeApercu();
             return {
@@ -129,7 +129,7 @@ const SECTIONS: PageSection[] = [
         icon: CalendarDays,
         description: "Consulter l'activité du groupe parlementaire sur la derniere année",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ code, legislature }) => {
             const data = await groupesGateways.getGroupeActivityCalendar(
                 code as string,
@@ -165,7 +165,7 @@ const SECTIONS: PageSection[] = [
         icon: Users,
         description: "Membres du groupe : effectif, parité, âge et professions",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const composition: GroupeCompositionDTO = await groupesGateways.getGroupeComposition(code as string, legislature as number);
 
@@ -297,7 +297,7 @@ const SECTIONS: PageSection[] = [
         icon: Gauge,
         description: "En séance, en commission et aux scrutins sur cette législature, comparé à l'ensemble des députés",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const groupe = code as string;
             const legislatureSeule = {filters: {legislature: legislature as number}};
@@ -354,7 +354,7 @@ const SECTIONS: PageSection[] = [
         icon: MdOutlineGroups2,
         description: 'Parcourer la liste de tous les membres du groupe parlementaire',
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const members = await groupesGateways.getGroupeMembers(code as string, legislature as number);
             return { 'groupe-members-table': members } as Record<string, BlockDataWrapper>;
@@ -381,7 +381,7 @@ const SECTIONS: PageSection[] = [
         description: 'Positions de vote du groupe et cohésion de ses membres',
         icon: Vote,
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const leg = legislature as number;
             const cohesion: GroupeCohesionDTO = await groupesGateways.getGroupeCohesion(code as string, leg);
@@ -448,7 +448,7 @@ const SECTIONS: PageSection[] = [
         description: "Combien de fois ses membres ont voté pour, contre, se sont abstenus, étaient non-votants ou absents, et à combien de scrutins le groupe a pris part",
         icon: Calculator,
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const bilan: GroupeVotesBilanDTO = await groupesGateways.getGroupeVotesBilan(code as string, legislature as number);
             const kpi = (label: string, value: string) => ({data: {label, value}});
@@ -483,7 +483,7 @@ const SECTIONS: PageSection[] = [
         description: 'Participation, proximité avec les autres groupes et évolution des votes',
         icon: Vote,
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const leg = legislature as number;
             const comportement: GroupeComportementDTO = await groupesGateways.getGroupeComportement(code as string, leg);

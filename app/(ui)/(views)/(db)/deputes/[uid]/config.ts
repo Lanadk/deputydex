@@ -60,7 +60,7 @@ const PROFIL: PageSection[] = [
         icon: Trophy,
         description: "Son score pour en avoir une première idée, et les badges qu'il a obtenus sur cette législature",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async () => {
             const score = scoreDeputeApercu();
             return {
@@ -101,7 +101,7 @@ const PROFIL: PageSection[] = [
         icon: Wallet,
         description: "Ce qu'il touche en brut, par mois et par an, ses indemnités de fonction et les retenues pour absence aux votes solennels",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
             const [remuneration, groupes, assemblee, identite] = await Promise.all([
@@ -189,7 +189,7 @@ const ACTIVITE_PRESENCE: PageSection[] = [
         icon: CalendarDays,
         description: "Jours d'activité du député sur cette législature : votes, amendements déposés ou co-signés",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => ({
             "depute-activity-calendar": {
                 data: await deputesGateway.getDeputeActivityCalendar(uid as string, legislature as number),
@@ -209,7 +209,7 @@ const ACTIVITE_PRESENCE: PageSection[] = [
         icon: Gauge,
         description: "En séance, en commission et aux scrutins sur cette législature, comparé à son groupe et à l'ensemble des députés",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
             const legislatureSeule = { filters: { legislature: leg } };
@@ -260,7 +260,7 @@ const ACTIVITE_PRESENCE: PageSection[] = [
         icon: TrendingUp,
         description: "Taux de présence et jours de présence, mois après mois, sur cette législature",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const [evolution, jours] = await Promise.all([
                 lireStat(statisticsGateway.fetchStat("acteurs", "presence", statDepute(uid, legislature))),
@@ -282,7 +282,7 @@ const ACTIVITE_PRESENCE: PageSection[] = [
         icon: CalendarRange,
         description: "Ce qui atteste sa présence (vote, prise de parole, commission) et son rythme d'une année de mandat à l'autre",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const [sources, mandat] = await Promise.all([
                 lireStat(statisticsGateway.fetchStat("acteurs", "presence-sources", statDepute(uid, legislature))),
@@ -311,7 +311,7 @@ const VOTES: PageSection[] = [
         icon: Vote,
         description: "Participation, fidélité au groupe et votes rebelles sur cette législature",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const stats = await deputesGateway.getDeputeVoteStats(uid as string, legislature as number);
 
@@ -381,7 +381,7 @@ const VOTES: PageSection[] = [
         icon: ListChecks,
         description: "Ses derniers votes sur cette législature",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const recentVotes = await deputesGateway.getDeputeRecentVotes(uid as string, legislature as number);
             return { "depute-recent-votes-table": recentVotes } as unknown as Record<string, BlockDataWrapper>;
@@ -400,7 +400,7 @@ const VOTES: PageSection[] = [
         icon: FileText,
         description: "Amendements déposés et adoptés sur cette législature",
         cols: 3,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             const amendementStats = await deputesGateway.getDeputeAmendementStats(uid as string, legislature as number);
             return {
@@ -432,7 +432,7 @@ const MANDATS: PageSection[] = [
         icon: BookOpen,
         description: "Tous les mandats exercés par ce député au fil de sa carrière politique",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid }: Record<string, unknown>) => {
             const mandats = await deputesGateway.getDeputeMandats(uid as string);
             return { "depute-mandats-table": mandats } as Record<string, BlockDataWrapper>;
@@ -456,7 +456,7 @@ const DOSSIERS: PageSection[] = [
         icon: Landmark,
         description: "Les textes de loi auxquels ce député a contribué sur cette législature : amendements déposés, adoptés ou co-signés, rôle de rapporteur ou d'auteur",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, legislature }: Record<string, unknown>) => {
             // Une section en échec bloquerait toute la fiche (useFetchSectionData ne gère pas
             // les rejets) : on retombe sur une liste vide plutôt que de figer la page.

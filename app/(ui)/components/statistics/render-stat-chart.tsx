@@ -3,12 +3,16 @@
 import React from "react";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { ChartDisplayType } from "@/app/(ui)/_shared/statistics/comparator/comparator.types";
-import { BarChartLib } from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
-import { PieChartLib } from "@/app/(ui)/component-library/molecules/chart/pie-chart/pie-chart-lib";
-import { DonutChartLib } from "@/app/(ui)/component-library/molecules/chart/pie-chart/donut-chart-lib";
-import { LineChartLib } from "@/app/(ui)/component-library/molecules/chart/line-chart/line-chart-lib";
-import { DashedLineChartLib } from "@/app/(ui)/component-library/molecules/chart/line-chart/dashed-line-chart-lib";
-import { ScatterChartLib } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
+import {
+    ChartLoadingFrame,
+    LazyBarChartLib as BarChartLib,
+    LazyDashedLineChartLib as DashedLineChartLib,
+    LazyDonutChartLib as DonutChartLib,
+    LazyLineChartLib as LineChartLib,
+    LazyPieChartLib as PieChartLib,
+    LazyScatterChartLib as ScatterChartLib,
+} from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
+import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
@@ -39,7 +43,7 @@ interface RenderStatChartProps {
  */
 export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayType, loading, title, variant, groupLabel }) => {
     if (!data) {
-        return <BarChartLib title={title} loading={loading} data={[]} />;
+        return loading ? <ChartLoadingFrame title={title} /> : <ChartContainerLib title={title} empty>{null}</ChartContainerLib>;
     }
 
     if (data.shape === "scalar") {

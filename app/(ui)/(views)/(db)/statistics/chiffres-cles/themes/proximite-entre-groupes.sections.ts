@@ -5,7 +5,7 @@ import { GroupCardData } from "@/app/(ui)/component-library/template/sections/bl
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
-import { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 import { RadarData } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import {
     card,

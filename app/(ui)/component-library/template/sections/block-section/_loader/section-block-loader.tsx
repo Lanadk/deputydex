@@ -5,6 +5,7 @@ import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
 import {AnchorSectionBlockLib, GRID_COLS_CLASS} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
 import {BlockSectionRenderer} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import {useFetchSectionData} from "@/app/(ui)/_shared/hook/useSectionData";
+import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
@@ -27,7 +28,8 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
         () => section.gatewayFn && measureSection(section.id, section.gatewayFn),
         [section]
     );
-    const { dataMap, loading, error, retry } = useFetchSectionData(gatewayFn, params);
+    const { ref, near } = useNearViewport<HTMLDivElement>(Boolean(section.lazy));
+    const { dataMap, loading, error, retry } = useFetchSectionData(gatewayFn, params, near);
 
     const blocks = error ? (
         <ErrorStateLib
@@ -46,15 +48,11 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
         />
     ));
 
-    if (hideHeader) {
-        return (
-            <div id={section.id} className={`grid ${GRID_COLS_CLASS[section.cols]} gap-4`}>
-                {blocks}
-            </div>
-        );
-    }
-
-    return (
+    const content = hideHeader ? (
+        <div id={section.id} className={`grid ${GRID_COLS_CLASS[section.cols]} gap-4`}>
+            {blocks}
+        </div>
+    ) : (
         <AnchorSectionBlockLib
             id={section.id}
             title={section.label}
@@ -65,4 +63,6 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
             {blocks}
         </AnchorSectionBlockLib>
     );
+
+    return section.lazy ? <div ref={ref}>{content}</div> : content;
 }

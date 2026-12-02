@@ -11,14 +11,21 @@ import {
     ChartMarker,
     RadarData
 } from "../chart-config.types";
-import {RadarChartLib} from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
-import {BarChartLib} from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
-import {LineChartLib} from "@/app/(ui)/component-library/molecules/chart/line-chart/line-chart-lib";
-import {DashedLineChartLib} from "@/app/(ui)/component-library/molecules/chart/line-chart/dashed-line-chart-lib";
-import {PieChartLib} from "@/app/(ui)/component-library/molecules/chart/pie-chart/pie-chart-lib";
-import {DonutChartLib} from "@/app/(ui)/component-library/molecules/chart/pie-chart/donut-chart-lib";
-import {StackedBarChartLib} from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
-import {ScatterChartLib} from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
+import {useEffect} from "react";
+import {
+    CHART_DEFAULT_HEIGHT,
+    ChartLoadingFrame,
+    LazyBarChartLib as BarChartLib,
+    LazyDashedLineChartLib as DashedLineChartLib,
+    LazyDonutChartLib as DonutChartLib,
+    LazyLineChartLib as LineChartLib,
+    LazyPieChartLib as PieChartLib,
+    LazyRadarChartLib as RadarChartLib,
+    LazyScatterChartLib as ScatterChartLib,
+    LazyStackedBarChartLib as StackedBarChartLib,
+    RADAR_DEFAULT_HEIGHT,
+    SCATTER_DEFAULT_HEIGHT,
+} from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
 
 type BlockChartRendererProps = {
     config: ChartConfig;
@@ -26,11 +33,33 @@ type BlockChartRendererProps = {
     loading: boolean;
 };
 
+const CHART_BY_DISPLAY_TYPE: Record<ChartConfig["displayType"], { preload: () => Promise<unknown> }> = {
+    'bar': BarChartLib,
+    'bar-multi': BarChartLib,
+    'pie': PieChartLib,
+    'donut': DonutChartLib,
+    'stacked-bar': StackedBarChartLib,
+    'line': LineChartLib,
+    'line-multi': LineChartLib,
+    'line-dashed': DashedLineChartLib,
+    'line-dashed-multi': DashedLineChartLib,
+    'scatter': ScatterChartLib,
+    'radar': RadarChartLib,
+};
+
+const loadingHeight = (displayType: ChartConfig["displayType"]) =>
+    displayType === 'radar' ? RADAR_DEFAULT_HEIGHT : displayType === 'scatter' ? SCATTER_DEFAULT_HEIGHT : CHART_DEFAULT_HEIGHT;
+
 export function BlockChartRenderer({config, data, loading}: BlockChartRendererProps) {
     const base = {title: config.title, subtitle: config.subtitle, loading};
 
+    // Le code du graphique se télécharge pendant que ses données arrivent, pas après.
+    useEffect(() => {
+        CHART_BY_DISPLAY_TYPE[config.displayType]?.preload().catch(() => {});
+    }, [config.displayType]);
+
     if (!data && !loading) return null;
-    if (!data) return <BarChartLib {...base} data={[]}/>;
+    if (!data) return <ChartLoadingFrame title={config.title} subtitle={config.subtitle} height={loadingHeight(config.displayType)}/>;
 
     switch (config.displayType) {
         case 'bar':

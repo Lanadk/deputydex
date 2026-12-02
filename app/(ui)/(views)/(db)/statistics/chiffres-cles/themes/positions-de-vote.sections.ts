@@ -2,7 +2,7 @@ import { Calculator, PieChart } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { MultiDatum } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
-import { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
+import type { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";

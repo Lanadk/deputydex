@@ -25,6 +25,10 @@ export interface PageSection extends AnchorSection {
     cols: 1 | 2 | 3 | 4;
     blocks: SectionBlock<any>[];
     gatewayFn?: (params: Record<string, unknown>) => Promise<Record<string, BlockDataWrapper>>;
+    /**
+     * Données demandées seulement quand la section approche de l'écran (onglet fermé :
+     * à son ouverture). Jusque-là, ses blocs restent en chargement et gardent leur place.
+     */
     lazy?: boolean;
     actions?: SectionActions;
 }

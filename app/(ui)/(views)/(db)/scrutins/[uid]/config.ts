@@ -30,7 +30,7 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
         icon: Armchair,
         description: "Chaque député en mandat ce jour-là, à son siège dans l'hémicycle, coloré selon son vote. Survolez un siège pour voir le député, cliquez une couleur de la légende pour la mettre en avant.",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid }: Record<string, unknown>) => {
             const { sieges, groupes, totaux } = await scrutinsGateway.getScrutinHemicycle(uid as string);
             const data: HemicycleDataWrapper = {
@@ -71,7 +71,7 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
         icon: ChartPie,
         description: "Totaux du scrutin : votants, suffrages exprimés, majorité requise et répartition des voix",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid, scrutin }: Record<string, unknown>) => {
             // Scrutin déjà lu par la page serveur (voir page.tsx) ; sinon on le charge.
             const { totaux } = (scrutin as ScrutinDetailDTO | null) ?? await scrutinsGateway.getScrutin(uid as string);
@@ -121,7 +121,7 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
         icon: Users,
         description: "Pour chaque groupe : décompte des votes de ses membres et position majoritaire",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid }: Record<string, unknown>) => {
             const groupes = await scrutinsGateway.getScrutinGroupes(uid as string);
             return { "scrutin-groupes-table": groupes } as Record<string, BlockDataWrapper>;
@@ -142,7 +142,7 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
         icon: Vote,
         description: "Vote de chaque député, filtrable par groupe et par position ; les votes rebelles sont signalés",
         cols: 4,
-        lazy: false,
+        lazy: true,
         gatewayFn: async ({ uid }: Record<string, unknown>) => {
             const votes = await scrutinsGateway.getScrutinVotes(uid as string);
             return { "scrutin-votes-table": votes } as Record<string, BlockDataWrapper>;

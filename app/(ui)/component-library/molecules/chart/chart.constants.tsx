@@ -6,6 +6,18 @@ import { ScatterChartLib } from "@/app/(ui)/component-library/molecules/chart/po
 import { DashedLineChartLib } from "@/app/(ui)/component-library/molecules/chart/line-chart/dashed-line-chart-lib";
 import { DonutChartLib } from "@/app/(ui)/component-library/molecules/chart/pie-chart/donut-chart-lib";
 import { RadarChartLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import { ChartLoadingFrame, LazyBarChartLib } from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
+
+const CODE_LAZY_CHART = `// Même API que BarChartLib ; le code de @mui/x-charts n'est téléchargé qu'au premier affichage.
+// Un cadre de même hauteur occupe la place pendant ce temps. Existe pour chaque graphique (LazyLineChartLib…).
+import { LazyBarChartLib } from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
+
+LazyBarChartLib.preload(); // facultatif : lance le téléchargement plus tôt
+
+<LazyBarChartLib title="Votes par mois" data={monthlyVotes} />`;
+
+const CODE_CHART_LOADING_FRAME = `// Graphique en attente de ses données, sans charger @mui/x-charts.
+<ChartLoadingFrame title="Votes par mois" subtitle="En attente des données" />`;
 
 const CODE_BAR_CHART_DEFAULT = `const monthlyVotes = [
   { label: "Jan", value: 12 },
@@ -853,5 +865,17 @@ export const getChartSection = () => [
                 series={radarSeriesGroupes}
             />
         ),
+    },
+    {
+        title: "Chargement à la demande · LazyBarChartLib",
+        code: CODE_LAZY_CHART,
+        component: (
+            <LazyBarChartLib title="Votes par mois" subtitle="Code du graphique chargé à son premier affichage" data={monthlyVotes} />
+        ),
+    },
+    {
+        title: "Cadre de chargement · ChartLoadingFrame",
+        code: CODE_CHART_LOADING_FRAME,
+        component: <ChartLoadingFrame title="Votes par mois" subtitle="En attente des données" />,
     },
 ];
