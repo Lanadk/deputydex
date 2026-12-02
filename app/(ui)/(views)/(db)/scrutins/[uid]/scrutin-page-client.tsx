@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
 import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
 import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { ScrutinHeader } from "@/app/(ui)/components/scrutins/scrutin-header";
 import { ScrutinHeaderSkeleton } from "@/app/(ui)/components/scrutins/scrutin-header-skeleton";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
@@ -16,8 +15,6 @@ import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-stat
 // Un scrutin appartient à une seule législature : la page ne dépend pas du
 // sélecteur de législature global, seulement de l'uid du scrutin.
 export default function ScrutinPageClient({ uid, initialScrutin }: { uid: string; initialScrutin: ScrutinDetailDTO | null }) {
-    const [readyCount, setReadyCount] = useState(0);
-
     // Le scrutin lu par la page serveur est passé aux sections (Résultat) : pas de second appel.
     const params = useMemo(() => ({ uid, scrutin: initialScrutin }), [uid, initialScrutin]);
 
@@ -27,11 +24,6 @@ export default function ScrutinPageClient({ uid, initialScrutin }: { uid: string
         uid
     );
     const scrutin = initialScrutin ?? fallback.data;
-
-    const sectionsToAwait = useMemo(() => SCRUTIN_SECTIONS.filter((s) => s.gatewayFn && !s.lazy), []);
-    const allReady = readyCount >= sectionsToAwait.length;
-    const noopReady = useCallback(() => {}, []);
-    const handleReady = useCallback(() => setReadyCount((c) => c + 1), []);
 
     return (
         <AnchorLayout
@@ -43,23 +35,11 @@ export default function ScrutinPageClient({ uid, initialScrutin }: { uid: string
             sections={SCRUTIN_SECTIONS}
         >
             <div className="mt-4">
-                {!allReady && (
-                    <div className="flex items-center justify-center h-64">
-                        <SpinnerLib />
-                    </div>
-                )}
-                <div className={allReady ? "" : "hidden"}>
-                    <PageContentLib>
-                        {SCRUTIN_SECTIONS.map((section) => (
-                            <SectionBlockLoader
-                                key={section.id}
-                                section={section}
-                                params={params}
-                                onReady={section.gatewayFn && !section.lazy ? handleReady : noopReady}
-                            />
-                        ))}
-                    </PageContentLib>
-                </div>
+                <PageContentLib>
+                    {SCRUTIN_SECTIONS.map((section) => (
+                        <SectionBlockLoader key={section.id} section={section} params={params} />
+                    ))}
+                </PageContentLib>
             </div>
         </AnchorLayout>
     );

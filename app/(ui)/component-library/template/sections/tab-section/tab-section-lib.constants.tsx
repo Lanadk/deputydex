@@ -61,7 +61,7 @@ const CODE_TAB_LAYOUT = `
 <TabLayout header={<DeputeHeader identity={identity} />} sections={SECTIONS} tabsLabel="Fiche du député">
     {SECTIONS.map((section) => (
         <TabPanelLib key={section.id} id={section.id}>
-            <SectionBlockLoader section={section} params={params} onReady={onReady} />
+            <SectionBlockLoader section={section} params={params} />
         </TabPanelLib>
     ))}
 </TabLayout>`;

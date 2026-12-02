@@ -66,7 +66,14 @@ function DeputeCardWithCaption({data}: {data: DeputeCardData}) {
 }
 
 export function BlockCardRenderer({config, data, loading}: BlockCardRendererProps) {
-    if (!data || loading) return null;
+    if (loading) {
+        return (
+            <div aria-busy="true" className="min-h-32 rounded-xl bg-surface-3 animate-pulse">
+                <span className="sr-only">Chargement…</span>
+            </div>
+        );
+    }
+    if (!data) return null;
 
     switch (config.displayType) {
         case 'kpi-card': {

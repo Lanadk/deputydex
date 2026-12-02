@@ -19,21 +19,19 @@ const sectionWith = (gatewayFn: PageSection["gatewayFn"]): PageSection => ({
 } as unknown as PageSection);
 
 describe("SectionBlockLoader — échec du chargement", () => {
-    it("affiche l'erreur à la place des blocs et signale la section prête", async () => {
-        const onReady = jest.fn();
+    it("affiche l'erreur à la place des blocs", async () => {
         const gatewayFn = jest.fn().mockRejectedValue(new Error("500"));
 
-        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} onReady={onReady} />);
+        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger « Membres » pour le moment.");
         expect(screen.queryByText("Contenu de la section")).not.toBeInTheDocument();
-        expect(onReady).toHaveBeenCalledTimes(1);
     });
 
     it("« Réessayer » relance le chargement et affiche les blocs s'il réussit", async () => {
         const gatewayFn = jest.fn().mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce({});
 
-        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} onReady={jest.fn()} />);
+        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
 
         fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
 

@@ -1,14 +1,14 @@
 "use client";
 
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, {useEffect, useMemo} from "react";
 import {TabLayout} from "@/app/(ui)/component-library/template/sections/tab-section/tab-layout";
 import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import {GroupeHeader} from "@/app/(ui)/components/groups/fiche/groupe-header";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeHeaderSkeleton} from "@/app/(ui)/components/groups/fiche/groupe-header-skeleton";
-import {GROUPE_ONGLETS, GROUPES_SECTIONS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
+import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import {SectionBlockLoader} from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
@@ -16,7 +16,6 @@ import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/
 import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 
 export default function GroupePageClient({code}: { code: string }) {
-    const [readyCount, setReadyCount] = useState(0);
     const {legislature, legislatures, setUnavailableLegislatureNumbers} = useLegislature();
     const {notify} = useNotifications();
     // null tant que la législature courante n'est pas chargée : ni en-tête ni
@@ -60,16 +59,6 @@ export default function GroupePageClient({code}: { code: string }) {
         };
     }, [code, legislatures, setUnavailableLegislatureNumbers, notify]);
 
-    const sectionsToAwait = useMemo(
-        () => GROUPES_SECTIONS.filter(s => s.gatewayFn && !s.lazy),
-        []
-    );
-    const allReady = readyCount >= sectionsToAwait.length;
-    const noopReady = useCallback(() => {}, []);
-    const handleReady = useCallback(() => {
-        setReadyCount(c => c + 1);
-    }, []);
-
     return (
         // Un thème par onglet, comme la fiche député : la fiche complète, en défilement, était trop longue.
         <TabLayout
@@ -82,27 +71,18 @@ export default function GroupePageClient({code}: { code: string }) {
             tabsLabel="Fiche du groupe"
         >
             <div className="mt-4">
-                {!allReady && (
+                {legislatureNum === null ? (
                     <div className="flex items-center justify-center h-64">
                         <SpinnerLib />
                     </div>
-                )}
-
-                <div className={allReady ? "" : "hidden"}>
-                    {legislatureNum !== null && GROUPE_ONGLETS.map((onglet) => (
-                        // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
-                        <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
-                            {onglet.sections.map((section) => (
-                                <SectionBlockLoader
-                                    key={section.id}
-                                    section={section}
-                                    params={params}
-                                    onReady={section.gatewayFn && !section.lazy ? handleReady : noopReady}
-                                />
-                            ))}
-                        </TabPanelLib>
-                    ))}
-                </div>
+                ) : GROUPE_ONGLETS.map((onglet) => (
+                    // Un onglet par thème ; ses sections (sous-thèmes) dans la nav latérale du panneau.
+                    <TabPanelLib key={onglet.id} id={onglet.id} sections={onglet.sections} navLabel={onglet.label}>
+                        {onglet.sections.map((section) => (
+                            <SectionBlockLoader key={section.id} section={section} params={params} />
+                        ))}
+                    </TabPanelLib>
+                ))}
             </div>
         </TabLayout>
     );
