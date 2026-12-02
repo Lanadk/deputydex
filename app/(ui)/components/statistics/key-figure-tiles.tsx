@@ -20,7 +20,7 @@ const grande: TailleTheme = { colSpan: 2, rowSpan: 2, sommaire: true };
  * Disposition des tuiles d'une catégorie sur 4 colonnes, selon le nombre de
  * thèmes : rangées toujours pleines, et une mise en page propre à chaque
  * effectif (un bandeau pleine largeur pour un thème seul, une grande tuile 2 × 2
- * avec son sommaire pour 3 à 5 thèmes…) plutôt que la même grille partout.
+ * avec son sommaire pour 3 à 5 thèmes et à partir de 7…) plutôt que la même grille partout.
  */
 export function dispositionThemes(nombre: number): TailleTheme[] {
     switch (nombre) {
@@ -32,10 +32,10 @@ export function dispositionThemes(nombre: number): TailleTheme[] {
         case 5: return [grande, petite, petite, petite, petite];
         case 6: return [large, petite, petite, petite, petite, large];
         default: {
-            // Au-delà : la première tuile s'élargit pour compléter la dernière rangée.
-            const reste = nombre % 4;
-            const premiere = (reste === 0 ? 1 : 5 - reste) as TailleTheme["colSpan"];
-            return [{ colSpan: premiere, rowSpan: 1, sommaire: false }, ...Array<TailleTheme>(nombre - 1).fill(petite)];
+            // Au-delà : la grande tuile garde son sommaire ; juste après elle, assez de tuiles
+            // larges pour que les rangées restent pleines (4 + autres cases ≡ 0 mod 4).
+            const larges = (4 - ((nombre + 3) % 4)) % 4;
+            return [grande, ...Array<TailleTheme>(larges).fill(large), ...Array<TailleTheme>(nombre - 1 - larges).fill(petite)];
         }
     }
 }

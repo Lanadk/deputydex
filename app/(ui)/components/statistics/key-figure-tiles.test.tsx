@@ -32,6 +32,11 @@ describe("dispositionThemes", () => {
         expect(dispositionThemes(5).slice(1).every((t) => t.colSpan === 1 && t.rowSpan === 1)).toBe(true);
         expect(dispositionThemes(6).some((t) => t.rowSpan === 2)).toBe(false);
     });
+
+    it("à partir de 7 thèmes, la première tuile reste grande, avec son sommaire", () => {
+        for (let n = 7; n <= 12; n++) expect(dispositionThemes(n)[0]).toEqual({ colSpan: 2, rowSpan: 2, sommaire: true });
+        expect(dispositionThemes(7).map((t) => t.colSpan)).toEqual([2, 2, 2, 1, 1, 1, 1]);
+    });
 });
 
 describe("libelleNombreThemes", () => {
