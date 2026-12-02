@@ -320,6 +320,14 @@ const KEY_FIGURES_CHARTS: ChartConfig[] = [
         theme: "remuneration",
         displayType: "scatter",
     },
+    {
+        id: "chart-proximite-radar",
+        title: "Avec qui vote chaque groupe ?",
+        subtitle: "Un axe par groupe : plus la pointe s'approche du bord, plus le groupe choisi vote comme lui (0 % au centre, 100 % au bord). Sur son propre axe, un groupe est à 100 %.",
+        theme: "proximite",
+        displayType: "radar",
+        variant: "parliament-group",
+    },
 ];
 
 // `TableConfig<any>[]` : ce registre mélange des tables de row-types

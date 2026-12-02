@@ -8,8 +8,10 @@ import {
     SeriesConfig,
     ScatterSeries,
     ScatterOptions,
-    ChartMarker
+    ChartMarker,
+    RadarData
 } from "../chart-config.types";
+import {RadarChartLib} from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 import {BarChartLib} from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
 import {LineChartLib} from "@/app/(ui)/component-library/molecules/chart/line-chart/line-chart-lib";
 import {DashedLineChartLib} from "@/app/(ui)/component-library/molecules/chart/line-chart/dashed-line-chart-lib";
@@ -65,6 +67,25 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
         case 'scatter': {
             const {series, ...options} = data as { series: ScatterSeries[] } & ScatterOptions;
             return <ScatterChartLib {...base} series={series} {...options}/>;
+        }
+        case 'radar': {
+            const d = data as RadarData;
+            return (
+                <RadarChartLib
+                    {...base}
+                    axes={d.axes}
+                    series={d.series}
+                    max={d.max}
+                    valueSuffix={d.valueSuffix}
+                    selectable={d.defaultSelected !== undefined}
+                    defaultSelected={d.defaultSelected}
+                    maxSelected={d.maxSelected}
+                    selectLabel={d.selectLabel}
+                    height={d.height}
+                    coloredAxes={d.coloredAxes}
+                    variant={config.variant}
+                />
+            );
         }
     }
 }

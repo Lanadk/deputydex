@@ -4,6 +4,7 @@ import {
     ScatterPoint,
     ScatterReferenceLine,
 } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
+import { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 
 export type SimpleDatum = { label: string; value: number };
 export type MultiDatum = { label: string; [key: string]: string | number | null | undefined };
@@ -26,11 +27,27 @@ export type ScatterOptions = {
 /** Repère vertical d'une courbe (voir LineChartLib.markers) : `at` = un libellé de l'axe des x. */
 export type ChartMarker = { at: string; label: string };
 
+/** Données d'un radar (voir RadarChartLib) : N axes, une valeur par axe et par série. */
+export type RadarData = {
+    axes: string[];
+    series: RadarSeriesLib[];
+    max?: number;
+    valueSuffix?: string;
+    /** Présent = séries sélectionnables par puces, celles-ci cochées au départ. */
+    defaultSelected?: string[];
+    maxSelected?: number;
+    selectLabel?: string;
+    height?: number;
+    /** Libellés d'axes dans la couleur de leur série / groupe. */
+    coloredAxes?: boolean;
+};
+
 export type ChartDataWrapper =
     | { data: SimpleDatum[]; markers?: ChartMarker[] }
     | { data: MultiDatum[]; series: SeriesConfig[]; markers?: ChartMarker[] }
     | { data: SimpleDatum[]; groupLabel?: string; markers?: ChartMarker[] }
     | ({ series: ScatterSeries[] } & ScatterOptions)
+    | RadarData
 
 type ChartConfigBase = {
     id: string;
@@ -47,3 +64,4 @@ export type ChartConfig =
 }
     | ChartConfigBase & { displayType: 'line' | 'line-dashed'; variant?: ChartColorVariant }
     | ChartConfigBase & { displayType: 'scatter' }
+    | ChartConfigBase & { displayType: 'radar'; variant?: ChartColorVariant }

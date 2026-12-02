@@ -5,6 +5,7 @@ import { StackedBarChartLib } from "@/app/(ui)/component-library/molecules/chart
 import { ScatterChartLib } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
 import { DashedLineChartLib } from "@/app/(ui)/component-library/molecules/chart/line-chart/dashed-line-chart-lib";
 import { DonutChartLib } from "@/app/(ui)/component-library/molecules/chart/pie-chart/donut-chart-lib";
+import { RadarChartLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 
 const CODE_BAR_CHART_DEFAULT = `const monthlyVotes = [
   { label: "Jan", value: 12 },
@@ -340,6 +341,42 @@ const CODE_SCATTER_CHART_PARLIAMENT = `const activitySeries = [
   yLabel="Présence (%)"
   series={activitySeries}
 />`;
+
+const CODE_RADAR_CHART_DEFAULT = `<RadarChartLib
+  title="Profil d'activité"
+  subtitle="Un axe par dimension, 0 au centre, 100 au bord"
+  axes={["Présence", "Amendements", "Questions", "Rapports", "Interventions"]}
+  series={[
+    { id: "a", label: "Député A", data: [82, 40, 65, 20, 55] },
+    { id: "b", label: "Député B", data: [60, 85, 30, 70, 45] },
+  ]}
+/>`;
+
+const CODE_RADAR_CHART_PARLIAMENT = `// N groupes = N axes ; une série par groupe, sélectionnable par puces.
+<RadarChartLib
+  title="Proximité de vote"
+  variant="parliament-group"
+  valueSuffix="%"
+  selectable
+  defaultSelected={["SOC"]}
+  maxSelected={3}
+  coloredAxes // libellés d'axes dans la couleur de chaque groupe
+  axes={["LFI", "ECOS", "SOC", "EPR", "DR", "RN"]}
+  series={[
+    { id: "SOC", label: "SOC", data: [78, 88, 100, 55, 40, 30] },
+    // ...une série par groupe
+  ]}
+/>`;
+
+const radarAxesGroupes = ["LFI", "ECOS", "SOC", "EPR", "DR", "RN"];
+const radarSeriesGroupes = [
+    { id: "LFI", label: "LFI", data: [100, 85, 78, 30, 22, 25] },
+    { id: "ECOS", label: "ECOS", data: [85, 100, 88, 42, 30, 24] },
+    { id: "SOC", label: "SOC", data: [78, 88, 100, 55, 40, 30] },
+    { id: "EPR", label: "EPR", data: [30, 42, 55, 100, 82, 48] },
+    { id: "DR", label: "DR", data: [22, 30, 40, 82, 100, 62] },
+    { id: "RN", label: "RN", data: [25, 24, 30, 48, 62, 100] },
+];
 
 const votesParGroupe = [
     { label: "LFI-NFP", value: 72 },
@@ -781,6 +818,39 @@ export const getChartSection = () => [
                 markerSize={4}
                 referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
                 series={seuilsScatterSeries}
+            />
+        ),
+    },
+    {
+        title: "Radar chart · default",
+        code: CODE_RADAR_CHART_DEFAULT,
+        component: (
+            <RadarChartLib
+                title="Profil d'activité"
+                subtitle="Un axe par dimension, 0 au centre, 100 au bord"
+                axes={["Présence", "Amendements", "Questions", "Rapports", "Interventions"]}
+                series={[
+                    { id: "a", label: "Député A", data: [82, 40, 65, 20, 55] },
+                    { id: "b", label: "Député B", data: [60, 85, 30, 70, 45] },
+                ]}
+            />
+        ),
+    },
+    {
+        title: "Radar chart · parliament-group · sélectionnable",
+        code: CODE_RADAR_CHART_PARLIAMENT,
+        component: (
+            <RadarChartLib
+                title="Proximité de vote"
+                subtitle="Cliquez sur un groupe pour l'afficher (3 au plus)"
+                variant="parliament-group"
+                valueSuffix="%"
+                selectable
+                defaultSelected={["SOC"]}
+                maxSelected={3}
+                coloredAxes
+                axes={radarAxesGroupes}
+                series={radarSeriesGroupes}
             />
         ),
     },
