@@ -23,8 +23,8 @@ interface TabPanelLibProps {
 
 /**
  * Panneau d'un onglet de TabLayout : visible seulement quand l'onglet est
- * ouvert. Les autres restent montés (données chargées une fois, changement
- * d'onglet instantané).
+ * ouvert. Les autres restent montés, masqués (`hidden`) : une section `lazy`
+ * se charge à la première ouverture de son onglet, puis n'est plus rechargée.
  */
 export function TabPanelLib({ id, sections = [], navLabel, children }: TabPanelLibProps) {
     const { activeId } = useTabSection();

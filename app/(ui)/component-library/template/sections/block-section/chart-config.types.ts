@@ -1,10 +1,10 @@
 import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {
+import type {
     ScatterAxisTick,
     ScatterPoint,
     ScatterReferenceLine,
 } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
-import { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 
 export type SimpleDatum = { label: string; value: number };
 export type MultiDatum = { label: string; [key: string]: string | number | null | undefined };

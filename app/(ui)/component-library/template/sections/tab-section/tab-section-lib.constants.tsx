@@ -87,8 +87,8 @@ export const getTabSectionLibSections = () => [
     {
         title: "TabBarLib + TabPanelLib — Onglets",
         description:
-            "Rendu réel. Motif ARIA « tabs » : flèches (en boucle), Début, Fin. Les sections restent montées (données " +
-            "chargées une fois, changement d'onglet instantané). L'onglet ouvert est gardé dans l'URL (#section) et un " +
+            "Rendu réel. Motif ARIA « tabs » : flèches (en boucle), Début, Fin. Les sections restent montées, masquées : " +
+            "une section lazy se charge à la première ouverture de son onglet, puis n'est plus rechargée. L'onglet ouvert est gardé dans l'URL (#section) et un " +
             "lien direct l'ouvre. Doit être dans un TabSectionProvider (fourni par TabLayout).",
         code: CODE_TAB_BAR,
         component: <TabsDemo />,

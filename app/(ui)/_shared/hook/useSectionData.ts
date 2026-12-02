@@ -30,11 +30,13 @@ function reducer(_state: State, action: Action): State {
  * Charge les données d'une section (son `gatewayFn`). Un échec (réseau, erreur
  * serveur) passe en `error` — jamais un rejet de promesse non géré qui
  * laisserait la section vide — et `retry` rejoue le chargement. Une réponse
- * arrivée après un changement de paramètres est ignorée.
+ * arrivée après un changement de paramètres est ignorée. Tant que `enabled` est
+ * faux, rien n'est demandé et la section reste en chargement.
  */
 export function useFetchSectionData(
     gatewayFn: ((params: Record<string, unknown>) => Promise<Record<string, BlockDataWrapper>>) | undefined,
-    params: Record<string, unknown>
+    params: Record<string, unknown>,
+    enabled = true
 ) {
     const [{ dataMap, loading, error }, dispatch] = useReducer(reducer, { dataMap: {}, loading: Boolean(gatewayFn), error: false });
     const [retryToken, setRetryToken] = useState(0);
@@ -47,6 +49,7 @@ export function useFetchSectionData(
             dispatch({ type: "FETCH_SUCCESS", payload: {} });
             return;
         }
+        if (!enabled) return;
         let cancelled = false;
         dispatch({ type: "FETCH_START" });
         gatewayFn(params)
@@ -60,7 +63,7 @@ export function useFetchSectionData(
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [paramsKey, retryToken]);
+    }, [paramsKey, retryToken, enabled]);
 
     return { dataMap, loading, error, retry };
 }

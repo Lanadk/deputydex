@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 // Rendu des blocs remplacé (ses graphiques importent des modules ESM) : c'est le chargeur qui est testé ici.
 jest.mock("@/app/(ui)/component-library/template/sections/block-section/block-section-renderer", () => ({
@@ -38,5 +38,42 @@ describe("SectionBlockLoader — échec du chargement", () => {
         expect(await screen.findByText("Contenu de la section")).toBeInTheDocument();
         await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
         expect(gatewayFn).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe("SectionBlockLoader — section lazy", () => {
+    let reportIntersection: (isIntersecting: boolean) => void = () => {};
+
+    beforeEach(() => {
+        (globalThis as any).IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
+            reportIntersection = (isIntersecting) => cb([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+            return { observe: jest.fn(), disconnect: jest.fn() };
+        });
+    });
+    afterEach(() => {
+        delete (globalThis as any).IntersectionObserver;
+    });
+
+    it("ne demande ses données qu'à l'approche de l'écran", async () => {
+        const gatewayFn = jest.fn().mockResolvedValue({});
+
+        render(<SectionBlockLoader section={{ ...sectionWith(gatewayFn), lazy: true }} params={{}} />);
+
+        expect(screen.getByRole("heading", { name: "Membres" })).toBeInTheDocument();
+        expect(gatewayFn).not.toHaveBeenCalled();
+
+        await act(async () => reportIntersection(true));
+
+        expect(gatewayFn).toHaveBeenCalledTimes(1);
+    });
+
+    it("sans lazy, demande ses données dès le montage", async () => {
+        const gatewayFn = jest.fn().mockResolvedValue({});
+
+        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
+
+        expect(gatewayFn).toHaveBeenCalledTimes(1);
+        expect(globalThis.IntersectionObserver).not.toHaveBeenCalled();
+        expect(await screen.findByText("Contenu de la section")).toBeInTheDocument();
     });
 });
