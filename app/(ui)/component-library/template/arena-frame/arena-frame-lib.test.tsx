@@ -46,6 +46,27 @@ describe("ArenaFrameLib", () => {
         expect(corps).not.toHaveTextContent("Effectif");
     });
 
+    it("custom roof: free color, content instead of the title, inline emblem, no studs", () => {
+        render(
+            <ArenaFrameLib title="Fiche" roofColor="var(--chart-1)" roof={<h1>Jeanne Dupont</h1>} emblem="inline" studs={false}>
+                <ArenaFrameZoneLib><p>Contenu</p></ArenaFrameZoneLib>
+            </ArenaFrameLib>
+        );
+
+        const cadre = screen.getByRole("region", { name: "Fiche" });
+        expect(cadre).toHaveClass("arena-frame-lib--roof-color", "arena-frame-lib--emblem-inline", "arena-frame-lib--no-studs");
+        expect(cadre.style.getPropertyValue("--arena-roof-color")).toBe("var(--chart-1)");
+        expect(screen.getByRole("heading", { name: "Jeanne Dupont", level: 1 })).toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "Fiche" })).toBeNull();
+    });
+
+    it("default: emblem on the crest, studs shown", () => {
+        render(<ArenaFrameLib title="Arène"><ArenaFrameZoneLib><p>x</p></ArenaFrameZoneLib></ArenaFrameLib>);
+        const cadre = screen.getByRole("region", { name: "Arène" });
+        expect(cadre).toHaveClass("arena-frame-lib--emblem-crest");
+        expect(cadre).not.toHaveClass("arena-frame-lib--no-studs", "arena-frame-lib--roof-color");
+    });
+
     it("coming soon: the zone content is blurred under its mention", () => {
         render(
             <ArenaFrameLib title="Arène">

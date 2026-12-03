@@ -20,6 +20,10 @@ const CODE_ASIDE = `<ArenaFrameLib title="Titre du cadre" tone="centre" aside he
     <ArenaFrameZoneLib fullWidth>{/* dessous, toute la largeur */}</ArenaFrameZoneLib>
 </ArenaFrameLib>`;
 
+const CODE_ROOF = `<ArenaFrameLib title="…" roofColor="var(--chart-1)" emblem="inline" studs={false} roof={…}>
+    <ArenaFrameZoneLib>{children}</ArenaFrameZoneLib>
+</ArenaFrameLib>`;
+
 const CODE_COMING_SOON = `<ArenaFrameZoneLib title="…" comingSoon={{ blur: 3 }}>{children}</ArenaFrameZoneLib>`;
 
 export const getArenaFrameSections = () => [
@@ -52,6 +56,18 @@ export const getArenaFrameSections = () => [
                 </ArenaFrameZoneLib>
                 <ArenaFrameZoneLib fullWidth>
                     <WireBox label="zone fullWidth" height="h-12" />
+                </ArenaFrameZoneLib>
+            </ArenaFrameLib>
+        ),
+    },
+    {
+        title: "Toit sur mesure : couleur libre, contenu libre, médaillon dans le toit, sans plots",
+        description: "roofColor : couleur du toit (ex. celle d'un groupe), texte en blanc. roof : contenu du toit à la place du titre. emblem=\"inline\" : médaillon dans le toit, rien ne dépasse au-dessus (le cadre peut toucher le haut de la page). studs={false} : pas de plots dans les coins des zones.",
+        code: CODE_ROOF,
+        component: (
+            <ArenaFrameLib title="title" roofColor="var(--chart-1)" emblem="inline" studs={false} roof={<WireLabel>roof</WireLabel>}>
+                <ArenaFrameZoneLib>
+                    <WireBox label="children" height="h-16" />
                 </ArenaFrameZoneLib>
             </ArenaFrameLib>
         ),

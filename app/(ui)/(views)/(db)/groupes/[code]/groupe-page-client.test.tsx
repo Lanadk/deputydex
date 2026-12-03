@@ -18,11 +18,8 @@ jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPE_ONGLE
 jest.mock("@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-layout", () => ({
-    TabLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
-}));
-jest.mock("@/app/(ui)/components/groups/fiche/groupe-header", () => ({
-    GroupeHeader: ({ groupeInfos }: { groupeInfos: { label: string } }) => <h1>{groupeInfos.label}</h1>,
+jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
+    GroupeArenaRoof: ({ groupeInfos }: { groupeInfos: { label: string } }) => <h1>{groupeInfos.label}</h1>,
 }));
 
 import GroupePageClient from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client";
@@ -65,7 +62,7 @@ describe("GroupePageClient — erreurs de chargement (#122)", () => {
 
         renderPage();
 
-        expect(await screen.findByRole("status")).toHaveTextContent("Les législatures où ce groupe a existé n'ont pas pu être vérifiées.");
+        expect(await screen.findByText("Les législatures où ce groupe a existé n'ont pas pu être vérifiées.")).toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: "Rassemblement National" })).toBeInTheDocument();
     });
 });

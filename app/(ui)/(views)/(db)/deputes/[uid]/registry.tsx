@@ -301,7 +301,6 @@ const DEPUTE_DOSSIER_LIST_REGISTRY: Omit<ExpandableCardListConfig<DeputeDossierC
 // ── Cards ────────────────────────────────────────────────────────────────────
 
 const DEPUTE_CARD_REGISTRY: CardConfig[] = [
-    { id: "card-arene-depute", displayType: "arena-badge-case" },
     { id: "kpi-vote-participation", displayType: "kpi-card" },
     { id: "kpi-vote-fidelite", displayType: "kpi-card" },
     { id: "kpi-vote-rebel", displayType: "kpi-card" },

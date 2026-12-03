@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, Trophy, UserRound, Vote, Wallet } from "lucide-react";
+import { BookOpen, CalendarDays, CalendarRange, FileText, Gauge, History, Landmark, ListChecks, TrendingUp, UserRound, Vote, Wallet } from "lucide-react";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { DeputeRemunerationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 import {
@@ -44,57 +44,12 @@ import {
     F_DEPUTE_TAUX_MOIS,
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/presence.formules";
 import { F_DEPUTE_PARTICIPATION_VOTES } from "@/app/(ui)/(views)/(db)/deputes/[uid]/votes.formules";
-import { F_DEPUTE_SCORE, scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
-import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 
 // ── Profil ──────────────────────────────────────────────────────────────────
-// Carte d'arène du député : score à gauche, badges à droite, détail du score
-// dessous (ArenaBadgeCaseLib). Score et badges : maquettes (`scoreDeputeApercu`,
-// voir score.ts ; `badgesDeputeApercu`, voir badges.ts) en attendant les
-// données de deputydex-data.
+// Score et badges ne sont pas une section : ils sont dans le cadre d'arène de
+// la page (depute-page-client.tsx).
 
 const PROFIL: PageSection[] = [
-    {
-        id: "profil-arene",
-        label: "Score et badges",
-        icon: Trophy,
-        description: "Son score pour en avoir une première idée, et les badges qu'il a obtenus sur cette législature",
-        cols: 4,
-        lazy: true,
-        gatewayFn: async () => {
-            const score = scoreDeputeApercu();
-            return {
-                "card-arene-depute": {
-                    data: {
-                        title: "Arène du député · aperçu",
-                        badges: badgesDeputeApercu(),
-                        badgeSize: 80,
-                        showLabels: true,
-                        score: {
-                            title: "Score",
-                            score: score.score,
-                            verdict: verdictScore(score.score),
-                            caption: score.percentile != null ? `Mieux que ${score.percentile} % des députés de la législature` : undefined,
-                            badge: score.apercu ? "Aperçu" : undefined,
-                        },
-                        details: {
-                            title: "Détail du score",
-                            items: score.composantes,
-                            footer: score.apercu
-                                ? "Aperçu : composantes, poids et valeurs fictifs, en attendant le calcul réel du score."
-                                : "Chaque composante apporte poids × sous-score ÷ 100 points ; leur somme donne le score.",
-                        },
-                        // Données fictives : les trois zones légèrement floutées (on devine
-                        // la carte) tant que score et badges ne viennent pas de deputydex-data.
-                        comingSoon: { blur: 3 },
-                    },
-                },
-            } as unknown as Record<string, BlockDataWrapper>;
-        },
-        blocks: [
-            { type: "card", colSpan: 4, config: card("card-arene-depute"), formulas: [F_DEPUTE_SCORE] },
-        ],
-    },
     {
         id: "remuneration",
         label: "Rémunération estimée",
@@ -502,7 +457,7 @@ const DOSSIERS: PageSection[] = [
 
 /**
  * Fiche député : un onglet par thème, chacun découpé en sections (ses
- * sous-thèmes, listés dans la nav latérale de l'onglet dès qu'il y en a deux).
+ * sous-thèmes, listés dans la nav latérale de l'onglet).
  */
 export const DEPUTE_ONGLETS: TabDefinition<PageSection>[] = [
     { id: "profil", label: "Profil", icon: UserRound, sections: PROFIL },

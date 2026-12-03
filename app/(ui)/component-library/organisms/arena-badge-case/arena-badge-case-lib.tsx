@@ -7,9 +7,11 @@ import {
 } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
 import {
     ArenaFrameLib,
+    ArenaFrameLibProps,
     ArenaFrameZoneLib,
     ArenaTone,
 } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
+import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
 
 export type { ArenaTone } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
 
@@ -36,6 +38,11 @@ export type ArenaBadgeCaseLibProps = {
      * `details`, l'étui devient une carte d'arène en trois zones.
      */
     score?: React.ReactNode;
+    /**
+     * Au-dessus des badges, dans la même zone (ex. chiffres clés), à droite du
+     * score ; les badges, sans titre, sont dessous sur deux rangées.
+     */
+    highlights?: React.ReactNode;
     /** Zone sous le score et les badges, sur toute la largeur (ex. détail du score). */
     details?: React.ReactNode;
     /** Titre de la zone des badges, quand il y a d'autres zones (défaut : « Badges ») */
@@ -44,10 +51,12 @@ export type ArenaBadgeCaseLibProps = {
     comingSoon?: ArenaComingSoon;
     /** Couleur du toit : `arene` rouge (défaut, député), `centre` bleu clair (groupe, façon centre de soins). */
     tone?: ArenaTone;
+    /** Options du cadre : couleur libre et contenu du toit, place du médaillon, plots des zones */
+    frame?: Pick<ArenaFrameLibProps, "roofColor" | "roof" | "emblem" | "studs">;
     className?: string;
 };
 
-export type ArenaZoneKind = "score" | "badges" | "details";
+export type ArenaZoneKind = "score" | "highlights" | "badges" | "details";
 
 export type ArenaComingSoon = {
     /** Mention sur chaque zone floutée (défaut : « Disponible bientôt ») */
@@ -75,22 +84,49 @@ export function ArenaBadgeCaseLib({
     showProgress = true,
     emptyLabel = "Aucun badge pour le moment.",
     score,
+    highlights,
     details,
     badgesTitle = "Badges",
     comingSoon,
     tone = "arene",
+    frame,
     className = "",
 }: ArenaBadgeCaseLibProps) {
-    const multiZones = score != null || details != null;
+    const multiZones = score != null || highlights != null || details != null;
     // Badges obtenus d'abord, non obtenus (grisés) à la fin ; ordre d'origine conservé dans chaque groupe.
     const ordered = [...badges.filter((b) => !b.locked), ...badges.filter((b) => b.locked)];
     const earned = badges.filter((b) => !b.locked).length;
     const total = badges.length;
     const percent = total > 0 ? Math.round((100 * earned) / total) : 0;
     const flou = (kind: ArenaZoneKind) =>
-        comingSoon != null && (comingSoon.zones ?? ["score", "badges", "details"]).includes(kind)
+        comingSoon != null && (comingSoon.zones ?? ["score", "highlights", "badges", "details"]).includes(kind)
             ? { label: comingSoon.label, blur: comingSoon.blur }
             : undefined;
+
+    const avecFlou = (kind: ArenaZoneKind, contenu: React.ReactNode) => {
+        const f = flou(kind);
+        return f ? <ComingSoonLib label={f.label} blur={f.blur}>{contenu}</ComingSoonLib> : contenu;
+    };
+
+    const grille = total === 0 ? (
+        <p className="arena-badge-case-lib__empty">{emptyLabel}</p>
+    ) : (
+        <ul
+            className="arena-badge-case-lib__grid"
+            style={{
+                "--arena-badge-case-size": `${badgeSize}px`,
+                // Carte d'arène : deux rangées au plus quand la place le permet,
+                // pour que les badges occupent la hauteur à côté de la zone score.
+                ...(score != null && { "--arena-badge-case-cols": Math.ceil(total / 2) }),
+            } as React.CSSProperties}
+        >
+            {ordered.map(({ id, ...badge }) => (
+                <li key={id} className="arena-badge-case-lib__slot">
+                    <ArenaBadgeTooltipLib {...badge} size={badgeSize} hideLabel={!showLabels} placement="bottom" />
+                </li>
+            ))}
+        </ul>
+    );
 
     const progression = showProgress && total > 0 && (
         <div className="arena-badge-case-lib__progress">
@@ -112,6 +148,7 @@ export function ArenaBadgeCaseLib({
 
     return (
         <ArenaFrameLib
+            {...frame}
             title={title}
             tone={tone}
             headerAside={progression}
@@ -124,27 +161,18 @@ export function ArenaBadgeCaseLib({
                 </ArenaFrameZoneLib>
             )}
 
-            <ArenaFrameZoneLib title={multiZones ? badgesTitle : undefined} comingSoon={flou("badges")} className="arena-badge-case-lib__zone--badges">
-                {total === 0 ? (
-                    <p className="arena-badge-case-lib__empty">{emptyLabel}</p>
-                ) : (
-                    <ul
-                        className="arena-badge-case-lib__grid"
-                        style={{
-                            "--arena-badge-case-size": `${badgeSize}px`,
-                            // Carte d'arène : deux rangées au plus quand la place le permet,
-                            // pour que les badges occupent la hauteur de la zone score.
-                            ...(score != null && { "--arena-badge-case-cols": Math.ceil(total / 2) }),
-                        } as React.CSSProperties}
-                    >
-                        {ordered.map(({ id, ...badge }) => (
-                            <li key={id} className="arena-badge-case-lib__slot">
-                                <ArenaBadgeTooltipLib {...badge} size={badgeSize} hideLabel={!showLabels} placement="bottom" />
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </ArenaFrameZoneLib>
+            {highlights != null ? (
+                // Highlights et badges dans la même zone ; chacun flouté à part,
+                // le flou d'une zone entière cacherait aussi l'autre.
+                <ArenaFrameZoneLib className="arena-badge-case-lib__zone--badges arena-badge-case-lib__zone--with-highlights">
+                    <div className="arena-badge-case-lib__highlights">{avecFlou("highlights", highlights)}</div>
+                    <div className="arena-badge-case-lib__badges">{avecFlou("badges", grille)}</div>
+                </ArenaFrameZoneLib>
+            ) : (
+                <ArenaFrameZoneLib title={multiZones ? badgesTitle : undefined} comingSoon={flou("badges")} className="arena-badge-case-lib__zone--badges">
+                    {grille}
+                </ArenaFrameZoneLib>
+            )}
 
             {details != null && (
                 <ArenaFrameZoneLib fullWidth comingSoon={flou("details")} className="arena-badge-case-lib__zone--details">

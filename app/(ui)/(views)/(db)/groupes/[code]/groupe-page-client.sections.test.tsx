@@ -27,21 +27,18 @@ jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => {
         section("rapide", "Rapide", () => Promise.resolve({ rapide: "Données rapides" })),
         section("lente", "Lente", () => new Promise((resolve) => { mockReleaseSlow = resolve; })),
     ];
-    return { GROUPE_ONGLETS: [{ id: "onglet", label: "Onglet", sections }], GROUPES_SECTIONS: sections };
+    return { GROUPE_ONGLETS: [{ id: "onglet", label: "Onglet", icon: () => null, sections }], GROUPES_SECTIONS: sections };
 });
 // Rendu des blocs remplacé (ses graphiques importent des modules ESM) : affiche l'état de chargement ou la donnée du bloc.
 jest.mock("@/app/(ui)/component-library/template/sections/block-section/block-section-renderer", () => ({
     BlockSectionRenderer: ({ block, dataMap, loading }: { block: { dataId: string }; dataMap: Record<string, string>; loading: boolean }) =>
         <p>{loading ? `Chargement de ${block.dataId}` : dataMap[block.dataId]}</p>,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-layout", () => ({
-    TabLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
-}));
 jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib", () => ({
     TabPanelLib: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock("@/app/(ui)/components/groups/fiche/groupe-header", () => ({
-    GroupeHeader: ({ groupeInfos }: { groupeInfos: { label: string } }) => <h1>{groupeInfos.label}</h1>,
+jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
+    GroupeArenaRoof: ({ groupeInfos }: { groupeInfos: { label: string } }) => <h1>{groupeInfos.label}</h1>,
 }));
 
 import GroupePageClient from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client";

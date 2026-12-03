@@ -51,7 +51,6 @@ const GROUPE_TABLE_REGISTRY: TableConfig<GroupeMembersDTO>[] = [{
 
 //Card registry
 const GROUPES_KPI_REGISTRY: CardConfig[] = [
-    {id: 'card-arene-groupe', displayType: 'arena-badge-case'},
     {id: 'kpi-actif-members', displayType: 'kpi-card'},
     {id: 'kpi-age-average', displayType: 'kpi-card'},
     {id: 'kpi-femmes-percent', displayType: 'kpi-card'},
