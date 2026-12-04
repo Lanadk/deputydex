@@ -1,15 +1,15 @@
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupesVotesBilan: jest.fn() },
+    groupesGateway: { getGroupesVotesBilan: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
 
 import { buildBilanRecit, POSITIONS_DE_VOTE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/positions-de-vote.sections";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
-const getGroupesVotesBilan = groupesGateways.getGroupesVotesBilan as jest.Mock;
+const getGroupesVotesBilan = groupesGateway.getGroupesVotesBilan as jest.Mock;
 
 const bilan = (groupeCode: string, nbScrutinsParticipes: number): GroupeVotesBilanDTO => ({
     groupeCode, groupeLabel: `Groupe ${groupeCode}`, nbScrutins: 100, nbScrutinsParticipes,

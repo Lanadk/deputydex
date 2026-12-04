@@ -2,7 +2,7 @@ import { CalendarDays, Users } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { DeputeCardData, GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeAgeRowDTO, GroupesAgeDTO } from "@/app/domains/groupes/dto/groupes-age.dto";
@@ -162,8 +162,8 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
             const [groupesAge, groupesCards] = await Promise.all([
-                groupesGateways.getGroupesAge(leg),
-                groupesGateways.getGroupesCards(leg),
+                groupesGateway.getGroupesAge(leg),
+                groupesGateway.getGroupesCards(leg),
             ]);
             const tableRows: GroupeAgeTableRow[] = groupesAge.groupes.map((g, i) => ({ ...g, rank: i + 1 }));
 

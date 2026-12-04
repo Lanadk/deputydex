@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {EntityResolverProps} from "@/app/(ui)/components/statistics/entity-resolvers/entity-resolver.types";
 import {LegislatureChoiceButtons} from "@/app/(ui)/components/statistics/entity-resolvers/legislature-choice-buttons";
 import {estToutesLegislatures, PerimetreLegislature} from "@/app/_shared/statistics/perimetre-legislature";
@@ -41,7 +41,7 @@ export const GroupeEntityResolver: React.FC<EntityResolverProps> = ({ value, sco
 
         let cancelled = false;
 
-        groupesGateways
+        groupesGateway
             .getGroupesCards(legislatureNumber)
             .then((cards) => {
                 if (!cancelled) setGroupes(cards.map((c) => ({ code: c.groupeCode, label: c.groupeLabel })));

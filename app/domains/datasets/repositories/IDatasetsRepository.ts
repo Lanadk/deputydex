@@ -1,3 +1,3 @@
-export type IDataSetsRepository = {
+export interface IDatasetsRepository {
     getLastUpdate(): Promise<Date | null>;
 }

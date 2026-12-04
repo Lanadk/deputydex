@@ -2,7 +2,7 @@ import { UsersRound } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, table, GroupeEffectifTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
@@ -57,7 +57,7 @@ function buildEffectifsRecit(data: BlockDataWrapper | undefined): ParagraphItem[
 
 /**
  * "La taille des groupes parlementaires" — classement des groupes par
- * effectif actuel. Zéro nouveau backend : `groupesGateways.getGroupesCards`
+ * effectif actuel. Zéro nouveau backend : `groupesGateway.getGroupesCards`
  * (déjà consommé par `age-des-deputes`/`feminisation-groupes.sections.ts`)
  * porte déjà `groupeCountMembers` par groupe — ne filtre plus que le groupe
  * "NI (groupe technique)" (`TBD`/`PO0`, voir prisma-groupes-cards.repository.ts) ;
@@ -78,7 +78,7 @@ export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
         lazy: false,
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
-            const cards = await groupesGateways.getGroupesCards(leg);
+            const cards = await groupesGateway.getGroupesCards(leg);
             // `getGroupesCards` remonte aussi les groupes qui ont existé sur
             // la législature mais ont depuis été renommés/dissous (ex: UDR →
             // UDDPR après renommage, tous ses membres ont basculé vers le

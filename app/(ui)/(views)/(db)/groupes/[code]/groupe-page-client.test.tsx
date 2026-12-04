@@ -11,7 +11,7 @@ jest.mock("@/app/(ui)/providers/legislature-provider", () => ({
     }),
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupeInfos: jest.fn(), getGroupeLegislatures: jest.fn() },
+    groupesGateway: { getGroupeInfos: jest.fn(), getGroupeLegislatures: jest.fn() },
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPE_ONGLETS: [], GROUPES_SECTIONS: [] }));
@@ -24,10 +24,10 @@ jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
 
 import GroupePageClient from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client";
 import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
-const getGroupeInfos = groupesGateways.getGroupeInfos as jest.Mock;
-const getGroupeLegislatures = groupesGateways.getGroupeLegislatures as jest.Mock;
+const getGroupeInfos = groupesGateway.getGroupeInfos as jest.Mock;
+const getGroupeLegislatures = groupesGateway.getGroupeLegislatures as jest.Mock;
 
 const renderPage = () => render(<NotificationProvider><GroupePageClient code="RN" /></NotificationProvider>);
 

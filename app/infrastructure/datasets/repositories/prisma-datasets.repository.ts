@@ -1,8 +1,8 @@
-import {IDataSetsRepository} from "@/app/domains/datasets/repositories/IDataSetsRepository";
+import {IDatasetsRepository} from "@/app/domains/datasets/repositories/IDatasetsRepository";
 import {prisma} from "@/app/infrastructure/db/prisma/prisma";
 
 
-export const prismaDataSetsRepository: IDataSetsRepository = {
+export const prismaDatasetsRepository: IDatasetsRepository = {
 
     async getLastUpdate(): Promise<Date | null> {
         try {

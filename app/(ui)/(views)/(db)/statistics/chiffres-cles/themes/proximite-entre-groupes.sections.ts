@@ -2,7 +2,7 @@ import { Landmark, Network } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
@@ -175,8 +175,8 @@ function buildGouvernementRecit(data: BlockDataWrapper | undefined): ParagraphIt
  */
 async function fetchProximite(legislature: number) {
     const [proximite, cards] = await Promise.all([
-        groupesGateways.getGroupesProximite(legislature),
-        groupesGateways.getGroupesCards(legislature),
+        groupesGateway.getGroupesProximite(legislature),
+        groupesGateway.getGroupesCards(legislature),
     ]);
     return { proximite, cards };
 }

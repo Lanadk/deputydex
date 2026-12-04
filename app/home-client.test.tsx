@@ -17,7 +17,7 @@ jest.mock("@/app/(ui)/gateways/scrutins/scrutins.gateway", () => ({
     scrutinsGateway: { getScrutinsList: jest.fn(), getScrutinPlusSerre: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupesCards: jest.fn() },
+    groupesGateway: { getGroupesCards: jest.fn() },
 }));
 jest.mock("next-themes", () => ({ useTheme: () => ({ resolvedTheme: "light" }) }));
 // Le registre des thèmes « Chiffres clés » tire les configurations de toutes les pages : inutile ici.
@@ -33,7 +33,7 @@ import type { HomeData } from "@/app/home-data";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const L16 = { id: 16, number: 16, startDate: "2022-06-28", endDate: "2024-06-09" };
 const L17 = { id: 17, number: 17, startDate: "2024-07-18", endDate: null };
@@ -83,7 +83,7 @@ const tousLesAppels = () => [
     legislaturesGateway.getCurrent, legislaturesGateway.getAll, legislaturesGateway.getChiffres,
     deputesGateway.getDeputesCardsSample, deputesGateway.getDeputesTendances,
     deputesGateway.getDeputeVoteStats, deputesGateway.getDeputeActivityCalendar,
-    scrutinsGateway.getScrutinsList, scrutinsGateway.getScrutinPlusSerre, groupesGateways.getGroupesCards,
+    scrutinsGateway.getScrutinsList, scrutinsGateway.getScrutinPlusSerre, groupesGateway.getGroupesCards,
 ] as jest.Mock[];
 
 describe("HomeClient", () => {

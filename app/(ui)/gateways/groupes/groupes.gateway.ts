@@ -13,7 +13,7 @@ import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto"
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
-export const groupesGateways: IGroupesGateway = {
+export const groupesGateway: IGroupesGateway = {
     async getGroupesCards(legislature: number): Promise<GroupeCardDTO[]> {
         const res = await fetch(`/api/groupes/cards/${legislature}`);
 

@@ -10,7 +10,7 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
     deputesGateway: { getDeputesCards: jest.fn(), getDeputesIndicateurs: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupesCards: jest.fn() },
+    groupesGateway: { getGroupesCards: jest.fn() },
 }));
 
 import HemicyclePageClient from "@/app/(ui)/(views)/(db)/hemicycle/hemicycle-page-client";
@@ -18,14 +18,14 @@ import { LegislatureProvider } from "@/app/(ui)/providers/legislature-provider";
 import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const getCurrent = legislaturesGateway.getCurrent as jest.Mock;
 const getAll = legislaturesGateway.getAll as jest.Mock;
 const getPresidenceAssemblee = legislaturesGateway.getPresidenceAssemblee as jest.Mock;
 const getDeputesCards = deputesGateway.getDeputesCards as jest.Mock;
 const getDeputesIndicateurs = deputesGateway.getDeputesIndicateurs as jest.Mock;
-const getGroupesCards = groupesGateways.getGroupesCards as jest.Mock;
+const getGroupesCards = groupesGateway.getGroupesCards as jest.Mock;
 
 const L17 = { id: 17, number: 17, startDate: "2024-07-18", endDate: null };
 const DEPUTES = [

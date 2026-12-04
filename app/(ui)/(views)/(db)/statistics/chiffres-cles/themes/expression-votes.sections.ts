@@ -2,7 +2,7 @@ import { Megaphone } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, table, GroupeExpressionTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -99,7 +99,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
             const [expressionStat, positionsStat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "expression-votes", { filters: { legislature: leg } }),
                 statisticsGateway.fetchStat("groupes", "positions-de-vote", { filters: { legislature: leg } }),
-                groupesGateways.getGroupesCards(leg),
+                groupesGateway.getGroupesCards(leg),
             ]);
 
             const expressionItems = expressionStat.shape === "distribution" ? expressionStat.items : [];

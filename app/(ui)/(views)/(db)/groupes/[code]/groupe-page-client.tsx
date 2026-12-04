@@ -13,7 +13,7 @@ import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/
 import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
 import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
-import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
@@ -42,7 +42,7 @@ export default function GroupePageClient({code}: { code: string }) {
     const params = useMemo(() => ({ code, legislature: legislatureNum }), [code, legislatureNum]);
 
     const infos = useAsyncData<GroupeInfosDTO>(
-        legislatureNum === null ? null : () => groupesGateways.getGroupeInfos(code, legislatureNum),
+        legislatureNum === null ? null : () => groupesGateway.getGroupeInfos(code, legislatureNum),
         `${code}|${legislatureNum}`
     );
 
@@ -56,7 +56,7 @@ export default function GroupePageClient({code}: { code: string }) {
         if (legislatures.length === 0) return;
         let cancelled = false;
 
-        groupesGateways.getGroupeLegislatures(code)
+        groupesGateway.getGroupeLegislatures(code)
             .then(availableNumbers => {
                 if (cancelled) return;
                 const available = new Set(availableNumbers);

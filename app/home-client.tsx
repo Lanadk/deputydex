@@ -10,7 +10,7 @@ import { libelleLegislature } from "@/app/domains/legislatures/institutions";
 import { CardWall } from "@/app/(ui)/components/home/card-wall";
 import { HomeTablet } from "@/app/(ui)/components/home/home-tablet";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { HomeStatistiques } from "@/app/(ui)/components/home/home-sections";
 import { resumeLegislaturesCouvertes } from "@/app/(ui)/components/home/home-legislatures";
 import { HomeMois } from "@/app/(ui)/components/home/home-mois";
@@ -51,7 +51,7 @@ export default function HomeClient({ initial }: { initial: HomeData }) {
         pour((n) => scrutinsGateway.getScrutinsList(n, { pageSize: String(HOME_DERNIERS_VOTES) })),
         `derniers|${numero}`
     );
-    const groupes = useInitialAsyncData(initial.groupes, pour((n) => groupesGateways.getGroupesCards(n)), `groupes|${numero}`);
+    const groupes = useInitialAsyncData(initial.groupes, pour((n) => groupesGateway.getGroupesCards(n)), `groupes|${numero}`);
     const tendances = useInitialAsyncData(initial.tendances, pour((n) => deputesGateway.getDeputesTendances(n)), `tendances|${numero}`);
     const plusSerre = useInitialAsyncData(initial.plusSerre, pour((n) => scrutinsGateway.getScrutinPlusSerre(n)), `serre|${numero}`);
     const chiffres = useInitialAsyncData(initial.chiffres, pour((n) => legislaturesGateway.getChiffres(n)), `chiffres|${numero}`);

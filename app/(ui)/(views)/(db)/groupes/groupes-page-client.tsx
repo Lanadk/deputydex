@@ -11,7 +11,7 @@ import {applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/
 import {GroupIntro} from "@/app/(ui)/components/groups/group-intro";
 import {GroupFilter} from "@/app/(ui)/components/groups/group-filters";
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
-import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
@@ -21,7 +21,7 @@ export default function GroupesPageClient() {
     // null tant que la législature courante n'est pas chargée : aucune requête d'ici là.
     const legislatureNumber = legislature?.number ?? null;
     const groupesData = useAsyncData<GroupeCardDTO[]>(
-        legislatureNumber === null ? null : () => groupesGateways.getGroupesCards(legislatureNumber),
+        legislatureNumber === null ? null : () => groupesGateway.getGroupesCards(legislatureNumber),
         String(legislatureNumber)
     );
     const groupes = useMemo(() => groupesData.data ?? [], [groupesData.data]);
