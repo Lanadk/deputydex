@@ -2,16 +2,16 @@ jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupeVotesBilan: jest.fn() },
+    groupesGateway: { getGroupeVotesBilan: jest.fn() },
 }));
 
 import { GROUPE_ONGLETS, GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 
 const fetchStat = statisticsGateway.fetchStat as jest.Mock;
-const getGroupeVotesBilan = groupesGateways.getGroupeVotesBilan as jest.Mock;
+const getGroupeVotesBilan = groupesGateway.getGroupeVotesBilan as jest.Mock;
 
 const STATS: Record<string, unknown> = {
     "groupes/presence": { shape: "distribution", items: [{ label: "LFI-NFP", value: 62.3 }, { label: "RN", value: 58.7 }, { label: "EPR", value: 55.5 }] },

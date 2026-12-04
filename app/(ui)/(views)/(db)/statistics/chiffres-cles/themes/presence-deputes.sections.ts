@@ -4,7 +4,7 @@ import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/component-library/tem
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 import { itemsOf, pct, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, chart, entityChart, table, GroupePresenceTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -139,8 +139,8 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                 statisticsGateway.fetchStat("groupes", "presence-jours-par-mois", filters),
                 statisticsGateway.fetchStat("groupes", "presence-composantes", filters),
                 statisticsGateway.fetchStat("groupes", "presence-annee-parlementaire", filters),
-                groupesGateways.getGroupesCards(leg),
-                groupesGateways.getGroupesList(leg),
+                groupesGateway.getGroupesCards(leg),
+                groupesGateway.getGroupesList(leg),
             ]);
             const joursParGroupe = new Map(itemsOf(jours).map((i) => [i.label, i.value]));
             // Une série par composante (« 1 · En séance »…), un item par groupe (label = CODE).

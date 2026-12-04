@@ -2,7 +2,7 @@ import { Vote, TrendingUp, Users2 } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, chart, entityChart, table, GroupeParticipationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -81,7 +81,7 @@ function buildParticipationRecit(data: BlockDataWrapper | undefined): ParagraphI
  *   block `entity-chart` — voir `block-entity-chart-renderer.tsx` — un seul
  *   fetch de `groupes.participation-evolution-groupes` (scope aggregate,
  *   multi-series), filtré côté client, jamais de nouvelle requête au clic).
- *   La liste de groupes vient de `groupesGateways.getGroupesList` (PAS
+ *   La liste de groupes vient de `groupesGateway.getGroupesList` (PAS
  *   `getGroupesCards`) : Non inscrits et groupes à 0 membre courant INCLUS
  *   volontairement — un groupe renommé/dissous en cours de législature
  *   (ex: SOC-NUPES → SOC en 16ᵉ) a bien eu une activité de vote pendant
@@ -99,7 +99,7 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
             const leg = legislature as number;
             const [stat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "participation", { filters: { legislature: leg } }),
-                groupesGateways.getGroupesCards(leg),
+                groupesGateway.getGroupesCards(leg),
             ]);
             const items = stat.shape === "distribution" ? stat.items : [];
 
@@ -186,7 +186,7 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
         lazy: false,
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
-            const groupes = await groupesGateways.getGroupesList(leg);
+            const groupes = await groupesGateway.getGroupesList(leg);
 
             return {
                 "entity-chart-participation-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })) },

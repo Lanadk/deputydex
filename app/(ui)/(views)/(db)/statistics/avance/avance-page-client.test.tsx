@@ -20,11 +20,11 @@ jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
     },
 }));
 
-// GroupeEntityResolver (réel dans ce test) tape groupesGateways dès qu'une
+// GroupeEntityResolver (réel dans ce test) tape groupesGateway dès qu'une
 // législature est choisie, quel que soit le scope — mocké pour ne pas
 // dépendre du réseau.
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: {
+    groupesGateway: {
         getGroupesCards: jest.fn().mockResolvedValue([]),
     },
 }));

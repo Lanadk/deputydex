@@ -4,7 +4,7 @@ import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/grou
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import {BlockDataWrapper, SectionBlock} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
-import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";
 import {GroupeCompositionDTO} from "@/app/domains/groupes/dto/groupe-composition.dto";
@@ -84,7 +84,7 @@ const SECTIONS: PageSection[] = [
         cols: 4,
         lazy: true,
         gatewayFn: async ({ code, legislature }) => {
-            const data = await groupesGateways.getGroupeActivityCalendar(
+            const data = await groupesGateway.getGroupeActivityCalendar(
                 code as string,
                 legislature as number
             );
@@ -97,7 +97,7 @@ const SECTIONS: PageSection[] = [
         },
         actions: {
             onActivityClick: async ({ date, code, legislature }) => {
-                return groupesGateways.getGroupeActivityCalendarDetails(
+                return groupesGateway.getGroupeActivityCalendarDetails(
                     code as string,
                     legislature as number,
                     date
@@ -120,7 +120,7 @@ const SECTIONS: PageSection[] = [
         cols: 4,
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const composition: GroupeCompositionDTO = await groupesGateways.getGroupeComposition(code as string, legislature as number);
+            const composition: GroupeCompositionDTO = await groupesGateway.getGroupeComposition(code as string, legislature as number);
 
             return {
                 'kpi-extreme-plus-age': {
@@ -309,7 +309,7 @@ const SECTIONS: PageSection[] = [
         cols: 4,
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const members = await groupesGateways.getGroupeMembers(code as string, legislature as number);
+            const members = await groupesGateway.getGroupeMembers(code as string, legislature as number);
             return { 'groupe-members-table': members } as Record<string, BlockDataWrapper>;
         },
         blocks: [
@@ -337,7 +337,7 @@ const SECTIONS: PageSection[] = [
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const leg = legislature as number;
-            const cohesion: GroupeCohesionDTO = await groupesGateways.getGroupeCohesion(code as string, leg);
+            const cohesion: GroupeCohesionDTO = await groupesGateway.getGroupeCohesion(code as string, leg);
             return {
                 'kpi-groupe-vote-cohesion': {
                     data: {
@@ -403,7 +403,7 @@ const SECTIONS: PageSection[] = [
         cols: 4,
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const bilan: GroupeVotesBilanDTO = await groupesGateways.getGroupeVotesBilan(code as string, legislature as number);
+            const bilan: GroupeVotesBilanDTO = await groupesGateway.getGroupeVotesBilan(code as string, legislature as number);
             const kpi = (label: string, value: string) => ({data: {label, value}});
             return {
                 'kpi-bilan-scrutins-participes': kpi('scrutins participés', scrutinsParticipes(bilan)),
@@ -439,7 +439,7 @@ const SECTIONS: PageSection[] = [
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const leg = legislature as number;
-            const comportement: GroupeComportementDTO = await groupesGateways.getGroupeComportement(code as string, leg);
+            const comportement: GroupeComportementDTO = await groupesGateway.getGroupeComportement(code as string, leg);
             return {
                 'chart-evolution-participation-legislature': {
                     type: 'line',

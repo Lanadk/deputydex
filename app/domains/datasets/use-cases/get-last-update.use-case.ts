@@ -1,9 +1,9 @@
 import {err, isErr, ok, Result} from "@/app/_shared/result-pattern/result";
 import {fromRepository} from "@/app/_shared/result-pattern/app-error";
-import {IDataSetsRepository} from "@/app/domains/datasets/repositories/IDataSetsRepository";
+import {IDatasetsRepository} from "@/app/domains/datasets/repositories/IDatasetsRepository";
 
 export async function getLastUpdateUseCase(
-    repository: IDataSetsRepository
+    repository: IDatasetsRepository
 ): Promise<Result<Date, "NOT_FOUND" | "DB_ERROR">> {
     const result = await fromRepository(() => repository.getLastUpdate());
     if (isErr(result)) return result;

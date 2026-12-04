@@ -4,7 +4,7 @@ import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/compon
 import { MultiDatum } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import type { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
@@ -130,7 +130,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
         lazy: false,
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
-            const bilans = await groupesGateways.getGroupesVotesBilan(leg);
+            const bilans = await groupesGateway.getGroupesVotesBilan(leg);
 
             return {
                 "bilan-votes-recit": { legislature: leg, bilans } satisfies BilanRecitData,

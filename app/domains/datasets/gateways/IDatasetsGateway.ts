@@ -1,3 +1,3 @@
-export type IDataSetsGateway = {
+export interface IDatasetsGateway {
     getLastUpdate(): Promise<Date>;
 }

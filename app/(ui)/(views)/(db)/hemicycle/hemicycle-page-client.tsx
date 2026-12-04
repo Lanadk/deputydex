@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import {
@@ -72,7 +72,7 @@ export default function HemicyclePageClient() {
             deputesGateway.getDeputesCards(legislatureNum),
             // Les présidences ne sont qu'un complément : si les cartes de groupe
             // échouent, on affiche quand même l'hémicycle (effectifs = cartes députés).
-            groupesGateways.getGroupesCards(legislatureNum).catch((e) => {
+            groupesGateway.getGroupesCards(legislatureNum).catch((e) => {
                 console.error(e);
                 return [];
             }),

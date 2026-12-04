@@ -1,6 +1,6 @@
-import {IDataSetsGateway} from "@/app/domains/datasets/gateways/IDataSetsGateway";
+import {IDatasetsGateway} from "@/app/domains/datasets/gateways/IDatasetsGateway";
 
-export const datasetsGateway: IDataSetsGateway = {
+export const datasetsGateway: IDatasetsGateway = {
 
     async getLastUpdate(): Promise<Date> {
         const res = await fetch(`/api/datasets/lastupdate`);

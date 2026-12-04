@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeFeminisationRowDTO, GroupesFeminisationDTO } from "@/app/domains/groupes/dto/groupes-feminisation.dto";
 import { card, table, GroupeFeminisationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -125,8 +125,8 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
         gatewayFn: async ({ legislature }: Record<string, unknown>) => {
             const leg = legislature as number;
             const [dto, cards] = await Promise.all([
-                groupesGateways.getGroupesFeminisation(leg),
-                groupesGateways.getGroupesCards(leg),
+                groupesGateway.getGroupesFeminisation(leg),
+                groupesGateway.getGroupesCards(leg),
             ]);
             const tableRows: GroupeFeminisationTableRow[] = dto.groupes.map((g, i) => ({ ...g, rank: i + 1 }));
 

@@ -2,7 +2,7 @@ import { History } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, table, GroupeCumulMandatsTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -89,7 +89,7 @@ export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
             const leg = legislature as number;
             const [stat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "cumul-mandats", { filters: { legislature: leg } }),
-                groupesGateways.getGroupesCards(leg),
+                groupesGateway.getGroupesCards(leg),
             ]);
             const items = stat.shape === "distribution" ? stat.items : [];
 

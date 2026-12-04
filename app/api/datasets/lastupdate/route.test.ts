@@ -3,13 +3,13 @@
  */
 
 jest.mock("@/app/infrastructure/datasets/repositories/prisma-datasets.repository", () => ({
-    prismaDataSetsRepository: { getLastUpdate: jest.fn() },
+    prismaDatasetsRepository: { getLastUpdate: jest.fn() },
 }));
 
 import { GET } from "@/app/api/datasets/lastupdate/route";
-import { prismaDataSetsRepository } from "@/app/infrastructure/datasets/repositories/prisma-datasets.repository";
+import { prismaDatasetsRepository } from "@/app/infrastructure/datasets/repositories/prisma-datasets.repository";
 
-const getLastUpdate = prismaDataSetsRepository.getLastUpdate as jest.Mock;
+const getLastUpdate = prismaDatasetsRepository.getLastUpdate as jest.Mock;
 
 describe("GET /api/datasets/lastupdate", () => {
     afterEach(() => jest.resetAllMocks());

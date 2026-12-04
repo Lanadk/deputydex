@@ -5,17 +5,17 @@ jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
     legislaturesGateway: { getCurrent: jest.fn(), getAll: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateways: { getGroupesCards: jest.fn() },
+    groupesGateway: { getGroupesCards: jest.fn() },
 }));
 
 import GroupesPageClient from "@/app/(ui)/(views)/(db)/groupes/groupes-page-client";
 import { LegislatureProvider } from "@/app/(ui)/providers/legislature-provider";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
-import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const getCurrent = legislaturesGateway.getCurrent as jest.Mock;
 const getAll = legislaturesGateway.getAll as jest.Mock;
-const getGroupesCards = groupesGateways.getGroupesCards as jest.Mock;
+const getGroupesCards = groupesGateway.getGroupesCards as jest.Mock;
 
 const L16 = { id: 16, number: 16, startDate: "2022-06-28", endDate: "2024-06-09" };
 
