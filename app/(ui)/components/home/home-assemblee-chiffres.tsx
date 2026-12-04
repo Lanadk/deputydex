@@ -4,7 +4,7 @@ import { BentoGridLib, BentoTileLib, BentoTileLibProps } from "@/app/(ui)/compon
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { libelleLegislature } from "@/app/domains/legislatures/institutions";
 
 const nombre = (n: number) => n.toLocaleString("fr-FR");

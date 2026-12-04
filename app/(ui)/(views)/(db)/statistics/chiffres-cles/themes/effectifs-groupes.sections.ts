@@ -3,7 +3,7 @@ import { PageSection } from "@/app/(ui)/component-library/template/sections/anch
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, table, GroupeEffectifTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
 function toGroupCardData(row: GroupeCardDTO, caption: string): GroupCardData {

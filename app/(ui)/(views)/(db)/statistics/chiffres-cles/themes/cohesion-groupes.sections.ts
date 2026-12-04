@@ -4,7 +4,7 @@ import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/compon
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { card, entityChart, table, GroupeCohesionTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
 function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {

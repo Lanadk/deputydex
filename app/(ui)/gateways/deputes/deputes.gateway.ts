@@ -1,4 +1,4 @@
-import { IDeputesGateways } from "@/app/domains/deputes/gateways/IDeputes.gateways";
+import { IDeputesGateway } from "@/app/domains/deputes/gateways/IDeputesGateway";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
@@ -14,7 +14,7 @@ import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-d
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
 
-export const deputesGateway: IDeputesGateways = {
+export const deputesGateway: IDeputesGateway = {
 
     async getDeputesList(legislature: number): Promise<DeputeListItemDTO[]> {
         const res = await fetch(`/api/deputes/list/${legislature}`);

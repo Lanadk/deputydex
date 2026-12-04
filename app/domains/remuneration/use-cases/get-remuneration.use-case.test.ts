@@ -5,7 +5,7 @@ import {
     getGroupesRemunerationUseCase,
     getParticipationsSessionsUseCase,
     getRemunerationSimulationUseCase,
-} from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+} from "@/app/domains/remuneration/use-cases/get-remuneration.use-case";
 import { IRemunerationRepository } from "@/app/domains/remuneration/repositories/IRemunerationRepository";
 import {
     DeputeRemunerationDetailEntity,

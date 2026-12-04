@@ -4,7 +4,7 @@ import React, {useMemo} from "react";
 import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
 import {AnchorSectionBlockLib, GRID_COLS_CLASS} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
 import {BlockSectionRenderer} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
-import {useFetchSectionData} from "@/app/(ui)/_shared/hook/useSectionData";
+import {useFetchSectionData} from "@/app/(ui)/_shared/hook/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";

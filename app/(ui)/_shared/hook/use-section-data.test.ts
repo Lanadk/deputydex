@@ -1,5 +1,5 @@
 import { renderHook, waitFor, act } from "@testing-library/react";
-import { useFetchSectionData } from "@/app/(ui)/_shared/hook/useSectionData";
+import { useFetchSectionData } from "@/app/(ui)/_shared/hook/use-section-data";
 
 function deferred<T>() {
     let resolve!: (v: T) => void;

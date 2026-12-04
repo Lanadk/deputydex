@@ -1,6 +1,6 @@
 import { buildHemicycleGroupes, buildHemicyclePerchoir, groupeTooltipTheme } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 
 function depute(uid: string, groupe: string, name = uid): DeputesCardDTO {
     return { deputeUID: uid, deputeFullName: name, deputeGroupeCode: groupe, deputeImage: `/img/${uid}.png` };

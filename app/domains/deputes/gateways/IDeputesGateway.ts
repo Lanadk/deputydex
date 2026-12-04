@@ -13,7 +13,7 @@ import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-d
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
 
-export interface IDeputesGateways {
+export interface IDeputesGateway {
     getDeputesList(legislature: number): Promise<DeputeListItemDTO[]>;
     getDeputesCards(legislature: number): Promise<DeputesCardDTO[]>;
     getDeputesCardsSample(legislature: number): Promise<DeputesCardDTO[]>;

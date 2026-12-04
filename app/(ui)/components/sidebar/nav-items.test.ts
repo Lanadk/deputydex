@@ -1,4 +1,4 @@
-import { isNavItemActive, NAVITEMS, SITE_LABEL } from "@/app/(ui)/components/sidebar/nave-items";
+import { isNavItemActive, NAVITEMS, SITE_LABEL } from "@/app/(ui)/components/sidebar/nav-items";
 
 describe("NAVITEMS", () => {
     it("ordre du menu principal : des personnes vers l'Assemblée, puis le contexte et les analyses", () => {

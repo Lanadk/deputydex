@@ -2,7 +2,7 @@ import { err, isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { lirePerimetreLegislature, PerimetreLegislature, TOUTES_LEGISLATURES } from "@/app/_shared/statistics/perimetre-legislature";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
-import { getReperesLegislaturesUseCase } from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+import { getReperesLegislaturesUseCase } from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { EchelleReperes } from "@/app/domains/presence/presence-reperes";
 import { PresenceStatItemDTO, PresenceStatSeriesDTO } from "@/app/domains/presence/dto/presence-stats.dto";
 import { prismaPresenceStatsRepository } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";

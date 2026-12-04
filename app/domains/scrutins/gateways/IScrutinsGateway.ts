@@ -6,7 +6,7 @@ import { ScrutinHemicycleDTO } from "@/app/domains/scrutins/dto/scrutin-hemicycl
 import { ScrutinListRawParams } from "@/app/domains/scrutins/filters/scrutin-list.filters";
 import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
 
-export interface IScrutinsGateways {
+export interface IScrutinsGateway {
     /** Liste filtrée et paginée côté serveur */
     getScrutinsList(legislature: number, params: ScrutinListRawParams, signal?: AbortSignal): Promise<ScrutinListPageDTO>;
 

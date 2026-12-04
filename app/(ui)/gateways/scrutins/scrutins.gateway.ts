@@ -1,4 +1,4 @@
-import { IScrutinsGateways } from "@/app/domains/scrutins/gateways/IScrutinsGateways";
+import { IScrutinsGateway } from "@/app/domains/scrutins/gateways/IScrutinsGateway";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
 import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
 import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
@@ -7,7 +7,7 @@ import { ScrutinHemicycleDTO } from "@/app/domains/scrutins/dto/scrutin-hemicycl
 import { ScrutinListRawParams } from "@/app/domains/scrutins/filters/scrutin-list.filters";
 import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
 
-export const scrutinsGateway: IScrutinsGateways = {
+export const scrutinsGateway: IScrutinsGateway = {
     async getScrutinsList(legislature: number, params: ScrutinListRawParams, signal?: AbortSignal): Promise<ScrutinListPageDTO> {
         const query = new URLSearchParams();
         for (const [key, value] of Object.entries(params)) {

@@ -13,13 +13,13 @@ import {
     getDeputePresenceEvolutionUseCase,
     getDeputePresenceJoursMensuelsUseCase,
     getDeputePresenceSourcesUseCase,
-} from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+} from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { prismaPresenceStatsRepository as presenceRepo } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { PresenceTypePeriode } from "@/app/domains/presence/entities/presence-stats.entity";
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 import { courbe, parEntite, sansToutes, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { lirePerimetreLegislature } from "@/app/_shared/statistics/perimetre-legislature";
-import { getDeputeRemunerationUseCase, getRemunerationSimulationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { getDeputeRemunerationUseCase, getRemunerationSimulationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-case";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 /**

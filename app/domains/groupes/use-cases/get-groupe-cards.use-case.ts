@@ -1,4 +1,4 @@
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupes-card.dto";
+import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {Result, ok, isErr} from "@/app/_shared/result-pattern/result"
 import {fromRepository} from "@/app/_shared/result-pattern/app-error";
 import {IGroupesCardsRepository} from "@/app/domains/groupes/repositories/IGroupesCardsRepository";

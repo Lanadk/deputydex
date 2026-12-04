@@ -19,7 +19,7 @@ import {
     getGroupesPresenceUseCase,
     getReperesLegislaturesUseCase,
     sortParValeurDecroissante,
-} from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+} from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { getIndicateursDeputesUseCase } from "@/app/domains/presence/use-cases/get-indicateurs-deputes.use-case";
 
 function makeRepository(overrides: Partial<IPresenceStatsRepository> = {}): IPresenceStatsRepository {

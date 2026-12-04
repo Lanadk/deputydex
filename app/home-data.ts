@@ -6,7 +6,7 @@ import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { DeputesTendancesDTO } from "@/app/domains/deputes/dto/deputes-tendances.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { ScrutinListPageDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
 import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
 import type { HomeTabletFiche } from "@/app/(ui)/components/home/home-tablet-ecrans";

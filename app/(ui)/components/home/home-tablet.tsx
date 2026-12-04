@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { DeviceFrameLib } from "@/app/(ui)/component-library/molecules/device-frame/device-frame-lib";
-import { NAVITEMS } from "@/app/(ui)/components/sidebar/nave-items";
+import { NAVITEMS } from "@/app/(ui)/components/sidebar/nav-items";
 import { usePrefersReducedMotion } from "@/app/(ui)/_shared/hook/use-prefers-reduced-motion";
 import {
     EcranActivite,

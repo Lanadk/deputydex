@@ -6,7 +6,7 @@ import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { Search } from "lucide-react";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { ActivityCalendarDay } from "@/app/_shared/calendar/activity-calendar-day.dto";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";

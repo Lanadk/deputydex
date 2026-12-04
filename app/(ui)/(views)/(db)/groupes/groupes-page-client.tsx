@@ -12,7 +12,7 @@ import {GroupIntro} from "@/app/(ui)/components/groups/group-intro";
 import {GroupFilter} from "@/app/(ui)/components/groups/group-filters";
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateways} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupes-card.dto";
+import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 

@@ -1,4 +1,4 @@
-import {IActeursGateway} from "@/app/domains/acteurs/gateways/IActeurs.gateway";
+import {IActeursGateway} from "@/app/domains/acteurs/gateways/IActeursGateway";
 import {ActeurDTO} from "@/app/domains/acteurs/dto/acteur.dto";
 import type {PaginatedResult} from "@/app/_shared/pagination/paginated-result";
 
