@@ -14,7 +14,7 @@ function makeEntity(overrides: Partial<GroupeCompositionEntity> = {}): GroupeCom
         professionFamilles: [],
         professionCategories: [],
         trancheAge: [],
-        extremes: {},
+        extremes: { plusAge: null, plusJeune: null },
         ...overrides,
     };
 }
@@ -29,7 +29,7 @@ describe("getGroupeCompositionUseCase", () => {
 
         expect(repository.getGroupeComposition).toHaveBeenCalledWith("REN", 17);
         if (!result.success) throw new Error("expected success");
-        expect(result.data.groupeParite).toEqual({ homme: 50, femme: 50 });
+        expect(result.data.parite).toEqual({ homme: 50, femme: 50 });
     });
 
     it("returns err('NOT_FOUND') when the repository resolves null (unknown group)", async () => {

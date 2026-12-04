@@ -4,44 +4,43 @@ export type GroupeBreakdownItem = {
     percentInGroupe: number;
 };
 
+export type GroupeExtremeAge = {
+    nom: string;
+    age: number;
+};
+
 export type GroupeCompositionDTO = {
-    groupeCountActifMembers?: number;
-    groupeAverageMemberAge?: number;
-    groupeAverageFemmePercent?: number;
-    groupeAverageCumulatedMandat?: number;
-    groupeTrancheAge?: GroupeBreakdownItem[];
-    groupeParite: {
+    countActifMembers: number | null;
+    averageMemberAge: number | null;
+    averageFemmePercent: number | null;
+    averageCumulatedMandat: number | null;
+    trancheAge: GroupeBreakdownItem[];
+    parite: {
         homme: number;
         femme: number;
-    };
-    groupeTopDepartementsElection?: {
+    } | null;
+    topDepartementsElection: {
         label: string;
         count: number;
     }[];
-    groupeTopDepartementsNaissance?: {
+    topDepartementsNaissance: {
         label: string;
         count: number;
     }[];
-    groupeTopPaysNaissance?: {
+    topPaysNaissance: {
         label: string;
         count: number;
     }[];
-    groupeProfessionFamilles?: {
+    professionFamilles: {
         totalActeursCount: number;
         data: GroupeBreakdownItem[];
     };
-    groupeProfessionCategories?: {
+    professionCategories: {
         totalActeursCount: number;
         data: GroupeBreakdownItem[];
     };
-    groupeExtremes?: {
-        plusAge?: {
-            nom: string;
-            age: number;
-        };
-        plusJeune?: {
-            nom: string;
-            age: number;
-        };
-    }
+    extremes: {
+        plusAge: GroupeExtremeAge | null;
+        plusJeune: GroupeExtremeAge | null;
+    };
 };

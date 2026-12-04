@@ -7,7 +7,8 @@ import {BlockDataWrapper, SectionBlock} from "@/app/(ui)/component-library/templ
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";
-import {GroupeCompositionDTO} from "@/app/domains/groupes/dto/groupe-composition.dto";
+import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
+import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
 import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
 import {statisticsGateway} from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -121,41 +122,33 @@ const SECTIONS: PageSection[] = [
         lazy: true,
         gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
             const composition: GroupeCompositionDTO = await groupesGateway.getGroupeComposition(code as string, legislature as number);
+            const {parite, extremes} = composition;
+            const extreme = (e: GroupeExtremeAge | null) => e ? `${e.nom} (${e.age} ans)` : VALEUR_ABSENTE;
 
             return {
                 'kpi-extreme-plus-age': {
-                    data: {
-                        label: 'Député le plus âgé',
-                        value: composition.groupeExtremes?.plusAge
-                            ? `${composition.groupeExtremes.plusAge.nom} (${composition.groupeExtremes.plusAge.age} ans)`
-                            : '-',
-                    }
+                    data: {label: 'Député le plus âgé', value: extreme(extremes.plusAge)}
                 },
                 'kpi-extreme-plus-jeune': {
-                    data: {
-                        label: 'Député le plus jeune',
-                        value: composition.groupeExtremes?.plusJeune
-                            ? `${composition.groupeExtremes.plusJeune.nom} (${composition.groupeExtremes.plusJeune.age} ans)`
-                            : '-',
-                    }
+                    data: {label: 'Député le plus jeune', value: extreme(extremes.plusJeune)}
                 },
                 'kpi-actif-members': {
-                    data: {label: 'membres actifs', value: composition.groupeCountActifMembers ?? 0}
+                    data: {label: 'membres actifs', value: formatValue(composition.countActifMembers)}
                 },
                 'kpi-age-average': {
-                    data: {label: 'âge moyen', value: composition.groupeAverageMemberAge ?? 0}
+                    data: {label: 'âge moyen', value: formatValue(composition.averageMemberAge)}
                 },
                 'kpi-femmes-percent': {
-                    data: {label: 'de femmes', value: `${composition.groupeAverageFemmePercent ?? 0}%`}
+                    data: {label: 'de femmes', value: formatValue(composition.averageFemmePercent, {suffix: '%'})}
                 },
                 'kpi-deputy-seniority': {
-                    data: {label: 'mandat cumulé moyen', value: `${composition.groupeAverageCumulatedMandat ?? 0} ans`}
+                    data: {label: 'mandat cumulé moyen', value: formatValue(composition.averageCumulatedMandat, {suffix: ' ans'})}
                 },
                 'kpi-deputy-tranche-age': {
                     data: {
                         title: 'Tranche d\'âge des députés',
-                        maxValue: Math.max(...(composition.groupeTrancheAge ?? []).map(d => d.acteursCount), 1),
-                        items: (composition.groupeTrancheAge ?? []).map(d => ({
+                        maxValue: Math.max(...composition.trancheAge.map(d => d.acteursCount), 1),
+                        items: composition.trancheAge.map(d => ({
                             label: d.label,
                             value: d.acteursCount,
                         })),
@@ -164,8 +157,8 @@ const SECTIONS: PageSection[] = [
                 'kpi-deputy-location-from-election': {
                     data: {
                         title: 'Top départements élection',
-                        maxValue: Math.max(...(composition.groupeTopDepartementsElection ?? []).map(d => d.count), 1),
-                        items: (composition.groupeTopDepartementsElection ?? []).map(d => ({
+                        maxValue: Math.max(...composition.topDepartementsElection.map(d => d.count), 1),
+                        items: composition.topDepartementsElection.map(d => ({
                             label: d.label,
                             value: d.count,
                         })),
@@ -174,8 +167,8 @@ const SECTIONS: PageSection[] = [
                 'kpi-deputy-location-from-birth-dep': {
                     data: {
                         title: 'Top départements de naissance',
-                        maxValue: Math.max(...(composition.groupeTopDepartementsNaissance ?? []).map(d => d.count), 1),
-                        items: (composition.groupeTopDepartementsNaissance ?? []).map(d => ({
+                        maxValue: Math.max(...composition.topDepartementsNaissance.map(d => d.count), 1),
+                        items: composition.topDepartementsNaissance.map(d => ({
                             label: d.label,
                             value: d.count,
                         })),
@@ -184,8 +177,8 @@ const SECTIONS: PageSection[] = [
                 'kpi-deputy-location-from-birth-pays': {
                     data: {
                         title: 'Top Pays de naissance',
-                        maxValue: Math.max(...(composition.groupeTopPaysNaissance ?? []).map(d => d.count), 1),
-                        items: (composition.groupeTopPaysNaissance ?? []).map(d => ({
+                        maxValue: Math.max(...composition.topPaysNaissance.map(d => d.count), 1),
+                        items: composition.topPaysNaissance.map(d => ({
                             label: d.label,
                             value: d.count,
                         })),
@@ -195,30 +188,30 @@ const SECTIONS: PageSection[] = [
                     data: {
                         title: 'Parité',
                         maxValue: 100,
-                        items: [
-                            {label: 'Femmes', value: composition.groupeParite.femme, displayValue: `${composition.groupeParite.femme}%`},
-                            {label: 'Hommes', value: composition.groupeParite.homme, displayValue: `${composition.groupeParite.homme}%`, color: '#93c5fd'},
-                        ],
-                        footer: `${composition.groupeParite.femme}% de femmes dans le groupe`,
+                        items: parite ? [
+                            {label: 'Femmes', value: parite.femme, displayValue: formatValue(parite.femme, {suffix: '%'})},
+                            {label: 'Hommes', value: parite.homme, displayValue: formatValue(parite.homme, {suffix: '%'}), color: '#93c5fd'},
+                        ] : [],
+                        footer: `${formatValue(parite?.femme, {suffix: '%'})} de femmes dans le groupe`,
                     },
                 },
                 'chart-deputy-parity': {
                     type: 'donut',
-                    data: [
-                        {label: 'Hommes', value: composition.groupeParite.homme},
-                        {label: 'Femmes', value: composition.groupeParite.femme}
-                    ]
+                    data: parite ? [
+                        {label: 'Hommes', value: parite.homme},
+                        {label: 'Femmes', value: parite.femme}
+                    ] : []
                 },
                 'chart-groupe-professions-familles': {
                     type: 'bar',
-                    data: (composition.groupeProfessionFamilles?.data ?? []).map(d => ({
+                    data: composition.professionFamilles.data.map(d => ({
                         label: d.label,
                         value: d.acteursCount,
                     })),
                 },
                 'chart-groupe-professions-gaterorie': {
                     type: 'bar',
-                    data: (composition.groupeProfessionCategories?.data ?? []).map(d => ({
+                    data: composition.professionCategories.data.map(d => ({
                         label: d.label,
                         value: d.acteursCount,
                     })),

@@ -29,14 +29,15 @@ describe("mapEntityToGroupeCompositionDTO", () => {
     it("maps parite, breakdowns and extremes into the DTO shape", () => {
         const dto = mapEntityToGroupeCompositionDTO(makeEntity());
 
-        expect(dto.groupeCountActifMembers).toBe(88);
-        expect(dto.groupeAverageMemberAge).toBe(47.5);
-        expect(dto.groupeAverageFemmePercent).toBe(50);
-        expect(dto.groupeParite).toEqual({ homme: 50, femme: 50 });
-        expect(dto.groupeTopDepartementsElection).toEqual([{ label: "Paris", count: 5 }]);
-        expect(dto.groupeTopPaysNaissance).toEqual([{ label: "France", count: 80 }]);
-        expect(dto.groupeTopDepartementsNaissance).toEqual([{ label: "Rhône", count: 4 }]);
-        expect(dto.groupeExtremes).toEqual({
+        expect(dto.countActifMembers).toBe(88);
+        expect(dto.averageMemberAge).toBe(47.5);
+        expect(dto.averageCumulatedMandat).toBe(3.2);
+        expect(dto.averageFemmePercent).toBe(50);
+        expect(dto.parite).toEqual({ homme: 50, femme: 50 });
+        expect(dto.topDepartementsElection).toEqual([{ label: "Paris", count: 5 }]);
+        expect(dto.topPaysNaissance).toEqual([{ label: "France", count: 80 }]);
+        expect(dto.topDepartementsNaissance).toEqual([{ label: "Rhône", count: 4 }]);
+        expect(dto.extremes).toEqual({
             plusAge: { nom: "Jean Dupont", age: 75 },
             plusJeune: { nom: "Alice Martin", age: 25 },
         });
@@ -56,23 +57,37 @@ describe("mapEntityToGroupeCompositionDTO", () => {
             })
         );
 
-        expect(dto.groupeProfessionFamilles).toEqual({
+        expect(dto.professionFamilles).toEqual({
             totalActeursCount: 88,
             data: [{ label: "Enseignants", acteursCount: 10, percentInGroupe: 11.4 }],
         });
     });
 
-    it("defaults parite to 0/0 when the repository has no parite row", () => {
-        const dto = mapEntityToGroupeCompositionDTO(makeEntity({ parite: null }));
+    it("maps missing aggregates to null, never to 0", () => {
+        const dto = mapEntityToGroupeCompositionDTO(
+            makeEntity({ groupeCountMembers: null, averageAge: null, averageCumulatedYears: null, parite: null })
+        );
 
-        expect(dto.groupeParite).toEqual({ homme: 0, femme: 0 });
-        expect(dto.groupeAverageFemmePercent).toBeUndefined();
+        expect(dto.countActifMembers).toBeNull();
+        expect(dto.averageMemberAge).toBeNull();
+        expect(dto.averageCumulatedMandat).toBeNull();
+        expect(dto.averageFemmePercent).toBeNull();
+        expect(dto.parite).toBeNull();
     });
 
-    it("omits groupeExtremes entirely when the repository has no extremes", () => {
-        const dto = mapEntityToGroupeCompositionDTO(makeEntity({ extremes: null as any }));
+    it("keeps a real 0 apart from a missing value", () => {
+        const dto = mapEntityToGroupeCompositionDTO(
+            makeEntity({ parite: { nb_hommes: 10, nb_femmes: 0, nb_total: 10, pct_hommes: 100, pct_femmes: 0 } })
+        );
 
-        expect(dto.groupeExtremes).toBeUndefined();
+        expect(dto.averageFemmePercent).toBe(0);
+        expect(dto.parite).toEqual({ homme: 100, femme: 0 });
+    });
+
+    it("maps each missing extreme to null", () => {
+        const dto = mapEntityToGroupeCompositionDTO(makeEntity({ extremes: { plusAge: null, plusJeune: null } }));
+
+        expect(dto.extremes).toEqual({ plusAge: null, plusJeune: null });
     });
 
     it("defaults totalActeursCount to 0 for empty breakdown lists", () => {
@@ -80,7 +95,7 @@ describe("mapEntityToGroupeCompositionDTO", () => {
             makeEntity({ professionFamilles: [], professionCategories: [] })
         );
 
-        expect(dto.groupeProfessionFamilles).toEqual({ totalActeursCount: 0, data: [] });
-        expect(dto.groupeProfessionCategories).toEqual({ totalActeursCount: 0, data: [] });
+        expect(dto.professionFamilles).toEqual({ totalActeursCount: 0, data: [] });
+        expect(dto.professionCategories).toEqual({ totalActeursCount: 0, data: [] });
     });
 });
