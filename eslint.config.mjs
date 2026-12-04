@@ -1,6 +1,16 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import checkFile from "eslint-plugin-check-file";
+
+// Conventions de nommage : voir app/8.NAMING-CONVENTIONS.md.
+const KEBAB = "+([a-z0-9])*(-+([a-z0-9]))";
+const KEBAB_WITH_SUFFIXES = `${KEBAB}*(.${KEBAB})`;
+// kebab, (groupe-de-routes), [segmentDynamique], _prive. Le preset
+// NEXT_JS_APP_ROUTER_CASE refuse un chiffre en tête (`3d-card`).
+const FOLDER = `@(${KEBAB}|\\(${KEBAB}\\)|\\[+([a-zA-Z0-9])\\]|_${KEBAB})`;
+const PORT_FILES = ["app/domains/*/repositories/*.ts", "app/domains/*/gateways/*.ts"];
+const NOT_TEST = "!(*.test|*.test-helpers).ts";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -58,6 +68,37 @@ const eslintConfig = defineConfig([
             message: "L'UI n'importe pas l'infrastructure : passez par une gateway (app/(ui)/gateways) et une route API.",
           },
         ],
+      }],
+    },
+  },
+
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    ignores: PORT_FILES,
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/folder-naming-convention": ["error", {
+        "app/**/": FOLDER,
+      }],
+      "check-file/filename-naming-convention": ["error", {
+        "app/**/*.{ts,tsx}": KEBAB_WITH_SUFFIXES,
+        [`app/domains/*/dto/${NOT_TEST}`]: "*.dto",
+        [`app/domains/*/entities/${NOT_TEST}`]: "*.entity",
+        [`app/domains/*/mappers/${NOT_TEST}`]: "*.mapper",
+        [`app/domains/*/use-cases/${NOT_TEST}`]: "*.use-case",
+        [`app/domains/*/filters/${NOT_TEST}`]: "*.filters",
+        [`app/infrastructure/*/repositories/${NOT_TEST}`]: "*.repository",
+        [`app/*/gateways/*/${NOT_TEST}`]: "*.gateway",
+      }],
+    },
+  },
+  // Exception : un port (interface du domaine) porte le nom de son interface.
+  {
+    files: PORT_FILES,
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": ["error", {
+        "app/**/*.ts": "I+([A-Za-z0-9])@(Repository|Gateway)",
       }],
     },
   },
