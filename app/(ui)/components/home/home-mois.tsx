@@ -12,6 +12,7 @@ import { ScrutinListPageDTO, ScrutinListItemDTO } from "@/app/domains/scrutins/d
 import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { formatJourCourtFr } from "@/app/_shared/utils/date";
+import { formatValue } from "@/app/_shared/utils/number";
 import {
     periodeCourte,
     phraseEcart,
@@ -20,7 +21,7 @@ import {
     uniteRebelle,
 } from "@/app/(ui)/components/home/home-mois.helpers";
 
-const nombre = (n: number | null) => (n ?? 0).toLocaleString("fr-FR");
+const nombre = (n: number | null) => formatValue(n, { max: 0 });
 const titreScrutin = (s: ScrutinListItemDTO) => capitalizeFirst(s.titre ?? s.objet.libelle);
 const verdict = (isAdopte: boolean) => (isAdopte ? "Adopté" : "Rejeté");
 

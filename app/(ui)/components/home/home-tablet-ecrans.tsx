@@ -14,6 +14,7 @@ import { grilleActivite } from "@/app/(ui)/components/home/home-activite.helpers
 import DeputyCard from "@/app/(ui)/components/deputy/deputy-card";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { formatJourFr } from "@/app/_shared/utils/date";
+import { formatValue } from "@/app/_shared/utils/number";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import {
     getCanonicalGroupCode,
@@ -40,8 +41,8 @@ export type HomeTabletFiche = {
     activite: ActivityCalendarDay[];
 };
 
-const nombre = (n: number | null) => (n ?? 0).toLocaleString("fr-FR");
-const pourcent = (taux: number | null) => (taux === null ? "–" : `${Math.round(taux)} %`);
+const nombre = (n: number | null) => formatValue(n, { max: 0 });
+const pourcent = (taux: number | null) => formatValue(taux, { suffix: " %", max: 0 });
 const estNonInscrit = (code: string) => code === "NI" || code.startsWith("NI-");
 
 /**
