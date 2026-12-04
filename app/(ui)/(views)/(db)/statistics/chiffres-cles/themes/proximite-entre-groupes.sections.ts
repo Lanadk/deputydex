@@ -3,7 +3,7 @@ import { PageSection } from "@/app/(ui)/component-library/template/sections/anch
 import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 import { RadarData } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";

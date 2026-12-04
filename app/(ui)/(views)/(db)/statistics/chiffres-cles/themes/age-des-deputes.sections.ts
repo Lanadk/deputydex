@@ -4,7 +4,7 @@ import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/compon
 import { DeputeCardData, GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateways } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeAgeRowDTO, GroupesAgeDTO } from "@/app/domains/groupes/dto/groupes-age.dto";
 import { DeputeAgeDTO, DeputesAgeExtremesDTO } from "@/app/domains/deputes/dto/deputes-age-extremes.dto";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";

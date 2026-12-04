@@ -8,7 +8,7 @@ import {
     getAssembleePresenceJoursMensuelsUseCase,
     getAssembleePresenceJourSemaineUseCase,
     getAssembleePresenceTauxAnnuelUseCase,
-} from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+} from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { courbe, parPerimetre, sansToutes, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { prismaPresenceStatsRepository as repo } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { PresenceTypePeriode } from "@/app/domains/presence/entities/presence-stats.entity";

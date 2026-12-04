@@ -3,7 +3,7 @@ import { StatDomain, StatFetchParams } from "@/app/_shared/statistics/stat-scope
 
 /**
  * Contrat client unique pour TOUTES les stats du catalogue, quel que soit le
- * domaine — contrairement aux gateways par domaine (IGroupesGateways...) qui
+ * domaine — contrairement aux gateways par domaine (IGroupesGateway...) qui
  * exposent une méthode par ressource, ici une seule méthode générique suffit
  * puisque chaque StatDefinition est un pur descripteur (voir
  * app/(ui)/_shared/statistics/catalog/stat-definition.types.ts).

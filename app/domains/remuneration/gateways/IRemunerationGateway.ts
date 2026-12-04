@@ -8,7 +8,7 @@ import {
 } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 /** Accès client à la rémunération estimée des députés. */
-export interface IRemunerationGateways {
+export interface IRemunerationGateway {
     getDeputeRemuneration(uid: string, legislature: number): Promise<DeputeRemunerationDTO>;
     getDeputesRemuneration(legislature: number): Promise<DeputeRemunerationLigneDTO[]>;
     getGroupesRemuneration(legislature: number): Promise<GroupeRemunerationDTO[]>;

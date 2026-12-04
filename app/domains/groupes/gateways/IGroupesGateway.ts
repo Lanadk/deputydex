@@ -1,4 +1,4 @@
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupes-card.dto";
+import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
 import {GroupeCompositionDTO} from "@/app/domains/groupes/dto/groupe-composition.dto";
@@ -12,7 +12,7 @@ import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto"
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 
-export interface IGroupesGateways {
+export interface IGroupesGateway {
     getGroupesCards(legislature: number): Promise<GroupeCardDTO[]>;
 
     /** Liste BRUTE (NI + groupes à 0 membre courant inclus) — voir la route `/api/groupes/list/[legislature]`. PAS un remplaçant de `getGroupesCards`. */

@@ -2,7 +2,7 @@ import { isErr, ok } from "@/app/_shared/result-pattern/result";
 import { getLegislaturesPariteEvolutionUseCase } from "@/app/domains/legislatures/use-cases/get-legislatures-parite-evolution.use-case";
 import { prismaLegislaturesStatsRepository } from "@/app/infrastructure/legislatures/repositories/prisma-legislatures-stats.repository";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
-import { getAssembleePresenceParLegislatureUseCase } from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+import { getAssembleePresenceParLegislatureUseCase } from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { prismaPresenceStatsRepository } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 

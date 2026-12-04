@@ -9,7 +9,7 @@ import {
     HomeTabletFiche,
 } from "@/app/(ui)/components/home/home-tablet-ecrans";
 import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 
 const SCRUTIN: ScrutinListItemDTO = {
     uid: "VTANR5L17V1",

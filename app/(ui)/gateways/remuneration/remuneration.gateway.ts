@@ -1,4 +1,4 @@
-import { IRemunerationGateways } from "@/app/domains/remuneration/gateways/IRemuneration.gateways";
+import { IRemunerationGateway } from "@/app/domains/remuneration/gateways/IRemunerationGateway";
 import {
     AssembleeRemunerationDTO,
     DeputeParticipationSessionDTO,
@@ -14,7 +14,7 @@ async function lire<T>(url: string, erreur: string): Promise<T> {
     return res.json();
 }
 
-export const remunerationGateway: IRemunerationGateways = {
+export const remunerationGateway: IRemunerationGateway = {
     getDeputeRemuneration: (uid: string, legislature: number) =>
         lire<DeputeRemunerationDTO>(`/api/deputes/${uid}/remuneration/${legislature}`, "Failed to get depute remuneration"),
     getDeputesRemuneration: (legislature: number) =>

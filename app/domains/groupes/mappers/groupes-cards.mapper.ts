@@ -1,4 +1,4 @@
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupes-card.dto";
+import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {GroupeCardEntity} from "@/app/domains/groupes/entities/groupe-card.entity";
 
 export function mapGroupeCardRowEntityToGroupeCardDTO(legislature: number, entity: GroupeCardEntity): GroupeCardDTO {

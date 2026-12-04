@@ -24,13 +24,13 @@ import {
     getGroupesPresenceEvolutionUseCase,
     getGroupesPresenceJoursParMoisUseCase,
     getGroupesPresenceUseCase,
-} from "@/app/domains/presence/use-cases/get-presence-stats.use-cases";
+} from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { prismaPresenceStatsRepository as presenceRepo } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { courbe, parEntiteEtLegislature, parPerimetre, repartition, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { getGroupesVotesBilanUseCase, getGroupeVotesBilanUseCase } from "@/app/domains/groupes/use-cases/get-groupe-votes-bilan.use-case";
 import { prismaGroupeVotesBilanRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-votes-bilan.repository";
 import { presentsAbsents, votesBilanPositions } from "@/app/domains/groupes/votes-bilan";
-import { getGroupesRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { getGroupesRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-case";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 /** Présents (pour + contre + abstention + non-votant) et absents de chaque groupe, en nombres ou en %. */

@@ -2,7 +2,7 @@ import { isErr } from "@/app/_shared/result-pattern/result";
 import { resultToResponse } from "@/app/_shared/result-pattern/result-to-response";
 import { cachedResult } from "@/app/_shared/cache/cached-response";
 import { parseLegislature } from "@/app/domains/legislatures/parse-legislature";
-import { getAssembleeRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-cases";
+import { getAssembleeRemunerationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-case";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
 /** GET /api/legislatures/[legislature]/remuneration — rémunération estimée de l'ensemble des députés et retenues par session. */

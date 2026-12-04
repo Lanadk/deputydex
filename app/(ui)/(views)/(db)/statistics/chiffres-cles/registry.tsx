@@ -14,7 +14,7 @@ import { TableConfig } from "@/app/(ui)/component-library/template/sections/bloc
 import { EntityChartConfig } from "@/app/(ui)/component-library/template/sections/block-section/entity-chart-config.types";
 import { GroupeFeminisationRowDTO } from "@/app/domains/groupes/dto/groupes-feminisation.dto";
 import { GroupeAgeRowDTO } from "@/app/domains/groupes/dto/groupes-age.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximiteGouvernementDTO, GroupeProximitePaireDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { pct } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";

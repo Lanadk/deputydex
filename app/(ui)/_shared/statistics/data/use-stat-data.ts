@@ -27,7 +27,7 @@ const INITIAL_STATE: State = { data: null, loading: false, error: false };
 
 /**
  * Fetch d'UNE stat pour un contexte donné — même mécanique que
- * useFetchSectionData (app/(ui)/_shared/hook/useSectionData.ts), à l'échelle
+ * useFetchSectionData (app/(ui)/_shared/hook/use-section-data.ts), à l'échelle
  * d'une stat au lieu d'une section entière. Réagit à un changement de
  * contexte (filtres/entityId) via un JSON.stringify comme clé de dépendance.
  *

@@ -1,6 +1,6 @@
 import { chiffresAssemblee } from "@/app/(ui)/components/home/home-assemblee-chiffres";
 import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupes-card.dto";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 
 const CHIFFRES: LegislatureChiffresDTO = {
     legislature: 17, debut: "2024-07-18", fin: null, dureeJours: 858,
