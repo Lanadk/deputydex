@@ -11,7 +11,7 @@ function cards(groupe: string, count: number): DeputesCardDTO[] {
         deputeUID: `${groupe}-${i}`,
         deputeFullName: `${groupe} ${i}`,
         deputeGroupeCode: groupe,
-        deputeImage: "",
+        deputeImage: "", deputeRole: null,
     }));
 }
 

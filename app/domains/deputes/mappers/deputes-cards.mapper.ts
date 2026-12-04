@@ -7,7 +7,7 @@ export function mapDeputesCardToDTO(entity: DeputesCardEntity): DeputesCardDTO {
         deputeFullName: entity.depute_full_name ?? "",
         deputeGroupeCode: entity.depute_groupe_code ?? "",
         deputeImage: entity.depute_image ?? "",
-        deputeRole: entity.depute_role ?? undefined,
+        deputeRole: entity.depute_role,
     };
 }
 

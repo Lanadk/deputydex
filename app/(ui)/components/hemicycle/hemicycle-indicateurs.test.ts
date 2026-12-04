@@ -21,7 +21,7 @@ import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicate
 import { DeputeRemunerationLigneDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 const carte = (uid: string, nom: string, groupe: string): DeputesCardDTO => ({
-    deputeUID: uid, deputeFullName: nom, deputeGroupeCode: groupe, deputeImage: "",
+    deputeUID: uid, deputeFullName: nom, deputeGroupeCode: groupe, deputeImage: "", deputeRole: null,
 });
 const groupe = (code: string, membres: DeputesCardDTO[]): HemicycleGroupe => ({
     code, shortLabel: code, label: code, count: membres.length, membres,

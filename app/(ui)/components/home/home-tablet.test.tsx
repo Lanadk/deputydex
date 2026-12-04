@@ -26,12 +26,12 @@ const SCRUTIN: ScrutinListItemDTO = {
 
 const groupe = (code: string, membres: number): GroupeCardDTO => ({
     groupeId: code, groupeCode: code, groupeLabel: code, groupePresidentFullName: `Président ${code}`,
-    groupeQualitySexLabel: "Président du", groupeCountMembers: membres, groupeHref: `/groupes/${code}`,
+    groupeQualitySexLabel: "Président du", groupeCountMembers: membres, groupeHref: `/groupes/${code}`, groupeImg: null, groupePosition: null,
 });
 const GROUPES = [groupe("RN", 123), groupe("LFI-NFP", 71), groupe("VIDE", 0)];
 
 const FICHE: HomeTabletFiche = {
-    depute: { deputeUID: "PA794954", deputeFullName: "Emeric Salmon", deputeGroupeCode: "RN", deputeImage: "/img/salmon.png" },
+    depute: { deputeUID: "PA794954", deputeFullName: "Emeric Salmon", deputeGroupeCode: "RN", deputeImage: "/img/salmon.png", deputeRole: null },
     stats: {
         totalVotes: 9000, totalPour: 3000, totalContre: 4000, totalAbstentions: 1400, totalNonVotants: 600,
         rebelVotesCount: 40, tauxFidelite: 88.4, tauxParticipation: 93.3,
@@ -144,7 +144,7 @@ describe("HomeTablet", () => {
 
     it("DéputéDex en miniature : un député avec photo par groupe, de la gauche à la droite, sans les non-inscrits", () => {
         const carte = (uid: string, groupe: string, image = `/img/${uid}.png`) => ({
-            deputeUID: uid, deputeFullName: `Député ${uid}`, deputeGroupeCode: groupe, deputeImage: image,
+            deputeUID: uid, deputeFullName: `Député ${uid}`, deputeGroupeCode: groupe, deputeImage: image, deputeRole: null,
         });
         const vitrine = deputesVitrine([
             carte("rn-sans-photo", "RN", ""),
@@ -161,7 +161,7 @@ describe("HomeTablet", () => {
 
     it("grille miniature : pas plus de HOME_TABLET_DEPUTES cartes", () => {
         const cards = Array.from({ length: 20 }, (_, i) => ({
-            deputeUID: `PA${i}`, deputeFullName: `Député ${i}`, deputeGroupeCode: `G${i}`, deputeImage: `/img/${i}.png`,
+            deputeUID: `PA${i}`, deputeFullName: `Député ${i}`, deputeGroupeCode: `G${i}`, deputeImage: `/img/${i}.png`, deputeRole: null,
         }));
         const { container } = render(<HomeTablet cards={cards} legislature={null} />);
 

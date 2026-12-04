@@ -31,6 +31,7 @@ describe("getGroupeCardsUseCase", () => {
             groupeCountMembers: 88,
             groupeHref: "/groupes/REN",
             groupeImg: "/tribun/17/logos_groupes/REN.png",
+            groupePosition: null,
         });
     });
 

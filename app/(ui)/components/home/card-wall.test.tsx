@@ -14,7 +14,7 @@ const CARTES: DeputesCardDTO[] = Array.from({ length: 56 }, (_, i) => ({
     deputeUID: `PA${i}`,
     deputeFullName: `Député ${i}`,
     deputeGroupeCode: i % 2 ? "RN" : "LFI-NFP",
-    deputeImage: `/img/${i}.png`,
+    deputeImage: `/img/${i}.png`, deputeRole: null,
 }));
 
 describe("buildCardWallColumns", () => {

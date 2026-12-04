@@ -12,7 +12,7 @@ export type GroupCardProps = {
     nbMembers?: number;
     president?: string;
     sexPresidentType?: string;
-    position?: string;
+    position?: string | null;
     href?: string;
     image?: string | null;
     theme?: GroupTheme;

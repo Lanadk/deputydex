@@ -27,6 +27,10 @@ describe("mapGroupeCardRowEntityToGroupeCardDTO", () => {
         expect(dto.groupeImg).toBeNull();
     });
 
+    it("sets groupePosition to null, the cards view has no position", () => {
+        expect(mapGroupeCardRowEntityToGroupeCardDTO(17, makeEntity()).groupePosition).toBeNull();
+    });
+
     it("coerces groupe_count_members via Number() and defaults nullable string fields to ''", () => {
         const dto = mapGroupeCardRowEntityToGroupeCardDTO(
             17,

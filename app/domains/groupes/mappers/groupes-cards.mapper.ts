@@ -11,7 +11,8 @@ export function mapGroupeCardRowEntityToGroupeCardDTO(legislature: number, entit
         groupeCountMembers: Number(entity.groupe_count_members),
         groupeHref: `/groupes/${entity.groupe_code}`,
         groupeImg: entity.groupe_code?.includes('NI') ? null : `/tribun/${legislature}/logos_groupes/${entity.groupe_code}.png`,
-        // TODO color + position
+        // TODO position : absente de la vue des cards, le filtre « Position » de /groupes est donc inopérant.
+        groupePosition: null,
     }
 }
 

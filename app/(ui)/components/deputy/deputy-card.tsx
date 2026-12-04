@@ -40,7 +40,7 @@ interface DeputyCardProps {
     nom: string;
     groupe: string;
     image: string;
-    role?: string;
+    role?: string | null;
 }
 
 export default function DeputyCard({
@@ -48,7 +48,7 @@ export default function DeputyCard({
                                        nom,
                                        groupe,
                                        image,
-                                       role = "Député",
+                                       role,
                                    }: DeputyCardProps) {
 
     const groupTheme = getGroupCardTheme(getCanonicalGroupCode(groupe));
@@ -99,7 +99,7 @@ export default function DeputyCard({
                         {nom}
                     </p>
                     <p className="text-white/60 text-xs mt-0.5 truncate">
-                        {role}
+                        {role ?? "Député"}
                     </p>
                 </CardItem>
             </CardBody>
