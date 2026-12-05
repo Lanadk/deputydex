@@ -10,3 +10,11 @@ export function parseLegislature(raw: string): Result<number, "INVALID_INPUT"> {
     const legislature = Number(raw);
     return legislature > 0 ? ok(legislature) : err("INVALID_INPUT");
 }
+
+/** Les paramètres d'une route avec le segment `legislature` lu par `parseLegislature`, les autres inchangés. */
+export function parseLegislatureParams<P extends { legislature: string }>(
+    params: P
+): Result<Omit<P, "legislature"> & { legislature: number }, "INVALID_INPUT"> {
+    const legislature = parseLegislature(params.legislature);
+    return legislature.success ? ok({ ...params, legislature: legislature.data }) : legislature;
+}

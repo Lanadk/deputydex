@@ -70,9 +70,10 @@ describe("getDeputesCardsSampleUseCase", () => {
         expect(countByGroupe(result.data)).toEqual({ RN: 2, SOC: 2 });
     });
 
-    it("returns err('ERROR') when the repository throws", async () => {
+    it("returns err('DB_ERROR') when the repository throws", async () => {
+        jest.spyOn(console, "error").mockImplementation(() => {});
         const repository: IDeputesCardsRepository = { getDeputeCards: jest.fn().mockRejectedValue(new Error("db")) };
 
-        await expect(getDeputesCardsSampleUseCase(repository, 17)).resolves.toEqual({ success: false, error: "ERROR" });
+        await expect(getDeputesCardsSampleUseCase(repository, 17)).resolves.toEqual({ success: false, error: "DB_ERROR" });
     });
 });

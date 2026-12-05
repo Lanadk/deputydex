@@ -1,7 +1,5 @@
-import { isErr } from "@/app/_shared/result-pattern/result";
-import { resultToResponse } from "@/app/_shared/result-pattern/result-to-response";
-import { cachedResult } from "@/app/_shared/cache/cached-response";
-import { parseLegislature } from "@/app/domains/legislatures/parse-legislature";
+import { createReadRoute } from "@/app/_shared/result-pattern/create-read-route";
+import { parseLegislatureParams } from "@/app/domains/legislatures/parse-legislature";
 import { getGroupesListUseCase } from "@/app/domains/groupes/use-cases/get-groupes-list.use-case";
 import { prismaGroupesStatsRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupes-stats.repository";
 
@@ -13,18 +11,8 @@ import { prismaGroupesStatsRepository } from "@/app/infrastructure/groupes/repos
  * `IGroupesStatsRepository.listGroupesLegislature`). Consommé par
  * `EntityChartLib` dans les thèmes "Chiffres clés" (ex: `participation-presence`).
  */
-export async function GET(
-    _req: Request,
-    { params }: { params: Promise<{ legislature: string }> }
-): Promise<Response> {
-    const { legislature } = await params;
-    const parsed = parseLegislature(legislature);
-    if (isErr(parsed)) return resultToResponse(parsed);
-
-    const result = await cachedResult(
-        () => getGroupesListUseCase(prismaGroupesStatsRepository, parsed.data),
-        ["groupes-list", legislature]
-    );
-
-    return resultToResponse(result);
-}
+export const GET = createReadRoute({
+    parseParams: (params: { legislature: string }) => parseLegislatureParams(params),
+    run: ({ legislature }) => getGroupesListUseCase(prismaGroupesStatsRepository, legislature),
+    cacheKey: ({ legislature }) => ["groupes-list", legislature],
+});

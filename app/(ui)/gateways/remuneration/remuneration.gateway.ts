@@ -7,27 +7,22 @@ import {
     GroupeRemunerationDTO,
     RemunerationSimulationDTO,
 } from "@/app/domains/remuneration/dto/remuneration.dto";
-
-async function lire<T>(url: string, erreur: string): Promise<T> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(erreur);
-    return res.json();
-}
+import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const remunerationGateway: IRemunerationGateway = {
     getDeputeRemuneration: (uid: string, legislature: number) =>
-        lire<DeputeRemunerationDTO>(`/api/deputes/${uid}/remuneration/${legislature}`, "Failed to get depute remuneration"),
+        getJson<DeputeRemunerationDTO>(`/api/deputes/${uid}/remuneration/${legislature}`, { errorMessage: "Failed to get depute remuneration" }),
     getDeputesRemuneration: (legislature: number) =>
-        lire<DeputeRemunerationLigneDTO[]>(`/api/deputes/remuneration/${legislature}`, "Failed to get deputes remuneration"),
+        getJson<DeputeRemunerationLigneDTO[]>(`/api/deputes/remuneration/${legislature}`, { errorMessage: "Failed to get deputes remuneration" }),
     getGroupesRemuneration: (legislature: number) =>
-        lire<GroupeRemunerationDTO[]>(`/api/groupes/remuneration/${legislature}`, "Failed to get groupes remuneration"),
+        getJson<GroupeRemunerationDTO[]>(`/api/groupes/remuneration/${legislature}`, { errorMessage: "Failed to get groupes remuneration" }),
     getAssembleeRemuneration: (legislature: number) =>
-        lire<AssembleeRemunerationDTO>(`/api/legislatures/${legislature}/remuneration`, "Failed to get assemblee remuneration"),
+        getJson<AssembleeRemunerationDTO>(`/api/legislatures/${legislature}/remuneration`, { errorMessage: "Failed to get assemblee remuneration" }),
     getParticipationsSessions: (legislature: number) =>
-        lire<{ sessions: string[]; points: DeputeParticipationSessionDTO[] }>(
+        getJson<{ sessions: string[]; points: DeputeParticipationSessionDTO[] }>(
             `/api/deputes/remuneration/${legislature}/participations`,
-            "Failed to get participations sessions"
+            { errorMessage: "Failed to get participations sessions" }
         ),
     getRemunerationSimulation: (legislature: number) =>
-        lire<RemunerationSimulationDTO>(`/api/legislatures/${legislature}/remuneration/simulation`, "Failed to get remuneration simulation"),
+        getJson<RemunerationSimulationDTO>(`/api/legislatures/${legislature}/remuneration/simulation`, { errorMessage: "Failed to get remuneration simulation" }),
 };

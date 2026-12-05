@@ -43,23 +43,14 @@ describe("groupesGateway — error messages on a non-ok response", () => {
         ["getGroupesCards", () => groupesGateway.getGroupesCards(17), "Failed to get groupes cards"],
         ["getGroupeInfos", () => groupesGateway.getGroupeInfos("REN", 17), "Failed to get groupe infos"],
         ["getGroupeLegislatures", () => groupesGateway.getGroupeLegislatures("REN"), "Failed to get groupe legislatures"],
+        ["getGroupeMembers", () => groupesGateway.getGroupeMembers("REN", 17), "Failed to get groupe members"],
+        ["getGroupeComposition", () => groupesGateway.getGroupeComposition("REN", 17), "Failed to get groupe composition"],
+        ["getGroupeCohesion", () => groupesGateway.getGroupeCohesion("REN", 17), "Failed to get groupe cohesion"],
+        ["getGroupeComportement", () => groupesGateway.getGroupeComportement("REN", 17), "Failed to get groupe comportement"],
         ["getGroupeActivityCalendar", () => groupesGateway.getGroupeActivityCalendar("REN", 17), "Failed to get activity"],
         ["getGroupeActivityCalendarDetails", () => groupesGateway.getGroupeActivityCalendarDetails("REN", 17, "2024-07-08"), "Failed to get activity"],
     ])("%s throws '%s'", async (_name, call, expectedMessage) => {
         mockFetchOnce({ ok: false });
         await expect(call()).rejects.toThrow(expectedMessage as string);
-    });
-
-    // Bug de copié-collé documenté : ces 3 méthodes lèvent toutes le même
-    // message "Failed to get groupe infos", hérité du premier endpoint écrit
-    // dans ce fichier, plutôt qu'un message qui reflète leur propre appel.
-    it.each([
-        ["getGroupeMembers", () => groupesGateway.getGroupeMembers("REN", 17)],
-        ["getGroupeComposition", () => groupesGateway.getGroupeComposition("REN", 17)],
-        ["getGroupeCohesion", () => groupesGateway.getGroupeCohesion("REN", 17)],
-        ["getGroupeComportement", () => groupesGateway.getGroupeComportement("REN", 17)],
-    ])("%s throws the mismatched 'Failed to get groupe infos' message", async (_name, call) => {
-        mockFetchOnce({ ok: false });
-        await expect(call()).rejects.toThrow("Failed to get groupe infos");
     });
 });

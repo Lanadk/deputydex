@@ -13,102 +13,61 @@ import { DeputesTendancesDTO } from "@/app/domains/deputes/dto/deputes-tendances
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const deputesGateway: IDeputesGateway = {
+    getDeputesList: (legislature) =>
+        getJson<DeputeListItemDTO[]>(`/api/deputes/list/${legislature}`, { errorMessage: "Failed to get deputes list" }),
 
-    async getDeputesList(legislature: number): Promise<DeputeListItemDTO[]> {
-        const res = await fetch(`/api/deputes/list/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get deputes list");
-        return res.json();
-    },
+    getDeputesCards: (legislature) =>
+        getJson<DeputesCardDTO[]>(`/api/deputes/cards/${legislature}`, { errorMessage: "Failed to get deputes cards" }),
 
-    async getDeputesCards(legislature: number): Promise<DeputesCardDTO[]> {
-        const res = await fetch(`/api/deputes/cards/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get deputes cards");
-        return res.json();
-    },
+    getDeputesIndicateurs: (legislature) =>
+        getJson<DeputeIndicateursDTO[]>(`/api/deputes/indicateurs/${legislature}`, { errorMessage: "Failed to get deputes indicateurs" }),
 
-    async getDeputesIndicateurs(legislature: number): Promise<DeputeIndicateursDTO[]> {
-        const res = await fetch(`/api/deputes/indicateurs/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get deputes indicateurs");
-        return res.json();
-    },
+    getDeputesCardsSample: (legislature) =>
+        getJson<DeputesCardDTO[]>(`/api/deputes/cards/${legislature}/sample`, { errorMessage: "Failed to get deputes cards sample" }),
 
-    async getDeputesCardsSample(legislature: number): Promise<DeputesCardDTO[]> {
-        const res = await fetch(`/api/deputes/cards/${legislature}/sample`);
-        if (!res.ok) throw new Error("Failed to get deputes cards sample");
-        return res.json();
-    },
+    getDeputeActivityCalendar: (uid, legislature) =>
+        getJson<DeputeActivityDTO>(`/api/deputes/${uid}/activity/${legislature}`, { errorMessage: "Failed to get depute activity" }),
 
-    async getDeputeActivityCalendar(uid: string, legislature: number): Promise<DeputeActivityDTO> {
-        const res = await fetch(`/api/deputes/${uid}/activity/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute activity");
-        return res.json();
-    },
+    getDeputeActivityCalendarDetails: (uid, legislature, date) =>
+        getJson<DeputeActivityDetailsDTO[]>(`/api/deputes/${uid}/activity/${legislature}/details?date=${date}`, {
+            errorMessage: "Failed to get depute activity details",
+        }),
 
-    async getDeputeActivityCalendarDetails(uid: string, legislature: number, date: string): Promise<DeputeActivityDetailsDTO[]> {
-        const res = await fetch(`/api/deputes/${uid}/activity/${legislature}/details?date=${date}`);
-        if (!res.ok) throw new Error("Failed to get depute activity details");
-        return res.json();
-    },
+    getDeputeIdentity: (uid, legislature) =>
+        getJson<DeputeIdentityDTO>(`/api/deputes/${uid}/identity/${legislature}`, { errorMessage: "Failed to get depute identity" }),
 
-    async getDeputeIdentity(uid: string, legislature: number): Promise<DeputeIdentityDTO> {
-        const res = await fetch(`/api/deputes/${uid}/identity/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute identity");
-        return res.json();
-    },
+    getDeputeLegislatures: (uid) =>
+        getJson<number[]>(`/api/deputes/${uid}/legislatures`, { errorMessage: "Failed to get depute legislatures" }),
 
-    async getDeputeLegislatures(uid: string): Promise<number[]> {
-        const res = await fetch(`/api/deputes/${uid}/legislatures`);
-        if (!res.ok) throw new Error("Failed to get depute legislatures");
-        return res.json();
-    },
+    getDeputeMandats: (uid) =>
+        getJson<DeputeMandatDTO[]>(`/api/deputes/${uid}/mandats`, { errorMessage: "Failed to get depute mandats" }),
 
-    async getDeputeMandats(uid: string): Promise<DeputeMandatDTO[]> {
-        const res = await fetch(`/api/deputes/${uid}/mandats`);
-        if (!res.ok) throw new Error("Failed to get depute mandats");
-        return res.json();
-    },
+    getDeputeVoteStats: (uid, legislature) =>
+        getJson<DeputeVoteStatsDTO>(`/api/deputes/${uid}/vote-stats/${legislature}`, { errorMessage: "Failed to get depute vote stats" }),
 
-    async getDeputeVoteStats(uid: string, legislature: number): Promise<DeputeVoteStatsDTO> {
-        const res = await fetch(`/api/deputes/${uid}/vote-stats/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute vote stats");
-        return res.json();
-    },
+    getDeputeRecentVotes: (uid, legislature) =>
+        getJson<DeputeRecentVoteDTO[]>(`/api/deputes/${uid}/recent-votes/${legislature}`, { errorMessage: "Failed to get depute recent votes" }),
 
-    async getDeputeRecentVotes(uid: string, legislature: number): Promise<DeputeRecentVoteDTO[]> {
-        const res = await fetch(`/api/deputes/${uid}/recent-votes/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute recent votes");
-        return res.json();
-    },
+    getDeputeAmendementStats: (uid, legislature) =>
+        getJson<DeputeAmendementStatsDTO>(`/api/deputes/${uid}/amendement-stats/${legislature}`, {
+            errorMessage: "Failed to get depute amendement stats",
+        }),
 
-    async getDeputeAmendementStats(uid: string, legislature: number): Promise<DeputeAmendementStatsDTO> {
-        const res = await fetch(`/api/deputes/${uid}/amendement-stats/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute amendement stats");
-        return res.json();
-    },
+    getDeputesAgeExtremes: (legislature) =>
+        getJson<DeputesAgeExtremesDTO>(`/api/deputes/age-extremes/${legislature}`, { errorMessage: "Failed to get deputes age extremes" }),
 
-    async getDeputesAgeExtremes(legislature: number): Promise<DeputesAgeExtremesDTO> {
-        const res = await fetch(`/api/deputes/age-extremes/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get deputes age extremes");
-        return res.json();
-    },
+    getDeputesTendances: (legislature) =>
+        getJson<DeputesTendancesDTO>(`/api/deputes/tendances/${legislature}`, { errorMessage: "Failed to get deputes tendances" }),
 
-    async getDeputesTendances(legislature: number): Promise<DeputesTendancesDTO> {
-        const res = await fetch(`/api/deputes/tendances/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get deputes tendances");
-        return res.json();
-    },
+    getDeputeDossierContributions: (uid, legislature) =>
+        getJson<DeputeDossierContributionDTO[]>(`/api/deputes/${uid}/dossiers/${legislature}`, { errorMessage: "Failed to get depute dossiers" }),
 
-    async getDeputeDossierContributions(uid: string, legislature: number): Promise<DeputeDossierContributionDTO[]> {
-        const res = await fetch(`/api/deputes/${uid}/dossiers/${legislature}`);
-        if (!res.ok) throw new Error("Failed to get depute dossiers");
-        return res.json();
-    },
-
-    async getDeputeDossierAmendements(uid: string, legislature: number, dossierUid: string): Promise<DeputeDossierAmendementDTO[]> {
-        const res = await fetch(`/api/deputes/${uid}/dossiers/${legislature}/${encodeURIComponent(dossierUid)}/amendements`);
-        if (!res.ok) throw new Error("Failed to get depute dossier amendements");
-        return res.json();
-    },
+    getDeputeDossierAmendements: (uid, legislature, dossierUid) =>
+        getJson<DeputeDossierAmendementDTO[]>(
+            `/api/deputes/${uid}/dossiers/${legislature}/${encodeURIComponent(dossierUid)}/amendements`,
+            { errorMessage: "Failed to get depute dossier amendements" }
+        ),
 };

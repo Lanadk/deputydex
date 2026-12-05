@@ -1,22 +1,10 @@
-import { isErr } from "@/app/_shared/result-pattern/result";
-import { resultToResponse } from "@/app/_shared/result-pattern/result-to-response";
-import { cachedResult } from "@/app/_shared/cache/cached-response";
-import { parseLegislature } from "@/app/domains/legislatures/parse-legislature";
+import { createReadRoute } from "@/app/_shared/result-pattern/create-read-route";
+import { parseLegislatureParams } from "@/app/domains/legislatures/parse-legislature";
 import { getDeputeRecentVotesUseCase } from "@/app/domains/deputes/use-cases/get-depute-recent-votes.use-case";
 import { prismaDeputeRecentVotesRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-recent-votes.repository";
 
-export async function GET(
-    _req: Request,
-    { params }: { params: Promise<{ uid: string; legislature: string }> }
-): Promise<Response> {
-    const { uid, legislature } = await params;
-    const parsed = parseLegislature(legislature);
-    if (isErr(parsed)) return resultToResponse(parsed);
-
-    const result = await cachedResult(
-        () => getDeputeRecentVotesUseCase(prismaDeputeRecentVotesRepository, uid, parsed.data, 20),
-        ["depute-recent-votes", uid, legislature]
-    );
-
-    return resultToResponse(result);
-}
+export const GET = createReadRoute({
+    parseParams: (params: { uid: string; legislature: string }) => parseLegislatureParams(params),
+    run: ({ uid, legislature }) => getDeputeRecentVotesUseCase(prismaDeputeRecentVotesRepository, uid, legislature, 20),
+    cacheKey: ({ uid, legislature }) => ["depute-recent-votes", uid, legislature],
+});
