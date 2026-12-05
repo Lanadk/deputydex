@@ -149,9 +149,9 @@ describe("Chiffres clés — rémunération des député·es", () => {
         (remunerationGateway.getGroupesRemuneration as jest.Mock).mockResolvedValue([groupe("EPR", 7811.18, 1), groupe("RN", 7649.63, 2)]);
         const section = REMUNERATION_DEPUTES_SECTIONS.find((s) => s.id === "remuneration-groupes")!;
 
-        const data = (await section.gatewayFn!({ legislature: 17 })) as unknown as Record<string, any>;
+        const data = (await section.gatewayFn!({ legislature: 17 })) as unknown as Record<string, { data: unknown }>;
 
-        expect(data["table-remuneration-groupes"].map((g: { groupeCode: string; rank: number }) => [g.groupeCode, g.rank])).toEqual([["EPR", 1], ["RN", 2]]);
-        expect(data["chart-remuneration-groupes"].data).toEqual([{ label: "EPR", value: 7811.18 }, { label: "RN", value: 7649.63 }]);
+        expect((data["table-remuneration-groupes"] as unknown as { groupeCode: string; rank: number }[]).map((g) => [g.groupeCode, g.rank])).toEqual([["EPR", 1], ["RN", 2]]);
+        expect(data["chart-remuneration-groupes"]?.data).toEqual([{ label: "EPR", value: 7811.18 }, { label: "RN", value: 7649.63 }]);
     });
 });

@@ -21,7 +21,7 @@ describe("useFetchSectionData", () => {
         const { promise, resolve } = deferred<Record<string, unknown>>();
         const gatewayFn = jest.fn().mockReturnValue(promise);
 
-        const { result } = renderHook(() => useFetchSectionData(gatewayFn as any, { legislature: 17 }));
+        const { result } = renderHook(() => useFetchSectionData(gatewayFn, { legislature: 17 }));
 
         await waitFor(() => expect(result.current.loading).toBe(true));
         expect(gatewayFn).toHaveBeenCalledWith({ legislature: 17 });
@@ -42,7 +42,7 @@ describe("useFetchSectionData", () => {
             .mockResolvedValueOnce({ b: [2] });
 
         const { result, rerender } = renderHook(
-            ({ params }) => useFetchSectionData(gatewayFn as any, params),
+            ({ params }) => useFetchSectionData(gatewayFn, params),
             { initialProps: { params: { legislature: 17 } as Record<string, unknown> } }
         );
 
@@ -57,7 +57,7 @@ describe("useFetchSectionData", () => {
     it("passe en erreur quand le gatewayFn échoue (plus de section bloquée en chargement)", async () => {
         const gatewayFn = jest.fn().mockRejectedValue(new Error("500"));
 
-        const { result } = renderHook(() => useFetchSectionData(gatewayFn as any, { legislature: 17 }));
+        const { result } = renderHook(() => useFetchSectionData(gatewayFn, { legislature: 17 }));
 
         await waitFor(() => expect(result.current.error).toBe(true));
         expect(result.current.loading).toBe(false);
@@ -67,7 +67,7 @@ describe("useFetchSectionData", () => {
     it("retry relance le chargement après une erreur", async () => {
         const gatewayFn = jest.fn().mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce({ a: [1] });
 
-        const { result } = renderHook(() => useFetchSectionData(gatewayFn as any, { legislature: 17 }));
+        const { result } = renderHook(() => useFetchSectionData(gatewayFn, { legislature: 17 }));
 
         await waitFor(() => expect(result.current.error).toBe(true));
         act(() => result.current.retry());
@@ -82,7 +82,7 @@ describe("useFetchSectionData", () => {
         const gatewayFn = jest.fn().mockReturnValueOnce(old.promise).mockResolvedValueOnce({ b: [2] });
 
         const { result, rerender } = renderHook(
-            ({ params }) => useFetchSectionData(gatewayFn as any, params),
+            ({ params }) => useFetchSectionData(gatewayFn, params),
             { initialProps: { params: { legislature: 17 } as Record<string, unknown> } }
         );
 
@@ -100,7 +100,7 @@ describe("useFetchSectionData", () => {
         const gatewayFn = jest.fn().mockResolvedValue({ a: [1] });
 
         const { rerender } = renderHook(
-            ({ params }) => useFetchSectionData(gatewayFn as any, params),
+            ({ params }) => useFetchSectionData(gatewayFn, params),
             { initialProps: { params: { legislature: 17 } as Record<string, unknown> } }
         );
 

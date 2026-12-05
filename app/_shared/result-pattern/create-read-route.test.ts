@@ -20,7 +20,7 @@ import { parseLegislatureParams } from "@/app/domains/legislatures/parse-legisla
 type Params = { code: string; legislature: string };
 const PARAMS: Params = { code: "REN", legislature: "17" };
 
-function call(route: ReturnType<typeof createReadRoute<Params, any, any, any>>, params: Params = PARAMS, url = "http://localhost/api/x") {
+function call(route: (req: Request, ctx: { params: Promise<Params> }) => Promise<Response>, params: Params = PARAMS, url = "http://localhost/api/x") {
     return route(new Request(url), { params: Promise.resolve(params) });
 }
 
