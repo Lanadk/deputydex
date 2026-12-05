@@ -12,141 +12,51 @@ import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
 import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import {getJson} from "@/app/(ui)/_shared/http/get-json";
 
 export const groupesGateway: IGroupesGateway = {
-    async getGroupesCards(legislature: number): Promise<GroupeCardDTO[]> {
-        const res = await fetch(`/api/groupes/cards/${legislature}`);
+    getGroupesCards: (legislature: number) =>
+        getJson<GroupeCardDTO[]>(`/api/groupes/cards/${legislature}`, { errorMessage: "Failed to get groupes cards" }),
 
-        if (!res.ok) {
-            throw new Error("Failed to get groupes cards");
-        }
+    getGroupesList: (legislature: number) =>
+        getJson<GroupeListDTO>(`/api/groupes/list/${legislature}`, { errorMessage: "Failed to get groupes list" }),
 
-        return res.json();
-    },
+    getGroupeInfos: (code: string, legislature: number) =>
+        getJson<GroupeInfosDTO>(`/api/groupes/infos/${code}/${legislature}`, { errorMessage: "Failed to get groupe infos" }),
 
-    async getGroupesList(legislature: number): Promise<GroupeListDTO> {
-        const res = await fetch(`/api/groupes/list/${legislature}`);
+    getGroupeLegislatures: (code: string) =>
+        getJson<number[]>(`/api/groupes/legislatures/${code}`, { errorMessage: "Failed to get groupe legislatures" }),
 
-        if (!res.ok) {
-            throw new Error("Failed to get groupes list");
-        }
+    getGroupeMembers: (code: string, legislature: number) =>
+        getJson<GroupeMembersDTO[]>(`/api/groupes/members/${code}/${legislature}`, { errorMessage: "Failed to get groupe members" }),
 
-        return res.json();
-    },
+    getGroupeComposition: (code: string, legislature: number) =>
+        getJson<GroupeCompositionDTO>(`/api/groupes/composition/${code}/${legislature}`, { errorMessage: "Failed to get groupe composition" }),
 
-    async getGroupeInfos(code: string, legislature: number): Promise<GroupeInfosDTO> {
-        const res = await fetch(`/api/groupes/infos/${code}/${legislature}`);
+    getGroupeCohesion: (code: string, legislature: number) =>
+        getJson<GroupeCohesionDTO>(`/api/groupes/cohesion/${code}/${legislature}`, { errorMessage: "Failed to get groupe cohesion" }),
 
-        if (!res.ok) {
-            throw new Error("Failed to get groupe infos");
-        }
+    getGroupeComportement: (code: string, legislature: number) =>
+        getJson<GroupeComportementDTO>(`/api/groupes/comportement/${code}/${legislature}`, { errorMessage: "Failed to get groupe comportement" }),
 
-        return res.json();
-    },
+    getGroupeActivityCalendar: (code: string, legislature: number) =>
+        getJson<GroupeActivityDTO>(`/api/groupes/activity/${code}/${legislature}`, { errorMessage: "Failed to get activity" }),
 
-    async getGroupeLegislatures(code: string): Promise<number[]> {
-        const res = await fetch(`/api/groupes/legislatures/${code}`);
+    getGroupeActivityCalendarDetails: (code: string, legislature: number, date: string) =>
+        getJson<GroupeActivityDetailsDTO[]>(`/api/groupes/activity/${code}/${legislature}/details?date=${date}`, { errorMessage: "Failed to get activity" }),
 
-        if (!res.ok) {
-            throw new Error("Failed to get groupe legislatures");
-        }
+    getGroupesFeminisation: (legislature: number) =>
+        getJson<GroupesFeminisationDTO>(`/api/groupes/feminisation/${legislature}`, { errorMessage: "Failed to get groupes feminisation" }),
 
-        return res.json();
-    },
+    getGroupesAge: (legislature: number) =>
+        getJson<GroupesAgeDTO>(`/api/groupes/age/${legislature}`, { errorMessage: "Failed to get groupes age" }),
 
-    async getGroupeMembers(code:string, legislature: number): Promise<GroupeMembersDTO[]> {
-        const res = await fetch(`/api/groupes/members/${code}/${legislature}`);
+    getGroupesProximite: (legislature: number) =>
+        getJson<GroupesProximiteDTO>(`/api/groupes/proximite/${legislature}`, { errorMessage: "Failed to get groupes proximite" }),
 
-        if (!res.ok) {
-            throw new Error("Failed to get groupe infos");
-        }
+    getGroupeVotesBilan: (code: string, legislature: number) =>
+        getJson<GroupeVotesBilanDTO>(`/api/groupes/votes-bilan/${code}/${legislature}`, { errorMessage: "Failed to get groupe votes bilan" }),
 
-        return res.json();
-    },
-
-    async getGroupeComposition(code: string, legislature: number): Promise<GroupeCompositionDTO> {
-        const res = await fetch(`/api/groupes/composition/${code}/${legislature}`);
-
-        if (!res.ok) {
-            throw new Error("Failed to get groupe infos");
-        }
-
-        return res.json();
-    },
-
-    async getGroupeCohesion(code: string, legislature: number): Promise<GroupeCohesionDTO> {
-        const res = await fetch(`/api/groupes/cohesion/${code}/${legislature}`);
-
-        if (!res.ok) {
-            throw new Error("Failed to get groupe infos");
-        }
-
-        return res.json();
-    },
-
-    async getGroupeComportement(code: string, legislature: number): Promise<GroupeComportementDTO> {
-        const res = await fetch(`/api/groupes/comportement/${code}/${legislature}`);
-
-        if (!res.ok) {
-            throw new Error("Failed to get groupe infos");
-        }
-
-        return res.json();
-    },
-
-    async getGroupeActivityCalendar(code: string, legislature: number): Promise<GroupeActivityDTO> {
-        const res = await fetch(`/api/groupes/activity/${code}/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get activity");
-
-        return res.json();
-    },
-
-    async getGroupeActivityCalendarDetails(code: string, legislature: number, date: string): Promise<GroupeActivityDetailsDTO[]> {
-        const res = await fetch(`/api/groupes/activity/${code}/${legislature}/details?date=${date}`);
-
-        if (!res.ok) throw new Error("Failed to get activity");
-
-        return res.json();
-    },
-
-    async getGroupesFeminisation(legislature: number): Promise<GroupesFeminisationDTO> {
-        const res = await fetch(`/api/groupes/feminisation/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get groupes feminisation");
-
-        return res.json();
-    },
-
-    async getGroupesAge(legislature: number): Promise<GroupesAgeDTO> {
-        const res = await fetch(`/api/groupes/age/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get groupes age");
-
-        return res.json();
-    },
-
-    async getGroupesProximite(legislature: number): Promise<GroupesProximiteDTO> {
-        const res = await fetch(`/api/groupes/proximite/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get groupes proximite");
-
-        return res.json();
-    },
-
-    async getGroupeVotesBilan(code: string, legislature: number): Promise<GroupeVotesBilanDTO> {
-        const res = await fetch(`/api/groupes/votes-bilan/${code}/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get groupe votes bilan");
-
-        return res.json();
-    },
-
-    async getGroupesVotesBilan(legislature: number): Promise<GroupeVotesBilanDTO[]> {
-        const res = await fetch(`/api/groupes/votes-bilan-groupes/${legislature}`);
-
-        if (!res.ok) throw new Error("Failed to get groupes votes bilan");
-
-        return res.json();
-    }
+    getGroupesVotesBilan: (legislature: number) =>
+        getJson<GroupeVotesBilanDTO[]>(`/api/groupes/votes-bilan-groupes/${legislature}`, { errorMessage: "Failed to get groupes votes bilan" }),
 };
