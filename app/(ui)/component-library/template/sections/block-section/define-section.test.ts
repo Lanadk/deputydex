@@ -97,4 +97,23 @@ describe("defineSection", () => {
         });
         expect(true).toBe(true);
     });
+
+    it("types the params of an expandable-card-list loadItems from those of fetch", () => {
+        const list = {
+            getSearchText: (r: Row) => r.nom,
+            getRowKey: (r: Row) => r.nom,
+            toCard: (r: Row) => ({title: r.nom, itemsLabel: "amendements"}),
+        };
+        defineSection({
+            id: "s",
+            ...base,
+            fetch: fetchData,
+            blocks: [
+                {type: "expandable-card-list", config: {id: "lignes", ...list, loadItems: async (r, {code}) => [{id: `${code}-${r.nom}`, label: r.nom}]}},
+                // @ts-expect-error "legislature" n'est pas un param de fetch
+                {type: "expandable-card-list", config: {id: "lignes", ...list, loadItems: async (_r, {legislature}) => [{id: String(legislature), label: ""}]}},
+            ],
+        });
+        expect(true).toBe(true);
+    });
 });

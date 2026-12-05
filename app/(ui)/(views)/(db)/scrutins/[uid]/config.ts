@@ -1,15 +1,16 @@
 import { Armchair, ChartPie, Users, Vote } from "lucide-react";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/registry";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
-import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
 import { ScrutinSiegePosition } from "@/app/domains/scrutins/dto/scrutin-hemicycle.dto";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
 import { HemicycleDataWrapper } from "@/app/(ui)/component-library/template/sections/block-section/hemicycle-config.types";
 import { groupeTooltipTheme } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { hemicycleSeatColor, votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
+
+/** Params passés aux sections par la page (`scrutin-page-client.tsx`) : le scrutin déjà lu côté serveur, s'il l'a été. */
+type ScrutinParams = { uid: string; scrutin: ScrutinDetailDTO | null };
 
 const kpi = (label: string, value: number | null) => ({ data: { label, value: value ?? "—" } });
 
@@ -24,15 +25,15 @@ const HEMICYCLE_LEGENDE: { key: ScrutinSiegePosition; label: string }[] = [
 
 export const SCRUTIN_SECTIONS: PageSection[] = [
     // ── Hémicycle ───────────────────────────────────────────────────────────
-    {
+    defineSection({
         id: "hemicycle",
         label: "Hémicycle",
         icon: Armchair,
         description: "Chaque député en mandat ce jour-là, à son siège dans l'hémicycle, coloré selon son vote. Survolez un siège pour voir le député, cliquez une couleur de la légende pour la mettre en avant.",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ uid }: Record<string, unknown>) => {
-            const { sieges, groupes, totaux } = await scrutinsGateway.getScrutinHemicycle(uid as string);
+        fetch: async ({ uid }: ScrutinParams) => {
+            const { sieges, groupes, totaux } = await scrutinsGateway.getScrutinHemicycle(uid);
             const data: HemicycleDataWrapper = {
                 seats: sieges.map((s) => ({
                     id: s.deputeUid,
@@ -49,7 +50,7 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
                     .map(({ key, label }) => ({ key, label, color: hemicycleSeatColor(key) ?? "var(--vote-absent)", count: totaux[key] })),
                 ariaLabel: `Hémicycle du scrutin : ${totaux.pour} pour, ${totaux.contre} contre, ${totaux.abstention} abstentions, ${totaux.absent} absents`,
             };
-            return { "scrutin-hemicycle": data } as Record<string, BlockDataWrapper>;
+            return { "scrutin-hemicycle": data };
         },
         blocks: [
             {
@@ -62,19 +63,19 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
                 },
             },
         ],
-    },
+    }),
 
     // ── Résultat ────────────────────────────────────────────────────────────
-    {
+    defineSection({
         id: "resultat",
         label: "Résultat",
         icon: ChartPie,
         description: "Totaux du scrutin : votants, suffrages exprimés, majorité requise et répartition des voix",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ uid, scrutin }: Record<string, unknown>) => {
+        fetch: async ({ uid, scrutin }: ScrutinParams) => {
             // Scrutin déjà lu par la page serveur (voir page.tsx) ; sinon on le charge.
-            const { totaux } = (scrutin as ScrutinDetailDTO | null) ?? await scrutinsGateway.getScrutin(uid as string);
+            const { totaux } = scrutin ?? await scrutinsGateway.getScrutin(uid);
             const pour = totaux.pour ?? 0;
             const contre = totaux.contre ?? 0;
             const abstentions = totaux.abstentions ?? 0;
@@ -95,14 +96,13 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
                     },
                 },
                 "chart-scrutin-positions": {
-                    type: "donut",
                     data: [
                         { label: "Pour", value: pour },
                         { label: "Contre", value: contre },
                         { label: "Abstention", value: abstentions },
                     ],
                 },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "card", colSpan: 1, config: card("kpi-scrutin-votants") },
@@ -112,47 +112,47 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
             { type: "card", colSpan: 2, config: card("kpi-scrutin-breakdown") },
             { type: "chart", colSpan: 2, config: chart("chart-scrutin-positions") },
         ],
-    },
+    }),
 
     // ── Votes par groupe ──────────────────────────────────────────────────
-    {
+    defineSection({
         id: "groupes",
         label: "Votes par groupe",
         icon: Users,
         description: "Pour chaque groupe : décompte des votes de ses membres et position majoritaire",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ uid }: Record<string, unknown>) => {
-            const groupes = await scrutinsGateway.getScrutinGroupes(uid as string);
-            return { "scrutin-groupes-table": groupes } as Record<string, BlockDataWrapper>;
+        fetch: async ({ uid }: ScrutinParams) => {
+            const groupes = await scrutinsGateway.getScrutinGroupes(uid);
+            return { "scrutin-groupes-table": groupes };
         },
         blocks: [
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("scrutin-groupes-table"),
-            } satisfies SectionBlock<ScrutinGroupeVoteDTO>,
+            },
         ],
-    },
+    }),
 
     // ── Votes des députés ──────────────────────────────────────────────────
-    {
+    defineSection({
         id: "deputes",
         label: "Votes des députés",
         icon: Vote,
         description: "Vote de chaque député, filtrable par groupe et par position ; les votes rebelles sont signalés",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ uid }: Record<string, unknown>) => {
-            const votes = await scrutinsGateway.getScrutinVotes(uid as string);
-            return { "scrutin-votes-table": votes } as Record<string, BlockDataWrapper>;
+        fetch: async ({ uid }: ScrutinParams) => {
+            const votes = await scrutinsGateway.getScrutinVotes(uid);
+            return { "scrutin-votes-table": votes };
         },
         blocks: [
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("scrutin-votes-table"),
-            } satisfies SectionBlock<ScrutinDeputeVoteDTO>,
+            },
         ],
-    },
+    }),
 ];

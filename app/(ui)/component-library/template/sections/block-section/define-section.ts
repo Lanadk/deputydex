@@ -96,7 +96,7 @@ type IdsOfShape<TData, TShape> = { [K in Ids<TData>]: [TData[K]] extends [TShape
 
 type BlockCommon = BlockFormulas & BlockRowSpan & BlockBientot & { colSpan?: ColSpan };
 
-type DataBlock<TData> =
+type DataBlock<TData, TParams> =
     | { [K in Ids<TData>]: {
         type: "card";
         config: CardConfig & { id: K; displayType: DisplayTypesFor<TData[K], CardDataByType> };
@@ -112,7 +112,10 @@ type DataBlock<TData> =
         ? { type: "table" } & TableConfig<TRow> & { id: K }
         : never }[Ids<TData>]
     | { [K in Ids<TData>]: TData[K] extends readonly (infer TRow)[]
-        ? { type: "expandable-card-list"; config: ExpandableCardListConfig<TRow> & { id: K } }
+        ? { type: "expandable-card-list"; config: Omit<ExpandableCardListConfig<TRow>, "loadItems"> & {
+            id: K;
+            loadItems: (row: TRow, params: TParams) => ReturnType<ExpandableCardListConfig<TRow>["loadItems"]>;
+        } }
         : never }[Ids<TData>]
     | { [K in Ids<TData>]: {
         type: "paragraph";
@@ -126,7 +129,7 @@ type StaticBlock =
     | { type: "formulas"; formulas: FormulaLibProps[] };
 
 /** Un bloc dont l'id désigne une clé de `TData` portant la donnée qu'attend son type d'affichage. */
-export type TypedSectionBlock<TData> = BlockCommon & (DataBlock<TData> | StaticBlock);
+export type TypedSectionBlock<TData, TParams = Record<string, unknown>> = BlockCommon & (DataBlock<TData, TParams> | StaticBlock);
 
 export type SectionDefinition<TParams, TData> = Omit<PageSection, "blocks" | "gatewayFn" | "actions"> & {
     /**
@@ -134,7 +137,7 @@ export type SectionDefinition<TParams, TData> = Omit<PageSection, "blocks" | "ga
      * `params` sont ceux que la page passe à `SectionBlockLoader` (ex. `{code, legislature}`).
      */
     fetch?: (params: TParams) => Promise<TData>;
-    blocks: TypedSectionBlock<NoInfer<TData>>[];
+    blocks: TypedSectionBlock<NoInfer<TData>, NoInfer<TParams>>[];
     actions?: {
         onActivityClick?: (
             params: { date: string } & TParams
@@ -154,7 +157,7 @@ export function defineSection<TParams = Record<string, unknown>, TData = Record<
     const {fetch, blocks, actions, ...section} = definition;
     // Seul endroit où la donnée typée est vue comme `Record<string, BlockDataWrapper>` :
     // chaque bloc a été vérifié contre elle à la compilation. Les params sont ceux
-    // de la page, que le moteur transmet sans les connaître.
+    // de la page (`fetch`, `onActivityClick`, `loadItems`), que le moteur transmet sans les connaître.
     return {
         ...section,
         blocks: blocks as SectionBlock<any>[],
