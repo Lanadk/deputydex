@@ -254,18 +254,17 @@ const CODE_PARAGRAPH_BLOCK = `// Dans sections.config.ts
 
 const CODE_TABLE_BLOCK = `// Dans sections.config.ts
 {
-    type: "table" as const,
+    type: "table",
     colSpan: 2,
     ...table("professions-deputes"), // depuis TABLE_REGISTRY
 }
 
-// Ou inline
+// Ou inline ; la donnée (les lignes) vient du fetch de la section, sous la clé "professions-deputes"
 {
-    type: "table" as const,
+    type: "table",
     colSpan: 2,
     id: "professions-deputes",
     title: "Professions déclarées",
-    gatewayFn: async (legislature) => [...],
     columns: [
         { id: "nom", header: "Député", align: "left", cell: (r) => r.nom },
     ],
@@ -276,16 +275,22 @@ const CODE_TABLE_BLOCK = `// Dans sections.config.ts
 }`;
 
 const CODE_BLOCK_SECTION_RENDERER = `// Tous les types de blocks dans une section
-{
+defineSection({
     id: "demographie",
     cols: 4,
+    // Une clé par bloc qui lit une donnée : un id sans donnée ne compile pas.
+    fetch: async ({ legislature }: ThemeParams) => ({
+        "age-distribution": { data: [...] },
+        "age-evolution-groupe": { data: [...] },
+        "professions-deputes": [...],
+    }),
     blocks: [
         { type: "paragraph", colSpan: 1, items: [...] },
         { type: "chart",      colSpan: 1, config: stat("age-distribution") },
         { type: "chart",      colSpan: 4, config: stat("age-evolution-groupe") },
         { type: "table",     colSpan: 2, ...table("professions-deputes") },
     ],
-}`;
+})`;
 
 const CODE_CHART_BLOCK = `// Dans sections.config.ts
 { type: "chart", config: stat("age-distribution"),     colSpan: 1 },
@@ -293,16 +298,11 @@ const CODE_CHART_BLOCK = `// Dans sections.config.ts
 { type: "chart", config: stat("age-evolution-groupe"), colSpan: 1 },
 { type: "chart", config: stat("age-evolution"),        colSpan: 3 },
 
-// Dans stats.registry.ts
-{
-    id: "age-distribution",
-    title: "Répartition par tranche d'âge",
-    theme: "demographie",
-    gatewayFn: async (legislature) => ({
-        type: "bar",
-        data: [{ label: "18-30", value: 12 }, ...],
-    }),
-}`;
+// Dans registry.ts
+"age-distribution": { displayType: "bar", title: "Répartition par tranche d'âge", theme: "demographie" },
+
+// Dans le fetch de la section : la forme suit le displayType (bar → SimpleDatum[])
+"age-distribution": { data: [{ label: "18-30", value: 12 }, ...] },`;
 
 
 const CODE_ACTIVITE_SCORE = `// deputes/[uid]/config.ts — section « Activité et score »

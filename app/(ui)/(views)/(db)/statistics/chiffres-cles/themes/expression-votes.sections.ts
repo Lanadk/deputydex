@@ -1,6 +1,8 @@
 import { Megaphone } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -39,8 +41,7 @@ type ExpressionRecitData = {
  * s'exprimer beaucoup ET s'abstenir souvent : les deux mesures ne se
  * contredisent pas.
  */
-function buildExpressionRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as ExpressionRecitData | undefined;
+function buildExpressionRecit(dto: ExpressionRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusExpressif && !dto.moinsExpressif)) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
@@ -82,7 +83,7 @@ function buildExpressionRecit(data: BlockDataWrapper | undefined): ParagraphItem
  * cette seconde donnée.
  */
 export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "expression-votes-classement",
         label: "L'expression des votes",
         icon: Megaphone,
@@ -94,8 +95,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
             "chose que ne pas voter du tout.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [expressionStat, positionsStat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "expression-votes", { filters: { legislature: leg } }),
                 statisticsGateway.fetchStat("groupes", "positions-de-vote", { filters: { legislature: leg } }),
@@ -111,7 +111,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
             }));
 
             const plusExpressif = tableRows[0] ?? null;
-            const moinsExpressif = tableRows.length > 0 ? tableRows[tableRows.length - 1] : null;
+            const moinsExpressif = tableRows.at(-1) ?? null;
 
             let plusAbstentionCode: string | null = null;
             let plusAbstentionValue = -1;
@@ -131,7 +131,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
             const extremes = [
                 plusExpressif && toGroupCardData(plusExpressif.groupeCode, cards, "S'exprime le plus aux scrutins"),
                 moinsExpressif && moinsExpressif.groupeCode !== plusExpressif?.groupeCode && toGroupCardData(moinsExpressif.groupeCode, cards, "S'exprime le moins aux scrutins"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "expression-votes-recit": {
@@ -144,10 +144,10 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
                 },
                 "table-expression-votes-groupes": tableRows,
                 "card-groupes-expression-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-expression-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-expression-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -155,7 +155,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
                 render: buildExpressionRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-expression-votes-groupes"),
                 title: "Classement des groupes par taux d'expression aux scrutins",
@@ -167,7 +167,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
                         { header: "Taux d'expression", value: (r) => `${r.tauxExpressionVotes}%` },
                     ],
                 },
-            } satisfies SectionBlock<GroupeExpressionTableRow>,
+            },
         ],
-    },
+    }),
 ];

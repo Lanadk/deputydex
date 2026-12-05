@@ -1,6 +1,8 @@
 import { Vote, Users2 } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -31,8 +33,7 @@ type CohesionRecitData = {
  * Récit dynamique — deux extrêmes du même classement : le groupe le plus
  * "uni" (ses membres votent le plus souvent ensemble) et le moins uni.
  */
-function buildCohesionRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as CohesionRecitData | undefined;
+function buildCohesionRecit(dto: CohesionRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusCohesif && !dto.moinsCohesif)) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
@@ -75,7 +76,7 @@ function buildCohesionRecit(data: BlockDataWrapper | undefined): ParagraphItem[]
  * côté deputydex-data pour le détail).
  */
 export const COHESION_GROUPES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "cohesion-groupes-classement",
         label: "Classement des groupes par cohésion",
         icon: Vote,
@@ -84,8 +85,7 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
             "que le calcul soit fiable.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [stat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "cohesion-legislature", { filters: { legislature: leg } }),
                 groupesGateway.getGroupesCards(leg),
@@ -100,21 +100,21 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
             }));
 
             const plusCohesif = tableRows[0] ?? null;
-            const moinsCohesif = tableRows.length > 0 ? tableRows[tableRows.length - 1] : null;
+            const moinsCohesif = tableRows.at(-1) ?? null;
 
             const extremes = [
                 plusCohesif && toGroupCardData(plusCohesif.groupeCode, cards, "Le plus uni"),
                 moinsCohesif && moinsCohesif.groupeCode !== plusCohesif?.groupeCode && toGroupCardData(moinsCohesif.groupeCode, cards, "Le moins uni"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "cohesion-recit": { legislature: leg, plusCohesif, moinsCohesif },
                 "table-cohesion-groupes": tableRows,
                 "card-groupes-cohesion-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-cohesion-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-cohesion-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -122,7 +122,7 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
                 render: buildCohesionRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-cohesion-groupes"),
                 title: "Classement des groupes par taux de cohésion",
@@ -134,10 +134,10 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
                         { header: "Taux de cohésion", value: (r) => `${r.tauxCohesion}%` },
                     ],
                 },
-            } satisfies SectionBlock<GroupeCohesionTableRow>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "cohesion-groupes-evolution",
         label: "Évolution de la cohésion par groupe",
         icon: Users2,
@@ -146,16 +146,15 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
             "(ex: SOC-NUPES → SOC en 16ᵉ législature), chacun avec sa propre période.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const groupes = await groupesGateway.getGroupesList(leg);
 
             return {
                 "entity-chart-cohesion-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })) },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "entity-chart" as const, colSpan: 4, config: entityChart("entity-chart-cohesion-groupe") },
+            { type: "entity-chart", colSpan: 4, config: entityChart("entity-chart-cohesion-groupe") },
         ],
-    },
+    }),
 ];

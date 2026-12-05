@@ -1,7 +1,7 @@
 export type GroupeCohesionDTO = {
     evolutionCohesionLegislature: {
         key: string;
-        value: string |number | unknown;
+        value: number;
     }[]
     tauxCohesionLegislature: number | null;
     nbScrutinsCouverts: number | null;

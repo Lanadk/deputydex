@@ -1,6 +1,8 @@
 import { History } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -32,8 +34,7 @@ type CumulMandatsRecitData = {
  * (`age-des-deputes.sections.ts`) : un groupe n'est pas "ancien", ce sont ses
  * membres qui ont, en moyenne, plus ou moins d'années de siège derrière eux.
  */
-function buildCumulMandatsRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as CumulMandatsRecitData | undefined;
+function buildCumulMandatsRecit(dto: CumulMandatsRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusAncien && !dto.moinsAncien)) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
@@ -76,7 +77,7 @@ function buildCumulMandatsRecit(data: BlockDataWrapper | undefined): ParagraphIt
  * source côté deputydex-data.
  */
 export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "cumul-mandats-groupes",
         label: "L'ancienneté moyenne par groupe",
         icon: History,
@@ -85,8 +86,7 @@ export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
             "présentes dans nos données.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [stat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "cumul-mandats", { filters: { legislature: leg } }),
                 groupesGateway.getGroupesCards(leg),
@@ -101,21 +101,21 @@ export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
             }));
 
             const plusAncien = tableRows[0] ?? null;
-            const moinsAncien = tableRows.length > 0 ? tableRows[tableRows.length - 1] : null;
+            const moinsAncien = tableRows.at(-1) ?? null;
 
             const extremes = [
                 plusAncien && toGroupCardData(plusAncien.groupeCode, cards, "Ancienneté moyenne la plus élevée"),
                 moinsAncien && moinsAncien.groupeCode !== plusAncien?.groupeCode && toGroupCardData(moinsAncien.groupeCode, cards, "Ancienneté moyenne la plus basse"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "cumul-mandats-recit": { legislature: leg, plusAncien, moinsAncien },
                 "table-cumul-mandats-groupes": tableRows,
                 "card-groupes-cumul-mandats-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-cumul-mandats-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-cumul-mandats-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -123,7 +123,7 @@ export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
                 render: buildCumulMandatsRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-cumul-mandats-groupes"),
                 title: "Classement des groupes par ancienneté moyenne",
@@ -135,7 +135,7 @@ export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
                         { header: "Ancienneté moyenne", value: (r) => `${r.averageCumulatedYears} ans` },
                     ],
                 },
-            } satisfies SectionBlock<GroupeCumulMandatsTableRow>,
+            },
         ],
-    },
+    }),
 ];

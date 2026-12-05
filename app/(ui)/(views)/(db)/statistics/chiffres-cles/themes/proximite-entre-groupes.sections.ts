@@ -1,6 +1,8 @@
 import { Landmark, Network } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
@@ -94,8 +96,7 @@ export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: 
     };
 }
 
-function buildPairesRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as ProximiteRecitData | undefined;
+function buildPairesRecit(dto: ProximiteRecitData | undefined): ParagraphItem[] {
     if (!dto || dto.paires.length === 0) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
@@ -123,8 +124,7 @@ function buildPairesRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
     return items;
 }
 
-function buildGouvernementRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as ProximiteRecitData | undefined;
+function buildGouvernementRecit(dto: ProximiteRecitData | undefined): ParagraphItem[] {
     if (!dto) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     if (!dto.gouvernementReference) {
         return [{ type: "text", content: `Pas de groupe de référence du gouvernement défini pour la ${dto.legislature}ᵉ législature.` }];
@@ -182,7 +182,7 @@ async function fetchProximite(legislature: number) {
 }
 
 export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "proximite-entre-groupes-paires",
         label: "Proximité entre groupes",
         icon: Network,
@@ -191,8 +191,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
             "législature compte comme un seul groupe (ex : UDR puis UDDPLR, SOC-NUPES puis SOC).",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const { proximite, cards } = await fetchProximite(leg);
 
             const tableRows: GroupeProximitePaireTableRow[] = proximite.paires.map((p, i) => ({
@@ -223,20 +222,20 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                     cards,
                     "Les plus éloignés"
                 ),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 2, config: card("card-groupes-proximite-plus-proches") },
-            { type: "card" as const, colSpan: 2, config: card("card-groupes-proximite-plus-eloignes") },
+            { type: "card", colSpan: 2, config: card("card-groupes-proximite-plus-proches") },
+            { type: "card", colSpan: 2, config: card("card-groupes-proximite-plus-eloignes") },
             {
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "proximite-paires-recit",
                 render: buildPairesRecit,
             },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-proximite-radar") },
+            { type: "chart", colSpan: 4, config: chart("chart-proximite-radar") },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-proximite-paires"),
                 title: "Toutes les paires de groupes, de la plus proche à la plus éloignée",
@@ -250,10 +249,10 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                         { header: "Scrutins comparés", value: (r) => r.nbScrutinsCommuns },
                     ],
                 },
-            } satisfies SectionBlock<GroupeProximitePaireTableRow>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "proximite-entre-groupes-gouvernement",
         label: "Proximité avec le groupe du gouvernement",
         icon: Landmark,
@@ -261,8 +260,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
             "groupe vote-t-il comme lui ?",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const { proximite } = await fetchProximite(leg);
 
             const tableRows: GroupeProximiteGouvernementTableRow[] = proximite.proximiteGouvernement.map((g, i) => ({ ...g, rank: i + 1 }));
@@ -270,7 +268,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
             return {
                 "proximite-gouvernement-recit": { legislature: leg, ...proximite },
                 "table-proximite-gouvernement": tableRows,
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
@@ -280,7 +278,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                 render: buildGouvernementRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-proximite-gouvernement"),
                 title: "Proximité de chaque groupe avec le groupe de référence du gouvernement",
@@ -293,7 +291,7 @@ export const PROXIMITE_ENTRE_GROUPES_SECTIONS: PageSection[] = [
                         { header: "Scrutins comparés", value: (r) => r.nbScrutinsCommuns },
                     ],
                 },
-            } satisfies SectionBlock<GroupeProximiteGouvernementTableRow>,
+            },
         ],
-    },
+    }),
 ];

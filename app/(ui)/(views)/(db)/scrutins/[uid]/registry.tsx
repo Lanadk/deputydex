@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
+import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/_shared/registry/registry.helper";
 import { CardConfig } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { ChartConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
 import { TableConfig } from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
@@ -22,31 +22,29 @@ function groupeOptions(rows: ScrutinDeputeVoteDTO[]): { value: string; label: st
 
 // ── Cards ────────────────────────────────────────────────────────────────────
 
-const SCRUTIN_CARD_REGISTRY: CardConfig[] = [
-    { id: "kpi-scrutin-votants", displayType: "kpi-card" },
-    { id: "kpi-scrutin-exprimes", displayType: "kpi-card" },
-    { id: "kpi-scrutin-requis", displayType: "kpi-card" },
-    { id: "kpi-scrutin-non-votants", displayType: "kpi-card" },
-    { id: "kpi-scrutin-breakdown", displayType: "kpi-bar-card" },
-];
+const SCRUTIN_CARD_REGISTRY = {
+    "kpi-scrutin-votants": { displayType: "kpi-card" },
+    "kpi-scrutin-exprimes": { displayType: "kpi-card" },
+    "kpi-scrutin-requis": { displayType: "kpi-card" },
+    "kpi-scrutin-non-votants": { displayType: "kpi-card" },
+    "kpi-scrutin-breakdown": { displayType: "kpi-bar-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
 
 // ── Charts ───────────────────────────────────────────────────────────────────
 
-const SCRUTIN_CHART_REGISTRY: ChartConfig[] = [
-    {
-        id: "chart-scrutin-positions",
+const SCRUTIN_CHART_REGISTRY = {
+    "chart-scrutin-positions": {
         title: "Répartition des voix",
         subtitle: "Pour / Contre / Abstention",
         theme: "vote-positions",
         displayType: "donut",
     },
-];
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
 
 // ── Tables ───────────────────────────────────────────────────────────────────
 
-const SCRUTIN_TABLE_REGISTRY: (TableConfig<ScrutinGroupeVoteDTO> | TableConfig<ScrutinDeputeVoteDTO>)[] = [
-    {
-        id: "scrutin-groupes-table",
+const SCRUTIN_TABLE_REGISTRY = {
+    "scrutin-groupes-table": {
         title: "Votes par groupe",
         subtitle: "Décompte de chaque groupe et sa position majoritaire",
         columns: [
@@ -65,9 +63,8 @@ const SCRUTIN_TABLE_REGISTRY: (TableConfig<ScrutinGroupeVoteDTO> | TableConfig<S
         ],
         getRowKey: (r) => r.groupeCode,
         striped: true,
-    } satisfies TableConfig<ScrutinGroupeVoteDTO>,
-    {
-        id: "scrutin-votes-table",
+    } satisfies RegistryEntry<TableConfig<ScrutinGroupeVoteDTO>>,
+    "scrutin-votes-table": {
         title: "Votes des députés",
         subtitle: "❗ : vote différent de la position majoritaire du groupe",
         columns: [
@@ -144,11 +141,11 @@ const SCRUTIN_TABLE_REGISTRY: (TableConfig<ScrutinGroupeVoteDTO> | TableConfig<S
             selectOptionsFromRows: { groupeLabel: groupeOptions },
             applyMode: "auto",
         },
-    } satisfies TableConfig<ScrutinDeputeVoteDTO>,
-];
+    } satisfies RegistryEntry<TableConfig<ScrutinDeputeVoteDTO>>,
+};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 export const card = makeRegistryHelper(SCRUTIN_CARD_REGISTRY, "CardConfig");
 export const chart = makeRegistryHelper(SCRUTIN_CHART_REGISTRY, "ChartConfig");
-export const table = makeRegistryHelper(SCRUTIN_TABLE_REGISTRY as TableConfig[], "TableConfig");
+export const table = makeRegistryHelper(SCRUTIN_TABLE_REGISTRY, "TableConfig");

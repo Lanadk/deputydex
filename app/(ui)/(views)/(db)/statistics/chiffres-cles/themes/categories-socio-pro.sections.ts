@@ -1,6 +1,8 @@
 import { Briefcase, Users, Scale } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { getPopulationFrancaiseProfessionFamillePct, getPopulationFrancaiseProfessionSource } from "@/app/domains/acteurs/constants/population-francaise-professions.constants";
 import { card, chart, table, ProfessionPopulationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -24,8 +26,7 @@ function pct(value: number, total: number): number {
  * déclarée) ont leur propre section dédiée avec des KPI (voir plus bas),
  * pas juste une ligne noyée dans ce texte.
  */
-function buildProfessionsRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as ProfessionsRecitData | undefined;
+function buildProfessionsRecit(dto: ProfessionsRecitData | undefined): ParagraphItem[] {
     if (!dto || dto.items.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     const items: ParagraphItem[] = [
@@ -112,15 +113,14 @@ function kpiFonctionnaires(categorieItems: ProfessionItem[], total: number, legi
  * Voir `acteurs.handlers.ts` / `catalog/domains/acteurs/registry.ts`.
  */
 export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "categories-socio-pro-repartition",
         label: "Les catégories socio-professionnelles",
         icon: Briefcase,
         description: "Avant d'être élu·es, les député·es exerçaient des métiers très divers — certaines catégories socio-professionnelles sont nettement plus représentées que d'autres à l'Assemblée.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const stat = await statisticsGateway.fetchStat("acteurs", "professions", { filters: { legislature: leg } });
             const items = stat.shape === "distribution" ? stat.items : [];
             const total = items.reduce((sum, i) => sum + i.value, 0);
@@ -137,7 +137,7 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
                         label: dominante ? `${dominante.label} — ${leg}ᵉ législature` : `Données indisponibles`,
                     },
                 },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "card", colSpan: 1, config: card("kpi-categorie-socio-pro-dominante") },
@@ -149,16 +149,15 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
                 render: buildProfessionsRecit,
             },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "categories-socio-pro-populaires",
         label: "Les catégories populaires, en repère",
         icon: Users,
         description: "Agriculteurs et ouvriers d'un côté, cadres et fonctionnaires de l'autre — des repères souvent cités pour juger si l'Assemblée reflète la diversité sociale du pays, sous- comme sur-représentation.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [familleStat, categorieStat] = await Promise.all([
                 statisticsGateway.fetchStat("acteurs", "professions-famille", { filters: { legislature: leg } }),
                 statisticsGateway.fetchStat("acteurs", "professions", { filters: { legislature: leg } }),
@@ -173,7 +172,7 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
                 "kpi-categorie-ouvriers": { data: kpiFromFamille(familleItems, familleTotal, leg, "Ouvriers") },
                 "kpi-categorie-cadres": { data: kpiFromFamille(familleItems, familleTotal, leg, "Cadres et professions intellectuelles supérieures") },
                 "kpi-categorie-fonctionnaires": { data: kpiFonctionnaires(categorieItems, categorieTotal, leg) },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "card", colSpan: 1, config: card("kpi-categorie-agriculteurs") },
@@ -181,16 +180,15 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
             { type: "card", colSpan: 1, config: card("kpi-categorie-cadres") },
             { type: "card", colSpan: 1, config: card("kpi-categorie-fonctionnaires") },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "categories-socio-pro-population",
         label: "Face à la population en emploi française",
         icon: Scale,
         description: "La composition socio-professionnelle de l'Assemblée, comparée à celle de la population EN EMPLOI française (Insee, enquête Emploi — un millésime par législature) — \"Pas de donnée\" pour une famille hors du périmètre de cette source (ex: retraités, structurellement hors population en emploi) ou pas encore renseignée.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const stat = await statisticsGateway.fetchStat("acteurs", "professions-famille", { filters: { legislature: leg } });
             const items = stat.shape === "distribution" ? stat.items : [];
             const total = items.reduce((sum, i) => sum + i.value, 0);
@@ -205,11 +203,11 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
             return {
                 "table-categories-socio-pro-population": tableRows,
                 "population-source": { legislature: leg },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-categories-socio-pro-population"),
                 title: "Assemblée vs population en emploi française, par famille socio-professionnelle",
@@ -222,18 +220,17 @@ export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [
                         { header: "% population en emploi française", value: (r) => (r.pctPopulation != null ? `${r.pctPopulation}%` : "Pas de donnée") },
                     ],
                 },
-            } satisfies SectionBlock<ProfessionPopulationTableRow>,
+            },
             {
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "population-source",
                 render: (data) => {
-                    const dto = data as unknown as { legislature: number } | undefined;
-                    const source = dto ? getPopulationFrancaiseProfessionSource(dto.legislature) : null;
+                    const source = data ? getPopulationFrancaiseProfessionSource(data.legislature) : null;
                     if (!source) return [{ type: "text", content: "Source à venir pour cette législature." }];
                     return [{ type: "source", label: source.label, href: source.href }];
                 },
             },
         ],
-    },
+    }),
 ];

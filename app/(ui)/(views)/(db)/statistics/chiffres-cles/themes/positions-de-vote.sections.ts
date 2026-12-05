@@ -1,11 +1,12 @@
 import { Calculator, PieChart } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
-import { MultiDatum } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import type { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { card, chart, table, GroupeVotesBilanTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
 import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
@@ -33,8 +34,7 @@ function plusHaut(rows: StackedBarDatum[], key: "pour" | "contre" | "abstention"
  * actuel (renommés/dissous, ex: UDR → UDDPR) sont déjà exclus en amont par
  * `getPositionsVoteParGroupe` — pas de filtrage supplémentaire nécessaire ici.
  */
-function buildPositionsRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as PositionsRecitData | undefined;
+function buildPositionsRecit(dto: PositionsRecitData | undefined): ParagraphItem[] {
     if (!dto || dto.rows.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     const items: ParagraphItem[] = [
@@ -68,7 +68,7 @@ function buildPositionsRecit(data: BlockDataWrapper | undefined): ParagraphItem[
  * générique `multi-series` (`toStackedBarData`) plutôt qu'un passage direct.
  */
 export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "positions-de-vote-classement",
         label: "Pour, contre et abstention par groupe",
         icon: PieChart,
@@ -78,8 +78,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
             "(pour + contre + abstention), non-votants exclus du calcul.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [stat, scrutinsTotal, votesTotal] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "positions-de-vote", { filters: { legislature: leg } }),
                 statisticsGateway.fetchStat("scrutins", "total", { filters: { legislature: leg } }),
@@ -96,19 +95,19 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
 
             return {
                 "positions-recit": { legislature: leg, rows },
-                "chart-positions-vote-groupes": { data: rows as unknown as MultiDatum[] },
+                "chart-positions-vote-groupes": { data: rows },
                 "kpi-scrutins-total-legislature": {
                     data: { value: totalScrutins ?? "—", label: `scrutins — ${leg}ᵉ législature` },
                 },
                 "kpi-votes-total-legislature": {
                     data: { value: totalVotes ?? "—", label: `votes cumulés — ${leg}ᵉ législature` },
                 },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 2, config: card("kpi-scrutins-total-legislature") },
-            { type: "card" as const, colSpan: 2, config: card("kpi-votes-total-legislature") },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-positions-vote-groupes") },
+            { type: "card", colSpan: 2, config: card("kpi-scrutins-total-legislature") },
+            { type: "card", colSpan: 2, config: card("kpi-votes-total-legislature") },
+            { type: "chart", colSpan: 4, config: chart("chart-positions-vote-groupes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -116,8 +115,8 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                 render: buildPositionsRecit,
             },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "positions-de-vote-bilan",
         label: "Le bilan des votes, en nombres",
         icon: Calculator,
@@ -128,8 +127,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
             "aucun vote enregistré. Un groupe compte plus de votes qu'un autre d'abord parce qu'il a plus de membres.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const bilans = await groupesGateway.getGroupesVotesBilan(leg);
 
             return {
@@ -139,17 +137,17 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                 "chart-bilan-presents-absents-groupes": presentsAbsentsGroupesChart(bilans),
                 "chart-bilan-presents-absents-groupes-pct": presentsAbsentsGroupesChart(bilans, { enPourcentage: true }),
                 "table-bilan-votes-groupes": bilans,
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "bilan-votes-recit",
-                render: (data) => buildBilanRecit(data as unknown as BilanRecitData | undefined),
+                render: (data) => buildBilanRecit(data),
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-bilan-votes-groupes"),
                 title: "Bilan des votes de chaque groupe",
@@ -168,13 +166,13 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
                         { header: "Absent", value: (r) => r.absent },
                     ],
                 },
-            } satisfies SectionBlock<GroupeVotesBilanTableRow>,
-            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes-pct") },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-presents-absents-groupes") },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-exprimes-groupes") },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-bilan-votes-groupes") },
+            },
+            { type: "chart", colSpan: 4, config: chart("chart-bilan-presents-absents-groupes-pct") },
+            { type: "chart", colSpan: 4, config: chart("chart-bilan-presents-absents-groupes") },
+            { type: "chart", colSpan: 4, config: chart("chart-bilan-votes-exprimes-groupes") },
+            { type: "chart", colSpan: 4, config: chart("chart-bilan-votes-groupes") },
         ],
-    },
+    }),
 ];
 
 type BilanRecitData = { legislature: number; bilans: GroupeVotesBilanDTO[] };

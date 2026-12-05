@@ -1,6 +1,7 @@
 import { Venus } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { card, chart } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 
@@ -21,7 +22,7 @@ function pctFemmes(items: { label: string; value: number }[]): number {
  * et comparable).
  */
 export const FEMMES_ASSEMBLEE_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "femmes-assemblee-vue-ensemble",
         label: "Les femmes à l'Assemblée nationale",
         icon: Venus,
@@ -33,8 +34,7 @@ export const FEMMES_ASSEMBLEE_SECTIONS: PageSection[] = [
             "ayant siégé pour l'évolution par législature.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [repartition, evolution] = await Promise.all([
                 statisticsGateway.fetchStat("acteurs", "parite", { filters: { legislature: leg } }),
                 statisticsGateway.fetchStat("legislatures", "parite", {}),
@@ -51,7 +51,7 @@ export const FEMMES_ASSEMBLEE_SECTIONS: PageSection[] = [
                 },
                 "chart-femmes-repartition-actuelle": { data: items },
                 "chart-femmes-evolution-legislatures": { data: points },
-            } satisfies Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
@@ -72,5 +72,5 @@ export const FEMMES_ASSEMBLEE_SECTIONS: PageSection[] = [
             { type: "chart", colSpan: 3, config: chart("chart-femmes-repartition-actuelle") },
             { type: "chart", colSpan: 4, config: chart("chart-femmes-evolution-legislatures") },
         ],
-    },
+    }),
 ];
