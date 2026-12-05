@@ -1,14 +1,9 @@
-import { resultToResponse } from "@/app/_shared/result-pattern/result-to-response";
-import { cachedResult } from "@/app/_shared/cache/cached-response";
+import { createStaticReadRoute } from "@/app/_shared/result-pattern/create-read-route";
 import { getCurrentLegislatureUseCase } from "@/app/domains/legislatures/use-cases/get-current-legislature.use-case";
 import { prismaLegislaturesRepository } from "@/app/infrastructure/legislatures/repositories/prisma-legislatures.repository";
 
-
-export async function GET(): Promise<Response> {
-    const result = await cachedResult(
-        () => getCurrentLegislatureUseCase(prismaLegislaturesRepository),
-        ["legislature-current"]
-    );
-
-    return resultToResponse(result, { NOT_FOUND: "Aucune législature en cours" });
-}
+export const GET = createStaticReadRoute({
+    run: () => getCurrentLegislatureUseCase(prismaLegislaturesRepository),
+    cacheKey: () => ["legislature-current"],
+    messages: { NOT_FOUND: "Aucune législature en cours" },
+});

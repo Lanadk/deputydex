@@ -1,19 +1,11 @@
-import {resultToResponse} from "@/app/_shared/result-pattern/result-to-response";
-import {cachedResult} from "@/app/_shared/cache/cached-response";
-import {getActeurByIdUseCase} from "@/app/domains/acteurs/use-cases/get-acteur-by-id.use-case";
-import {prismaActeursRepository} from "@/app/infrastructure/acteurs/repositories/prisma-acteurs.repository";
+import { createReadRoute } from "@/app/_shared/result-pattern/create-read-route";
+import { ok } from "@/app/_shared/result-pattern/result";
+import { getActeurByIdUseCase } from "@/app/domains/acteurs/use-cases/get-acteur-by-id.use-case";
+import { prismaActeursRepository } from "@/app/infrastructure/acteurs/repositories/prisma-acteurs.repository";
 
-
-export async function GET(
-    _req: Request,
-    { params }: { params: Promise<{ id: string }> }
-): Promise<Response> {
-    const { id } = await params;
-
-    const result = await cachedResult(
-        () => getActeurByIdUseCase(prismaActeursRepository, id),
-        ["acteur-by-id", id]
-    );
-
-    return resultToResponse(result, { NOT_FOUND: "Acteur introuvable" });
-}
+export const GET = createReadRoute({
+    parseParams: (params: { id: string }) => ok(params),
+    run: ({ id }) => getActeurByIdUseCase(prismaActeursRepository, id),
+    cacheKey: ({ id }) => ["acteur-by-id", id],
+    messages: { NOT_FOUND: "Acteur introuvable" },
+});
