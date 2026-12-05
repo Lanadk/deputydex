@@ -1,18 +1,15 @@
 import { IStatisticsGateway } from "@/app/domains/statistics/gateways/IStatisticsGateway";
+import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const statisticsGateway: IStatisticsGateway = {
-    async fetchStat(domain, slug, params) {
+    fetchStat(domain, slug, params) {
         const search = new URLSearchParams();
         if (params.entityId) search.set("entityId", params.entityId);
         if (params.filters) search.set("filters", JSON.stringify(params.filters));
 
         const query = search.toString();
-        const res = await fetch(`/api/statistics/${domain}/${slug}${query ? `?${query}` : ""}`);
-
-        if (!res.ok) {
-            throw new Error(`Failed to fetch stat ${domain}/${slug}`);
-        }
-
-        return res.json();
+        return getJson(`/api/statistics/${domain}/${slug}${query ? `?${query}` : ""}`, {
+            errorMessage: `Failed to fetch stat ${domain}/${slug}`,
+        });
     },
 };

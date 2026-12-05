@@ -4,44 +4,30 @@ import {PresidenceAssembleeDTO} from "@/app/domains/legislatures/dto/presidence-
 import {LegislaturesFriseDTO} from "@/app/domains/legislatures/dto/legislatures-frise.dto";
 import {LegislatureOrganisationDTO} from "@/app/domains/legislatures/dto/legislature-organisation.dto";
 import {LegislatureChiffresDTO} from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
-
+import {getJson, getJsonOrNull} from "@/app/(ui)/_shared/http/get-json";
 
 export const legislaturesGateway: ILegislaturesGateway = {
-    async getCurrent(): Promise<LegislatureDTO | null> {
-        const res = await fetch("/api/legislatures/current");
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error("Failed to get current legislature");
-        return res.json() as Promise<LegislatureDTO>;
-    },
+    getCurrent: () =>
+        getJsonOrNull<LegislatureDTO>("/api/legislatures/current", { errorMessage: "Failed to get current legislature" }),
 
-    async getAll(): Promise<LegislatureDTO[]> {
-        const res = await fetch("/api/legislatures");
-        if (!res.ok) throw new Error("Failed to get legislatures");
-        return res.json() as Promise<LegislatureDTO[]>;
-    },
+    getAll: () =>
+        getJson<LegislatureDTO[]>("/api/legislatures", { errorMessage: "Failed to get legislatures" }),
 
-    async getPresidenceAssemblee(legislature: number): Promise<PresidenceAssembleeDTO | null> {
-        const res = await fetch(`/api/legislatures/${legislature}/presidence-assemblee`);
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error("Failed to get presidence of the Assemblee");
-        return res.json() as Promise<PresidenceAssembleeDTO>;
-    },
+    getPresidenceAssemblee: (legislature) =>
+        getJsonOrNull<PresidenceAssembleeDTO>(`/api/legislatures/${legislature}/presidence-assemblee`, {
+            errorMessage: "Failed to get presidence of the Assemblee",
+        }),
 
-    async getFrise(): Promise<LegislaturesFriseDTO> {
-        const res = await fetch("/api/legislatures/frise");
-        if (!res.ok) throw new Error("Failed to get legislatures timeline");
-        return res.json() as Promise<LegislaturesFriseDTO>;
-    },
+    getFrise: () =>
+        getJson<LegislaturesFriseDTO>("/api/legislatures/frise", { errorMessage: "Failed to get legislatures timeline" }),
 
-    async getOrganisation(legislature: number): Promise<LegislatureOrganisationDTO> {
-        const res = await fetch(`/api/legislatures/${legislature}/organisation`);
-        if (!res.ok) throw new Error(`Failed to get organisation of legislature ${legislature}`);
-        return res.json() as Promise<LegislatureOrganisationDTO>;
-    },
+    getOrganisation: (legislature) =>
+        getJson<LegislatureOrganisationDTO>(`/api/legislatures/${legislature}/organisation`, {
+            errorMessage: `Failed to get organisation of legislature ${legislature}`,
+        }),
 
-    async getChiffres(legislature: number): Promise<LegislatureChiffresDTO> {
-        const res = await fetch(`/api/legislatures/${legislature}/chiffres`);
-        if (!res.ok) throw new Error(`Failed to get figures of legislature ${legislature}`);
-        return res.json() as Promise<LegislatureChiffresDTO>;
-    },
-}
+    getChiffres: (legislature) =>
+        getJson<LegislatureChiffresDTO>(`/api/legislatures/${legislature}/chiffres`, {
+            errorMessage: `Failed to get figures of legislature ${legislature}`,
+        }),
+};

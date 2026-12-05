@@ -1,6 +1,7 @@
 import {IActeursGateway} from "@/app/domains/acteurs/gateways/IActeursGateway";
 import {ActeurDTO} from "@/app/domains/acteurs/dto/acteur.dto";
 import type {PaginatedResult} from "@/app/_shared/pagination/paginated-result";
+import {getJson, getJsonOrNull} from "@/app/(ui)/_shared/http/get-json";
 
 export const acteursGateway: IActeursGateway = {
     async search(query, page = 1, pageSize = 20): Promise<PaginatedResult<ActeurDTO>> {
@@ -14,17 +15,10 @@ export const acteursGateway: IActeursGateway = {
         return res.json();
     },
 
-    async getById(id): Promise<ActeurDTO | null> {
-        const res = await fetch(`/api/acteurs/${id}`);
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error("Failed to get acteur");
-        return res.json();
-    },
+    getById: (id) => getJsonOrNull<ActeurDTO>(`/api/acteurs/${id}`, { errorMessage: "Failed to get acteur" }),
 
-    async searchDeputies(search): Promise<ActeurDTO[]> {
+    searchDeputies(search) {
         const qs = search ? `?search=${encodeURIComponent(search)}` : "";
-        const res = await fetch(`/api/acteurs/deputies${qs}`);
-        if (!res.ok) throw new Error("Failed to search deputies");
-        return res.json();
+        return getJson<ActeurDTO[]>(`/api/acteurs/deputies${qs}`, { errorMessage: "Failed to search deputies" });
     },
 };
