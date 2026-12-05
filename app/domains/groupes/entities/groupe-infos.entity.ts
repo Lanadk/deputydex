@@ -3,7 +3,7 @@ export type GroupeInfosEntity = {
     groupe_id: string;
     groupe_label: string;
     groupe_code: string;
-    groupe_position: 'Droite' | 'Centre' | 'Gauche';
+    groupe_position: 'Droite' | 'Centre' | 'Gauche' | null;
     groupe_count_members: number;
     groupe_rank: number;
     groupe_year_of_creation: string | null;

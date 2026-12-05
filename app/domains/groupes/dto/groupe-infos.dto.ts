@@ -2,7 +2,7 @@ export type GroupeInfosDTO = {
     legislature: number;
     groupeLabel: string;
     groupeCode: string;
-    groupePosition: 'Droite' | 'Centre' | 'Gauche';
+    groupePosition: 'Droite' | 'Centre' | 'Gauche' | null;
     groupeCountMembers: number;
     groupeRank: number;
     groupeYearOfCreation: string | null,
