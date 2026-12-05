@@ -26,7 +26,7 @@ export async function searchActeursUseCase(
     const result = await fromRepository(() => repository.search(query, page, pageSize));
     if (isErr(result)) return result;
     const { items, total } = result.data;
-    const dtoItems = mapActeursToDTO(items as any[]);
+    const dtoItems = mapActeursToDTO(items);
 
     return ok({
         items: dtoItems,
