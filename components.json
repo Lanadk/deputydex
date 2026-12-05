@@ -4,7 +4,7 @@
   "rsc": true,
   "tsx": true,
   "tailwind": {
-    "config": "tailwind.config.ts",
+    "config": "",
     "css": "app/globals.css",
     "baseColor": "neutral",
     "cssVariables": true,
@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "@/app/(ui)/component-library",
+    "utils": "@/app/(ui)/lib/cn",
+    "ui": "@/app/(ui)/component-library/external",
+    "lib": "@/app/(ui)/lib",
+    "hooks": "@/app/(ui)/_shared/hook"
   },
   "registries": {
     "@aceternity": "https://ui.aceternity.com/registry/{name}.json"
