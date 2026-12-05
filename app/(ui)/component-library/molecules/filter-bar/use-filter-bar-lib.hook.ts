@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ActiveFieldFilter, FilterBarQuery, FilterField } from "@/app/_shared/filtering/filter-bar.types";
 import { buildQuery } from "./filter-bar-lib.query";
+import { whereConditions } from "@/app/_shared/filtering/filter-bar-where";
 import {FilterBarProps} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 
 
@@ -31,19 +32,8 @@ function parseDefaultQuery(
         }
     }
 
-    const where = defaultQuery.where as any;
-    const conditions = Array.isArray(where?.AND) ? where.AND : where && Object.keys(where).length > 0 ? [where] : [];
-
-    for (const condition of conditions) {
-        const field = Object.keys(condition ?? {})[0];
-        if (!field) continue;
-
-        const operation = condition[field];
-        const operator = Object.keys(operation ?? {})[0];
-        if (!operator) continue;
-        const value = operation[operator];
-
-        activeFieldFilters[field] = { operator, value };
+    for (const { field, operator, value } of whereConditions(defaultQuery.where)) {
+        activeFieldFilters[field] = { operator, value: String(value) };
 
         if (!visibleFields.includes(field)) {
             visibleFields.push(field);

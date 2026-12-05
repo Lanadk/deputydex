@@ -1,41 +1,24 @@
 import type { FilterBarQuery } from "@/app/_shared/filtering/filter-bar.types";
+import { whereConditions } from "@/app/_shared/filtering/filter-bar-where";
 
-export type AnyRow = Record<string, any>;
+export type AnyRow = object;
+
+/** Valeur d'un champ désigné par la FilterBar (une chaîne : la ligne n'est pas indexable par son type). */
+function fieldValue(row: AnyRow, field: string): unknown {
+    return (row as Record<string, unknown>)[field];
+}
 
 function getFirstOrderBy(orderBy: FilterBarQuery["orderBy"]) {
     if (!Array.isArray(orderBy) || orderBy.length === 0) return null;
     const rule = orderBy[0];
     const field = Object.keys(rule ?? {})[0];
     if (!field) return null;
-    const dir = (rule as any)[field];
+    const dir = rule?.[field];
     if (dir !== "asc" && dir !== "desc") return null;
     return { field, dir } as const;
 }
 
-function extractConditions(where: FilterBarQuery["where"]) {
-    if (!where || typeof where !== "object") return [];
-
-    const w: any = where;
-    const and = Array.isArray(w.AND) ? w.AND : [w];
-
-    return and
-        .map((cond: any) => {
-            const field = cond && typeof cond === "object" ? Object.keys(cond)[0] : null;
-            if (!field) return null;
-
-            const opObj = cond[field];
-            if (!opObj || typeof opObj !== "object") return null;
-
-            const [opEntry] = Object.entries(opObj);
-            if (!opEntry) return null;
-            const [operator, value] = opEntry;
-
-            return { field, operator, value };
-        })
-        .filter(Boolean) as { field: string; operator: string; value: any }[];
-}
-
-function match(rowValue: any, operator: string, filterValue: any): boolean {
+function match(rowValue: unknown, operator: string, filterValue: unknown): boolean {
     if (filterValue === undefined || filterValue === null) return true;
 
     // Champ multi-valué (ex: les deux groupes d'une paire) : la ligne matche
@@ -47,7 +30,7 @@ function match(rowValue: any, operator: string, filterValue: any): boolean {
 
     // Normalisation string (simple)
     const a = rowValue ?? "";
-    const b = filterValue ?? "";
+    const b = filterValue;
 
     const as = String(a).toLowerCase();
     const bs = String(b).toLowerCase();
@@ -71,14 +54,14 @@ function match(rowValue: any, operator: string, filterValue: any): boolean {
 }
 
 export function applyFilterBarQueryClient<T extends AnyRow>(rows: T[], query: FilterBarQuery): T[] {
-    const conditions = extractConditions(query.where);
+    const conditions = whereConditions(query.where);
 
     let out = rows;
 
     // filter
     if (conditions.length > 0) {
         out = out.filter((row) => {
-            return conditions.every(({ field, operator, value }) => match((row as any)[field], operator, value));
+            return conditions.every(({ field, operator, value }) => match(fieldValue(row, field), operator, value));
         });
     }
 
@@ -89,8 +72,8 @@ export function applyFilterBarQueryClient<T extends AnyRow>(rows: T[], query: Fi
         const factor = dir === "asc" ? 1 : -1;
 
         out = [...out].sort((ra, rb) => {
-            const a = (ra as any)[field];
-            const b = (rb as any)[field];
+            const a = fieldValue(ra, field);
+            const b = fieldValue(rb, field);
 
             // strings / numbers / null
             if (a == null && b == null) return 0;

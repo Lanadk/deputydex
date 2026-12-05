@@ -1,4 +1,5 @@
 import type { FilterBarQuery } from "@/app/_shared/filtering/filter-bar.types";
+import { isPlainObject, whereConditions } from "@/app/_shared/filtering/filter-bar-where";
 
 const DEFAULT_ALLOWED_OPERATORS = new Set([
     "contains",
@@ -8,10 +9,6 @@ const DEFAULT_ALLOWED_OPERATORS = new Set([
     "gte",
     "lte",
 ]);
-
-function isNonEmptyObject(v: unknown): v is Record<string, any> {
-    return !!v && typeof v === "object" && !Array.isArray(v);
-}
 
 export type SanitizeFilterBarOptions = {
     allowedFilterFields: string[];
@@ -49,7 +46,7 @@ function sanitizeOrderBy(
 
     return orderBy
         .map((rule) => {
-            if (!isNonEmptyObject(rule)) return null;
+            if (!isPlainObject(rule)) return null;
 
             const [entry] = Object.entries(rule);
             if (!entry) return null;
@@ -67,34 +64,13 @@ function sanitizeWhere(
     where: FilterBarQuery["where"],
     allowedFilterFields: Set<string>,
     allowedOperators: Set<string>
-) {
-    if (!isNonEmptyObject(where) || Object.keys(where).length === 0) return {};
+): FilterBarQuery["where"] {
+    const sanitized = whereConditions(where)
+        .filter(({ field, operator }) => allowedFilterFields.has(field) && allowedOperators.has(operator))
+        .map(({ field, operator, value }) => ({ [field]: { [operator]: value } }));
 
-    const and = (where as any).AND;
-    const conditions: any[] = Array.isArray(and) ? and : [where];
-
-    const sanitized = conditions
-        .map((cond) => {
-            if (!isNonEmptyObject(cond)) return null;
-
-            const [entry] = Object.entries(cond);
-            if (!entry) return null;
-            const [field, opObj] = entry;
-
-            if (!allowedFilterFields.has(field)) return null;
-            if (!isNonEmptyObject(opObj)) return null;
-
-            const [opEntry] = Object.entries(opObj);
-            if (!opEntry) return null;
-            const [operator, value] = opEntry;
-
-            if (!allowedOperators.has(operator)) return null;
-
-            return { [field]: { [operator]: value } };
-        })
-        .filter(Boolean) as any[];
-
-    if (sanitized.length === 0) return {};
-    if (sanitized.length === 1) return sanitized[0];
+    const [only, ...rest] = sanitized;
+    if (!only) return {};
+    if (rest.length === 0) return only;
     return { AND: sanitized };
 }
