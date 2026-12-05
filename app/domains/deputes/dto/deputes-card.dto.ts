@@ -3,5 +3,5 @@ export type DeputesCardDTO = {
     deputeFullName: string;
     deputeGroupeCode: string;
     deputeImage: string;
-    deputeRole?: string;
+    deputeRole: string | null;
 };

@@ -11,7 +11,9 @@ export function mapGroupeCardRowEntityToGroupeCardDTO(legislature: number, entit
         groupeCountMembers: Number(entity.groupe_count_members),
         groupeHref: `/groupes/${entity.groupe_code}`,
         groupeImg: entity.groupe_code?.includes('NI') ? null : `/tribun/${legislature}/logos_groupes/${entity.groupe_code}.png`,
-        // TODO color + position
+        // TODO position : aucune source ne la fournit (agg_groupes_fiche_infos.groupe_position est NULL
+        // dans deputydex-data), le filtre « Position » de /groupes est donc inopérant.
+        groupePosition: null,
     }
 }
 

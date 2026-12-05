@@ -4,7 +4,7 @@ import { IDeputesTendancesRepository } from "@/app/domains/deputes/repositories/
 import { DeputeTendanceLigneDTO } from "@/app/domains/deputes/dto/deputes-tendances.dto";
 
 const ligne = (nom: string, votesExprimes: number, votesRebelles = 0, amendementsDeposes = 0): DeputeTendanceLigneDTO => ({
-    depute: { deputeUID: nom, deputeFullName: nom, deputeGroupeCode: "RN", deputeImage: "" },
+    depute: { deputeUID: nom, deputeFullName: nom, deputeGroupeCode: "RN", deputeImage: "", deputeRole: null },
     votesExprimes,
     votesRebelles,
     amendementsDeposes,

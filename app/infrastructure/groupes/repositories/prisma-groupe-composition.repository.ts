@@ -158,8 +158,8 @@ export const prismaGroupeCompositionRepository: IGroupeCompositionRepository = {
             professionCategories: categories,
             trancheAge: trancheAge,
             extremes: {
-                plusAge: plusAge[0],
-                plusJeune: plusJeune[0],
+                plusAge: plusAge[0] ?? null,
+                plusJeune: plusJeune[0] ?? null,
             },
         };
     },

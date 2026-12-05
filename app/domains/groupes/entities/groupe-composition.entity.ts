@@ -43,7 +43,7 @@ export type ExtremeAgeRow = {
 };
 
 export type GroupeCompositionEntity = {
-    groupeCountMembers: number;
+    groupeCountMembers: number | null;
     averageAge: number | null;
     averageCumulatedYears: number | null;
     parite: {
@@ -60,7 +60,7 @@ export type GroupeCompositionEntity = {
     professionCategories: ProfessionCategorieRow[];
     trancheAge: TrancheAgeRow[];
     extremes: {
-        plusAge?: ExtremeAgeRow;
-        plusJeune?: ExtremeAgeRow;
+        plusAge: ExtremeAgeRow | null;
+        plusJeune: ExtremeAgeRow | null;
     };
 };

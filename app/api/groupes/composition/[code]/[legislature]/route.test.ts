@@ -26,7 +26,7 @@ const ENTITY = {
     professionFamilles: [],
     professionCategories: [],
     trancheAge: [],
-    extremes: {},
+    extremes: { plusAge: null, plusJeune: null },
 };
 
 describe("GET /api/groupes/composition/[code]/[legislature]", () => {
@@ -39,7 +39,7 @@ describe("GET /api/groupes/composition/[code]/[legislature]", () => {
 
         expect(getGroupeComposition).toHaveBeenCalledWith("REN", 17);
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual(expect.objectContaining({ groupeCountActifMembers: 88 }));
+        expect(await res.json()).toEqual(expect.objectContaining({ countActifMembers: 88 }));
     });
 
     // Critères d'acceptation de #143.

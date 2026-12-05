@@ -1,30 +1,33 @@
-import {GroupeCompositionEntity} from "@/app/domains/groupes/entities/groupe-composition.entity";
-import {GroupeCompositionDTO} from "@/app/domains/groupes/dto/groupe-composition.dto";
+import {ExtremeAgeRow, GroupeCompositionEntity} from "@/app/domains/groupes/entities/groupe-composition.entity";
+import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
+
+const mapExtreme = (row: ExtremeAgeRow | null): GroupeExtremeAge | null =>
+    row && {nom: `${row.prenom} ${row.nom}`, age: row.age};
 
 export const mapEntityToGroupeCompositionDTO = (
     entity: GroupeCompositionEntity,
 ): GroupeCompositionDTO => ({
-    groupeCountActifMembers: entity.groupeCountMembers ?? undefined,
-    groupeAverageMemberAge: entity.averageAge ?? undefined,
-    groupeAverageCumulatedMandat: entity.averageCumulatedYears ?? undefined,
-    groupeAverageFemmePercent: entity.parite?.pct_femmes ?? undefined,
-    groupeParite: {
-        homme: entity.parite?.pct_hommes ?? 0,
-        femme: entity.parite?.pct_femmes ?? 0,
+    countActifMembers: entity.groupeCountMembers,
+    averageMemberAge: entity.averageAge,
+    averageCumulatedMandat: entity.averageCumulatedYears,
+    averageFemmePercent: entity.parite?.pct_femmes ?? null,
+    parite: entity.parite && {
+        homme: entity.parite.pct_hommes,
+        femme: entity.parite.pct_femmes,
     },
-    groupeTopDepartementsElection: entity.topDepartementsElection.map(row => ({
+    topDepartementsElection: entity.topDepartementsElection.map(row => ({
         label: row.election_departement,
         count: row.nb_acteurs,
     })),
-    groupeTopDepartementsNaissance: entity.topDepartementsNaissance.map(row => ({
+    topDepartementsNaissance: entity.topDepartementsNaissance.map(row => ({
         label: row.departement,
         count: row.nb_acteurs,
     })),
-    groupeTopPaysNaissance: entity.topPaysNaissance.map(row => ({
+    topPaysNaissance: entity.topPaysNaissance.map(row => ({
         label: row.pays,
         count: row.nb_acteurs,
     })),
-    groupeProfessionFamilles: {
+    professionFamilles: {
         totalActeursCount: entity.professionFamilles[0]
             ? Number(entity.professionFamilles[0].nb_total_groupe)
             : 0,
@@ -34,7 +37,7 @@ export const mapEntityToGroupeCompositionDTO = (
             percentInGroupe: Number(row.pct_dans_groupe),
         })),
     },
-    groupeProfessionCategories: {
+    professionCategories: {
         totalActeursCount: entity.professionCategories[0]
             ? Number(entity.professionCategories[0].nb_total_groupe)
             : 0,
@@ -44,19 +47,13 @@ export const mapEntityToGroupeCompositionDTO = (
             percentInGroupe: Number(row.pct_dans_groupe),
         })),
     },
-    groupeTrancheAge: entity.trancheAge.map(row => ({
+    trancheAge: entity.trancheAge.map(row => ({
         label: row.tranche_age,
         acteursCount: Number(row.nb_acteurs),
         percentInGroupe: Number(row.pourcentage),
     })),
-    groupeExtremes: entity.extremes ? {
-        plusAge: entity.extremes.plusAge && {
-            nom: `${entity.extremes.plusAge.prenom} ${entity.extremes.plusAge.nom}`,
-            age: entity.extremes.plusAge.age,
-        },
-        plusJeune: entity.extremes.plusJeune && {
-            nom: `${entity.extremes.plusJeune.prenom} ${entity.extremes.plusJeune.nom}`,
-            age: entity.extremes.plusJeune.age,
-        },
-    } : undefined,
+    extremes: {
+        plusAge: mapExtreme(entity.extremes.plusAge),
+        plusJeune: mapExtreme(entity.extremes.plusJeune),
+    },
 });

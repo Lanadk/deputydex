@@ -3,7 +3,7 @@ import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 
 function depute(uid: string, groupe: string, name = uid): DeputesCardDTO {
-    return { deputeUID: uid, deputeFullName: name, deputeGroupeCode: groupe, deputeImage: `/img/${uid}.png` };
+    return { deputeUID: uid, deputeFullName: name, deputeGroupeCode: groupe, deputeImage: `/img/${uid}.png`, deputeRole: null };
 }
 
 function groupe(code: string, overrides: Partial<GroupeCardDTO> = {}): GroupeCardDTO {
@@ -14,7 +14,7 @@ function groupe(code: string, overrides: Partial<GroupeCardDTO> = {}): GroupeCar
         groupePresidentFullName: "",
         groupeQualitySexLabel: "",
         groupeCountMembers: 999,
-        groupeHref: `/groupes/${code}`,
+        groupeHref: `/groupes/${code}`, groupeImg: null, groupePosition: null,
         ...overrides,
     };
 }

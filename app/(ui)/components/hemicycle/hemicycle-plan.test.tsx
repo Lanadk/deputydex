@@ -8,7 +8,7 @@ import { HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter"
 const GROUPES = [{ code: "LFI-NFP", count: 3 }, { code: "EPR", count: 4 }];
 const PERCHOIR: HemicyclePerchoir = {
     presidence: { uid: "PA_YBP", nom: "Yaël Braun-Pivet", depuis: "2024-07-18", jusqua: null },
-    carte: { deputeUID: "PA_YBP", deputeFullName: "Yaël Braun-Pivet", deputeGroupeCode: "EPR", deputeImage: "/ybp.png" },
+    carte: { deputeUID: "PA_YBP", deputeFullName: "Yaël Braun-Pivet", deputeGroupeCode: "EPR", deputeImage: "/ybp.png", deputeRole: null },
     groupeCode: "EPR",
 };
 

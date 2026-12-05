@@ -11,7 +11,7 @@ const GROUPES: HemicycleGroupe[] = [
         code: "LFI-NFP", shortLabel: "LFI-NFP", label: "La France insoumise", count: 71, membres: [],
         presidence: "Présidente du groupe : Mathilde Panot", presidentFullName: "Mathilde Panot",
         presidentRole: "Présidente du groupe",
-        president: { deputeUID: "PA1", deputeFullName: "Mathilde Panot", deputeGroupeCode: "LFI-NFP", deputeImage: "/img/PA1.png" },
+        president: { deputeUID: "PA1", deputeFullName: "Mathilde Panot", deputeGroupeCode: "LFI-NFP", deputeImage: "/img/PA1.png", deputeRole: null },
     },
     {
         code: "NI-17", shortLabel: "NI", label: "Non inscrits", count: 10, membres: [],

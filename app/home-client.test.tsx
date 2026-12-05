@@ -42,7 +42,7 @@ const SCRUTIN = {
     type: { code: "SPS", libelle: "scrutin public solennel" }, resultat: { isAdopte: true, libelle: "adopté" },
     objet: { code: "ensemble", libelle: "Ensemble d'un texte" }, pour: 300, contre: 200, abstentions: 50,
 };
-const depute = (uid: string, nom: string) => ({ deputeUID: uid, deputeFullName: nom, deputeGroupeCode: "RN", deputeImage: `/img/${uid}.png` });
+const depute = (uid: string, nom: string) => ({ deputeUID: uid, deputeFullName: nom, deputeGroupeCode: "RN", deputeImage: `/img/${uid}.png`, deputeRole: null });
 const CHIFFRES = {
     legislature: 17, debut: "2024-07-18", fin: null, dureeJours: 493,
     scrutins: 4321, deputesAyantSiege: 612, gouvernements: 4, entreesEnCours: 35, entreesParMotif: [],

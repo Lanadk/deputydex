@@ -6,8 +6,7 @@ export type GroupeCardDTO = {
     groupePresidentFullName: string;
     groupeQualitySexLabel: string;
     groupeCountMembers: number;
-    groupeColor?: string;
-    groupeImg?: string | null;
+    groupeImg: string | null;
     groupeHref: string;
-    groupePosition?: 'Droite' | 'Centre' | 'Gauche';
+    groupePosition: 'Droite' | 'Centre' | 'Gauche' | null;
 }

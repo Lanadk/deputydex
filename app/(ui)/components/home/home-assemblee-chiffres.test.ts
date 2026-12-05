@@ -9,7 +9,7 @@ const CHIFFRES: LegislatureChiffresDTO = {
 
 const groupe = (code: string, membres: number): GroupeCardDTO => ({
     groupeId: code, groupeCode: code, groupeLabel: code, groupePresidentFullName: "", groupeQualitySexLabel: "",
-    groupeCountMembers: membres, groupeHref: `/groupes/${code}`,
+    groupeCountMembers: membres, groupeHref: `/groupes/${code}`, groupeImg: null, groupePosition: null,
 });
 
 describe("chiffresAssemblee", () => {
