@@ -68,7 +68,7 @@ const DATA: Record<string, BlockDataWrapper> = {
     "demo-score-detail": {
         data: { title: "Détail du score", items: COMPOSANTES, footer: "Aperçu : composantes, poids et valeurs fictifs." },
     },
-} as unknown as Record<string, BlockDataWrapper>;
+};
 
 const BLOCKS: SectionBlock[] = [
     { type: "card", colSpan: 1, rowSpan: 2, config: { id: "demo-score", displayType: "score-card" } },

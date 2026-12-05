@@ -1,6 +1,8 @@
 import { UsersRound } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
@@ -31,8 +33,7 @@ type EffectifsRecitData = { legislature: number; plusGrand: GroupeCardDTO | null
  * fiable disponible (`agg_groupes_effectifs_legislature`, déjà utilisée par
  * `groupes.effectifs` en mode Statistiques avancées).
  */
-function buildEffectifsRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as EffectifsRecitData | undefined;
+function buildEffectifsRecit(dto: EffectifsRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusGrand && !dto.plusPetit)) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     const items: ParagraphItem[] = [
@@ -66,7 +67,7 @@ function buildEffectifsRecit(data: BlockDataWrapper | undefined): ParagraphItem[
  * `statisticsGateway.fetchStat`.
  */
 export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "effectifs-groupes-classement",
         label: "La taille des groupes parlementaires",
         icon: UsersRound,
@@ -76,8 +77,7 @@ export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
             "(dont l'effectif actuel est retombé à 0) n'apparaissent pas dans ce classement.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const cards = await groupesGateway.getGroupesCards(leg);
             // `getGroupesCards` remonte aussi les groupes qui ont existé sur
             // la législature mais ont depuis été renommés/dissous (ex: UDR →
@@ -104,21 +104,21 @@ export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
             // dernier de `sorted` si un NI s'y trouve.
             const political = sorted.filter((c) => !c.groupeCode.startsWith("NI"));
             const plusGrand = political[0] ?? null;
-            const plusPetit = political.length > 0 ? political[political.length - 1] : null;
+            const plusPetit = political.at(-1) ?? null;
 
             const extremes = [
                 plusGrand && toGroupCardData(plusGrand, "Le plus grand groupe"),
                 plusPetit && plusPetit.groupeCode !== plusGrand?.groupeCode && toGroupCardData(plusPetit, "Le plus petit groupe"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "effectifs-recit": { legislature: leg, plusGrand, plusPetit },
                 "table-effectifs-groupes": tableRows,
                 "card-groupes-effectifs-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-effectifs-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-effectifs-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -126,7 +126,7 @@ export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
                 render: buildEffectifsRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-effectifs-groupes"),
                 title: "Classement des groupes par effectif",
@@ -138,7 +138,7 @@ export const EFFECTIFS_GROUPES_SECTIONS: PageSection[] = [
                         { header: "Effectif", value: (r) => r.groupeCountMembers },
                     ],
                 },
-            } satisfies SectionBlock<GroupeEffectifTableRow>,
+            },
         ],
-    },
+    }),
 ];

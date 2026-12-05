@@ -1,14 +1,15 @@
 import { FlaskConical, Landmark, ListOrdered, Target, UsersRound, Wallet } from "lucide-react";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { MARGE_JUSTE_AU_DESSUS, PalierRetenue, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 import {
     AssembleeRemunerationDTO,
     AssembleeRemunerationSessionDTO,
     DeputeParticipationSessionDTO,
-    DeputeRemunerationLigneDTO,
     DeputeSimulationSessionDTO,
     GroupeRemunerationDTO,
     RemunerationSimulationDTO,
@@ -20,7 +21,7 @@ import {
     sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE, F_REMUNERATION_RETENUE_SIMULEE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
-import { card, chart, SeuilTableRow, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { maxBy } from "@/app/_shared/utils/max-by";
@@ -314,15 +315,14 @@ export function buildSimulationRecit(s: RemunerationSimulationDTO | undefined): 
  * deputydex-data, via les routes /api/…/remuneration.
  */
 export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "remuneration-assemblee",
         label: "Combien gagne un·e député·e",
         icon: Wallet,
         description: "L'indemnité parlementaire, les fonctions qui la complètent et les retenues pour absence aux votes solennels, sur la législature",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const a = await remunerationGateway.getAssembleeRemuneration(leg);
             const kpi = (label: string, value: string | number) => ({ data: { label, value } });
             return {
@@ -336,7 +336,7 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 "kpi-remuneration-avec-retenue": kpi("député·es avec au moins une retenue", a.nbDeputesAvecRetenue),
                 "kpi-remuneration-retenue-moyenne": kpi("retenue moyenne, par député·e et par mois", euros(a.retenueMensuelleMoyenne, { centimes: true })),
                 "kpi-remuneration-total": kpi(`brut total versé sur la ${leg}ᵉ législature`, euros(a.brutTotal)),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: () => avertissementRemuneration() },
@@ -353,36 +353,35 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "remuneration-assemblee-recit",
-                render: (data) => buildAssembleeRecit(data as unknown as AssembleeRecitData | undefined),
+                render: (data) => buildAssembleeRecit(data),
             },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "remuneration-groupes",
         label: "Quel groupe touche le plus",
         icon: UsersRound,
         description: "Brut mensuel moyen d'un·e député·e de chaque groupe : chaque jour compte pour le groupe du député ce jour-là. Les non-inscrits ne forment pas un groupe et ne sont pas classés.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const groupes = await remunerationGateway.getGroupesRemuneration(leg);
             return {
                 "remuneration-groupes-recit": { legislature: leg, groupes } satisfies GroupesRecitData,
                 "chart-remuneration-groupes": { data: groupes.map((g) => ({ label: g.groupeCode, value: g.brutMensuelMoyen })) },
                 "table-remuneration-groupes": groupes.map((g, i) => ({ ...g, rank: i + 1 })),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "remuneration-groupes-recit",
-                render: (data) => buildGroupesRecit(data as unknown as GroupesRecitData | undefined),
+                render: (data) => buildGroupesRecit(data),
             },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-groupes") },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-remuneration-groupes"),
                 title: "Rémunération estimée par groupe",
@@ -398,23 +397,23 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                         { header: "Députés passés par le groupe", value: (r) => r.nbDeputes },
                     ],
                 },
-            } satisfies SectionBlock<GroupeRemunerationDTO & { rank: number }>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "remuneration-classement",
         label: "Les mieux et les moins bien payé·es",
         icon: ListOrdered,
         description: "Chaque député·e, du brut mensuel moyen le plus élevé au plus bas, avec sa fonction rémunérée et ses retenues sur la législature",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const deputes = await remunerationGateway.getDeputesRemuneration(legislature as number);
-            return { "table-remuneration-deputes": deputes.map((d, i) => ({ ...d, rank: i + 1 })) } as unknown as Record<string, BlockDataWrapper>;
+        fetch: async ({ legislature }: ThemeParams) => {
+            const deputes = await remunerationGateway.getDeputesRemuneration(legislature);
+            return { "table-remuneration-deputes": deputes.map((d, i) => ({ ...d, rank: i + 1 })) };
         },
         blocks: [
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-remuneration-deputes"),
                 title: "Rémunération estimée de chaque député·e",
@@ -431,42 +430,42 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                         { header: "Retenues cumulées (€)", value: (r) => r.retenuesTotal },
                     ],
                 },
-            } satisfies SectionBlock<DeputeRemunerationLigneDTO & { rank: number }>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "remuneration-retenues",
         label: "Les retenues, session par session",
         icon: Landmark,
         description: "Combien de député·es ont pris part à moins des 2/3 (retenue d'un tiers de l'indemnité de fonction) ou de la moitié (deux tiers) des votes solennels de chaque session",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const a = await remunerationGateway.getAssembleeRemuneration(legislature as number);
+        fetch: async ({ legislature }: ThemeParams) => {
+            const a = await remunerationGateway.getAssembleeRemuneration(legislature);
             return {
                 "remuneration-seuils": { exemple: sessionExemple(a.sessions, (s) => s.scrutinsSolennels) },
                 "chart-remuneration-sessions": sessionsChart(a.sessions),
                 "table-remuneration-sessions": a.sessions,
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "remuneration-seuils",
-                render: (data) => explicationRetenues(data as unknown as Parameters<typeof explicationRetenues>[0]),
+                render: (data) => explicationRetenues(data),
             },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-sessions") },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-remuneration-sessions"),
                 title: "Retenues par session",
                 subtitle: "La session en cours est provisoire : son palier dépend des votes solennels à venir",
-            } satisfies SectionBlock<AssembleeRemunerationSessionDTO>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "remuneration-seuil",
         label: "Autour du seuil des 2/3",
         icon: Target,
@@ -475,8 +474,7 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
             "en dessous de 0, retenue. Sessions d'au moins 10 votes solennels pour le député : en dessous, un vote pèse trop lourd.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [a, participations] = await Promise.all([
                 remunerationGateway.getAssembleeRemuneration(leg),
                 remunerationGateway.getParticipationsSessions(leg),
@@ -486,7 +484,7 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 ...blocs,
                 "remuneration-seuil-note": { total },
                 "chart-remuneration-seuil": participationsNuage(participations.sessions, participations.points),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "card", colSpan: 1, config: card("kpi-seuil-dessous") },
@@ -499,14 +497,14 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 dataId: "remuneration-seuil-note",
                 render: (data) => [{
                     type: "text",
-                    content: `Chaque point est un député sur une session (${(data as unknown as { total?: number } | undefined)?.total ?? 0} au total) : ` +
+                    content: `Chaque point est un député sur une session (${(data)?.total ?? 0} au total) : ` +
                         "plus il est à droite, plus il a pris part aux votes solennels. À gauche de la ligne des 2/3, une retenue s'applique, " +
                         "doublée à gauche de la ligne de la moitié. Survolez un point pour voir le député et ses votes.",
                 }],
             },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-seuil") },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-remuneration-seuil"),
                 title: "Répartition autour du seuil des 2/3",
@@ -518,10 +516,10 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                         { header: "Part (%)", value: (r) => r.part },
                     ],
                 },
-            } satisfies SectionBlock<SeuilTableRow>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "remuneration-simulation",
         label: "Et si la retenue portait sur tous les scrutins ?",
         icon: FlaskConical,
@@ -530,14 +528,14 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
             "Ce n'est pas la règle en vigueur.",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const s = await remunerationGateway.getRemunerationSimulation(legislature as number);
+        fetch: async ({ legislature }: ThemeParams) => {
+            const s = await remunerationGateway.getRemunerationSimulation(legislature);
             return {
                 ...simulationKpis(s),
                 "remuneration-simulation-recit": s,
                 "chart-remuneration-simulation-comparaison": simulationComparaisonNuage(s.points),
                 "chart-remuneration-simulation-sessions": simulationSessionsNuage(s.sessions, s.points),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             { type: "card", colSpan: 1, config: card("kpi-simulation-cas") },
@@ -548,11 +546,11 @@ export const REMUNERATION_DEPUTES_SECTIONS: PageSection[] = [
                 type: "paragraph",
                 colSpan: 4,
                 dataId: "remuneration-simulation-recit",
-                render: (data) => buildSimulationRecit(data as unknown as RemunerationSimulationDTO | undefined),
+                render: (data) => buildSimulationRecit(data),
             },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-simulation-comparaison") },
             { type: "chart", colSpan: 4, config: chart("chart-remuneration-simulation-sessions") },
             { type: "formulas", colSpan: 4, formulas: [F_REMUNERATION_RETENUE_SIMULEE] },
         ],
-    },
+    }),
 ];

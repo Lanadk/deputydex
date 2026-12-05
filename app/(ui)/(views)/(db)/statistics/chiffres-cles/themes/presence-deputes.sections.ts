@@ -1,6 +1,7 @@
 import { CalendarDays, CalendarRange, Gauge, Users2 } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 import { itemsOf, pct, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
@@ -39,15 +40,14 @@ const METHODE =
  * dans le thème « Participation & présence », après le volet participation.
  */
 export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "presence-vue-ensemble",
         label: "La présence à l'Assemblée",
         icon: Gauge,
         description: METHODE,
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const filters = { filters: { legislature: leg } };
             const [composantes, evolution, jours] = await Promise.all([
                 statisticsGateway.fetchStat("acteurs", "presence-moyenne", filters),
@@ -70,21 +70,21 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                 "chart-presence-composantes": toMultiSeriesDataset(series),
                 "chart-presence-evolution": { data: pointsOf(evolution) },
                 "chart-presence-jours-mensuels": { data: joursPoints },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 1, config: card("kpi-presence-taux") },
-            { type: "card" as const, colSpan: 1, config: card("kpi-presence-seance") },
-            { type: "card" as const, colSpan: 1, config: card("kpi-presence-commission") },
-            { type: "card" as const, colSpan: 1, config: card("kpi-presence-jours-par-mois") },
+            { type: "card", colSpan: 1, config: card("kpi-presence-taux") },
+            { type: "card", colSpan: 1, config: card("kpi-presence-seance") },
+            { type: "card", colSpan: 1, config: card("kpi-presence-commission") },
+            { type: "card", colSpan: 1, config: card("kpi-presence-jours-par-mois") },
             // Une seule rangée de 4 KPI : un accordéon sur toute la largeur, pas un sous chaque KPI.
-            { type: "formulas" as const, colSpan: 4, formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_JOURS_MOIS] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-composantes"), formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_SCRUTINS] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-evolution"), formulas: [F_PRESENCE_TAUX_MOIS] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-jours-mensuels"), formulas: [F_PRESENCE_JOURS_MOIS] },
+            { type: "formulas", colSpan: 4, formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_JOURS_MOIS] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-composantes"), formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_SCRUTINS] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-evolution"), formulas: [F_PRESENCE_TAUX_MOIS] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-jours-mensuels"), formulas: [F_PRESENCE_JOURS_MOIS] },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "presence-rythme",
         label: "Le rythme de la semaine parlementaire",
         icon: CalendarDays,
@@ -95,8 +95,8 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
             "part des député·es attendu·es présent·es en séance ou en commission, et nombre de député·es vu·es présent·es.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const filters = { filters: { legislature: legislature as number } };
+        fetch: async ({ legislature }: ThemeParams) => {
+            const filters = { filters: { legislature: legislature } };
             const [semaine, journaliere, presents] = await Promise.all([
                 statisticsGateway.fetchStat("acteurs", "presence-moyenne-jour-semaine", filters),
                 statisticsGateway.fetchStat("acteurs", "presence-moyenne-journaliere", filters),
@@ -113,15 +113,15 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                 "chart-presence-jour-semaine": dataset,
                 "chart-presence-journaliere": toMultiSeriesDataset(seriesOf(journaliere)),
                 "chart-presence-deputes-presents": { data: pointsOf(presents) },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-jour-semaine"), formulas: [F_PRESENCE_JOUR_SEMAINE] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-journaliere"), formulas: [F_PRESENCE_JOUR_SEANCE, F_PRESENCE_JOUR_TOUS_LIEUX] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-deputes-presents"), formulas: [F_PRESENCE_DEPUTES_PRESENTS] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-jour-semaine"), formulas: [F_PRESENCE_JOUR_SEMAINE] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-journaliere"), formulas: [F_PRESENCE_JOUR_SEANCE, F_PRESENCE_JOUR_TOUS_LIEUX] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-deputes-presents"), formulas: [F_PRESENCE_DEPUTES_PRESENTS] },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "presence-groupes",
         label: "Présence par groupe",
         icon: Users2,
@@ -131,8 +131,7 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
             "les membres. Non inscrits exclus du classement.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const filters = { filters: { legislature: leg } };
             const [taux, jours, composantes, annees, cards, groupes] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "presence", filters),
@@ -172,12 +171,12 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                 "chart-presence-groupes-composantes": toMultiSeriesDataset(parComposante),
                 "entity-chart-presence-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })) },
                 "chart-presence-groupes-annee-parlementaire": toMultiSeriesDataset(seriesOf(annees)),
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-presence-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-presence-extremes") },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-presence-groupes"),
                 title: "Classement des groupes par taux de présence",
@@ -194,18 +193,18 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                         { header: "Jours de présence / mois", value: (r) => r.joursParMois ?? "" },
                     ],
                 },
-            } satisfies SectionBlock<GroupePresenceTableRow>,
+            },
             {
-                type: "chart" as const,
+                type: "chart",
                 colSpan: 4,
                 config: chart("chart-presence-groupes-composantes"),
                 formulas: [F_PRESENCE_GROUPE_SEANCE, F_PRESENCE_GROUPE_COMMISSION, F_PRESENCE_GROUPE_EXCUSES, F_PRESENCE_GROUPE_SCRUTINS],
             },
-            { type: "entity-chart" as const, colSpan: 4, config: entityChart("entity-chart-presence-groupe"), formulas: [F_PRESENCE_GROUPE_MOIS] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-groupes-annee-parlementaire"), formulas: [F_PRESENCE_GROUPE_ANNEE] },
+            { type: "entity-chart", colSpan: 4, config: entityChart("entity-chart-presence-groupe"), formulas: [F_PRESENCE_GROUPE_MOIS] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-groupes-annee-parlementaire"), formulas: [F_PRESENCE_GROUPE_ANNEE] },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "presence-annees",
         label: "Présence par année",
         icon: CalendarRange,
@@ -218,11 +217,11 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
             "pour qu'une année entamée reste comparable à une année complète.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
+        fetch: async ({ legislature }: ThemeParams) => {
             // Parlementaire et civile : toutes législatures (une année peut chevaucher deux législatures).
             // Mandat : par législature (pas de version combinée, voir la vue).
             const toutes = { filters: { legislature: TOUTES_LEGISLATURES } };
-            const legislatureAffichee = { filters: { legislature: legislature as number } };
+            const legislatureAffichee = { filters: { legislature: legislature } };
             const [parlementaire, mandat, civile] = await Promise.all([
                 statisticsGateway.fetchStat("acteurs", "presence-moyenne-taux-annee-parlementaire", toutes),
                 statisticsGateway.fetchStat("acteurs", "presence-moyenne-taux-annee-mandat", legislatureAffichee),
@@ -232,12 +231,12 @@ export const PRESENCE_DEPUTES_SECTIONS: PageSection[] = [
                 "chart-presence-annee-parlementaire": { data: pointsOf(parlementaire), markers: parlementaire.markers },
                 "chart-presence-annee-mandat": { data: pointsOf(mandat) },
                 "chart-presence-annee-civile": { data: pointsOf(civile), markers: civile.markers },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "chart" as const, colSpan: 2, config: chart("chart-presence-annee-parlementaire"), formulas: [F_PRESENCE_ANNEE_PARLEMENTAIRE] },
-            { type: "chart" as const, colSpan: 2, config: chart("chart-presence-annee-mandat"), formulas: [F_PRESENCE_ANNEE_MANDAT] },
-            { type: "chart" as const, colSpan: 4, config: chart("chart-presence-annee-civile"), formulas: [F_PRESENCE_ANNEE_CIVILE] },
+            { type: "chart", colSpan: 2, config: chart("chart-presence-annee-parlementaire"), formulas: [F_PRESENCE_ANNEE_PARLEMENTAIRE] },
+            { type: "chart", colSpan: 2, config: chart("chart-presence-annee-mandat"), formulas: [F_PRESENCE_ANNEE_MANDAT] },
+            { type: "chart", colSpan: 4, config: chart("chart-presence-annee-civile"), formulas: [F_PRESENCE_ANNEE_CIVILE] },
         ],
-    },
+    }),
 ];

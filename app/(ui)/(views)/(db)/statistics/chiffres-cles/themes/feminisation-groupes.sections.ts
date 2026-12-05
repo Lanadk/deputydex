@@ -1,6 +1,8 @@
 import { Users } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
@@ -36,8 +38,7 @@ type FeminisationRecitData = GroupesFeminisationDTO & { legislature: number };
  * pas un texte figé. Toujours au moins une phrase (fallback si aucun
  * mouvement de femme n'a eu lieu, plutôt qu'un bloc vide).
  */
-function buildFeminisationRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as FeminisationRecitData | undefined;
+function buildFeminisationRecit(dto: FeminisationRecitData | undefined): ParagraphItem[] {
     if (!dto || dto.groupes.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     // Toujours en premier : sur quelle législature portent ces chiffres —
@@ -111,7 +112,7 @@ function buildFeminisationRecit(data: BlockDataWrapper | undefined): ParagraphIt
  * `getFeminisationMouvements`) pour la définition précise d'"intégrée"/"partie".
  */
 export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "feminisation-groupes-classement",
         label: "La féminisation des groupes politiques",
         icon: Users,
@@ -122,8 +123,7 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
             "d'appartenance au groupe est renseignée (démission du groupe, fin de mandat...).",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [dto, cards] = await Promise.all([
                 groupesGateway.getGroupesFeminisation(leg),
                 groupesGateway.getGroupesCards(leg),
@@ -137,16 +137,16 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
                 dto.moinsFeminise &&
                     dto.moinsFeminise.groupeCode !== dto.plusFeminise?.groupeCode &&
                     toGroupCardData(dto.moinsFeminise, cards, "Le moins féminisé"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "feminisation-recit": { ...dto, legislature: leg },
                 "table-feminisation-groupes": tableRows,
                 "card-groupes-feminisation-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-feminisation-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-feminisation-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -154,7 +154,7 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
                 render: buildFeminisationRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-feminisation-groupes"),
                 title: "Classement des groupes par taux de féminisation",
@@ -168,7 +168,7 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
                         { header: "Effectif du groupe", value: (r) => r.nbTotal },
                     ],
                 },
-            } satisfies SectionBlock<GroupeFeminisationTableRow>,
+            },
         ],
-    },
+    }),
 ];

@@ -1,6 +1,8 @@
 import { Vote, TrendingUp, Users2 } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -39,8 +41,7 @@ type ParticipationRecitData = {
  * l'hémicycle" — voir la méthodologie de `agg_groupes_stats_participation_legislature`
  * côté deputydex-data (moyenne pondérée par les scrutins éligibles).
  */
-function buildParticipationRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as ParticipationRecitData | undefined;
+function buildParticipationRecit(dto: ParticipationRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusAssidu && !dto.moinsAssidu)) {
         return [{ type: "text", content: "Données indisponibles pour l'instant." }];
     }
@@ -88,15 +89,14 @@ function buildParticipationRecit(data: BlockDataWrapper | undefined): ParagraphI
  *   qu'il existait, même si son effectif courant est retombé à 0.
  */
 export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "participation-presence-classement",
         label: "Classement des groupes par participation",
         icon: Vote,
         description: "Être éligible à voter ne veut pas dire voter : certains groupes transforment beaucoup plus souvent cette éligibilité en position exprimée que d'autres — et à l'inverse, sont absents (non-votants) beaucoup moins souvent.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [stat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "participation", { filters: { legislature: leg } }),
                 groupesGateway.getGroupesCards(leg),
@@ -112,21 +112,21 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
             }));
 
             const plusAssidu = tableRows[0] ?? null;
-            const moinsAssidu = tableRows.length > 0 ? tableRows[tableRows.length - 1] : null;
+            const moinsAssidu = tableRows.at(-1) ?? null;
 
             const extremes = [
                 plusAssidu && toGroupCardData(plusAssidu.groupeCode, cards, "Le plus assidu"),
                 moinsAssidu && moinsAssidu.groupeCode !== plusAssidu?.groupeCode && toGroupCardData(moinsAssidu.groupeCode, cards, "Le moins assidu"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "participation-recit": { legislature: leg, plusAssidu, moinsAssidu },
                 "table-participation-groupes": tableRows,
                 "card-groupes-participation-extremes": { data: { cards: extremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-participation-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-participation-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -134,7 +134,7 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
                 render: buildParticipationRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-participation-groupes"),
                 title: "Classement des groupes par taux de participation",
@@ -148,10 +148,10 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
                         { header: "Taux d'absence", value: (r) => `${r.tauxAbsence}%` },
                     ],
                 },
-            } satisfies SectionBlock<GroupeParticipationTableRow>,
+            },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "participation-presence-evolution",
         label: "Évolution de la participation, tous groupes confondus",
         icon: TrendingUp,
@@ -163,19 +163,19 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
             "groupe juste au-dessus, qui pondère par l'éligibilité de chaque groupe).",
         cols: 4,
         lazy: false,
-        gatewayFn: async () => {
+        fetch: async () => {
             const stat = await statisticsGateway.fetchStat("scrutins", "participation", {});
             const points = stat.shape === "timeseries" ? stat.points : [];
 
             return {
                 "chart-participation-evolution-assemblee": { data: points },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "chart" as const, colSpan: 4, config: chart("chart-participation-evolution-assemblee"), formulas: [F_PARTICIPATION_ASSEMBLEE] },
+            { type: "chart", colSpan: 4, config: chart("chart-participation-evolution-assemblee"), formulas: [F_PARTICIPATION_ASSEMBLEE] },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "participation-presence-evolution-groupe",
         label: "Évolution de la participation par groupe",
         icon: Users2,
@@ -184,16 +184,15 @@ export const PARTICIPATION_PRESENCE_SECTIONS: PageSection[] = [
             "(ex: SOC-NUPES → SOC en 16ᵉ législature), chacun avec sa propre période.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const groupes = await groupesGateway.getGroupesList(leg);
 
             return {
                 "entity-chart-participation-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })) },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "entity-chart" as const, colSpan: 4, config: entityChart("entity-chart-participation-groupe"), formulas: [F_PARTICIPATION_GROUPE_MOIS] },
+            { type: "entity-chart", colSpan: 4, config: entityChart("entity-chart-participation-groupe"), formulas: [F_PARTICIPATION_GROUPE_MOIS] },
         ],
-    },
+    }),
 ];

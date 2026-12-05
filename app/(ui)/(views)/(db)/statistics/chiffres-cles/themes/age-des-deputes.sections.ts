@@ -1,6 +1,8 @@
 import { CalendarDays, Users } from "lucide-react";
 import { PageSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, ParagraphItem, SectionBlock } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import { DeputeCardData, GroupCardData } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -54,8 +56,7 @@ type GroupeAgeRecitData = { legislature: number } & GroupesAgeDTO;
  * la moyenne d'âge est la plus basse/élevée" — la nuance compte, un groupe
  * n'a pas d'âge, ses membres oui.
  */
-function buildGroupeAgeRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as GroupeAgeRecitData | undefined;
+function buildGroupeAgeRecit(dto: GroupeAgeRecitData | undefined): ParagraphItem[] {
     if (!dto || dto.groupes.length === 0) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     const items: ParagraphItem[] = [
@@ -85,8 +86,7 @@ function buildGroupeAgeRecit(data: BlockDataWrapper | undefined): ParagraphItem[
 type DeputeAgeRecitData = { legislature: number } & DeputesAgeExtremesDTO;
 
 /** Récit dynamique côté individus — ici la personnification est correcte : ce sont bien des personnes qui sont jeunes ou doyen·nes, pas un groupe. */
-function buildDeputeAgeRecit(data: BlockDataWrapper | undefined): ParagraphItem[] {
-    const dto = data as unknown as DeputeAgeRecitData | undefined;
+function buildDeputeAgeRecit(dto: DeputeAgeRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusJeune && !dto.plusAge)) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
 
     const items: ParagraphItem[] = [
@@ -115,7 +115,7 @@ function buildDeputeAgeRecit(data: BlockDataWrapper | undefined): ParagraphItem[
  * récit + table de classement), adapté à l'âge.
  */
 export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: "age-des-deputes-individuel",
         label: "Les âges extrêmes",
         icon: CalendarDays,
@@ -124,8 +124,7 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
             "en mandat pour la législature sélectionnée.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [deputesAge, deputesCards] = await Promise.all([
                 deputesGateway.getDeputesAgeExtremes(leg),
                 deputesGateway.getDeputesCards(leg),
@@ -134,15 +133,15 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
             const deputeExtremes = [
                 deputesAge.plusJeune && toDeputeCardData(deputesAge.plusJeune, deputesCards, "Le/la plus jeune"),
                 deputesAge.plusAge && toDeputeCardData(deputesAge.plusAge, deputesCards, "Le/la doyen·ne"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "depute-age-recit": { legislature: leg, ...deputesAge },
                 "card-deputes-age-extremes": { data: { cards: deputeExtremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-deputes-age-extremes") },
+            { type: "card", colSpan: 4, config: card("card-deputes-age-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -150,8 +149,8 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
                 render: buildDeputeAgeRecit,
             },
         ],
-    },
-    {
+    }),
+    defineSection({
         id: "age-des-deputes-groupes",
         label: "L'âge moyen par groupe",
         icon: Users,
@@ -159,8 +158,7 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
             "moyenne calculée sur l'âge actuel de chaque membre du groupe, pas sur l'âge qu'ils avaient à leur élection.",
         cols: 4,
         lazy: false,
-        gatewayFn: async ({ legislature }: Record<string, unknown>) => {
-            const leg = legislature as number;
+        fetch: async ({ legislature: leg }: ThemeParams) => {
             const [groupesAge, groupesCards] = await Promise.all([
                 groupesGateway.getGroupesAge(leg),
                 groupesGateway.getGroupesCards(leg),
@@ -172,16 +170,16 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
                 groupesAge.plusAge &&
                 groupesAge.plusAge.groupeCode !== groupesAge.plusJeune?.groupeCode &&
                 toGroupCardData(groupesAge.plusAge, groupesCards, "Moyenne d'âge la plus élevée"),
-            ].filter((c): c is NonNullable<typeof c> => !!c);
+            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
                 "groupe-age-recit": { legislature: leg, ...groupesAge },
                 "table-age-groupes": tableRows,
                 "card-groupes-age-extremes": { data: { cards: groupeExtremes } },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
-            { type: "card" as const, colSpan: 4, config: card("card-groupes-age-extremes") },
+            { type: "card", colSpan: 4, config: card("card-groupes-age-extremes") },
             {
                 type: "paragraph",
                 colSpan: 4,
@@ -189,7 +187,7 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
                 render: buildGroupeAgeRecit,
             },
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("table-age-groupes"),
                 title: "Classement des groupes par âge moyen",
@@ -201,7 +199,7 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
                         { header: "Âge moyen", value: (r) => `${r.averageAge} ans` },
                     ],
                 },
-            } satisfies SectionBlock<GroupeAgeTableRow>,
+            },
         ],
-    },
+    }),
 ];
