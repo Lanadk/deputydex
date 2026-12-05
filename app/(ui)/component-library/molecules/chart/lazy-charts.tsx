@@ -33,7 +33,7 @@ function lazyChart<P extends ChartFrameProps>(load: () => Promise<React.Componen
     const Chart = lazy(async () => ({ default: await load() }));
     const LazyChartLib = ((props: P) => (
         <Suspense fallback={<ChartLoadingFrame title={props.title} subtitle={props.subtitle} height={props.height ?? defaultHeight} />}>
-            <Chart {...(props as any)} />
+            <Chart {...props} />
         </Suspense>
     )) as LazyChart<P>;
     LazyChartLib.preload = load;

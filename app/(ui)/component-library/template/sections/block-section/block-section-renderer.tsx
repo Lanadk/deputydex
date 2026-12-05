@@ -113,7 +113,6 @@ export type SectionBlock<TRow = unknown> = BlockFormulas & BlockRowSpan & BlockB
     type: "activity-calendar";
     colSpan?: ColSpan;
     config: ActivityCalendarConfig;
-    actions?: any;
 } | {
     type: "table";
     colSpan?: ColSpan;
