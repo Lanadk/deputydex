@@ -1,3 +1,5 @@
+import { ActivityDetailMeta } from "@/app/domains/activity/activity-detail-meta";
+
 export type ActivityCalendarDay = {
     date: string;
     count: number;
@@ -14,10 +16,7 @@ export type ActivityCalendarDetailItem = {
     date: string;
     domain: string;
     refId: string;
-    meta: {
-        type: string;
-        [key: string]: any;
-    };
+    meta: ActivityDetailMeta;
     /** Page de l'amendement ou du scrutin (site de l'AN). */
     lienAN?: string | null;
     /** Dossier législatif de l'activité, quand il est connu. */

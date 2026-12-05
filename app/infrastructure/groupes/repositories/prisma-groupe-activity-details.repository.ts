@@ -6,7 +6,7 @@ export const prismaGroupeActivityDetailsRepository: IGroupeActivityDetailsReposi
     async getGroupeActivityDetails(
         code: string,
         legislature: number,
-        date: string
+        date: Date
     ): Promise<GroupeActivityDetailsEntity[]> {
         try {
             return await prisma.$queryRaw<GroupeActivityDetailsEntity[]>`
@@ -48,7 +48,7 @@ export const prismaGroupeActivityDetailsRepository: IGroupeActivityDetailsReposi
                 WHERE rg.code = ${code}
                   AND acd.entity_type = 'groupe'
                   AND acd.legislature = ${legislature}
-                  AND acd.activity_date = ${new Date(date)}
+                  AND acd.activity_date = ${date}
                 ORDER BY acd.activity_date ASC
             `;
         } catch (error) {

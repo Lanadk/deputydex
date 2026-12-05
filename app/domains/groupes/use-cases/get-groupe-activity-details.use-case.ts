@@ -9,7 +9,7 @@ export async function getGroupeActivityDetailsUseCase(
     repository: IGroupeActivityDetailsRepository,
     groupeCode: string,
     legislature: number,
-    date: any
+    date: Date
 ): Promise<Result<GroupeActivityDetailsDTO[], "DB_ERROR">> {
 
     const result = await fromRepository(() => repository.getGroupeActivityDetails(groupeCode, legislature, date));
