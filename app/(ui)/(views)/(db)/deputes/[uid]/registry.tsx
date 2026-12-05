@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
+import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/_shared/registry/registry.helper";
 import { CardConfig } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { TableConfig } from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
 import { ChartConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
@@ -73,15 +73,14 @@ function formatDuree(dateDebutISO: string, dateFinISO: string | null): string {
 
 // ── Calendrier d'activité ────────────────────────────────────────────────────
 
-const DEPUTE_ACTIVITY_CALENDAR_REGISTRY: ActivityCalendarConfig[] = [
-    { id: "depute-activity-calendar", displayType: "tooltip-and-href", title: "Calendrier d'activité" },
-];
+const DEPUTE_ACTIVITY_CALENDAR_REGISTRY = {
+    "depute-activity-calendar": { displayType: "tooltip-and-href", title: "Calendrier d'activité" },
+} satisfies Record<string, RegistryEntry<ActivityCalendarConfig>>;
 
 // ── Tables ──────────────────────────────────────────────────────────────────
 
-const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeRecentVoteDTO> | TableConfig<DeputeRemunerationSessionDTO>)[] = [
-    {
-        id: "depute-mandats-table",
+const DEPUTE_TABLE_REGISTRY = {
+    "depute-mandats-table": {
         title: "Historique des mandats",
         subtitle: "Tous les mandats exercés par ce député",
         columns: [
@@ -118,9 +117,8 @@ const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeR
         ],
         getRowKey: (r: DeputeMandatDTO) => r.uid,
         pagination: { pageSize: 10 },
-    } as TableConfig<DeputeMandatDTO>,
-    {
-        id: "depute-recent-votes-table",
+    } satisfies RegistryEntry<TableConfig<DeputeMandatDTO>>,
+    "depute-recent-votes-table": {
         title: "Derniers votes",
         subtitle: "Les 20 derniers scrutins auxquels ce député a participé",
         columns: [
@@ -189,9 +187,8 @@ const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeR
         ],
         getRowKey: (r: DeputeRecentVoteDTO) => r.scrutinUid,
         pagination: { pageSize: 10 },
-    } as TableConfig<DeputeRecentVoteDTO>,
-    {
-        id: "depute-remuneration-sessions-table",
+    } satisfies RegistryEntry<TableConfig<DeputeRecentVoteDTO>>,
+    "depute-remuneration-sessions-table": {
         title: "Votes solennels et retenues, session par session",
         subtitle: "Session du 1er octobre au 30 septembre ; la session en cours est provisoire",
         columns: [
@@ -233,8 +230,8 @@ const DEPUTE_TABLE_REGISTRY: (TableConfig<DeputeMandatDTO> | TableConfig<DeputeR
             },
         ],
         getRowKey: (r: DeputeRemunerationSessionDTO) => r.session,
-    } as TableConfig<DeputeRemunerationSessionDTO>,
-];
+    } satisfies RegistryEntry<TableConfig<DeputeRemunerationSessionDTO>>,
+};
 
 // ── Dossiers législatifs ─────────────────────────────────────────────────────
 
@@ -250,9 +247,8 @@ function roleBadges(r: DeputeDossierContributionDTO): string[] {
 }
 
 /** Affichage seulement : le chargement du détail (`loadItems`) est branché dans config.ts. */
-const DEPUTE_DOSSIER_LIST_REGISTRY: Omit<ExpandableCardListConfig<DeputeDossierContributionDTO>, "loadItems">[] = [
-    {
-        id: "depute-dossiers-list",
+const DEPUTE_DOSSIER_LIST_REGISTRY = {
+    "depute-dossiers-list": {
         title: "Dossiers législatifs",
         subtitle: "Textes sur lesquels ce député a déposé ou co-signé des amendements, été rapporteur, auteur ou co-signataire",
         pageSize: 5,
@@ -296,104 +292,95 @@ const DEPUTE_DOSSIER_LIST_REGISTRY: Omit<ExpandableCardListConfig<DeputeDossierC
             emptyLabel: "Aucun amendement déposé par ce député sur ce dossier.",
         }),
     },
-];
+} satisfies Record<string, RegistryEntry<Omit<ExpandableCardListConfig<DeputeDossierContributionDTO>, "loadItems">>>;
 
 // ── Cards ────────────────────────────────────────────────────────────────────
 
-const DEPUTE_CARD_REGISTRY: CardConfig[] = [
-    { id: "kpi-vote-participation", displayType: "kpi-card" },
-    { id: "kpi-vote-fidelite", displayType: "kpi-card" },
-    { id: "kpi-vote-rebel", displayType: "kpi-card" },
-    { id: "kpi-vote-total", displayType: "kpi-card" },
-    { id: "kpi-amendements-deposes", displayType: "kpi-card" },
-    { id: "kpi-amendements-adoptes", displayType: "kpi-card" },
-    { id: "kpi-amendements-taux", displayType: "kpi-card" },
-    { id: "kpi-profession", displayType: "kpi-card" },
-    { id: "kpi-categorie", displayType: "kpi-card" },
-    { id: "kpi-famille", displayType: "kpi-card" },
-    {
-        id: "kpi-vote-breakdown",
+const DEPUTE_CARD_REGISTRY = {
+    "kpi-vote-participation": { displayType: "kpi-card" },
+    "kpi-vote-fidelite": { displayType: "kpi-card" },
+    "kpi-vote-rebel": { displayType: "kpi-card" },
+    "kpi-vote-total": { displayType: "kpi-card" },
+    "kpi-amendements-deposes": { displayType: "kpi-card" },
+    "kpi-amendements-adoptes": { displayType: "kpi-card" },
+    "kpi-amendements-taux": { displayType: "kpi-card" },
+    "kpi-profession": { displayType: "kpi-card" },
+    "kpi-categorie": { displayType: "kpi-card" },
+    "kpi-famille": { displayType: "kpi-card" },
+    "kpi-vote-breakdown": {
         displayType: "kpi-bar-card",
     },
-    { id: "kpi-presence-taux", displayType: "kpi-card" },
-    { id: "kpi-presence-seance", displayType: "kpi-card" },
-    { id: "kpi-presence-commission", displayType: "kpi-card" },
-    { id: "kpi-presence-scrutins", displayType: "kpi-card" },
-    { id: "kpi-remuneration-mensuel", displayType: "kpi-card" },
-    { id: "kpi-remuneration-annuel", displayType: "kpi-card" },
-    { id: "kpi-remuneration-moyen", displayType: "kpi-card" },
-    { id: "kpi-remuneration-cumul", displayType: "kpi-card" },
-    { id: "kpi-remuneration-fonctions", displayType: "kpi-card" },
-    { id: "kpi-remuneration-retenue", displayType: "kpi-card" },
-    { id: "kpi-remuneration-retenues-cumul", displayType: "kpi-card" },
-    { id: "kpi-remuneration-sessions", displayType: "kpi-card" },
-    { id: "kpi-remuneration-composition", displayType: "kpi-bar-card" },
-];
+    "kpi-presence-taux": { displayType: "kpi-card" },
+    "kpi-presence-seance": { displayType: "kpi-card" },
+    "kpi-presence-commission": { displayType: "kpi-card" },
+    "kpi-presence-scrutins": { displayType: "kpi-card" },
+    "kpi-remuneration-mensuel": { displayType: "kpi-card" },
+    "kpi-remuneration-annuel": { displayType: "kpi-card" },
+    "kpi-remuneration-moyen": { displayType: "kpi-card" },
+    "kpi-remuneration-cumul": { displayType: "kpi-card" },
+    "kpi-remuneration-fonctions": { displayType: "kpi-card" },
+    "kpi-remuneration-retenue": { displayType: "kpi-card" },
+    "kpi-remuneration-retenues-cumul": { displayType: "kpi-card" },
+    "kpi-remuneration-sessions": { displayType: "kpi-card" },
+    "kpi-remuneration-composition": { displayType: "kpi-bar-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
 
 // ── Charts ───────────────────────────────────────────────────────────────────
 
-const DEPUTE_CHART_REGISTRY: ChartConfig[] = [
-    {
-        id: "chart-vote-positions",
+const DEPUTE_CHART_REGISTRY = {
+    "chart-vote-positions": {
         title: "Répartition des votes",
         subtitle: "Pour / Contre / Abstention / Non-votant",
         theme: "vote-positions",
         displayType: "donut",
     },
-    {
-        id: "chart-presence-comparaison",
+    "chart-presence-comparaison": {
         title: "Comparé à son groupe et à l'Assemblée (en %)",
         subtitle: "Taux de présence et ses composantes, sur la législature affichée",
         theme: "presence",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-presence-evolution",
+    "chart-presence-evolution": {
         title: "Taux de présence, mois par mois (en %)",
         theme: "presence",
         displayType: "line",
     },
-    {
-        id: "chart-presence-jours-mensuels",
+    "chart-presence-jours-mensuels": {
         title: "Jours de présence par mois",
         subtitle: "Toutes sources : vote, prise de parole, commission",
         theme: "presence",
         displayType: "bar",
     },
-    {
-        id: "chart-presence-sources",
+    "chart-presence-sources": {
         title: "Jours de présence par source",
         subtitle: "Un même jour peut cumuler plusieurs sources",
         theme: "presence",
         displayType: "bar",
     },
-    {
-        id: "chart-presence-annee-mandat",
+    "chart-presence-annee-mandat": {
         title: "Jours de présence par mois, par année de mandat",
         subtitle: "Depuis sa prise de fonction dans la législature",
         theme: "presence",
         displayType: "bar",
     },
-    {
-        id: "chart-remuneration-mois",
+    "chart-remuneration-mois": {
         title: "Brut estimé, mois par mois (en €)",
         subtitle: "Un mois partiel de mandat est proratisé",
         theme: "remuneration",
         displayType: "bar",
     },
-    {
-        id: "chart-remuneration-comparaison",
+    "chart-remuneration-comparaison": {
         title: "Brut mensuel moyen, comparé (en €)",
         subtitle: "Moyennes sur la législature affichée",
         theme: "remuneration",
         displayType: "bar",
     },
-];
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 export const card = makeRegistryHelper(DEPUTE_CARD_REGISTRY, "CardConfig");
-export const table = makeRegistryHelper(DEPUTE_TABLE_REGISTRY as TableConfig[], "TableConfig");
+export const table = makeRegistryHelper(DEPUTE_TABLE_REGISTRY, "TableConfig");
 export const chart = makeRegistryHelper(DEPUTE_CHART_REGISTRY, "ChartConfig");
 export const dossierList = makeRegistryHelper(DEPUTE_DOSSIER_LIST_REGISTRY, "ExpandableCardListConfig");
 export const activityCalendar = makeRegistryHelper(DEPUTE_ACTIVITY_CALENDAR_REGISTRY, "ActivityCalendarConfig");

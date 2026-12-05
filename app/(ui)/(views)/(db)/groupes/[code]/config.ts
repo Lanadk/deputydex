@@ -3,14 +3,14 @@ import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
 import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
-import {BlockDataWrapper, SectionBlock} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import {defineSection} from "@/app/(ui)/component-library/template/sections/block-section/define-section";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";
 import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
 import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
 import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
+import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {statisticsGateway} from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import {
     avertissementPresence,
@@ -30,7 +30,6 @@ import {
     F_GROUPE_VOTES_ABSENTS,
     F_GROUPE_VOTES_POSITION,
 } from "@/app/(ui)/(views)/(db)/groupes/[code]/votes-bilan.formules";
-import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {totalPositions, votesExprimes} from "@/app/domains/groupes/votes-bilan";
 import {
     bilanGroupeChart,
@@ -75,19 +74,22 @@ export const sampleData = [
     {date: '2024-12-31', count: 0, level: 0},
 ];
 
+/** Params passés aux sections par la page (`groupe-page-client.tsx`). */
+type GroupeParams = { code: string; legislature: number };
+
 /** Les sections de la fiche, rangées ensuite en onglets (`GROUPE_ONGLETS`). */
 const SECTIONS: PageSection[] = [
-    {
+    defineSection({
         id: 'groupe-activity',
         label: 'Activité du groupe',
         icon: CalendarDays,
         description: "Consulter l'activité du groupe parlementaire sur la derniere année",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({ code, legislature }) => {
+        fetch: async ({ code, legislature }: GroupeParams) => {
             const data = await groupesGateway.getGroupeActivityCalendar(
-                code as string,
-                legislature as number
+                code,
+                legislature
             );
 
             return {
@@ -99,8 +101,8 @@ const SECTIONS: PageSection[] = [
         actions: {
             onActivityClick: async ({ date, code, legislature }) => {
                 return groupesGateway.getGroupeActivityCalendarDetails(
-                    code as string,
-                    legislature as number,
+                    code,
+                    legislature,
                     date
                 );
             }
@@ -112,16 +114,16 @@ const SECTIONS: PageSection[] = [
                 config: activityCalendar('groupe-activity-calendar')
             }
         ],
-    },
-    {
+    }),
+    defineSection({
         id: 'groupe-composition',
         label: 'Composition du groupe',
         icon: Users,
         description: "Membres du groupe : effectif, parité, âge et professions",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const composition: GroupeCompositionDTO = await groupesGateway.getGroupeComposition(code as string, legislature as number);
+        fetch: async ({code, legislature}: GroupeParams) => {
+            const composition: GroupeCompositionDTO = await groupesGateway.getGroupeComposition(code, legislature);
             const {parite, extremes} = composition;
             const extreme = (e: GroupeExtremeAge | null) => e ? `${e.nom} (${e.age} ans)` : VALEUR_ABSENTE;
 
@@ -196,27 +198,24 @@ const SECTIONS: PageSection[] = [
                     },
                 },
                 'chart-deputy-parity': {
-                    type: 'donut',
                     data: parite ? [
                         {label: 'Hommes', value: parite.homme},
                         {label: 'Femmes', value: parite.femme}
                     ] : []
                 },
                 'chart-groupe-professions-familles': {
-                    type: 'bar',
                     data: composition.professionFamilles.data.map(d => ({
                         label: d.label,
                         value: d.acteursCount,
                     })),
                 },
-                'chart-groupe-professions-gaterorie': {
-                    type: 'bar',
+                'chart-groupe-professions-categorie': {
                     data: composition.professionCategories.data.map(d => ({
                         label: d.label,
                         value: d.acteursCount,
                     })),
                 },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {type: 'card', colSpan: 1, config: card('kpi-actif-members')},
@@ -231,22 +230,21 @@ const SECTIONS: PageSection[] = [
             {type: 'card', colSpan: 1, config: card('kpi-extreme-plus-age')},
             {type: 'chart', colSpan: 4, config: chart('chart-deputy-parity')},
             {type: 'chart', colSpan: 4, config: chart('chart-groupe-professions-familles')},
-            {type: 'chart', colSpan: 4, config: chart('chart-groupe-professions-gaterorie')},
+            {type: 'chart', colSpan: 4, config: chart('chart-groupe-professions-categorie')},
         ],
-    },
+    }),
     // ── Présence ────────────────────────────────────────────────────────────
     // Législature du sélecteur : mêmes stats que le mode avancé (`groupes.presence*`),
     // comparées à toute l'Assemblée (`acteurs.presence-moyenne`).
-    {
+    defineSection({
         id: 'presence',
         label: 'Présence',
         icon: Gauge,
         description: "En séance, en commission et aux scrutins sur cette législature, comparé à l'ensemble des députés",
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const groupe = code as string;
-            const legislatureSeule = {filters: {legislature: legislature as number}};
+        fetch: async ({code: groupe, legislature}: GroupeParams) => {
+            const legislatureSeule = {filters: {legislature}};
 
             const [taux, composantes, evolution, annees, assemblee] = await Promise.all([
                 lireStat(statisticsGateway.fetchStat("groupes", "presence", legislatureSeule)),
@@ -274,14 +272,14 @@ const SECTIONS: PageSection[] = [
                 'chart-presence-annee-parlementaire': {
                     data: seriesOf(annees).find((s) => s.name === groupe)?.items ?? [],
                 },
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {
                 type: 'paragraph',
                 colSpan: 4,
                 dataId: 'presence-avertissement',
-                render: (data) => avertissementPresence(noteNonInscrits((data as {code?: string} | undefined)?.code)),
+                render: (data) => avertissementPresence(noteNonInscrits(data?.code)),
             },
             {type: 'card', colSpan: 1, config: card('kpi-presence-taux')},
             {type: 'card', colSpan: 1, config: card('kpi-presence-seance')},
@@ -293,21 +291,21 @@ const SECTIONS: PageSection[] = [
             {type: 'chart', colSpan: 2, config: chart('chart-presence-evolution'), formulas: [F_PRESENCE_GROUPE_MOIS]},
             {type: 'chart', colSpan: 2, config: chart('chart-presence-annee-parlementaire'), formulas: [F_PRESENCE_GROUPE_ANNEE]},
         ],
-    },
-    {
+    }),
+    defineSection({
         id: 'groupe-members',
         label: 'Membres du groupe',
         icon: MdOutlineGroups2,
         description: 'Parcourer la liste de tous les membres du groupe parlementaire',
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const members = await groupesGateway.getGroupeMembers(code as string, legislature as number);
-            return { 'groupe-members-table': members } as Record<string, BlockDataWrapper>;
+        fetch: async ({code, legislature}: GroupeParams) => {
+            const members = await groupesGateway.getGroupeMembers(code, legislature);
+            return { 'groupe-members-table': members };
         },
         blocks: [
             {
-                type: "table" as const,
+                type: "table",
                 colSpan: 4,
                 ...table("groupe-members-table"),
                 title: "Membres du groupe",
@@ -318,19 +316,18 @@ const SECTIONS: PageSection[] = [
                     applyMode: "auto",
                 },
                 export: undefined,
-            } satisfies SectionBlock<GroupeMembersDTO>
+            }
         ],
-    },
-    {
+    }),
+    defineSection({
         id: 'votes-cohesion',
         label: 'Votes et cohésion',
         description: 'Positions de vote du groupe et cohésion de ses membres',
         icon: Vote,
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const leg = legislature as number;
-            const cohesion: GroupeCohesionDTO = await groupesGateway.getGroupeCohesion(code as string, leg);
+        fetch: async ({code, legislature: leg}: GroupeParams) => {
+            const cohesion: GroupeCohesionDTO = await groupesGateway.getGroupeCohesion(code, leg);
             return {
                 'kpi-groupe-vote-cohesion': {
                     data: {
@@ -344,7 +341,7 @@ const SECTIONS: PageSection[] = [
                         value: cohesion.nbScrutinsCouverts ?? '-',
                     }
                 },
-                'kpi-groupe-average-scruttin-presence-legislature': {
+                'kpi-groupe-average-scrutin-presence-legislature': {
                     data: {
                         // Participation aux scrutins éligibles (agg_groupes_stats_participation_legislature),
                         // pas la présence : celle-ci a sa propre section.
@@ -358,45 +355,31 @@ const SECTIONS: PageSection[] = [
                         value: cohesion.tauxProximiteGouvernement != null ? `${cohesion.tauxProximiteGouvernement}%` : '-',
                     }
                 },
-                //'kpi-last-votes': { //TODO fix le composant
-                   // data: {
-                     //   title: '5 derniers scrutins',
-                      //  items: [
-                            //{label: 'PLF 2025 — amendement art. 12', badge: {text: 'Pour', variant: 'primary'}},
-                            //{label: 'Motion de censure — 15 jan.', badge: {text: 'Contre', variant: 'secondary'}},
-                          //  {label: 'Texte retraites — art. 7', badge: {text: 'Pour', variant: 'primary'}},
-                        //    {label: 'Loi immigration — vote final', badge: {text: 'Abst.', variant: 'tertiary'}},
-                      //      {label: 'Budget sécu. — art. 3', badge: {text: 'Pour', variant: 'primary'}},
-                    //    ] satisfies SummaryListItem[],
-                  //  },
-                //},
                 'chart-evolution-cohesion-legislature': {
-                    type: 'line',
                     data: (cohesion.evolutionCohesionLegislature?? []).map(d => ({
                         label: d.key,
                         value: d.value
                     })),
                 }
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {type: 'card', colSpan: 1, config: card('kpi-groupe-vote-cohesion')},
             {type: 'card', colSpan: 1, config: card('kpi-groupe-nb-scrutins-legislature')},
-            {type: 'card', colSpan: 1, config: card('kpi-groupe-average-scruttin-presence-legislature')},
+            {type: 'card', colSpan: 1, config: card('kpi-groupe-average-scrutin-presence-legislature')},
             {type: 'card', colSpan: 1, config: card('kpi-groupe-gouvernement-proximity')},
             {type: 'chart', colSpan: 4, config: chart('chart-evolution-cohesion-legislature')},
-            {type: 'card', colSpan: 2, config: card('kpi-last-votes')},
         ],
-    },
-    {
+    }),
+    defineSection({
         id: 'votes-bilan',
         label: 'Bilan des votes',
         description: "Combien de fois ses membres ont voté pour, contre, se sont abstenus, étaient non-votants ou absents, et à combien de scrutins le groupe a pris part",
         icon: Calculator,
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const bilan: GroupeVotesBilanDTO = await groupesGateway.getGroupeVotesBilan(code as string, legislature as number);
+        fetch: async ({code, legislature}: GroupeParams) => {
+            const bilan: GroupeVotesBilanDTO = await groupesGateway.getGroupeVotesBilan(code, legislature);
             const kpi = (label: string, value: string) => ({data: {label, value}});
             return {
                 'kpi-bilan-scrutins-participes': kpi('scrutins participés', scrutinsParticipes(bilan)),
@@ -408,7 +391,7 @@ const SECTIONS: PageSection[] = [
                 'kpi-bilan-absent': kpi(`absences · ${partDesPositions(bilan, bilan.absent)} des positions`, nombre(bilan.absent)),
                 'kpi-bilan-total': kpi('positions au total', nombre(totalPositions(bilan))),
                 'chart-bilan-votes-groupe': {data: bilanGroupeChart(bilan)},
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {type: 'card', colSpan: 1, config: card('kpi-bilan-scrutins-participes')},
@@ -422,31 +405,29 @@ const SECTIONS: PageSection[] = [
             {type: 'formulas', colSpan: 4, formulas: [F_GROUPE_SCRUTINS_PARTICIPES, F_GROUPE_VOTES_POSITION, F_GROUPE_VOTES_ABSENTS]},
             {type: 'chart', colSpan: 4, config: chart('chart-bilan-votes-groupe')},
         ],
-    },
-    {
+    }),
+    defineSection({
         id: 'comportement-politique',
         label: 'Comportement politique',
         description: 'Participation, proximité avec les autres groupes et évolution des votes',
         icon: Vote,
         cols: 4,
         lazy: true,
-        gatewayFn: async ({code, legislature}: Record<string, unknown>) => {
-            const leg = legislature as number;
-            const comportement: GroupeComportementDTO = await groupesGateway.getGroupeComportement(code as string, leg);
+        fetch: async ({code, legislature: leg}: GroupeParams) => {
+            const comportement: GroupeComportementDTO = await groupesGateway.getGroupeComportement(code, leg);
             return {
                 'chart-evolution-participation-legislature': {
-                    type: 'line',
                     data: (comportement.evolutionParticipationLegislature?? []).map(d => ({
                         label: d.key,
                         value: d.value
                     })),
                 }
-            } as unknown as Record<string, BlockDataWrapper>;
+            };
         },
         blocks: [
             {type: 'chart', colSpan: 4, config: chart('chart-evolution-participation-legislature')},
         ]
-    },
+    }),
 ];
 
 const sections = (...ids: string[]): PageSection[] => ids.map((id) => {

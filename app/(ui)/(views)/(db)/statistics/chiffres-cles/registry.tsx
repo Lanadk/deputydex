@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
+import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/_shared/registry/registry.helper";
 import {
     AssembleeRemunerationDTO,
     AssembleeRemunerationSessionDTO,
@@ -127,235 +127,208 @@ export type SeuilTableRow = AssembleeRemunerationDTO["repartitionSeuil"][number]
 /** Table "bilan des votes des groupes" : le DTO tel quel (`getGroupesVotesBilan`, déjà rangé de la gauche vers la droite). */
 export type GroupeVotesBilanTableRow = GroupeVotesBilanDTO;
 
-const KEY_FIGURES_CARDS: CardConfig[] = [
-    { id: "kpi-femmes-part-actuelle", displayType: "kpi-card" },
-    { id: "card-groupes-feminisation-extremes", displayType: "group-card-pair" },
-    { id: "card-groupes-age-extremes", displayType: "group-card-pair" },
-    { id: "card-deputes-age-extremes", displayType: "depute-card-pair" },
-    { id: "card-groupes-effectifs-extremes", displayType: "group-card-pair" },
-    { id: "kpi-scrutins-total-legislature", displayType: "kpi-card" },
-    { id: "kpi-votes-total-legislature", displayType: "kpi-card" },
-    { id: "card-groupes-expression-extremes", displayType: "group-card-pair" },
-    { id: "kpi-categorie-socio-pro-dominante", displayType: "kpi-card" },
-    { id: "kpi-categorie-agriculteurs", displayType: "kpi-card" },
-    { id: "kpi-categorie-ouvriers", displayType: "kpi-card" },
-    { id: "kpi-categorie-cadres", displayType: "kpi-card" },
-    { id: "kpi-categorie-fonctionnaires", displayType: "kpi-card" },
-    { id: "card-groupes-participation-extremes", displayType: "group-card-pair" },
-    { id: "card-groupes-cohesion-extremes", displayType: "group-card-pair" },
-    { id: "card-groupes-cumul-mandats-extremes", displayType: "group-card-pair" },
-    { id: "card-groupes-proximite-plus-proches", displayType: "group-card-pair" },
-    { id: "card-groupes-proximite-plus-eloignes", displayType: "group-card-pair" },
-    { id: "kpi-presence-taux", displayType: "kpi-card" },
-    { id: "kpi-presence-seance", displayType: "kpi-card" },
-    { id: "kpi-presence-commission", displayType: "kpi-card" },
-    { id: "kpi-presence-jours-par-mois", displayType: "kpi-card" },
-    { id: "card-groupes-presence-extremes", displayType: "group-card-pair" },
-    { id: "kpi-remuneration-moyenne", displayType: "kpi-card" },
-    { id: "kpi-remuneration-mediane", displayType: "kpi-card" },
-    { id: "kpi-remuneration-max", displayType: "kpi-card" },
-    { id: "kpi-remuneration-min", displayType: "kpi-card" },
-    { id: "kpi-remuneration-fonctions", displayType: "kpi-card" },
-    { id: "kpi-remuneration-avec-retenue", displayType: "kpi-card" },
-    { id: "kpi-remuneration-retenue-moyenne", displayType: "kpi-card" },
-    { id: "kpi-remuneration-total", displayType: "kpi-card" },
-    { id: "kpi-seuil-pile", displayType: "kpi-card" },
-    { id: "kpi-seuil-limite", displayType: "kpi-card" },
-    { id: "kpi-seuil-dessous", displayType: "kpi-card" },
-    { id: "kpi-seuil-marge", displayType: "kpi-card" },
-    { id: "kpi-simulation-cas", displayType: "kpi-card" },
-    { id: "kpi-simulation-deux-tiers", displayType: "kpi-card" },
-    { id: "kpi-simulation-deputes", displayType: "kpi-card" },
-    { id: "kpi-simulation-montant", displayType: "kpi-card" },
-];
+const KEY_FIGURES_CARDS = {
+    "kpi-femmes-part-actuelle": { displayType: "kpi-card" },
+    "card-groupes-feminisation-extremes": { displayType: "group-card-pair" },
+    "card-groupes-age-extremes": { displayType: "group-card-pair" },
+    "card-deputes-age-extremes": { displayType: "depute-card-pair" },
+    "card-groupes-effectifs-extremes": { displayType: "group-card-pair" },
+    "kpi-scrutins-total-legislature": { displayType: "kpi-card" },
+    "kpi-votes-total-legislature": { displayType: "kpi-card" },
+    "card-groupes-expression-extremes": { displayType: "group-card-pair" },
+    "kpi-categorie-socio-pro-dominante": { displayType: "kpi-card" },
+    "kpi-categorie-agriculteurs": { displayType: "kpi-card" },
+    "kpi-categorie-ouvriers": { displayType: "kpi-card" },
+    "kpi-categorie-cadres": { displayType: "kpi-card" },
+    "kpi-categorie-fonctionnaires": { displayType: "kpi-card" },
+    "card-groupes-participation-extremes": { displayType: "group-card-pair" },
+    "card-groupes-cohesion-extremes": { displayType: "group-card-pair" },
+    "card-groupes-cumul-mandats-extremes": { displayType: "group-card-pair" },
+    "card-groupes-proximite-plus-proches": { displayType: "group-card-pair" },
+    "card-groupes-proximite-plus-eloignes": { displayType: "group-card-pair" },
+    "kpi-presence-taux": { displayType: "kpi-card" },
+    "kpi-presence-seance": { displayType: "kpi-card" },
+    "kpi-presence-commission": { displayType: "kpi-card" },
+    "kpi-presence-jours-par-mois": { displayType: "kpi-card" },
+    "card-groupes-presence-extremes": { displayType: "group-card-pair" },
+    "kpi-remuneration-moyenne": { displayType: "kpi-card" },
+    "kpi-remuneration-mediane": { displayType: "kpi-card" },
+    "kpi-remuneration-max": { displayType: "kpi-card" },
+    "kpi-remuneration-min": { displayType: "kpi-card" },
+    "kpi-remuneration-fonctions": { displayType: "kpi-card" },
+    "kpi-remuneration-avec-retenue": { displayType: "kpi-card" },
+    "kpi-remuneration-retenue-moyenne": { displayType: "kpi-card" },
+    "kpi-remuneration-total": { displayType: "kpi-card" },
+    "kpi-seuil-pile": { displayType: "kpi-card" },
+    "kpi-seuil-limite": { displayType: "kpi-card" },
+    "kpi-seuil-dessous": { displayType: "kpi-card" },
+    "kpi-seuil-marge": { displayType: "kpi-card" },
+    "kpi-simulation-cas": { displayType: "kpi-card" },
+    "kpi-simulation-deux-tiers": { displayType: "kpi-card" },
+    "kpi-simulation-deputes": { displayType: "kpi-card" },
+    "kpi-simulation-montant": { displayType: "kpi-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
 
-const KEY_FIGURES_CHARTS: ChartConfig[] = [
-    {
-        id: "chart-femmes-repartition-actuelle",
+const KEY_FIGURES_CHARTS = {
+    "chart-femmes-repartition-actuelle": {
         title: "Répartition actuelle à l'Assemblée",
         theme: "parity",
         displayType: "donut",
     },
-    {
-        id: "chart-femmes-evolution-legislatures",
+    "chart-femmes-evolution-legislatures": {
         title: "Évolution depuis les débuts de la législature",
         theme: "parity",
         displayType: "line",
     },
-    {
-        id: "chart-positions-vote-groupes",
+    "chart-positions-vote-groupes": {
         title: "Répartition pour / contre / abstention par groupe (en %)",
         theme: "vote-positions",
         displayType: "stacked-bar",
     },
-    {
-        id: "chart-bilan-votes-groupes",
+    "chart-bilan-votes-groupes": {
         title: "Bilan des votes par groupe (en nombre de votes)",
         subtitle: "Pour, contre, abstention, non-votant et absent, empilés",
         theme: "vote-positions",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-bilan-votes-exprimes-groupes",
+    "chart-bilan-votes-exprimes-groupes": {
         title: "Votes exprimés et non-votants par groupe (en nombre)",
         subtitle: "Sans les absents, qui écrasent l'échelle",
         theme: "vote-positions",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-bilan-presents-absents-groupes",
+    "chart-bilan-presents-absents-groupes": {
         title: "Présents et absents par groupe (en nombre)",
         subtitle: "Présents : pour, contre, abstention et non-votant additionnés",
         theme: "vote-positions",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-bilan-presents-absents-groupes-pct",
+    "chart-bilan-presents-absents-groupes-pct": {
         title: "Présents et absents par groupe (en %)",
         subtitle: "Part de chaque groupe, comparable quelle que soit sa taille",
         theme: "vote-positions",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-categories-socio-pro-repartition",
+    "chart-categories-socio-pro-repartition": {
         title: "Répartition par catégorie socio-professionnelle",
         theme: "profession",
         displayType: "donut",
     },
-    {
-        id: "chart-participation-evolution-assemblee",
+    "chart-participation-evolution-assemblee": {
         title: "Évolution du taux de participation aux scrutins",
         subtitle: "Toutes législatures confondues",
         theme: "participation",
         displayType: "line",
     },
-    {
-        id: "chart-presence-composantes",
+    "chart-presence-composantes": {
         title: "Présence, séance, commission, scrutins (en %)",
         theme: "presence",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-presence-evolution",
+    "chart-presence-evolution": {
         title: "Évolution mensuelle du taux de présence",
         theme: "presence",
         displayType: "line",
     },
-    {
-        id: "chart-presence-jours-mensuels",
+    "chart-presence-jours-mensuels": {
         title: "Jours de présence d'un·e député·e, en moyenne, par mois",
         subtitle: "Toutes sources : vote, prise de parole, commission",
         theme: "presence",
         displayType: "bar",
     },
-    {
-        id: "chart-presence-jour-semaine",
+    "chart-presence-jour-semaine": {
         title: "Taux de présence selon le jour de la semaine (en %)",
         theme: "presence",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-presence-journaliere",
+    "chart-presence-journaliere": {
         title: "Taux de présence, jour par jour (en %)",
         subtitle: "Jours de séance avec au moins un scrutin public",
         theme: "presence",
         displayType: "line-multi",
     },
-    {
-        id: "chart-presence-deputes-presents",
+    "chart-presence-deputes-presents": {
         title: "Nombre de député·es présent·es, jour par jour",
         subtitle: "Vote, prise de parole ou commission — sur 577 sièges",
         theme: "presence",
         displayType: "line",
     },
-    {
-        id: "chart-presence-annee-parlementaire",
+    "chart-presence-annee-parlementaire": {
         title: "Taux de présence moyen par année parlementaire (en %)",
         subtitle: "Toutes législatures — octobre → septembre, comme les sessions",
         theme: "presence",
         displayType: "line",
     },
-    {
-        id: "chart-presence-annee-mandat",
+    "chart-presence-annee-mandat": {
         title: "Taux de présence moyen par année de mandat (en %)",
         subtitle: "Chaque député depuis sa propre prise de fonction",
         theme: "presence",
         displayType: "bar",
     },
-    {
-        id: "chart-presence-annee-civile",
+    "chart-presence-annee-civile": {
         title: "Jours de présence par mois, en moyenne, par année civile",
         subtitle: "Toutes législatures — janvier → décembre, une année entamée reste comparable",
         theme: "presence",
         displayType: "line",
     },
-    {
-        id: "chart-presence-groupes-composantes",
+    "chart-presence-groupes-composantes": {
         title: "Présence en séance, en commission et aux scrutins, par groupe (en %)",
         theme: "presence",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-presence-groupes-annee-parlementaire",
+    "chart-presence-groupes-annee-parlementaire": {
         title: "Jours de présence par mois et par député·e, par groupe et année parlementaire",
         theme: "presence",
         displayType: "bar-multi",
         variant: "parliament-group",
     },
-    {
-        id: "chart-remuneration-groupes",
+    "chart-remuneration-groupes": {
         title: "Brut mensuel moyen d'un·e député·e, par groupe (en €)",
         subtitle: "Du groupe le mieux payé au moins bien payé",
         theme: "remuneration",
         displayType: "bar",
         variant: "parliament-group",
     },
-    {
-        id: "chart-remuneration-sessions",
+    "chart-remuneration-sessions": {
         title: "Député·es avec une retenue, par session",
         subtitle: "Participation aux votes solennels sous les 2/3 (un tiers) ou sous la moitié (deux tiers)",
         theme: "remuneration",
         displayType: "bar-multi",
     },
-    {
-        id: "chart-remuneration-seuil",
+    "chart-remuneration-seuil": {
         title: "Participation de chaque député aux votes solennels, session par session",
         subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
         theme: "remuneration",
         displayType: "scatter",
     },
-    {
-        id: "chart-remuneration-simulation-comparaison",
+    "chart-remuneration-simulation-comparaison": {
         title: "Votes solennels ou tous les scrutins : la participation de chaque député",
         subtitle: "Un point = un député sur une session terminée ; couleur = retenue s'il fallait 2/3 de tous les scrutins",
         theme: "remuneration",
         displayType: "scatter",
     },
-    {
-        id: "chart-remuneration-simulation-sessions",
+    "chart-remuneration-simulation-sessions": {
         title: "Participation de chaque député à tous les scrutins, session par session",
         subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
         theme: "remuneration",
         displayType: "scatter",
     },
-    {
-        id: "chart-proximite-radar",
+    "chart-proximite-radar": {
         title: "Avec qui vote chaque groupe ?",
         subtitle: "Un axe par groupe : plus la pointe s'approche du bord, plus le groupe choisi vote comme lui (0 % au centre, 100 % au bord). Sur son propre axe, un groupe est à 100 %.",
         theme: "proximite",
         displayType: "radar",
         variant: "parliament-group",
     },
-];
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
 
 // `TableConfig<any>[]` : ce registre mélange des tables de row-types
 // différents (GroupeFeminisationTableRow, GroupeAgeTableRow, ...) — chaque
 // entrée reste vérifiée individuellement via `satisfies TableConfig<X>`
 // ci-dessous ; `any` ici évite juste le conflit de variance que provoquerait
 // une union `TableConfig<A> | TableConfig<B>` au niveau du tableau partagé.
-const KEY_FIGURES_TABLES: TableConfig<any>[] = [
-    {
-        id: "table-feminisation-groupes",
+const KEY_FIGURES_TABLES = {
+    "table-feminisation-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeFeminisationTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeFeminisationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
@@ -364,36 +337,32 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "effectif", header: "Effectif du groupe", align: "center", cell: (r: GroupeFeminisationTableRow) => r.nbTotal },
         ],
         getRowKey: (r: GroupeFeminisationTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeFeminisationTableRow>,
-    {
-        id: "table-age-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeFeminisationTableRow>>,
+    "table-age-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeAgeTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeAgeTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "age-moyen", header: "Âge moyen", align: "center", cell: (r: GroupeAgeTableRow) => `${r.averageAge} ans` },
         ],
         getRowKey: (r: GroupeAgeTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeAgeTableRow>,
-    {
-        id: "table-effectifs-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeAgeTableRow>>,
+    "table-effectifs-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeEffectifTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeEffectifTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "effectif", header: "Effectif", align: "center", cell: (r: GroupeEffectifTableRow) => r.groupeCountMembers },
         ],
         getRowKey: (r: GroupeEffectifTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeEffectifTableRow>,
-    {
-        id: "table-expression-votes-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeEffectifTableRow>>,
+    "table-expression-votes-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeExpressionTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeExpressionTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "taux", header: "Taux d'expression", align: "center", cell: (r: GroupeExpressionTableRow) => `${r.tauxExpressionVotes}%` },
         ],
         getRowKey: (r: GroupeExpressionTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeExpressionTableRow>,
-    {
-        id: "table-bilan-votes-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeExpressionTableRow>>,
+    "table-bilan-votes-groupes": {
         columns: [
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeVotesBilanTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "scrutins", header: "Scrutins participés", align: "center", cell: (r: GroupeVotesBilanTableRow) => scrutinsParticipes(r) },
@@ -416,9 +385,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             filterFields: undefined,
             applyMode: "auto",
         },
-    } satisfies TableConfig<GroupeVotesBilanTableRow>,
-    {
-        id: "table-participation-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeVotesBilanTableRow>>,
+    "table-participation-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeParticipationTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeParticipationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
@@ -426,27 +394,24 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "absence", header: "Taux d'absence", align: "center", cell: (r: GroupeParticipationTableRow) => `${r.tauxAbsence}%` },
         ],
         getRowKey: (r: GroupeParticipationTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeParticipationTableRow>,
-    {
-        id: "table-cohesion-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeParticipationTableRow>>,
+    "table-cohesion-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeCohesionTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCohesionTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "taux", header: "Taux de cohésion", align: "center", cell: (r: GroupeCohesionTableRow) => `${r.tauxCohesion}%` },
         ],
         getRowKey: (r: GroupeCohesionTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeCohesionTableRow>,
-    {
-        id: "table-cumul-mandats-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupeCohesionTableRow>>,
+    "table-cumul-mandats-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeCumulMandatsTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCumulMandatsTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
             { id: "anciennete", header: "Ancienneté moyenne", align: "center", cell: (r: GroupeCumulMandatsTableRow) => `${r.averageCumulatedYears} ans` },
         ],
         getRowKey: (r: GroupeCumulMandatsTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeCumulMandatsTableRow>,
-    {
-        id: "table-proximite-paires",
+    } satisfies RegistryEntry<TableConfig<GroupeCumulMandatsTableRow>>,
+    "table-proximite-paires": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeProximitePaireTableRow) => r.rank, width: 48 },
             { id: "groupe-a", header: "Groupe", align: "left", cell: (r: GroupeProximitePaireTableRow) => <GroupCell code={r.groupeACode} label={r.groupeALabel} /> },
@@ -466,9 +431,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             selectOptionsFromRows: { groupes: groupeOptionsFromPaires },
             applyMode: "auto",
         },
-    } satisfies TableConfig<GroupeProximitePaireTableRow>,
-    {
-        id: "table-proximite-gouvernement",
+    } satisfies RegistryEntry<TableConfig<GroupeProximitePaireTableRow>>,
+    "table-proximite-gouvernement": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeProximiteGouvernementTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeProximiteGouvernementTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
@@ -476,18 +440,16 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "communs", header: "Scrutins comparés", align: "center", cell: (r: GroupeProximiteGouvernementTableRow) => r.nbScrutinsCommuns },
         ],
         getRowKey: (r: GroupeProximiteGouvernementTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeProximiteGouvernementTableRow>,
-    {
-        id: "table-categories-socio-pro-population",
+    } satisfies RegistryEntry<TableConfig<GroupeProximiteGouvernementTableRow>>,
+    "table-categories-socio-pro-population": {
         columns: [
             { id: "famille", header: "Famille socio-professionnelle", align: "left", cell: (r: ProfessionPopulationTableRow) => r.famille },
             { id: "assemblee", header: "% à l'Assemblée", align: "center", cell: (r: ProfessionPopulationTableRow) => `${r.pctAssemblee}% (${r.nbAssemblee})` },
             { id: "population", header: "% population en emploi française", align: "center", cell: (r: ProfessionPopulationTableRow) => (r.pctPopulation != null ? `${r.pctPopulation}%` : "Pas de donnée") },
         ],
         getRowKey: (r: ProfessionPopulationTableRow) => r.famille,
-    } satisfies TableConfig<ProfessionPopulationTableRow>,
-    {
-        id: "table-presence-groupes",
+    } satisfies RegistryEntry<TableConfig<ProfessionPopulationTableRow>>,
+    "table-presence-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupePresenceTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupePresenceTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
@@ -498,9 +460,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "jours", header: "Jours de présence / mois", align: "center", cell: (r: GroupePresenceTableRow) => (r.joursParMois != null ? r.joursParMois : "—") },
         ],
         getRowKey: (r: GroupePresenceTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupePresenceTableRow>,
-    {
-        id: "table-remuneration-groupes",
+    } satisfies RegistryEntry<TableConfig<GroupePresenceTableRow>>,
+    "table-remuneration-groupes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeRemunerationTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeRemunerationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
@@ -510,9 +471,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "avec-retenue", header: "Député·es avec retenue", align: "center", cell: (r: GroupeRemunerationTableRow) => `${r.nbDeputesAvecRetenue} sur ${r.nbDeputes}` },
         ],
         getRowKey: (r: GroupeRemunerationTableRow) => r.groupeCode,
-    } satisfies TableConfig<GroupeRemunerationTableRow>,
-    {
-        id: "table-remuneration-deputes",
+    } satisfies RegistryEntry<TableConfig<GroupeRemunerationTableRow>>,
+    "table-remuneration-deputes": {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: DeputeRemunerationTableRow) => r.rank, width: 48 },
             {
@@ -542,9 +502,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             },
             applyMode: "auto",
         },
-    } satisfies TableConfig<DeputeRemunerationTableRow>,
-    {
-        id: "table-remuneration-sessions",
+    } satisfies RegistryEntry<TableConfig<DeputeRemunerationTableRow>>,
+    "table-remuneration-sessions": {
         columns: [
             { id: "session", header: "Session", align: "left", cell: (r: AssembleeRemunerationSessionDTO) => (r.enCours ? `${r.session} (en cours)` : r.session) },
             { id: "scrutins", header: "Votes solennels", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => r.scrutinsSolennels },
@@ -554,9 +513,8 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "montant", header: "Montant retenu", align: "center", cell: (r: AssembleeRemunerationSessionDTO) => euros(r.retenuesTotal) },
         ],
         getRowKey: (r: AssembleeRemunerationSessionDTO) => r.session,
-    } satisfies TableConfig<AssembleeRemunerationSessionDTO>,
-    {
-        id: "table-remuneration-seuil",
+    } satisfies RegistryEntry<TableConfig<AssembleeRemunerationSessionDTO>>,
+    "table-remuneration-seuil": {
         columns: [
             { id: "ecart", header: "Écart au seuil (votes)", align: "center", cell: (r: SeuilTableRow) => r.libelle },
             { id: "retenue", header: "Retenue", align: "center", cell: (r: SeuilTableRow) => (r.ecart < 0 ? "oui" : "non") },
@@ -564,12 +522,11 @@ const KEY_FIGURES_TABLES: TableConfig<any>[] = [
             { id: "part", header: "Part", align: "center", cell: (r: SeuilTableRow) => `${formatNombreFr(r.part, { max: 1 })} %` },
         ],
         getRowKey: (r: SeuilTableRow) => String(r.ecart),
-    } satisfies TableConfig<SeuilTableRow>,
-];
+    } satisfies RegistryEntry<TableConfig<SeuilTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<any>>>;
 
-const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [
-    {
-        id: "entity-chart-participation-groupe",
+const KEY_FIGURES_ENTITY_CHARTS = {
+    "entity-chart-participation-groupe": {
         title: "Évolution de la participation par groupe",
         subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
         statDomain: "groupes",
@@ -578,8 +535,7 @@ const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [
         variant: "parliament-group",
         entityLabel: "Groupes affichés",
     },
-    {
-        id: "entity-chart-cohesion-groupe",
+    "entity-chart-cohesion-groupe": {
         title: "Évolution de la cohésion par groupe",
         subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
         statDomain: "groupes",
@@ -588,8 +544,7 @@ const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [
         variant: "parliament-group",
         entityLabel: "Groupes affichés",
     },
-    {
-        id: "entity-chart-presence-groupe",
+    "entity-chart-presence-groupe": {
         title: "Évolution mensuelle du taux de présence par groupe",
         subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — chaque jour compte pour le groupe du député ce jour-là.",
         statDomain: "groupes",
@@ -598,7 +553,7 @@ const KEY_FIGURES_ENTITY_CHARTS: EntityChartConfig[] = [
         variant: "parliament-group",
         entityLabel: "Groupes affichés",
     },
-];
+} satisfies Record<string, RegistryEntry<EntityChartConfig>>;
 
 export const card = makeRegistryHelper(KEY_FIGURES_CARDS, "CardConfig");
 export const chart = makeRegistryHelper(KEY_FIGURES_CHARTS, "ChartConfig");
