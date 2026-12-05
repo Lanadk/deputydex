@@ -23,7 +23,7 @@ export type SectionActions = {
 export interface PageSection extends AnchorSection {
     description?: string;
     cols: 1 | 2 | 3 | 4;
-    blocks: SectionBlock<any>[];
+    blocks: SectionBlock[];
     gatewayFn?: (params: Record<string, unknown>) => Promise<Record<string, BlockDataWrapper>>;
     /**
      * Données demandées seulement quand la section approche de l'écran (onglet fermé :

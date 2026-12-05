@@ -523,7 +523,7 @@ const KEY_FIGURES_TABLES = {
         ],
         getRowKey: (r: SeuilTableRow) => String(r.ecart),
     } satisfies RegistryEntry<TableConfig<SeuilTableRow>>,
-} satisfies Record<string, RegistryEntry<TableConfig<any>>>;
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
 
 const KEY_FIGURES_ENTITY_CHARTS = {
     "entity-chart-participation-groupe": {

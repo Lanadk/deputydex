@@ -155,12 +155,13 @@ export function defineSection<TParams = Record<string, unknown>, TData = Record<
     definition: SectionDefinition<TParams, TData>,
 ): PageSection {
     const {fetch, blocks, actions, ...section} = definition;
-    // Seul endroit où la donnée typée est vue comme `Record<string, BlockDataWrapper>` :
-    // chaque bloc a été vérifié contre elle à la compilation. Les params sont ceux
+    // Seul endroit où blocs et donnée perdent leur type (lignes de tableau en `unknown`,
+    // donnée en `Record<string, BlockDataWrapper>`) : chaque bloc a été vérifié contre
+    // la donnée à la compilation. Les params sont ceux
     // de la page (`fetch`, `onActivityClick`, `loadItems`), que le moteur transmet sans les connaître.
     return {
         ...section,
-        blocks: blocks as SectionBlock<any>[],
+        blocks: blocks as unknown as SectionBlock[],
         ...(fetch && {gatewayFn: fetch as unknown as NonNullable<PageSection["gatewayFn"]>}),
         ...(actions && {actions: actions as SectionActions}),
     };

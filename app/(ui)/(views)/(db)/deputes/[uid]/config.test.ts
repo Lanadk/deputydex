@@ -156,22 +156,22 @@ describe("Fiche député — section Rémunération estimée", () => {
             return { ok: false, json: async () => ({}) };
         }) as unknown as typeof fetch;
 
-        const data = (await remuneration().gatewayFn!({ uid: "PA1", legislature: 17 })) as unknown as Record<string, any>;
+        const data = (await remuneration().gatewayFn!({ uid: "PA1", legislature: 17 })) as unknown as Record<string, { data: unknown }>;
 
-        expect(data["kpi-remuneration-mensuel"].data).toEqual({ label: "brut par mois, aujourd'hui", value: "12 428,59 €" });
-        expect(data["kpi-remuneration-annuel"].data.value).toBe("149 143 €");
-        expect(data["kpi-remuneration-fonctions"].data).toEqual({ label: "indemnité de fonction spéciale · Questeur", value: "5 300 €" });
-        expect(data["kpi-remuneration-retenue"].data).toEqual({
+        expect(data["kpi-remuneration-mensuel"]?.data).toEqual({ label: "brut par mois, aujourd'hui", value: "12 428,59 €" });
+        expect((data["kpi-remuneration-annuel"]?.data as { value: string }).value).toBe("149 143 €");
+        expect(data["kpi-remuneration-fonctions"]?.data).toEqual({ label: "indemnité de fonction spéciale · Questeur", value: "5 300 €" });
+        expect(data["kpi-remuneration-retenue"]?.data).toEqual({
             label: "retenue par mois · session 2026-2027 (en cours, provisoire) : 1/3 de l'indemnité de fonction",
             value: "− 509 €",
         });
-        expect(data["kpi-remuneration-sessions"].data.value).toBe("1 sur 1");
-        expect(data["chart-remuneration-comparaison"].data).toEqual([
+        expect(data["kpi-remuneration-sessions"]?.data).toMatchObject({ value: "1 sur 1" });
+        expect(data["chart-remuneration-comparaison"]?.data).toEqual([
             { label: "Ce député", value: 12500 },
             { label: "Groupe EPR", value: 7811.18 },
             { label: "Assemblée", value: 7705.24 },
         ]);
-        expect(data["depute-remuneration-sessions-table"].map((s: { session: string }) => s.session)).toEqual(["2026-2027"]);
+        expect((data["depute-remuneration-sessions-table"] as unknown as { session: string }[]).map((s) => s.session)).toEqual(["2026-2027"]);
     });
 });
 

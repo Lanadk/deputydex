@@ -35,7 +35,7 @@ export async function exportActeursUseCase(
     const result = await fromRepository(() => repository.findManyForExport(query, maxRows));
     if (isErr(result)) return result;
     const rows = result.data;
-    const dto = mapActeursToDTO(rows as any[]);
+    const dto = mapActeursToDTO(rows);
 
     if (opts.format === "json") {
         const filename = `acteurs_export_${new Date().toISOString().slice(0, 10)}.json`;

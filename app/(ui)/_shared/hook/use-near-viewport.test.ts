@@ -10,13 +10,13 @@ describe("useNearViewport", () => {
     beforeEach(() => {
         callback = null;
         disconnect.mockClear();
-        (globalThis as any).IntersectionObserver = jest.fn((cb: Callback) => {
+        globalThis.IntersectionObserver = jest.fn((cb: Callback) => {
             callback = cb;
             return { observe: jest.fn(), disconnect };
-        });
+        }) as unknown as typeof IntersectionObserver;
     });
     afterEach(() => {
-        delete (globalThis as any).IntersectionObserver;
+        Reflect.deleteProperty(globalThis, "IntersectionObserver");
     });
 
     const renderAttached = (enabled?: boolean) =>
@@ -45,7 +45,7 @@ describe("useNearViewport", () => {
     });
 
     it("vrai d'emblée sans IntersectionObserver", () => {
-        delete (globalThis as any).IntersectionObserver;
+        Reflect.deleteProperty(globalThis, "IntersectionObserver");
         const { result } = renderAttached();
         expect(result.current.near).toBe(true);
     });

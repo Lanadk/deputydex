@@ -45,13 +45,13 @@ describe("SectionBlockLoader — section lazy", () => {
     let reportIntersection: (isIntersecting: boolean) => void = () => {};
 
     beforeEach(() => {
-        (globalThis as any).IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
+        globalThis.IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
             reportIntersection = (isIntersecting) => cb([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
             return { observe: jest.fn(), disconnect: jest.fn() };
-        });
+        }) as unknown as typeof IntersectionObserver;
     });
     afterEach(() => {
-        delete (globalThis as any).IntersectionObserver;
+        Reflect.deleteProperty(globalThis, "IntersectionObserver");
     });
 
     it("ne demande ses données qu'à l'approche de l'écran", async () => {

@@ -20,6 +20,6 @@ describe("positionToBadge", () => {
     });
 
     it("falls back to a plain '-' value for any unhandled position", () => {
-        expect(positionToBadge("unknown-position" as any)).toEqual({ value: "-" });
+        expect(positionToBadge("unknown-position" as unknown as Parameters<typeof positionToBadge>[0])).toEqual({ value: "-" });
     });
 });
