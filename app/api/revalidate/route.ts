@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { PARLIAMENT_DATA_CACHE_TAG } from "@/app/_shared/cache/cache.config";
 import { checkRevalidateAccess } from "@/app/_shared/cache/revalidate.guard";
+import { allowCacheWarmAgain } from "@/app/_shared/cache/cache-warm.gate";
 
 /**
  * POST /api/revalidate — vide le cache serveur des données parlementaires.
@@ -21,6 +22,7 @@ export async function POST(req: Request): Promise<Response> {
 
     // expire: 0 → entrées supprimées tout de suite : la visite suivante relit la base.
     revalidateTag(PARLIAMENT_DATA_CACHE_TAG, { expire: 0 });
+    allowCacheWarmAgain();
     const at = new Date().toISOString();
     console.info(`[revalidate] cache « ${PARLIAMENT_DATA_CACHE_TAG} » vidé à ${at}`);
 

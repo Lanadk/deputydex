@@ -15,9 +15,7 @@ import { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/domains/scrutins/d
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-
-/** Valeur des options « tous » : SelectLib réserve "" à son placeholder, et le serveur ignore toute valeur inconnue. */
-const ALL = "tous";
+import { ALL, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 
 const PORTEE_OPTIONS = [
     { value: "importants", label: "Scrutins importants" },
@@ -84,9 +82,6 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
     { id: "contre", header: "Contre", align: "center", cell: (r) => r.contre ?? "—" },
     { id: "abstentions", header: "Abst.", align: "center", cell: (r) => r.abstentions ?? "—" },
 ];
-
-type Filters = { portee: string; resultat: string; type: string; objet: string };
-const DEFAULT_FILTERS: Filters = { portee: "importants", resultat: ALL, type: ALL, objet: ALL };
 
 export default function ScrutinsPageClient() {
     const { legislature } = useLegislature();

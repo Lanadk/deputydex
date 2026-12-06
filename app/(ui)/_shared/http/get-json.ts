@@ -1,3 +1,5 @@
+import { internalBaseUrl } from "@/app/_shared/http/internal-base-url";
+
 /** Tout objet qui valide une donnée inconnue et la renvoie typée (compatible avec un schéma zod). */
 export type JsonSchema<T> = { parse(data: unknown): T };
 
@@ -8,8 +10,17 @@ export type GetJsonOptions<T> = {
     signal?: AbortSignal;
 };
 
+/**
+ * Les gateways appellent des URLs relatives (`/api/...`), que seul le navigateur
+ * sait résoudre. Côté serveur (préchauffage du cache), elles visent le serveur lui-même.
+ */
+function resolveUrl(url: string): string {
+    return typeof window === "undefined" && url.startsWith("/") ? `${internalBaseUrl()}${url}` : url;
+}
+
 async function request<T>(url: string, { errorMessage, schema, signal }: GetJsonOptions<T>, notFoundAsNull: boolean): Promise<T | null> {
-    const res = await (signal ? fetch(url, { signal }) : fetch(url));
+    const target = resolveUrl(url);
+    const res = await (signal ? fetch(target, { signal }) : fetch(target));
     if (notFoundAsNull && res.status === 404) return null;
     if (!res.ok) throw new Error(`${errorMessage} (GET ${url} → ${res.status})`);
 
