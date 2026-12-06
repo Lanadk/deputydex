@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "crypto";
 
-/** Accès à `POST /api/revalidate`, réservé à l'import de deputydex-data. */
+/** Accès à `POST /api/revalidate` et `POST /api/cache/warm`, réservés à l'exploitation (import de deputydex-data, cron). */
 export type RevalidateAccess = "allowed" | "disabled" | "public" | "unauthorized";
 
 export function checkRevalidateAccess(headers: Headers, secret: string | undefined): RevalidateAccess {

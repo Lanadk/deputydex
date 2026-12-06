@@ -5,6 +5,7 @@ jest.mock("next/cache", () => ({ revalidateTag: jest.fn() }));
 
 import { revalidateTag } from "next/cache";
 import { POST } from "@/app/api/revalidate/route";
+import { finishCacheWarm, tryStartCacheWarm } from "@/app/_shared/cache/cache-warm.gate";
 
 const SECRET = "s3cr3t";
 const post = (headers: Record<string, string>) =>
@@ -29,6 +30,16 @@ describe("POST /api/revalidate", () => {
         expect(res.status).toBe(200);
         expect(await res.json()).toMatchObject({ revalidated: true, tag: "parliament-data" });
         expect(revalidateTag).toHaveBeenCalledWith("parliament-data", { expire: 0 });
+    });
+
+    it("autorise un nouveau préchauffage du cache le jour même", async () => {
+        const now = new Date();
+        tryStartCacheWarm(now);
+        finishCacheWarm();
+
+        await post({ authorization: `Bearer ${SECRET}` });
+
+        expect(tryStartCacheWarm(now)).toBe("start");
     });
 
     it("401 pour un appel non autorisé, sans rien vider", async () => {
