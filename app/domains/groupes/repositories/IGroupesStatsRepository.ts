@@ -103,9 +103,9 @@ export interface IGroupesStatsRepository {
     getPositionsVoteParGroupe(legislature: number): Promise<GroupeStatPositionVoteRow[]>;
 
     /**
-     * Taux d'expression aux scrutins, une ligne par groupe POLITIQUE — % de
-     * positions politiques (pour/contre/abstention) parmi toutes les
-     * positions observées (non-votants inclus). Source :
+     * Taux d'expression, une ligne par groupe POLITIQUE — % de suffrages
+     * exprimés (pour + contre) parmi les votes du groupe (pour + contre +
+     * abstentions). Source :
      * `agg_groupes_stats_expression_votes`. Même précaution que
      * `getPositionsVoteParGroupe` : filtrer sur l'effectif COURANT, pas
      * seulement sur l'existence de la ligne dans la vue.
