@@ -301,7 +301,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         slug: "expression-votes",
         color: "rouge",
         title: "L'expression des votes",
-        teaser: "Part des votes exprimés et des abstentions aux scrutins, groupe par groupe.",
+        teaser: "Quand ils votent, les groupes tranchent-ils (pour ou contre) ou s'abstiennent-ils ?",
         icon: Megaphone,
         category: "votes",
         sections: EXPRESSION_VOTES_SECTIONS,

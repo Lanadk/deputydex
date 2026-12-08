@@ -27,19 +27,19 @@ type ExpressionRecitData = {
     legislature: number;
     plusExpressif: GroupeExpressionTableRow | null;
     moinsExpressif: GroupeExpressionTableRow | null;
-    plusAbstentionCode: string | null;
-    plusAbstentionLabel: string;
-    plusAbstentionValue: number;
 };
 
+/** Part d'abstentions parmi les votes du groupe : le complément du taux d'expression. */
+function partAbstentions(taux: number): number {
+    return Math.round((100 - taux) * 100) / 100;
+}
+
 /**
- * Récit dynamique — deux notions bien distinctes à ne pas mélanger :
- * "s'exprimer" (voter pour/contre/abstention plutôt que d'être absent —
- * `groupes.expression-votes`) vs "s'abstenir" (voter une position politique
- * précise, l'abstention — extraite de `groupes.positions-de-vote`, déjà
- * construite pour le thème `positions-de-vote`). Un groupe peut très bien
- * s'exprimer beaucoup ET s'abstenir souvent : les deux mesures ne se
- * contredisent pas.
+ * Récit dynamique. "S'exprimer" a le sens officiel de l'Assemblée : un
+ * suffrage exprimé est un vote pour ou contre. L'abstention est un vote,
+ * mais pas un suffrage exprimé ; le groupe qui s'exprime le moins est donc
+ * aussi celui qui s'abstient le plus. La présence aux votes (voter ou non)
+ * est un autre thème (participation).
  */
 function buildExpressionRecit(dto: ExpressionRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusExpressif && !dto.moinsExpressif)) {
@@ -47,25 +47,19 @@ function buildExpressionRecit(dto: ExpressionRecitData | undefined): ParagraphIt
     }
 
     const items: ParagraphItem[] = [
-        { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, hors scrutins non couverts.` },
+        { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature, scrutins publics de l'Assemblée hors motions de censure.` },
     ];
 
     if (dto.plusExpressif) {
         items.push({
             type: "highlight",
-            content: `${dto.plusExpressif.groupeLabel} est le groupe qui s'exprime le plus aux scrutins : ${dto.plusExpressif.tauxExpressionVotes}% de ses positions sont un vote (pour, contre ou abstention) plutôt qu'une absence.`,
+            content: `${dto.plusExpressif.groupeLabel} est le groupe qui tranche le plus : ${dto.plusExpressif.tauxExpressionVotes}% des votes de ses député·es sont « pour » ou « contre ».`,
         });
     }
     if (dto.moinsExpressif && dto.moinsExpressif.groupeCode !== dto.plusExpressif?.groupeCode) {
         items.push({
             type: "highlight",
-            content: `À l'inverse, ${dto.moinsExpressif.groupeLabel} est celui qui s'exprime le moins, avec seulement ${dto.moinsExpressif.tauxExpressionVotes}% de positions exprimées.`,
-        });
-    }
-    if (dto.plusAbstentionCode) {
-        items.push({
-            type: "text",
-            content: `Parmi les positions exprimées, ${dto.plusAbstentionLabel} est le groupe qui s'abstient le plus souvent, dans ${dto.plusAbstentionValue}% des votes.`,
+            content: `À l'inverse, ${dto.moinsExpressif.groupeLabel} est celui qui s'abstient le plus : ${partAbstentions(dto.moinsExpressif.tauxExpressionVotes)}% des votes de ses député·es sont des abstentions.`,
         });
     }
 
@@ -73,32 +67,27 @@ function buildExpressionRecit(dto: ExpressionRecitData | undefined): ParagraphIt
 }
 
 /**
- * "L'expression des votes" — quels groupes s'expriment le plus aux scrutins
- * (votent plutôt que d'être absents) et lesquels s'abstiennent le plus
- * souvent parmi leurs votes exprimés. Nouvelle stat catalogue
- * `groupes.expression-votes` (scope aggregate, shape distribution, source
- * `agg_groupes_stats_expression_votes`) pour le classement ; réutilise
- * `groupes.positions-de-vote` (déjà construite pour le thème
- * `positions-de-vote`) pour le taux d'abstention — zéro nouveau backend pour
- * cette seconde donnée.
+ * "L'expression des votes" : quand les député·es d'un groupe votent, à
+ * quelle fréquence tranchent-ils (pour ou contre) plutôt que de s'abstenir ?
+ * Stat catalogue `groupes.expression-votes` (source
+ * `agg_groupes_stats_expression_votes`).
  */
 export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
     defineSection({
         id: "expression-votes-classement",
         label: "L'expression des votes",
         icon: Megaphone,
-        description: "\"S'exprimer\" veut dire voter une position politique — pour, contre OU abstention, " +
-            "peu importe laquelle — plutôt que d'être non-votant (absent, ou volontairement non-votant). " +
-            "Le taux d'expression = (votes pour + contre + abstention) / (pour + contre + abstention + non-votants), " +
-            "sur l'ensemble des scrutins de la législature. Un groupe peut donc avoir un taux d'expression élevé " +
-            "tout en s'abstenant très souvent : voter \"abstention\" compte comme s'exprimer, ce n'est pas la même " +
-            "chose que ne pas voter du tout.",
+        description: "Un suffrage exprimé est un vote « pour » ou « contre ». L'abstention est un vote, " +
+            "mais pas un suffrage exprimé : elle ne compte pas dans le calcul de la majorité. " +
+            "Le taux d'expression = (votes pour + contre) / (votes pour + contre + abstentions), " +
+            "sur les scrutins publics de la législature, hors motions de censure. " +
+            "Les député·es absent·es ou non-votant·es (président·e de séance, membres du gouvernement) ne comptent pas : " +
+            "la présence aux votes est mesurée dans le thème sur la participation.",
         cols: 4,
         lazy: false,
         fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [expressionStat, positionsStat, cards] = await Promise.all([
+            const [expressionStat, cards] = await Promise.all([
                 statisticsGateway.fetchStat("groupes", "expression-votes", { filters: { legislature: leg } }),
-                statisticsGateway.fetchStat("groupes", "positions-de-vote", { filters: { legislature: leg } }),
                 groupesGateway.getGroupesCards(leg),
             ]);
 
@@ -113,24 +102,9 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
             const plusExpressif = tableRows[0] ?? null;
             const moinsExpressif = tableRows.at(-1) ?? null;
 
-            let plusAbstentionCode: string | null = null;
-            let plusAbstentionValue = -1;
-            if (positionsStat.shape === "multi-series") {
-                for (const s of positionsStat.series) {
-                    const abstention = s.items.find((i) => i.label === "Abstention")?.value ?? 0;
-                    if (abstention > plusAbstentionValue) {
-                        plusAbstentionValue = abstention;
-                        plusAbstentionCode = s.name;
-                    }
-                }
-            }
-            const plusAbstentionLabel = plusAbstentionCode
-                ? (cards.find((c) => c.groupeCode === plusAbstentionCode)?.groupeLabel ?? plusAbstentionCode)
-                : "";
-
             const extremes = [
-                plusExpressif && toGroupCardData(plusExpressif.groupeCode, cards, "S'exprime le plus aux scrutins"),
-                moinsExpressif && moinsExpressif.groupeCode !== plusExpressif?.groupeCode && toGroupCardData(moinsExpressif.groupeCode, cards, "S'exprime le moins aux scrutins"),
+                plusExpressif && toGroupCardData(plusExpressif.groupeCode, cards, "Tranche le plus (pour ou contre)"),
+                moinsExpressif && moinsExpressif.groupeCode !== plusExpressif?.groupeCode && toGroupCardData(moinsExpressif.groupeCode, cards, "S'abstient le plus"),
             ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
             return {
@@ -138,9 +112,6 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
                     legislature: leg,
                     plusExpressif,
                     moinsExpressif,
-                    plusAbstentionCode,
-                    plusAbstentionLabel,
-                    plusAbstentionValue: plusAbstentionValue < 0 ? 0 : plusAbstentionValue,
                 },
                 "table-expression-votes-groupes": tableRows,
                 "card-groupes-expression-extremes": { data: { cards: extremes } },
@@ -158,7 +129,7 @@ export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
                 type: "table",
                 colSpan: 4,
                 ...table("table-expression-votes-groupes"),
-                title: "Classement des groupes par taux d'expression aux scrutins",
+                title: "Classement des groupes par taux d'expression (part des votes pour ou contre)",
                 export: {
                     filenameBase: "expression-votes-groupes",
                     csvColumns: [

@@ -79,7 +79,7 @@ export type GroupeStatPositionVoteRow = {
 export type GroupeStatExpressionVoteRow = {
     groupe_code: string;
     groupe_label: string | null;
-    /** % de positions politiques (pour/contre/abstention) parmi TOUTES les positions observées (non-votants inclus) — source `agg_groupes_stats_expression_votes`. */
+    /** % de suffrages exprimés (pour + contre) parmi les votes du groupe (pour + contre + abstentions) — source `agg_groupes_stats_expression_votes`. */
     taux_expression_votes: number | null;
 };
 
