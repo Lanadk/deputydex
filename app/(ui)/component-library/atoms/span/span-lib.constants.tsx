@@ -1,7 +1,7 @@
 "use client"
 
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { Heart, ChevronRight } from "lucide-react";
+import { Heart, ChevronRight, X } from "lucide-react";
 
 export const SPAN_TEXT = `<SpanLib>Simple texte inline</SpanLib>`;
 export const SPAN_EMOJI = `<SpanLib>🎉 Avec emoji</SpanLib>`;
@@ -13,6 +13,11 @@ export const SPAN_ICON_CLICKABLE = `<SpanLib onClick={() => console.log('clicked
 </SpanLib>`;
 export const SPAN_CLICKABLE = `<SpanLib onClick={() => setClickCount(clickCount + 1)}>
   Clique-moi
+</SpanLib>`;
+export const SPAN_ICON_ONLY = `// Cliquable, SpanLib rend un <button> : ariaLabel lui donne un nom
+// quand son contenu n'en donne pas (icône seule, « × »…).
+<SpanLib onClick={() => setClickCount(0)} ariaLabel="Remettre le compteur à zéro">
+  <X size={16}/>
 </SpanLib>`;
 
 export const getSpanSections = (clickCount: number, setClickCount: (count: number) => void) => [
@@ -54,6 +59,15 @@ export const getSpanSections = (clickCount: number, setClickCount: (count: numbe
                 </SpanLib>
                 <p className="text-sm">{`Cliqué ${clickCount} fois`}</p>
             </div>
+        )
+    },
+    {
+        title: "Icône seule cliquable (ariaLabel)",
+        code: SPAN_ICON_ONLY,
+        component: (
+            <SpanLib onClick={() => setClickCount(0)} ariaLabel="Remettre le compteur à zéro">
+                <X size={16}/>
+            </SpanLib>
         )
     }
 ];

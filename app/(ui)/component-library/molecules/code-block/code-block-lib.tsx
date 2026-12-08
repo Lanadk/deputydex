@@ -23,9 +23,7 @@ export const CodeBlockLib: React.FC<CodeBlockProps> = ({ code, children }) => {
             </div>
 
             {/* Toggle button */}
-            <SpanLib
-                onClick={() => setIsCodeVisible(!isCodeVisible)}
-            >
+            <SpanLib onClick={() => setIsCodeVisible(!isCodeVisible)}>
                 {isCodeVisible ? '▼ Hide Code' : '▶ Show Code'}
             </SpanLib>
 

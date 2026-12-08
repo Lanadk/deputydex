@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { SpanLib } from './span-lib';
 import '@testing-library/jest-dom';
 
@@ -51,26 +52,37 @@ describe('SpanLib', () => {
         expect(handleClick).toHaveBeenCalledTimes(3);
     });
 
-    it('is a keyboard-reachable button when clickable (Enter / Space)', () => {
+    it('renders a native button when clickable, reachable with Tab and activated with Enter / Space', async () => {
+        const user = userEvent.setup();
         const handleClick = jest.fn();
         render(<SpanLib onClick={handleClick}>Clavier</SpanLib>);
 
-        const span = screen.getByRole('button', { name: 'Clavier' });
-        expect(span).toHaveAttribute('tabindex', '0');
+        const button = screen.getByRole('button', { name: 'Clavier' });
+        expect(button.tagName).toBe('BUTTON');
+        expect(button).toHaveAttribute('type', 'button');
 
-        fireEvent.keyDown(span, { key: 'Enter' });
-        fireEvent.keyDown(span, { key: ' ' });
-        fireEvent.keyDown(span, { key: 'a' });
+        await user.tab();
+        expect(button).toHaveFocus();
+
+        await user.keyboard('{Enter}');
+        await user.keyboard(' ');
+        await user.keyboard('a');
 
         expect(handleClick).toHaveBeenCalledTimes(2);
     });
 
-    it('is plain text without onClick (no role, not focusable)', () => {
+    it('uses ariaLabel as the accessible name of an icon-only button', () => {
+        render(<SpanLib onClick={jest.fn()} ariaLabel="Supprimer le filtre">×</SpanLib>);
+
+        expect(screen.getByRole('button', { name: 'Supprimer le filtre' })).toBeInTheDocument();
+    });
+
+    it('is plain text without onClick (no button)', () => {
         render(<SpanLib>Texte</SpanLib>);
         const span = screen.getByText('Texte');
 
-        expect(span).not.toHaveAttribute('role');
-        expect(span).not.toHaveAttribute('tabindex');
+        expect(span.tagName).toBe('SPAN');
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('works without onClick handler', () => {

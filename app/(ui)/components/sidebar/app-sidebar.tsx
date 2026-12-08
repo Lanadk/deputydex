@@ -62,7 +62,7 @@ export default function AppSidebar() {
                 {/* Bouton toggle */}
                 <div className="h-14 flex items-center shrink-0 border-b border-main">
                     <div className="w-14 flex items-center justify-center shrink-0">
-                        <SpanLib onClick={toggle}>
+                        <SpanLib onClick={toggle} ariaLabel={isOpen ? "Replier le menu" : "Déplier le menu"}>
                             {isOpen ? <PanelLeftClose/> : <PanelLeftOpen/>}
                         </SpanLib>
                     </div>
