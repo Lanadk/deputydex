@@ -27,7 +27,8 @@ function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string):
 }
 
 const METHODE =
-    "Un jour est « attendu » quand une séance publique avec au moins un scrutin public s'est tenue pendant le " +
+    "Un jour est « attendu » quand une séance publique avec au moins un scrutin public (hors motions de censure, " +
+    "où seuls les « pour » sont enregistrés) s'est tenue pendant le " +
     "mandat, ou quand le député est convoqué à une réunion d'un organe (commission…) dont il est membre. Il est " +
     "« présent » s'il a voté personnellement (hors délégation), pris la parole en séance ou été noté présent en " +
     "commission. C'est une borne basse : un député assis dans l'hémicycle qui ne vote ni ne parle n'est pas vu.";

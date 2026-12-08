@@ -278,7 +278,10 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
                     "Ils sous-estiment la présence : un·e député·e assis·e dans l'hémicycle qui ne vote ni ne parle " +
                     "n'apparaît nulle part, et le travail en circonscription, les auditions, les missions ou les " +
                     "rendez-vous ministériels ne laissent aucune trace. Les séances sans aucun scrutin public ne sont " +
-                    "pas comptées comme attendues, faute de pouvoir y voir qui était là.",
+                    "pas comptées comme attendues, faute de pouvoir y voir qui était là ; pas plus que celles où l'on " +
+                    "n'a voté que des motions de censure, où seuls les votes « pour » sont enregistrés. Pour la même " +
+                    "raison, les motions de censure sont retirées de la participation aux scrutins : ne pas voter une " +
+                    "censure est un choix politique, pas une absence.",
                     "La formule exacte figure sous chaque graphique. Ces chiffres permettent de " +
                     "comparer des député·es, des groupes ou des périodes entre eux, pas de juger l'assiduité d'une personne.",
                 ],

@@ -26,7 +26,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         category: "Présence",
         keywords: ["présence", "assiduité", "assemblée", "législatures"],
         description: "La part des jours attendus où les député·es ont été présent·es, toute l'Assemblée, d'une législature à l'autre. Ignore la législature choisie : toutes sont affichées, pour les comparer.",
-        methodology: "Jour attendu : séance publique avec au moins un scrutin public, ou convocation en commission " +
+        methodology: "Jour attendu : séance publique avec au moins un scrutin public (hors motions de censure), ou convocation en commission " +
             "d'un organe dont le député est membre. Présent : vote personnel (hors délégation), prise de parole ou " +
             "interruption en séance, présence en commission. Taux pondéré : somme des jours présents ÷ somme des " +
             "jours attendus de tous les députés de la législature.",
