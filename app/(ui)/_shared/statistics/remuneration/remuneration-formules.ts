@@ -31,7 +31,7 @@ export const F_REMUNERATION_RETENUE: FormulaLibProps = {
         { symbol: "π_{d,s}", description: "part des scrutins publics solennels de la session, tenus pendant son mandat, auxquels il a pris part (pour, contre ou abstention, délégation comprise)" },
     ],
     note:
-        "Retenue appliquée chaque mois de la session. Les scrutins où il ne pouvait pas voter (membre du Gouvernement, " +
+        "Retenue appliquée à chaque mois de la session, une fois la session terminée. Les scrutins où il ne pouvait pas voter (membre du Gouvernement, " +
         "présidence de l'Assemblée ou de la séance) sont retirés du compte ; les motions de censure, où seuls les « pour » " +
         "sont enregistrés, sont exclues. Les autres excuses légales ne figurent pas dans les données ouvertes.",
 };

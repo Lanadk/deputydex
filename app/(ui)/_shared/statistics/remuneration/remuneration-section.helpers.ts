@@ -33,8 +33,8 @@ export function avertissementRemuneration(): ParagraphItem[] {
                 "L'Assemblée ne publie pas les retenues réellement appliquées : ce sont des retenues maximales théoriques. " +
                     "Les absences excusées (maladie, mission…) ne figurent pas dans les données ouvertes, et les retenues " +
                     "en commission (article 42) ne sont pas comptées. Les frais de mandat et le crédit collaborateurs, " +
-                    "qui ne sont pas un salaire, sont exclus. La session en cours est provisoire : son palier peut changer " +
-                    "d'ici sa fin.",
+                    "qui ne sont pas un salaire, sont exclus. Pour la session en cours, le palier est indicatif " +
+                    "et aucune retenue n'est déduite avant la fin de la session.",
             ],
         },
     ];
