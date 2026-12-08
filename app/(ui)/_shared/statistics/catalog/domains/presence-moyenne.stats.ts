@@ -13,7 +13,9 @@ export const PRESENCE_METHODOLOGIE =
     "Il est « présent » s'il a voté personnellement (les votes par délégation, émis par un collègue, ne comptent " +
     "pas), pris la parole ou interrompu en séance, ou été noté présent en commission. Les séances sans aucun vote " +
     "(questions au Gouvernement, semaines de contrôle) ne permettent de voir que les orateurs : elles ne sont pas " +
-    "attendues, mais y parler compte comme jour de présence. Borne basse : un député présent qui ne vote ni ne parle n'est pas vu.";
+    "attendues, mais y parler compte comme jour de présence. De même, un jour où l'on n'a voté que des motions de " +
+    "censure n'est pas attendu : seuls les votes « pour » y sont enregistrés. Les motions de censure sont aussi " +
+    "retirées de la participation aux scrutins : ne pas voter une censure est un choix politique, pas une absence. Borne basse : un député présent qui ne vote ni ne parle n'est pas vu.";
 
 const MOYENNE_METHODOLOGIE =
     PRESENCE_METHODOLOGIE + " Moyenne de tous les députés de la législature choisie, ou de toutes les législatures " +

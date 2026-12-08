@@ -1,5 +1,5 @@
 import { FormulaLegendItem, FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import { L_D_J, L_M, L_S, L_PS, mois, BRIQUES, BRIQUES_VOLUME, NOTE_BORNE_BASSE, NOTE_VOLUME } from "@/app/(ui)/_shared/statistics/presence/presence-legende";
+import { L_D_J, L_M, L_S, L_PS, L_VP, L_N, mois, BRIQUES, BRIQUES_VOLUME, NOTE_BORNE_BASSE, NOTE_CENSURE, NOTE_VOLUME } from "@/app/(ui)/_shared/statistics/presence/presence-legende";
 
 /**
  * Formules EXACTES des indicateurs de présence (Assemblée, groupes, années),
@@ -58,9 +58,10 @@ export const F_PRESENCE_SCRUTINS: FormulaLibProps = {
     legend: [
         L_D_J,
         L_M,
-        { symbol: "VP_{d,j}", description: "votes personnels de d le jour j (hors délégation)" },
-        { symbol: "n_{j}", description: "scrutins publics du jour j (une journée peut en compter des centaines)" },
+        L_VP,
+        L_N,
     ],
+    note: NOTE_CENSURE,
 };
 
 export const F_PRESENCE_TAUX_MOIS: FormulaLibProps = {
@@ -147,7 +148,7 @@ export const F_PRESENCE_GROUPE_SEANCE: FormulaLibProps = {
     denominator: "Σ_{(d,j) : g(d,j) = g} 𝟙[S_{j} ∧ M_{d,j}]",
     factor: "× 100",
     legend: [L_GROUPE, L_D_J, L_M, L_S, L_PS],
-    note: "Les commissions ne comptent pas : seuls les jours de séance avec au moins un scrutin public.",
+    note: "Les commissions ne comptent pas : seuls les jours de séance avec au moins un scrutin public autre qu'une motion de censure.",
 };
 
 const L_REUNION: FormulaLegendItem = { symbol: "r", description: "une réunion à liste de présence (commission, délégation…)" };
@@ -184,10 +185,10 @@ export const F_PRESENCE_GROUPE_SCRUTINS: FormulaLibProps = {
         L_GROUPE,
         L_D_J,
         L_M,
-        { symbol: "VP_{d,j}", description: "votes personnels de d le jour j (pour, contre, abstention, hors délégation)" },
-        { symbol: "n_{j}", description: "scrutins publics du jour j (une journée peut en compter des centaines)" },
+        L_VP,
+        L_N,
     ],
-    note: "Bien plus bas que la présence en séance : être là un jour ne veut pas dire voter chacun des scrutins du jour.",
+    note: "Bien plus bas que la présence en séance : être là un jour ne veut pas dire voter chacun des scrutins du jour. " + NOTE_CENSURE,
 };
 
 export const F_PRESENCE_GROUPE_JOURS: FormulaLibProps = {

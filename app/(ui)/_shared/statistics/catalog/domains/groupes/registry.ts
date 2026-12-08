@@ -8,8 +8,8 @@ import { REMUNERATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog
 
 /** Méthodologie commune des stats de présence des groupes (vues `agg_groupes_presence*` de deputydex-data). */
 const GROUPES_PRESENCE_METHODOLOGIE =
-    "Jour attendu : séance publique avec au moins un scrutin public, ou convocation en commission d'un organe dont " +
-    "le député est membre. Présent : vote personnel (hors délégation), prise de parole ou interruption en séance, " +
+    "Jour attendu : séance publique avec au moins un scrutin public (hors motions de censure), ou convocation en " +
+    "commission d'un organe dont le député est membre. Présent : vote personnel (hors délégation), prise de parole ou interruption en séance, " +
     "présence en commission. Chaque jour compte pour le groupe du député CE JOUR-LÀ ; taux pondéré (somme des jours " +
     "présents ÷ somme des jours attendus de tous les membres), pas la moyenne des taux individuels. « Toutes » : " +
     "chaque groupe de chaque législature à part (« RN · 16ᵉ »), sans fusion — un groupe n'est pas identifiable " +
@@ -292,7 +292,7 @@ export const GROUPES_STATS: StatDefinition[] = [
         "presence-seance",
         "Présence en séance, par groupe",
         "Compare, pour chaque groupe, la part des jours de séance avec scrutin où ses député·es en mandat ont été vu·es dans l'hémicycle.",
-        "Taux = jours de séance avec au moins un scrutin public où le député a voté personnellement, pris la parole, interrompu ou présidé ÷ jours de séance avec scrutin pendant son mandat. Les commissions ne comptent pas.",
+        "Taux = jours de séance avec au moins un scrutin public où le député a voté personnellement, pris la parole, interrompu ou présidé ÷ jours de séance avec scrutin pendant son mandat. Les commissions ne comptent pas. Un jour où l'on n'a voté que des motions de censure n'est pas compté : seuls les votes « pour » y sont enregistrés.",
         ["séance", "hémicycle"],
     ),
     presenceComposante(
@@ -313,7 +313,7 @@ export const GROUPES_STATS: StatDefinition[] = [
         "presence-scrutins",
         "Participation aux scrutins, par groupe",
         "Compare, pour chaque groupe, la part des scrutins publics auxquels ses député·es ont pris part personnellement, pendant leur mandat.",
-        "Taux = votes personnels (pour, contre, abstention, hors délégation) ÷ scrutins publics tenus pendant le mandat. Une journée peut compter des centaines de scrutins : ce taux est bien plus bas que la présence en séance.",
+        "Taux = votes personnels (pour, contre, abstention, hors délégation) ÷ scrutins publics tenus pendant le mandat. Une journée peut compter des centaines de scrutins : ce taux est bien plus bas que la présence en séance. Les motions de censure ne comptent pas : seuls les « pour » y sont enregistrés, et ne pas voter une censure est un choix politique, pas une absence.",
         ["scrutin", "vote", "participation"],
     ),
     defineStat("groupes", "presence-composantes", {

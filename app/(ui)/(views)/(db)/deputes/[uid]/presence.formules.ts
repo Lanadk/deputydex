@@ -1,5 +1,5 @@
 import { FormulaLegendItem, FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import { L_A, L_C, L_M, L_P, L_PC, L_PS, L_S, NOTE_BORNE_BASSE, NOTE_VOLUME } from "@/app/(ui)/_shared/statistics/presence/presence-legende";
+import { L_A, L_C, L_M, L_N, L_P, L_PC, L_PS, L_S, L_VP, NOTE_BORNE_BASSE, NOTE_CENSURE, NOTE_VOLUME } from "@/app/(ui)/_shared/statistics/presence/presence-legende";
 
 /**
  * Formules de la section « Présence » de la fiche député : celles des
@@ -56,9 +56,10 @@ export const F_DEPUTE_SCRUTINS: FormulaLibProps = {
         L_DEPUTE,
         L_J,
         L_M,
-        { symbol: "VP_{d,j}", description: "votes personnels de d le jour j (pour, contre, abstention, hors délégation)" },
-        { symbol: "n_{j}", description: "scrutins publics du jour j (une journée peut en compter des centaines)" },
+        L_VP,
+        L_N,
     ],
+    note: NOTE_CENSURE,
 };
 
 export const F_DEPUTE_TAUX_MOIS: FormulaLibProps = {
