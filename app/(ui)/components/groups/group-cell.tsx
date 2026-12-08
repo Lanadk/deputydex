@@ -6,16 +6,22 @@ import { getCanonicalGroupTheme } from "@/app/(ui)/theme/parliament-groups/group
  * que `GroupCard`/les charts "parliament-group") — renvoie vers sa fiche
  * `/groupes/[code]`, pour ne pas juste balancer un classement à plat sans
  * pouvoir aller creuser un groupe précis.
+ *
+ * Affiche le sigle (`RN`, `LFI-NFP`…) pour garder les colonnes étroites ; le
+ * nom complet reste en info-bulle et dans le nom accessible.
  */
-export function GroupCell({ code, label }: { code: string; label: string }) {
+export function GroupCell({ code, label }: { code: string; label?: string | null }) {
     const theme = getCanonicalGroupTheme(code);
+    const nomComplet = label && label !== code ? label : undefined;
     return (
         <Link
             href={`/groupes/${code}`}
+            title={nomComplet}
+            aria-label={nomComplet ? `${code} (${nomComplet})` : undefined}
             className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium transition-opacity hover:opacity-80"
             style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
         >
-            {label}
+            {code}
         </Link>
     );
 }
