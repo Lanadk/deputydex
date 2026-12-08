@@ -14,10 +14,10 @@ function PositionCell({ position, label }: { position: string | null; label: str
     return <span style={{ color: votePositionColor(position), fontWeight: 600 }}>{label}</span>;
 }
 
-/** Options du filtre "Groupe", calculées depuis les votes chargés (groupes présents sur CE scrutin). */
+/** Options du filtre "Groupe" (sigles, comme la colonne), calculées depuis les votes chargés (groupes présents sur CE scrutin). */
 function groupeOptions(rows: ScrutinDeputeVoteDTO[]): { value: string; label: string }[] {
-    const labels = new Set(rows.map((r) => r.groupeLabel).filter((l): l is string => !!l));
-    return [...labels].sort((a, b) => a.localeCompare(b, "fr")).map((l) => ({ value: l, label: l }));
+    const codes = new Set(rows.map((r) => r.groupeCode).filter((c): c is string => !!c));
+    return [...codes].sort((a, b) => a.localeCompare(b, "fr")).map((c) => ({ value: c, label: c }));
 }
 
 // ── Cards ────────────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ const SCRUTIN_TABLE_REGISTRY = {
                 id: "groupe",
                 header: "Groupe",
                 align: "left",
-                cell: (r) => r.groupeCode && r.groupeLabel ? <GroupCell code={r.groupeCode} label={r.groupeLabel} /> : "—",
+                cell: (r) => r.groupeCode ? <GroupCell code={r.groupeCode} label={r.groupeLabel} /> : "—",
             },
             {
                 id: "position",
@@ -116,12 +116,12 @@ const SCRUTIN_TABLE_REGISTRY = {
         filter: {
             sortOptions: [
                 { id: "nom", label: "Nom", field: "nom", direction: "asc" },
-                { id: "groupe", label: "Groupe", field: "groupeLabel", direction: "asc" },
+                { id: "groupe", label: "Groupe", field: "groupeCode", direction: "asc" },
                 { id: "vote", label: "Vote", field: "positionLabel", direction: "asc" },
             ],
             filterFields: [
                 { field: "nomComplet", label: "Député", type: "string" },
-                { field: "groupeLabel", label: "Groupe", type: "select" },
+                { field: "groupeCode", label: "Groupe", type: "select" },
                 {
                     field: "positionLabel",
                     label: "Vote",
@@ -138,7 +138,7 @@ const SCRUTIN_TABLE_REGISTRY = {
                     ],
                 },
             ],
-            selectOptionsFromRows: { groupeLabel: groupeOptions },
+            selectOptionsFromRows: { groupeCode: groupeOptions },
             applyMode: "auto",
         },
     } satisfies RegistryEntry<TableConfig<ScrutinDeputeVoteDTO>>,

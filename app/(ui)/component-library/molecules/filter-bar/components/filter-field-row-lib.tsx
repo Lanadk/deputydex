@@ -64,7 +64,10 @@ export function FilterFieldRowLib({
             </div>
 
             <div className="fb-field-row__remove">
-                <SpanLib className="span-lib--clickable" onClick={() => onChangeAction(field.field, null)}>
+                <SpanLib
+                    onClick={() => onChangeAction(field.field, null)}
+                    ariaLabel={`Supprimer le filtre « ${field.label} »`}
+                >
                     ×
                 </SpanLib>
             </div>
