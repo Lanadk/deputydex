@@ -9,7 +9,7 @@ import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
-import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
+import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 import { maxBy } from "@/app/_shared/utils/max-by";
 
 /** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe pour `StackedBarChartLib`, figé sur pour/contre/abstention. */
@@ -75,7 +75,8 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
         description: "Un même scrutin peut recevoir un \"pour\" massif d'un groupe et un \"contre\" tout aussi " +
             "massif d'un autre — la répartition varie fortement d'un groupe à l'autre. Pour chaque groupe : part " +
             "de ses votes qui sont \"pour\" / \"contre\" / \"abstention\", sur le total de ses votes exprimés " +
-            "(pour + contre + abstention), non-votants exclus du calcul.",
+            "(pour + contre + abstention), sur les scrutins publics (motions de censure et Congrès exclus), " +
+            "non-votants exclus du calcul.",
         cols: 4,
         lazy: false,
         fetch: async ({ legislature: leg }: ThemeParams) => {
