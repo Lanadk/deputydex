@@ -128,8 +128,8 @@ export const GROUPES_STATS: StatDefinition[] = [
         title: "Positions de vote par groupe",
         category: "Votes",
         keywords: ["positions", "vote", "pour", "contre", "abstention", "tous les groupes"],
-        description: "Compare, pour chaque groupe parlementaire, la part de votes exprimés pour / contre / en abstention sur l'ensemble des scrutins politiques.",
-        methodology: "Pour chaque groupe : part de ses votes qui sont \"pour\" / \"contre\" / \"abstention\", sur le total de ses votes exprimés (pour + contre + abstention) de la législature — non-votants exclus du calcul. Les groupes sans membre actuel (renommés/dissous en cours de législature) sont exclus.",
+        description: "Compare, pour chaque groupe parlementaire, la part de votes exprimés pour / contre / en abstention sur les scrutins publics de la législature.",
+        methodology: "Pour chaque groupe : part de ses votes qui sont \"pour\" / \"contre\" / \"abstention\", sur le total de ses votes exprimés (pour + contre + abstention), délégations comprises, sur les scrutins publics de la législature (motions de censure et Congrès exclus) — non-votants exclus du calcul. Les groupes sans membre actuel (renommés/dissous en cours de législature) sont exclus.",
         dataShape: "multi-series",
         unit: "%",
         // Un item par groupe (nom de série = code/libellé du groupe) — même
