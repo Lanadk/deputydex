@@ -91,11 +91,9 @@ jobs:
           ESLINT: ${{ steps.eslint.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
           CONVENTIONS: ${{ steps.conventions.outcome }}
+        # Une ligne par règle de app/9.CONFORMITE.md, avec son résultat, même
+        # quand tout passe (scripts/conformite-report.ts), puis les sorties brutes.
         run: |
-          icon() { [ "$1" = success ] && echo "✅ OK" || echo "❌ Échec"; }
-          eslint_count=$(grep -E '^✖ [0-9]+ problems?' eslint.log | tail -1 | sed 's/^✖ //')
-          ts_count=$(grep -cE 'error TS[0-9]+' typecheck.log || true)
-          conv_count=$(grep -c '^✖ \[' conventions.log || true)
           details() {
             if [ -s "$2" ]; then
               echo "<details><summary>$1</summary>"; echo; echo '```'
@@ -104,16 +102,7 @@ jobs:
             fi
           }
           {
-            echo "## Conformité aux conventions"
-            echo
-            echo "| Contrôle | Résultat | Détail |"
-            echo "|---|---|---|"
-            echo "| ESLint | $(icon "$ESLINT") | ${eslint_count:-aucun problème} |"
-            echo "| Typecheck (tsc) | $(icon "$TYPECHECK") | ${ts_count} erreur(s) |"
-            echo "| Conventions | $(icon "$CONVENTIONS") | ${conv_count} violation(s) |"
-            echo
-            echo "Règles et exceptions : \`app/9.CONFORMITE.md\`. En local : \`npm run conformite\`."
-            echo
+            npx tsx scripts/conformite-report.ts eslint.log typecheck.log conventions.log
             details "Sortie ESLint" eslint.log
             details "Sortie tsc" typecheck.log
             details "Sortie conventions" conventions.log

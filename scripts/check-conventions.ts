@@ -1,5 +1,5 @@
 /**
- * Contrôle de conformité aux conventions du projet (job CI `conformite`).
+ * Contrôle de conformité aux conventions du projet (job CI `lint`).
  *
  * Complète ESLint pour ce qu'une règle de lint ne voit pas, faute de regarder
  * plusieurs fichiers à la fois : structure des dossiers, catalogue de la
@@ -11,7 +11,20 @@
 import fs from "node:fs";
 import path from "node:path";
 
-type Violation = { rule: string; file: string; message: string; doc: string };
+/**
+ * Identifiant de règle, partagé avec eslint.config.mjs et app/9.CONFORMITE.md :
+ * un échec en CI donne le thème et la règle à lire.
+ */
+const RULE_THEMES = {
+    ARCH: "Architecture",
+    NOM: "Nommage",
+    LIB: "Component library",
+    THEME: "Thèmes",
+    PERF: "Performance et pages",
+} as const;
+type RuleId = `${keyof typeof RULE_THEMES}-${string}`;
+
+type Violation = { rule: RuleId; file: string; message: string; doc: string };
 
 const ROOT = process.cwd(); // lancé depuis la racine du repo (npm run)
 const APP = path.join(ROOT, "app");
@@ -58,20 +71,20 @@ export function checkComponentLibrary(): Violation[] {
             if (name.startsWith("_")) continue;
             const dir = path.join(levelDir, name);
             const entries = files(dir);
-            const fail = (message: string) => out.push({ rule: "lib-demo", file: rel(dir), message, doc: DOC.lib });
-            if (!entries.includes("page.tsx")) fail("page.tsx de démo manquant.");
+            const fail = (rule: RuleId, message: string) => out.push({ rule, file: rel(dir), message, doc: DOC.lib });
+            if (!entries.includes("page.tsx")) fail("LIB-01", "page.tsx de démo manquant.");
             if (!entries.some((f) => /constants.*\.tsx?$/.test(f) && !isTest(f))) {
-                fail("fichier *.constants.tsx manquant (données de la démo).");
+                fail("LIB-02", "fichier *.constants.tsx manquant (données de la démo).");
             }
             if (!indexed.has(`${level}/${name}`)) {
-                fail(`pas d'entrée dans component-library/page.tsx (path: '/component-library/${level}/${name}').`);
+                fail("LIB-03", `pas d'entrée dans component-library/page.tsx (path: '/component-library/${level}/${name}').`);
             }
         }
     }
     for (const entry of indexed) {
         if (!fs.existsSync(path.join(LIB, entry, "page.tsx"))) {
             out.push({
-                rule: "lib-demo",
+                rule: "LIB-04",
                 file: rel(path.join(LIB, "page.tsx")),
                 message: `l'entrée '/component-library/${entry}' ne mène à aucune page de démo.`,
                 doc: DOC.lib,
@@ -93,7 +106,7 @@ export function checkDomainLayout(): Violation[] {
             const dir = path.join(domain, sub);
             if (!DOMAIN_SUBFOLDERS.has(sub)) {
                 out.push({
-                    rule: "domain-layout",
+                    rule: "ARCH-11",
                     file: rel(dir),
                     message: `sous-dossier inconnu. Permis : ${[...DOMAIN_SUBFOLDERS].join(", ")}.`,
                     doc: DOC.archi,
@@ -101,7 +114,7 @@ export function checkDomainLayout(): Violation[] {
             }
             for (const nested of dirs(dir)) {
                 out.push({
-                    rule: "domain-layout",
+                    rule: "ARCH-12",
                     file: rel(path.join(dir, nested)),
                     message: "un domaine n'a qu'un niveau de sous-dossiers.",
                     doc: DOC.archi,
@@ -123,7 +136,7 @@ export function checkPorts(): Violation[] {
                 const name = file.replace(/\.ts$/, "");
                 if (!new RegExp(`export\\s+(interface|type)\\s+${name}\\b`).test(read(path.join(dir, file)))) {
                     out.push({
-                        rule: "port-name",
+                        rule: "NOM-04",
                         file: rel(path.join(dir, file)),
                         message: `le fichier doit exporter \`interface ${name}\` (le port porte le nom de son fichier).`,
                         doc: DOC.naming,
@@ -145,7 +158,7 @@ export function checkUseCases(): Violation[] {
             const src = read(path.join(dir, file));
             if (!/export\s+(async\s+)?(function|const)\s+\w+UseCase\b/.test(src)) {
                 out.push({
-                    rule: "use-case-name",
+                    rule: "NOM-05",
                     file: rel(path.join(dir, file)),
                     message: "aucune fonction exportée ne se termine par `UseCase` (ex. `getGroupesAgeUseCase`).",
                     doc: DOC.naming,
@@ -191,7 +204,7 @@ export function checkThemeTokens(): Violation[] {
         if (THEME_INDEPENDENT_TOKENS.has(token) && tokens[":root"].has(token)) continue;
         const missing = THEMES.filter((t) => !tokens[t].has(token));
         out.push({
-            rule: "theme-tokens",
+            rule: "THEME-02",
             file: rel(file),
             message: `${token} manque dans ${missing.join(", ")}.`,
             doc: DOC.theme,
@@ -214,7 +227,7 @@ export function checkNoLoadingInDb(): Violation[] {
             if (entry.isDirectory()) walk(p);
             else if (entry.name === "loading.tsx") {
                 out.push({
-                    rule: "no-loading-in-db",
+                    rule: "PERF-02",
                     file: rel(p),
                     message: "pas de loading.tsx sous (db) : le streaming démarre avant notFound(), une fiche inconnue répondrait 200 au lieu de 404.",
                     doc: DOC.notFound,
@@ -238,13 +251,15 @@ const CHECKS = [
     checkNoLoadingInDb,
 ];
 
+const label = (rule: RuleId) => `${rule} · ${RULE_THEMES[rule.split("-")[0] as keyof typeof RULE_THEMES]}`;
+
 function main() {
     const violations = CHECKS.flatMap((check) => check());
     if (violations.length === 0) {
         console.log(`Conventions : ${CHECKS.length} contrôles, aucune violation.`);
         return;
     }
-    for (const v of violations) console.error(`✖ [${v.rule}] ${v.file} : ${v.message}\n    → ${v.doc}`);
+    for (const v of violations) console.error(`✖ [${label(v.rule)}] ${v.file} : ${v.message}\n    → ${v.doc}`);
     console.error(`\n${violations.length} violation(s) des conventions. Voir app/9.CONFORMITE.md.`);
     process.exitCode = 1;
 }
