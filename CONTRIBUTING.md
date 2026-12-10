@@ -18,10 +18,10 @@ la référence technique côté contribution pour celui-ci.
 
 ## Avant d'ouvrir une PR
 
-- Lisez [`CLAUDE.md`](./CLAUDE.md) — c'est la référence de l'architecture
-  (Clean/Hexagonal, Result pattern, config-driven sections, etc.) et des
-  conventions du repo.
-- `npm run lint` et `npm test` doivent passer.
+- Lisez [`app/00.START-HERE.md`](./app/00.START-HERE.md) — le point d'entrée
+  de la documentation : le cadre, la carte des documents de `app/` et le
+  workflow de développement.
+- `npm run conformite` et `npm test` doivent passer.
 - Respectez la structure existante d'un domaine (`entities/`, `dto/`,
   `mappers/`, `repositories/`, `use-cases/`, `gateways/`) plutôt que d'en
   inventer une nouvelle — voir le domaine `groupes` comme référence.
