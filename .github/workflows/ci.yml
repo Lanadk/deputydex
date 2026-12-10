@@ -2,6 +2,7 @@ name: CI + Trigger prod deploy
 
 # Pipeline sur push main :
 #   lint + test (en parallèle) -> build -> trigger deploy (prod)
+#   lint -> pages (rapport de conformité public, informatif)
 # Chaque job dépend des précédents via `needs:` : si un job échoue, tous les
 # suivants sont automatiquement skippés (donc jamais de dispatch vers
 # deputydex-cd si le lint, les tests ou le build ne passent pas). Le déploiement Vercel
@@ -102,11 +103,41 @@ jobs:
             fi
           }
           {
-            npx tsx scripts/conformite-report.ts eslint.log typecheck.log conventions.log
+            npx tsx scripts/conformite-report.ts eslint.log typecheck.log conventions.log --html site/index.html
             details "Sortie ESLint" eslint.log
             details "Sortie tsc" typecheck.log
             details "Sortie conventions" conventions.log
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # La même chose en page web (recherche, filtres, détail de chaque
+      # écart), publiée par le job `pages`. Sur push main seulement.
+      - name: Page de conformité
+        if: ${{ !cancelled() && github.event_name == 'push' && hashFiles('site/index.html') != '' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # ---------------------------------------------------------------------
+  # PAGES — rapport de conformité public (GitHub Pages)
+  # ---------------------------------------------------------------------
+  # Publie la page produite par `lint` sur https://lanadk.github.io/deputydex/,
+  # lisible sans compte GitHub, contrairement au Summary d'un run. Sur push
+  # main seulement, même si `lint` échoue : la page montre alors les écarts.
+  # Informatif : ne bloque ni le build ni le déploiement prod.
+  # Mise en place (une fois) : Settings > Pages > Source : GitHub Actions.
+  pages:
+    needs: lint
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   # ---------------------------------------------------------------------
   # TEST
