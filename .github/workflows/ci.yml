@@ -72,7 +72,21 @@ jobs:
       # échoue avec "Cannot find module '../generated/prisma'".
       - run: npm run prisma:generate
 
-      - run: npm run lint
+      # Conformité aux conventions (app/9.CONFORMITE.md), sans IA :
+      #   - lint : nommage, frontières de l'architecture, Result pattern,
+      #     couleurs en dur, graphiques à la demande (eslint.config.mjs) ;
+      #   - typecheck : tsc sur tout le repo, tests et scripts compris ;
+      #   - check:conventions : structure des dossiers, catalogue de la
+      #     component library, tokens des trois thèmes (scripts/check-conventions.ts).
+      # Dans `test`, check déjà exigé par le ruleset : un écart bloque le merge.
+      - name: Conformité — lint
+        run: npm run lint
+
+      - name: Conformité — typecheck
+        run: npm run typecheck
+
+      - name: Conformité — conventions
+        run: npm run check:conventions
 
       # Avec couverture : le rapport lcov est repris par le job `sonar`.
       - run: npm run test:coverage
