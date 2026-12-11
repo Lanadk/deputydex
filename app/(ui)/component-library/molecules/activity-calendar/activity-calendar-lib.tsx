@@ -5,21 +5,10 @@ import { useTheme } from "next-themes";
 import { useState, useEffect } from "react";
 import type { Props as ActivityCalendarProps } from "react-activity-calendar";
 
-const getCSSVar = (name: string): string =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-const getCalendarTheme = (): ThemeInput => {
-    return {
-        light: [
-            getCSSVar('--p1-white-2'),
-            getCSSVar('--p1-steel-2'),
-            getCSSVar('--p1-blue-3'),
-            getCSSVar('--p1-blue-4'),
-            getCSSVar('--p1-red-3'),
-        ],
-    };
-};
-
+// Des var() plutôt que des valeurs lues par getComputedStyle : le navigateur les résout
+// dans le thème actif, et les cases changent de couleur en même temps que le reste de la page.
+const CALENDAR_LEVELS = [0, 1, 2, 3, 4].map((niveau) => `var(--activity-calendar-${niveau})`);
+const CALENDAR_THEME: ThemeInput = { light: CALENDAR_LEVELS, dark: CALENDAR_LEVELS };
 const BLOCK_MARGIN = 4;
 const MIN_BLOCK_SIZE = 8;
 
@@ -68,7 +57,7 @@ export const ActivityCalendarLib: React.FC<ActivityCalendarLibProps> = ({
         return <div style={{ height: 130 }} />;
     }
 
-    const calendarTheme = customTheme || getCalendarTheme();
+    const calendarTheme = customTheme ?? CALENDAR_THEME;
     const colorScheme = resolvedTheme === 'dark' ? 'dark' : 'light';
 
     let sizingProps: Pick<ActivityCalendarProps, "blockSize" | "blockMargin"> = {};

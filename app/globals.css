@@ -277,6 +277,13 @@
     --hemicycle-tranche-1: var(--p1-orange-3);
     --hemicycle-tranche-0: var(--p1-red-3);
     --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
+
+    /* Calendrier d'activité : niveau 0 (aucun scrutin) à 4 (le plus actif) */
+    --activity-calendar-0: var(--p1-white-2);
+    --activity-calendar-1: var(--p1-steel-2);
+    --activity-calendar-2: var(--p1-blue-3);
+    --activity-calendar-3: var(--p1-blue-4);
+    --activity-calendar-4: var(--p1-red-3);
 }
 
 /* =========================================================
@@ -506,6 +513,13 @@
     --hemicycle-tranche-1: var(--p1-orange-3);
     --hemicycle-tranche-0: var(--p1-red-3);
     --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
+
+    /* Calendrier d'activité : niveau 0 (aucun scrutin) à 4 (le plus actif) */
+    --activity-calendar-0: var(--surface-3);
+    --activity-calendar-1: var(--p1-steel-2);
+    --activity-calendar-2: var(--p1-blue-3);
+    --activity-calendar-3: var(--p1-blue-4);
+    --activity-calendar-4: var(--p1-red-3);
 }
 
 /* =========================================================
@@ -729,6 +743,13 @@
     --hemicycle-tranche-1: var(--p1-orange-3);
     --hemicycle-tranche-0: var(--p1-red-3);
     --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
+
+    /* Calendrier d'activité : niveau 0 (aucun scrutin) à 4 (le plus actif) */
+    --activity-calendar-0: var(--p1-white-2);
+    --activity-calendar-1: var(--p1-steel-2);
+    --activity-calendar-2: var(--p1-blue-3);
+    --activity-calendar-3: var(--p1-blue-4);
+    --activity-calendar-4: var(--p1-red-3);
 
     --card-shadow-bottom: 0.75;
 }
@@ -6656,4 +6677,13 @@
         .home-tablet__screen, .home-tablet__rail-item, .home-tablet__dots > span { transition: none; }
         .home-tile { transition: none; }
     }
+}
+
+/* Changement de thème (ThemeSwitcherLib) : aucune transition le temps que les nouvelles couleurs
+   soient peintes, pour que tout bascule d'un coup. Hors @layer et en !important pour passer
+   devant les transitions de MUI X Charts (fill), injectées sans couche. */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+    transition: none !important;
 }
