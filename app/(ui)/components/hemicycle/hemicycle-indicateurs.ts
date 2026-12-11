@@ -161,12 +161,12 @@ export function trancheDe(valeur: number, q: Quartiles): RangTranche {
 }
 
 export const COULEURS_TRANCHES: Record<RangTranche, string> = {
-    3: "#3fa865",
-    2: "#e3c13b",
-    1: "#e8912d",
-    0: "#c85048",
+    3: "var(--hemicycle-tranche-3)",
+    2: "var(--hemicycle-tranche-2)",
+    1: "var(--hemicycle-tranche-1)",
+    0: "var(--hemicycle-tranche-0)",
 };
-export const COULEUR_SANS_DONNEE = "#8a8f98";
+export const COULEUR_SANS_DONNEE = "var(--hemicycle-sans-donnee)";
 /** Siège hors indicateur (présidence de l'Assemblée) : neutre, distinct du gris « pas de donnée ». */
 export const COULEUR_HORS_INDICATEUR = "var(--p1-steel-2)";
 

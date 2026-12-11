@@ -45,14 +45,16 @@ export const GroupCard: React.FC<GroupCardProps> = (props) => {
 
                         <CardItem
                             translateZ={30}
-                            className="absolute top-2.5 left-3 text-[12px] font-bold tracking-widest uppercase text-white/70"
+                            className="absolute top-2.5 left-3 text-[12px] font-bold tracking-widest uppercase opacity-80"
+                            style={{color: props.theme.badgeText}}
                         >
                             {props.code}
                         </CardItem>
 
                         <CardItem
                             translateZ={30}
-                            className="absolute top-2.5 right-3 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold tracking-[0.04em] text-white/85"
+                            className="group-card__chip absolute top-2.5 right-3 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.04em]"
+                            style={{color: props.theme.badgeText}}
                         >
                             {props.nbMembers} membres
                         </CardItem>
@@ -62,9 +64,7 @@ export const GroupCard: React.FC<GroupCardProps> = (props) => {
                         <CardItem
                             translateZ={70}
                             rotateX={4}
-                            className="pointer-events-auto flex items-center justify-center overflow-hidden h-20 w-20
-                            rounded-[14px] border-[2.5px] border-white/95 bg-white
-                            shadow-[0_4px_16px_rgba(0,0,0,0.38)]"
+                            className="group-card__logo pointer-events-auto flex items-center justify-center overflow-hidden h-20 w-20 rounded-[14px]"
                         >
                             {props.image ? (
                                 <Image
@@ -75,7 +75,7 @@ export const GroupCard: React.FC<GroupCardProps> = (props) => {
                                     className="h-16.5 w-16.5 object-contain"
                                 />
                             ) : (
-                                <div className="h-16.5 w-16.5 flex items-center justify-center rounded-xl bg-muted text-sm font-semibold">
+                                <div className="h-16.5 w-16.5 flex items-center justify-center rounded-xl bg-surface-3 text-sm font-semibold">
                                     {props.code}
                                 </div>
                             )}
@@ -83,16 +83,16 @@ export const GroupCard: React.FC<GroupCardProps> = (props) => {
                         </CardItem>
                     </div>
 
-                    <div className="flex flex-1 flex-col items-center rounded-b-xl bg-[#13131f] px-4 pt-12 pb-4 text-center transform-3d">
+                    <div className="flex flex-1 flex-col items-center group-card__body rounded-b-xl px-4 pt-12 pb-4 text-center transform-3d">
                         <CardItem translateZ={38} className="w-full">
-                            <h2 className="flex items-center justify-center min-h-9 text-[13px] text-[#eef0f8]">
+                            <h2 className="flex items-center justify-center min-h-9 text-[13px]">
                                 {props.libelle}
                             </h2>
                         </CardItem>
 
                         {props.president && props.sexPresidentType && (
                             <CardItem translateZ={26} className="w-full">
-                                <p className="mt-1 text-[10.5px] text-[#eef0f8]">
+                                <p className="mt-1 text-[10.5px]">
                                     {props.sexPresidentType} groupe : {props.president}
                                 </p>
                             </CardItem>

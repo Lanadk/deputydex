@@ -57,28 +57,25 @@ const NO_CATCH_CONSOLE = {
   selector: "CallExpression[callee.property.name='catch'] > MemberExpression.arguments[object.name='console']",
   message: rule("ERR-06", "Pas de `.catch(console.*)` : un chargement en échec affiche ErrorStateLib (useAsyncData / useFetchSectionData), un échec en arrière-plan passe par useNotifications()."),
 };
-// `#22c55e` seul, `rgba(…)` / `hsl(…)` n'importe où, ou une classe Tailwind
-// arbitraire `bg-[#13131f]`.
+// `#22c55e` seul ou dans une chaîne CSS, `rgba(…)` / `hsl(…)` n'importe où, une classe Tailwind
+// arbitraire `bg-[#13131f]`, une classe de la palette Tailwind (`text-white`, `bg-gray-50`, fixes
+// quel que soit le thème) ou un nom de couleur (`"white"`) dans un style ou un attribut SVG.
+// (Les regex d'esquery n'acceptent pas de `/` : `text-white/60` est pris par le `\b`.)
 const HEX_COLOR = "/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/";
-const EMBEDDED_COLOR = "/(rgba?|hsla?)\\(|\\[#[0-9a-fA-F]{3,8}\\]/";
-const COLOR_MESSAGE = rule("THEME-01", "Pas de couleur en dur : utilisez un token de app/globals.css (`var(--token)`), défini dans les trois thèmes, au besoin via un adapter (voir vote-position.adapter.ts).");
+const EMBEDDED_COLOR = "/(rgba?|hsla?)\\(|\\[#[0-9a-fA-F]{3,8}\\]|[\\s:(,]#[0-9a-fA-F]{3,8}\\b/";
+const TAILWIND_PALETTE_CLASS = "/(^|[\\s:])(text|bg|border|ring|divide|outline|fill|stroke|from|via|to|decoration|placeholder|caret|shadow)-(white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(-[0-9]{2,3})?\\b/";
+const NAMED_COLOR = "/^(white|black|red|green|blue|yellow|orange|purple|pink|gray|grey)$/i";
+const COLOR_PROPERTY = "/^(color|background|backgroundColor|borderColor|outlineColor|fill|stroke)$/";
+const COLOR_MESSAGE = rule("THEME-01", "Pas de couleur en dur : utilisez un token de app/globals.css (`var(--token)`, classe utilitaire du thème), défini dans les trois thèmes, au besoin via un adapter (voir vote-position.adapter.ts).");
 const NO_HARDCODED_COLOR = [
   { selector: `Literal[value=${HEX_COLOR}]`, message: COLOR_MESSAGE },
   { selector: `Literal[value=${EMBEDDED_COLOR}]`, message: COLOR_MESSAGE },
   { selector: `TemplateElement[value.raw=${EMBEDDED_COLOR}]`, message: COLOR_MESSAGE },
+  { selector: `Literal[value=${TAILWIND_PALETTE_CLASS}]`, message: COLOR_MESSAGE },
+  { selector: `TemplateElement[value.raw=${TAILWIND_PALETTE_CLASS}]`, message: COLOR_MESSAGE },
+  { selector: `Property[key.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
+  { selector: `JSXAttribute[name.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
 ];
-// Dette connue : couleurs en dur antérieures à la règle. À retirer de la liste
-// quand le fichier passe aux tokens ; n'y ajouter aucun nouveau fichier.
-// (`?` remplace les crochets des segments dynamiques, que le glob lirait comme une classe.)
-const HARDCODED_COLOR_DEBT = [
-  "app/(ui)/(views)/(db)/deputes/?uid?/config.ts",
-  "app/(ui)/(views)/(db)/groupes/?code?/config.ts",
-  "app/(ui)/component-library/molecules/group-mini-card/group-mini-card-lib.tsx",
-  "app/(ui)/component-library/template/sections/block-section/_renderers/block-activity-calendar-renderer.tsx",
-  "app/(ui)/components/groups/group-card.tsx",
-  "app/(ui)/components/hemicycle/hemicycle-indicateurs.ts",
-];
-
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -261,12 +258,6 @@ const eslintConfig = defineConfig([
     ignores: ["app/(ui)/theme/**", ...TESTS],
     rules: {
       "no-restricted-syntax": ["error", NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR],
-    },
-  },
-  {
-    files: HARDCODED_COLOR_DEBT,
-    rules: {
-      "no-restricted-syntax": ["error", NO_CATCH_CONSOLE],
     },
   },
 

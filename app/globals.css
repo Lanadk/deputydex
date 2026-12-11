@@ -266,6 +266,17 @@
     --deputy-card-dot-1: var(--p1-red-4);
     --deputy-card-dot-2: var(--p2-4);
     --deputy-card-dot-3: var(--p1-blue-4);
+    /* GroupCard : même plaque sombre que le bas de DeputyCard, cadre clair sous le logo */
+    --group-card-body-bg: var(--deputy-card-nameplate-bg);
+    --group-card-body-text: var(--deputy-card-nameplate-text);
+    --group-card-logo-bg: var(--ui-white);
+
+    /* Hémicycle coloré par un indicateur : quarts, du plus élevé (3) au plus bas (0) */
+    --hemicycle-tranche-3: var(--p1-green-3);
+    --hemicycle-tranche-2: color-mix(in srgb, var(--p2-4) 70%, var(--p1-orange-3));
+    --hemicycle-tranche-1: var(--p1-orange-3);
+    --hemicycle-tranche-0: var(--p1-red-3);
+    --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
 }
 
 /* =========================================================
@@ -484,6 +495,17 @@
     --deputy-card-dot-1: var(--p1-red-3);
     --deputy-card-dot-2: var(--p2-4);
     --deputy-card-dot-3: var(--p1-blue-3);
+    /* GroupCard : même plaque sombre que le bas de DeputyCard, cadre clair sous le logo */
+    --group-card-body-bg: var(--deputy-card-nameplate-bg);
+    --group-card-body-text: var(--deputy-card-nameplate-text);
+    --group-card-logo-bg: var(--ui-white);
+
+    /* Hémicycle coloré par un indicateur : quarts, du plus élevé (3) au plus bas (0) */
+    --hemicycle-tranche-3: var(--p1-green-3);
+    --hemicycle-tranche-2: color-mix(in srgb, var(--p2-4) 70%, var(--p1-orange-3));
+    --hemicycle-tranche-1: var(--p1-orange-3);
+    --hemicycle-tranche-0: var(--p1-red-3);
+    --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
 }
 
 /* =========================================================
@@ -696,6 +718,17 @@
     --deputy-card-dot-1: var(--p1-blue-4);
     --deputy-card-dot-2: var(--p2-4);
     --deputy-card-dot-3: var(--p1-blue-4);
+    /* GroupCard : même plaque sombre que le bas de DeputyCard, cadre clair sous le logo */
+    --group-card-body-bg: var(--deputy-card-nameplate-bg);
+    --group-card-body-text: var(--deputy-card-nameplate-text);
+    --group-card-logo-bg: var(--ui-white);
+
+    /* Hémicycle coloré par un indicateur : quarts, du plus élevé (3) au plus bas (0) */
+    --hemicycle-tranche-3: var(--p1-green-3);
+    --hemicycle-tranche-2: color-mix(in srgb, var(--p2-4) 70%, var(--p1-orange-3));
+    --hemicycle-tranche-1: var(--p1-orange-3);
+    --hemicycle-tranche-0: var(--p1-red-3);
+    --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
 
     --card-shadow-bottom: 0.75;
 }
@@ -2953,6 +2986,27 @@
         color: var(--deputy-card-nameplate-muted);
     }
 
+    /* GroupCard */
+    .group-card__chip {
+        background-color: color-mix(in srgb, currentColor 20%, transparent);
+    }
+
+    .group-card__logo {
+        border: 2.5px solid var(--group-card-logo-bg);
+        background-color: var(--group-card-logo-bg);
+        box-shadow: 0 4px 16px rgb(0 0 0 / .38);
+    }
+
+    .group-card__body {
+        background-color: var(--group-card-body-bg);
+        color: var(--group-card-body-text);
+    }
+
+    /* h2 et p reçoivent --foreground de @layer base : ils reprennent la couleur de la plaque */
+    .group-card__body :where(h2, p) {
+        color: inherit;
+    }
+
     /* Corner accents */
     .deputy-card-corner {
         color: var(--deputy-card-corner);
@@ -4000,6 +4054,7 @@
 
     .group-mini-card__chip {
         display: block;
+        background-color: color-mix(in srgb, currentColor 20%, transparent);
         margin: 9px 9px 0;
         padding: 4px;
         border-radius: 6px;

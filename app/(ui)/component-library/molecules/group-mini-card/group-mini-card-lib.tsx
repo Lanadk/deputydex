@@ -34,13 +34,6 @@ export function groupMiniCardImageProps(image: string, size: GroupMiniCardLibPro
     return getImageProps({ src: image, alt: "", width: IMAGE_SIZE[size], height: IMAGE_SIZE[size] }).props;
 }
 
-function isLightText(color: string): boolean {
-    const hex = color.replace("#", "");
-    if (hex.length !== 6) return true;
-    const [r = 0, g = 0, b = 0] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5;
-}
-
 const HexRF = () => (
     <svg className="group-mini-card__hex" viewBox="0 0 120 120" aria-hidden="true">
         <polygon points="60,6 106,33 106,87 60,114 14,87 14,33" fill="none" stroke="currentColor" strokeWidth="3" opacity=".28" />
@@ -65,8 +58,6 @@ export const GroupMiniCardLib: React.FC<GroupMiniCardLibProps> = ({
     size = "sm",
     className = "",
 }) => {
-    const chipBackground = isLightText(theme.text) ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.14)";
-
     return (
         <div
             className={`group-mini-card group-mini-card--${size} ${className}`}
@@ -75,7 +66,7 @@ export const GroupMiniCardLib: React.FC<GroupMiniCardLibProps> = ({
                 color: theme.text,
             }}
         >
-            <span className="group-mini-card__chip" style={{ background: chipBackground }}>
+            <span className="group-mini-card__chip">
                 {chip}
             </span>
             <HexRF />

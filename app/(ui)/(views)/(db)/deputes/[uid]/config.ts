@@ -28,6 +28,7 @@ import {
     valeursGroupe,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
+import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 import {
     F_COMPARAISON,
     F_DEPUTE_ANNEE_MANDAT,
@@ -300,10 +301,10 @@ const VOTES: PageSection[] = [
                         title: "Répartition des votes",
                         maxValue: stats.totalVotes,
                         items: [
-                            { label: "Pour", value: stats.totalPour, color: "#22c55e" },
-                            { label: "Contre", value: stats.totalContre, color: "#ef4444" },
-                            { label: "Abstention", value: stats.totalAbstentions, color: "#f59e0b" },
-                            { label: "Non-votant", value: stats.totalNonVotants, color: "#94a3b8" },
+                            { label: "Pour", value: stats.totalPour, color: votePositionColor("pour") },
+                            { label: "Contre", value: stats.totalContre, color: votePositionColor("contre") },
+                            { label: "Abstention", value: stats.totalAbstentions, color: votePositionColor("abstention") },
+                            { label: "Non-votant", value: stats.totalNonVotants, color: votePositionColor("non_votant") },
                         ],
                     },
                 },

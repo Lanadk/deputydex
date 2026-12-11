@@ -191,8 +191,8 @@ const SECTIONS: PageSection[] = [
                         title: 'Parité',
                         maxValue: 100,
                         items: parite ? [
-                            {label: 'Femmes', value: parite.femme, displayValue: formatValue(parite.femme, {suffix: '%'})},
-                            {label: 'Hommes', value: parite.homme, displayValue: formatValue(parite.homme, {suffix: '%'}), color: '#93c5fd'},
+                            {label: 'Femmes', value: parite.femme, displayValue: formatValue(parite.femme, {suffix: '%'}), color: 'var(--chart-2)'},
+                            {label: 'Hommes', value: parite.homme, displayValue: formatValue(parite.homme, {suffix: '%'}), color: 'var(--chart-1)'},
                         ] : [],
                         footer: `${formatValue(parite?.femme, {suffix: '%'})} de femmes dans le groupe`,
                     },
