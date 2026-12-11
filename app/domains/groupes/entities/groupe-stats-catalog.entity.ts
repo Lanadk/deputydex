@@ -6,14 +6,20 @@ export type GroupeStatEffectifRow = {
     nb_acteurs: number;
 };
 
+/**
+ * Cohésion, échelle 0-1 (vues `agg_groupes_stats_cohesion_*`) : `taux_alignement` =
+ * part des votes du groupe qui suivent sa position majoritaire (mesure mise en
+ * avant) ; `taux_cohesion` = indice de Hix (1 = unanimité, 0 = trois tiers égaux).
+ */
 export type GroupeStatCohesionPointEntity = {
     mois: Date;
-    taux_cohesion: number | null;
+    taux_alignement: number | null;
 };
 
 export type GroupeStatCohesionParGroupeRow = {
     groupe_code: string;
     groupe_label: string | null;
+    taux_alignement: number | null;
     taux_cohesion: number | null;
 };
 
@@ -21,7 +27,7 @@ export type GroupeStatCohesionEvolutionTousRow = {
     groupe_code: string;
     groupe_label: string | null;
     mois: Date;
-    taux_cohesion: number | null;
+    taux_alignement: number | null;
 };
 
 export type GroupeStatPariteParGroupeRow = {

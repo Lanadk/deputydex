@@ -101,7 +101,7 @@ const GROUPE_CHART_REGISTRY = {
         displayType: 'donut'
     },
     'chart-evolution-cohesion-legislature': {
-        title: 'Evolution de la cohésion durant la législature',
+        title: 'Part des votes alignés sur le groupe, mois par mois (en %)',
         theme: 'cohesion',
         displayType: 'line'
     },

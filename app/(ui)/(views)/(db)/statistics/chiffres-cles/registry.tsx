@@ -44,11 +44,13 @@ export type GroupeEffectifTableRow = GroupeCardDTO & { rank: number };
 export type GroupeExpressionTableRow = { groupeCode: string; groupeLabel: string; tauxExpressionVotes: number; rank: number };
 
 /**
- * Table "cohesion des groupes" : `groupes.cohesion-legislature` a label =
- * CODE (meme convention que positions-de-vote/expression-votes/participation)
- * - construite dans le theme + `getGroupesCards` pour le libelle complet.
+ * Table "cohesion des groupes" : `groupes.cohesion-legislature` (part des
+ * votes alignes, en %) et `groupes.cohesion-hix-legislature` (indice de Hix,
+ * sur 100), label = CODE (meme convention que positions-de-vote/
+ * expression-votes/participation) - construite dans le theme +
+ * `getGroupesCards` pour le libelle complet.
  */
-export type GroupeCohesionTableRow = { groupeCode: string; groupeLabel: string; tauxCohesion: number; rank: number };
+export type GroupeCohesionTableRow = { groupeCode: string; groupeLabel: string; tauxAlignement: number; indiceHix: number | null; rank: number };
 
 /**
  * Table "ancienneté moyenne des groupes" : `groupes.cumul-mandats` a label =
@@ -399,7 +401,8 @@ const KEY_FIGURES_TABLES = {
         columns: [
             { id: "rank", header: "N°", align: "center", cell: (r: GroupeCohesionTableRow) => r.rank, width: 48 },
             { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCohesionTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
-            { id: "taux", header: "Taux de cohésion", align: "center", cell: (r: GroupeCohesionTableRow) => `${r.tauxCohesion}%` },
+            { id: "taux", header: "Votes alignés", align: "center", cell: (r: GroupeCohesionTableRow) => `${r.tauxAlignement}%` },
+            { id: "hix", header: "Indice de Hix (sur 100)", align: "center", cell: (r: GroupeCohesionTableRow) => r.indiceHix ?? "-" },
         ],
         getRowKey: (r: GroupeCohesionTableRow) => r.groupeCode,
     } satisfies RegistryEntry<TableConfig<GroupeCohesionTableRow>>,
@@ -536,7 +539,7 @@ const KEY_FIGURES_ENTITY_CHARTS = {
         entityLabel: "Groupes affichés",
     },
     "entity-chart-cohesion-groupe": {
-        title: "Évolution de la cohésion par groupe",
+        title: "Part des votes alignés sur le groupe, mois par mois (en %)",
         subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
         statDomain: "groupes",
         statSlug: "cohesion-evolution-groupes",

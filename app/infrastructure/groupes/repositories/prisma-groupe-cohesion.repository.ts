@@ -20,14 +20,14 @@ export const prismaGroupeCohesionRepository: IGroupeCohesionRepository = {
 
             const [evolutionCohesionLegislature, cohesionLegislature, couvertureScrutins, participationLegislature, proximiteGouvernement] = await Promise.all([
                 prisma.$queryRaw<EvolutionCohesionLegislatureRow[]>`
-                    SELECT mois, taux_cohesion
+                    SELECT mois, taux_alignement::float
                     FROM agg_groupes_stats_cohesion_mensuelle
                     WHERE code = ${code}
                       AND legislature = ${legislature}
                     ORDER BY mois ASC
                 `,
                 prisma.$queryRaw<CohesionLegislatureRow[]>`
-                    SELECT nb_scrutins_couverts::int, taux_cohesion::float
+                    SELECT nb_scrutins_couverts::int, taux_alignement::float, taux_cohesion::float
                     FROM agg_groupes_stats_cohesion_legislature
                     WHERE code = ${code}
                       AND legislature = ${legislature}

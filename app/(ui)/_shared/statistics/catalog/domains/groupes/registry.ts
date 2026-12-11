@@ -26,6 +26,14 @@ const VOTES_BILAN_METHODOLOGIE =
     "participés : scrutins où au moins un membre a voté pour, contre ou abstention, parmi ceux tenus pendant que " +
     "le groupe existait.";
 
+/** Méthodologie commune des stats de cohésion (vues `agg_groupes_stats_cohesion_*` de deputydex-data). */
+const COHESION_METHODOLOGIE =
+    "Position majoritaire : la position (pour, contre ou abstention) la plus choisie par les membres du groupe " +
+    "sur un scrutin. Part des votes alignés = votes suivant cette position ÷ votes du groupe (pour + contre + " +
+    "abstention), calculée scrutin par scrutin puis moyennée sans pondération (chaque scrutin compte autant). " +
+    "Scrutins publics de l'Assemblée seulement (motions de censure et Congrès exclus) ; un scrutin ne compte " +
+    "que si au moins 5 membres du groupe y ont voté.";
+
 /** Classement des groupes sur UNE composante de la présence (même colonne que `agg_assemblee_presence`). */
 function presenceComposante(slug: string, title: string, description: string, calcul: string, keywords: string[]): StatDefinition {
     return defineStat("groupes", slug, {
@@ -89,9 +97,9 @@ export const GROUPES_STATS: StatDefinition[] = [
         title: "Évolution de la cohésion",
         category: "Cohésion",
         keywords: ["cohésion", "vote", "évolution", "groupe"],
-        description: "Montre si les membres de ce groupe votent de plus en plus, ou de moins en moins, dans le " +
-            "même sens au fil des mois.",
-        methodology: "Taux de cohésion de vote du groupe sélectionné, calculé mois par mois sur la législature en cours.",
+        description: "Montre si les membres de ce groupe suivent de plus en plus, ou de moins en moins, la " +
+            "position majoritaire du groupe au fil des mois.",
+        methodology: COHESION_METHODOLOGIE + " Calculée mois par mois pour le groupe sélectionné.",
         dataShape: "timeseries",
         unit: "%",
         entityIdLabel: "Choisir un groupe",
@@ -104,12 +112,24 @@ export const GROUPES_STATS: StatDefinition[] = [
         scope: "aggregate",
         title: "Cohésion des groupes",
         category: "Cohésion",
-        keywords: ["cohésion", "vote", "tous les groupes"],
-        description: "Compare, pour chaque groupe parlementaire, à quel point ses membres votent dans le même sens.",
-        methodology: "Score de cohésion moyen sur l'ensemble de la législature (moyenne non pondérée des taux de cohésion par scrutin, scrutins avec moins de 5 votants du groupe exclus), par groupe — les groupes sans membre actuel (renommés/dissous en cours de législature) sont exclus.",
+        keywords: ["cohésion", "vote", "alignement", "discipline", "tous les groupes"],
+        description: "Compare, pour chaque groupe parlementaire, la part des votes de ses membres qui suivent la position majoritaire du groupe.",
+        methodology: COHESION_METHODOLOGIE + " Sur l'ensemble de la législature ; les groupes sans membre actuel (renommés/dissous en cours de législature) sont exclus.",
         dataShape: "distribution",
         excludedDisplayTypes: ["pie", "donut"],
         unit: "%",
+        chartVariant: "parliament-group",
+    }),
+    defineStat("groupes", "cohesion-hix-legislature", {
+        scope: "aggregate",
+        title: "Indice de cohésion de Hix des groupes",
+        category: "Cohésion",
+        keywords: ["cohésion", "vote", "hix", "agreement index", "indice", "tous les groupes"],
+        description: "Indice de cohésion utilisé en science politique (Hix, Noury et Roland) : 100 quand tout le groupe vote pareil, 0 quand il se partage en trois tiers égaux entre pour, contre et abstention.",
+        methodology: COHESION_METHODOLOGIE + " Indice par scrutin = (votes alignés − ½ × autres votes) ÷ votes du groupe, ramené sur 100, puis moyenné sans pondération. Plus sévère que la part des votes alignés (un groupe à 8 pour et 2 contre : 80 % de votes alignés, indice 70), même classement. Les groupes sans membre actuel sont exclus.",
+        dataShape: "distribution",
+        excludedDisplayTypes: ["pie", "donut"],
+        unit: "/ 100",
         chartVariant: "parliament-group",
     }),
     defineStat("groupes", "cohesion-evolution-groupes", {
@@ -117,8 +137,8 @@ export const GROUPES_STATS: StatDefinition[] = [
         title: "Évolution de la cohésion, tous groupes",
         category: "Cohésion",
         keywords: ["cohésion", "évolution", "tous les groupes"],
-        description: "Compare, mois par mois, la cohésion de vote de tous les groupes parlementaires de la législature.",
-        methodology: "Taux de cohésion mensuel de chaque groupe (scrutins avec moins de 5 votants du groupe exclus). Un groupe renommé/dissous en cours de législature (ex: SOC-NUPES → SOC) apparaît comme deux séries distinctes, chacune sur sa propre période.",
+        description: "Compare, mois par mois, la part des votes alignés sur la position majoritaire du groupe, pour tous les groupes parlementaires de la législature.",
+        methodology: COHESION_METHODOLOGIE + " Calculée mois par mois pour chaque groupe. Un groupe renommé/dissous en cours de législature (ex: SOC-NUPES → SOC) apparaît comme deux séries distinctes, chacune sur sa propre période.",
         dataShape: "multi-series",
         unit: "%",
         chartVariant: "parliament-group",

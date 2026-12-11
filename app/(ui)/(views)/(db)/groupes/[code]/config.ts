@@ -9,6 +9,7 @@ import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-
 import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
 import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
+import {ParagraphItem} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
 import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {statisticsGateway} from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -54,6 +55,29 @@ function noteNonInscrits(code: string | undefined): string | undefined {
     return code?.startsWith('NI')
         ? "Les non-inscrits ne forment pas un groupe politique : ils n'ont ni taux ni classement, seule leur courbe mensuelle est calculée"
         : undefined;
+}
+
+/**
+ * Définition de la cohésion sous le graphe : la part des votes alignés (mise
+ * en avant dans la carte) et, à côté, l'indice de Hix du groupe.
+ */
+export function buildCohesionDefinition(cohesion: GroupeCohesionDTO | undefined): ParagraphItem[] {
+    const hix = cohesion?.indiceHixLegislature;
+    return [
+        {
+            type: 'callout',
+            variant: 'info',
+            title: 'Comment est calculée la cohésion ?',
+            paragraphs: [
+                "Sur chaque scrutin, la position majoritaire du groupe est celle (pour, contre ou abstention) que ses membres " +
+                "ont le plus choisie. La cohésion est la part des votes du groupe qui suivent cette position, en moyenne " +
+                "sur les scrutins publics de l'Assemblée où au moins 5 membres du groupe ont voté (motions de censure et Congrès exclus).",
+                (hix != null ? `Indice de cohésion de Hix du groupe : ${hix} sur 100. ` : '') +
+                "Cet indice, courant en science politique, vaut 100 quand tout le groupe vote pareil et 0 quand il se partage " +
+                "en trois tiers égaux ; il est plus sévère que la part des votes alignés (8 pour et 2 contre : 80 % de votes alignés, indice 70).",
+            ],
+        },
+    ];
 }
 
 export const sampleData = [
@@ -331,10 +355,11 @@ const SECTIONS: PageSection[] = [
             return {
                 'kpi-groupe-vote-cohesion': {
                     data: {
-                        label: 'taux de cohésion',
-                        value: cohesion.tauxCohesionLegislature != null ? `${cohesion.tauxCohesionLegislature}%` : '-',
+                        label: 'votes alignés sur le groupe',
+                        value: cohesion.tauxAlignementLegislature != null ? `${cohesion.tauxAlignementLegislature}%` : '-',
                     }
                 },
+                'cohesion-definition': cohesion,
                 'kpi-groupe-nb-scrutins-legislature': {
                     data: {
                         label: 'scrutins de la législature',
@@ -369,6 +394,7 @@ const SECTIONS: PageSection[] = [
             {type: 'card', colSpan: 1, config: card('kpi-groupe-average-scrutin-presence-legislature')},
             {type: 'card', colSpan: 1, config: card('kpi-groupe-gouvernement-proximity')},
             {type: 'chart', colSpan: 4, config: chart('chart-evolution-cohesion-legislature')},
+            {type: 'paragraph', colSpan: 4, dataId: 'cohesion-definition', render: buildCohesionDefinition},
         ],
     }),
     defineSection({

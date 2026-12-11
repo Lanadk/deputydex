@@ -28,8 +28,8 @@ describe("getGroupeStatCohesionEvolutionTousUseCase", () => {
     it("groups repository rows by groupe_code into one series per group, converting the 0-1 scale to a %", async () => {
         const repository = makeRepository({
             getCohesionEvolutionTousGroupes: jest.fn().mockResolvedValue([
-                { groupe_code: "RN", groupe_label: "Rassemblement National", mois: new Date("2024-09-01"), taux_cohesion: 0.912 },
-                { groupe_code: "SOC-NUPES", groupe_label: "Socialistes et apparentés - NUPES", mois: new Date("2022-07-01"), taux_cohesion: null },
+                { groupe_code: "RN", groupe_label: "Rassemblement National", mois: new Date("2024-09-01"), taux_alignement: 0.912 },
+                { groupe_code: "SOC-NUPES", groupe_label: "Socialistes et apparentés - NUPES", mois: new Date("2022-07-01"), taux_alignement: null },
             ]),
         });
 

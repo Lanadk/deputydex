@@ -60,13 +60,13 @@ export const prismaGroupesStatsRepository: IGroupesStatsRepository = {
     },
 
     async getCohesionEvolution(code: string, legislature: number): Promise<GroupeStatCohesionPointEntity[]> {
-        // taux_cohesion est un NUMERIC Postgres — sans cast explicite, prisma.$queryRaw
+        // taux_alignement est un NUMERIC Postgres — sans cast explicite, prisma.$queryRaw
         // le renvoie en string malgré le typage TS de $queryRaw<T>() (assertion de
         // compilation, pas de validation runtime). Même bug que celui qui cassait
         // silencieusement le domaine numérique de MUI X-Charts en mode dataset
         // multi-series sur getParticipationEvolutionParGroupe/TousGroupes.
         return prisma.$queryRaw<GroupeStatCohesionPointEntity[]>`
-            SELECT mois, taux_cohesion::float AS taux_cohesion
+            SELECT mois, taux_alignement::float AS taux_alignement
             FROM agg_groupes_stats_cohesion_mensuelle
             WHERE code = ${code}
               AND legislature = ${legislature}
@@ -78,10 +78,13 @@ export const prismaGroupesStatsRepository: IGroupesStatsRepository = {
         // Même précaution que getParticipationParGroupe : filtrer sur
         // l'effectif COURANT (TBD/NI exclus) plutôt que la seule présence
         // dans la vue. ::float pour la même raison que getCohesionEvolution
-        // (taux_cohesion est un NUMERIC Postgres).
+        // (taux_alignement et taux_cohesion sont des NUMERIC Postgres).
+        // Un seul ordre pour les deux mesures : sur des moyennes, l'indice de
+        // Hix vaut exactement 1,5 × part alignée − 0,5, le classement est le même.
         return prisma.$queryRaw<GroupeStatCohesionParGroupeRow[]>`
             SELECT cl.code AS groupe_code,
                    cl.libelle AS groupe_label,
+                   cl.taux_alignement::float AS taux_alignement,
                    cl.taux_cohesion::float AS taux_cohesion
             FROM agg_groupes_stats_cohesion_legislature cl
             JOIN agg_groupes_effectifs_legislature agel
@@ -91,7 +94,7 @@ export const prismaGroupesStatsRepository: IGroupesStatsRepository = {
               AND cl.code <> 'TBD'
               AND cl.code NOT LIKE 'NI%'
               AND agel.nb_acteurs_photo > 0
-            ORDER BY cl.taux_cohesion DESC NULLS LAST
+            ORDER BY cl.taux_alignement DESC NULLS LAST
         `;
     },
 
@@ -103,7 +106,7 @@ export const prismaGroupesStatsRepository: IGroupesStatsRepository = {
             SELECT cm.code AS groupe_code,
                    cm.libelle AS groupe_label,
                    cm.mois,
-                   cm.taux_cohesion::float AS taux_cohesion
+                   cm.taux_alignement::float AS taux_alignement
             FROM agg_groupes_stats_cohesion_mensuelle cm
             WHERE cm.legislature = ${legislature}
               AND cm.code <> 'TBD'

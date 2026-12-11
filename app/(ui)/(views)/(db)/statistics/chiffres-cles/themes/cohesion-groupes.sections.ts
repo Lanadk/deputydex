@@ -31,7 +31,9 @@ type CohesionRecitData = {
 
 /**
  * Récit dynamique — deux extrêmes du même classement : le groupe le plus
- * "uni" (ses membres votent le plus souvent ensemble) et le moins uni.
+ * "uni" (ses membres suivent le plus souvent la position du groupe) et le
+ * moins uni. La part des votes alignés est mise en avant ; l'indice de Hix
+ * est donné à côté, avec sa définition.
  */
 function buildCohesionRecit(dto: CohesionRecitData | undefined): ParagraphItem[] {
     if (!dto || (!dto.plusCohesif && !dto.moinsCohesif)) {
@@ -41,61 +43,73 @@ function buildCohesionRecit(dto: CohesionRecitData | undefined): ParagraphItem[]
     const items: ParagraphItem[] = [
         {
             type: "text",
-            content: `Données pour la ${dto.legislature}ᵉ législature — la cohésion mesure la part des votes d'un scrutin où un·e député·e a voté dans le même sens que la position majoritaire de son groupe (pour, contre ou abstention), sur les scrutins où au moins 5 membres du groupe ont voté.`,
+            content: `Données pour la ${dto.legislature}ᵉ législature. Sur chaque scrutin, la position majoritaire d'un groupe est celle (pour, contre ou abstention) que ses membres ont le plus choisie ; la cohésion est la part des votes du groupe qui suivent cette position. Seuls comptent les scrutins publics de l'Assemblée où au moins 5 membres du groupe ont voté (motions de censure et Congrès exclus).`,
         },
     ];
 
     if (dto.plusCohesif) {
         items.push({
             type: "highlight",
-            content: `${dto.plusCohesif.groupeLabel} est le groupe le plus uni, avec ${dto.plusCohesif.tauxCohesion}% de votes alignés sur la position majoritaire du groupe.`,
+            content: `${dto.plusCohesif.groupeLabel} est le groupe le plus uni : en moyenne, ${dto.plusCohesif.tauxAlignement}% des votes de ses membres suivent la position majoritaire du groupe.`,
         });
     }
     if (dto.moinsCohesif && dto.moinsCohesif.groupeCode !== dto.plusCohesif?.groupeCode) {
         items.push({
             type: "text",
-            content: `À l'inverse, ${dto.moinsCohesif.groupeLabel} est celui où les membres s'écartent le plus souvent de la ligne du groupe, avec seulement ${dto.moinsCohesif.tauxCohesion}% de votes alignés.`,
+            content: `À l'inverse, ${dto.moinsCohesif.groupeLabel} est celui où les membres s'écartent le plus souvent de la ligne du groupe, avec ${dto.moinsCohesif.tauxAlignement}% de votes alignés.`,
         });
     }
+
+    items.push({
+        type: "callout",
+        variant: "info",
+        title: "Et l'indice de Hix ?",
+        paragraphs: [
+            "Les politistes mesurent souvent la cohésion avec l'indice de Hix, Noury et Roland (Agreement Index) : " +
+            "100 quand tout le groupe vote pareil, 0 quand il se partage en trois tiers égaux entre pour, contre et abstention.",
+            "Il est plus sévère que la part des votes alignés : un groupe à 8 pour et 2 contre a 80 % de votes alignés, " +
+            "mais un indice de 70. Le classement des groupes est le même ; l'indice figure dans la dernière colonne du tableau.",
+        ],
+    });
 
     return items;
 }
 
 /**
  * "La cohésion des groupes" — à quel point les membres d'un même groupe
- * votent-ils ensemble. Deux nouvelles stats catalogue :
- * `groupes.cohesion-legislature` (scope aggregate, shape distribution,
- * source `agg_groupes_stats_cohesion_legislature`) pour le classement, et
- * `groupes.cohesion-evolution-groupes` (scope aggregate, shape multi-series,
- * source `agg_groupes_stats_cohesion_mensuelle`) pour l'évolution superposée
- * par groupe — même principe que `participation-presence.sections.ts`.
- *
- * Les deux vues source calculent l'Agreement Index (Hix/Noury/Roland) depuis
- * les comptages bruts pour/contre/abstention — validé par comparaison
- * croisée avec Datan.fr (voir agg_groupes_stats_cohesion_legislature.sql
- * côté deputydex-data pour le détail).
+ * votent-ils ensemble. Stats catalogue : `groupes.cohesion-legislature`
+ * (part des votes alignés, mise en avant) et `groupes.cohesion-hix-legislature`
+ * (indice de Hix, en complément), source `agg_groupes_stats_cohesion_legislature`,
+ * pour le classement ; `groupes.cohesion-evolution-groupes` (source
+ * `agg_groupes_stats_cohesion_mensuelle`) pour l'évolution superposée par
+ * groupe — même principe que `participation-presence.sections.ts`.
+ * Définition des deux mesures : agg_groupes_stats_cohesion_legislature.sql
+ * côté deputydex-data.
  */
 export const COHESION_GROUPES_SECTIONS: PageSection[] = [
     defineSection({
         id: "cohesion-groupes-classement",
         label: "Classement des groupes par cohésion",
         icon: Vote,
-        description: "La cohésion mesure la part des votes d'un·e député·e alignés avec la position majoritaire " +
-            "de son groupe (pour, contre ou abstention), sur les scrutins où le groupe a suffisamment voté pour " +
-            "que le calcul soit fiable.",
+        description: "Part des votes des membres d'un groupe qui suivent la position majoritaire du groupe " +
+            "(pour, contre ou abstention), sur les scrutins où au moins 5 de ses membres ont voté.",
         cols: 4,
         lazy: false,
         fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [stat, cards] = await Promise.all([
-                statisticsGateway.fetchStat("groupes", "cohesion-legislature", { filters: { legislature: leg } }),
+            const filters = { filters: { legislature: leg } };
+            const [stat, hix, cards] = await Promise.all([
+                statisticsGateway.fetchStat("groupes", "cohesion-legislature", filters),
+                statisticsGateway.fetchStat("groupes", "cohesion-hix-legislature", filters),
                 groupesGateway.getGroupesCards(leg),
             ]);
             const items = stat.shape === "distribution" ? stat.items : [];
+            const hixParGroupe = new Map((hix.shape === "distribution" ? hix.items : []).map((item) => [item.label, item.value]));
 
             const tableRows: GroupeCohesionTableRow[] = items.map((item, i) => ({
                 groupeCode: item.label,
                 groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
-                tauxCohesion: item.value,
+                tauxAlignement: item.value,
+                indiceHix: hixParGroupe.get(item.label) ?? null,
                 rank: i + 1,
             }));
 
@@ -125,13 +139,14 @@ export const COHESION_GROUPES_SECTIONS: PageSection[] = [
                 type: "table",
                 colSpan: 4,
                 ...table("table-cohesion-groupes"),
-                title: "Classement des groupes par taux de cohésion",
+                title: "Classement des groupes par part de votes alignés",
                 export: {
                     filenameBase: "cohesion-groupes",
                     csvColumns: [
                         { header: "N°", value: (r) => r.rank },
                         { header: "Groupe", value: (r) => r.groupeLabel },
-                        { header: "Taux de cohésion", value: (r) => `${r.tauxCohesion}%` },
+                        { header: "Votes alignés", value: (r) => `${r.tauxAlignement}%` },
+                        { header: "Indice de Hix (sur 100)", value: (r) => r.indiceHix ?? "" },
                     ],
                 },
             },

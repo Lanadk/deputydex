@@ -5,7 +5,7 @@ import { GroupeCohesionEntity } from "@/app/domains/groupes/entities/groupe-cohe
 describe("getGroupeCohesionUseCase", () => {
     it("returns ok(dto) when the repository resolves data", async () => {
         const entity: GroupeCohesionEntity = {
-            evolutionCohesionLegislature: [{ mois: new Date("2024-07-01"), taux_cohesion: 0.92 }],
+            evolutionCohesionLegislature: [{ mois: new Date("2024-07-01"), taux_alignement: 0.92 }],
             cohesionLegislature: null,
             couvertureScrutins: null,
             participationLegislature: null,
@@ -19,7 +19,7 @@ describe("getGroupeCohesionUseCase", () => {
 
         expect(repository.getGroupeCohesionLegislature).toHaveBeenCalledWith("REN", 17);
         if (!result.success) throw new Error("expected success");
-        expect(result.data.evolutionCohesionLegislature).toEqual([{ key: "2024-07", value: 0.92 }]);
+        expect(result.data.evolutionCohesionLegislature).toEqual([{ key: "2024-07", value: 92 }]);
     });
 
     it("returns err('DB_ERROR') when the repository throws", async () => {
