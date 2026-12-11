@@ -42,7 +42,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
             <style>{`
                 .fb-debug {
                   border-radius: 10px;
-                  border: 1px solid #e2e8f0;
+                  border: 1px solid var(--border-main);
                   overflow: hidden;
                   font-family: system-ui, sans-serif;
                 }
@@ -52,8 +52,8 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   align-items: center;
                   justify-content: space-between;
                   padding: 10px 14px;
-                  background: #f8fafc;
-                  border-bottom: 1px solid #e2e8f0;
+                  background: var(--surface-2);
+                  border-bottom: 1px solid var(--border-main);
                 }
         
                 .fb-debug__title {
@@ -61,7 +61,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   font-weight: 700;
                   letter-spacing: 0.08em;
                   text-transform: uppercase;
-                  color: #64748b;
+                  color: var(--subtitle-accent);
                 }
         
                 .fb-debug__pills {
@@ -77,13 +77,13 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                 }
         
                 .fb-debug__pill--order {
-                  background: #dbeafe;
-                  color: #1d4ed8;
+                  background: var(--surface-3);
+                  color: var(--accent);
                 }
         
                 .fb-debug__pill--where {
-                  background: #dcfce7;
-                  color: #15803d;
+                  background: var(--surface-3);
+                  color: var(--foreground);
                 }
         
                 .fb-debug__body {
@@ -91,17 +91,17 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   padding: 12px 14px;
                   font-size: 12px;
                   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-                  color: #334155;
-                  background: #fff;
+                  color: var(--foreground);
+                  background: var(--surface-1);
                   line-height: 1.7;
-                  border-bottom: 1px solid #e2e8f0;
+                  border-bottom: 1px solid var(--border-main);
                   white-space: pre-wrap;
                   word-break: break-all;
                 }
         
                 .fb-debug__usage {
                   padding: 10px 14px;
-                  background: #0f172a;
+                  background: var(--surface-3);
                 }
         
                 .fb-debug__usage-label {
@@ -110,7 +110,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   font-weight: 600;
                   letter-spacing: 0.08em;
                   text-transform: uppercase;
-                  color: #475569;
+                  color: var(--subtitle-accent);
                   margin-bottom: 6px;
                 }
         
@@ -118,7 +118,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   margin: 0;
                   font-size: 12px;
                   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-                  color: #7dd3fc;
+                  color: var(--accent);
                   line-height: 1.7;
                   white-space: pre-wrap;
                   word-break: break-all;

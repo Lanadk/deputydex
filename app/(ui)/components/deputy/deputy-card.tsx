@@ -15,10 +15,10 @@ const HexRF = ({ cx, cy, size }: { cx: number; cy: number; size: number }) => {
 
     return (
         <g transform={`translate(${tx},${ty}) scale(${s})`}>
-            <path d="M110 18 L186 62 L186 158 L110 202 L34 158 L34 62 Z" fill="none" stroke="white" strokeOpacity=".35" strokeWidth="6" />
-            <path d="M110 28 L178 66 L178 154 L110 192 L42 154 L42 66 Z" fill="none" stroke="white" strokeOpacity=".12" strokeWidth="3" />
-            <path d="M110 34 L171 70 L171 150 L110 186 L49 150 L49 70 Z" fill="none" stroke="white" strokeOpacity=".15" strokeWidth="2" />
-            <path d="M110 44 L164 76 L164 144 L110 176 L56 144 L56 76 Z" fill="none" stroke="white" strokeOpacity=".08" strokeWidth="1" />
+            <path d="M110 18 L186 62 L186 158 L110 202 L34 158 L34 62 Z" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="6" />
+            <path d="M110 28 L178 66 L178 154 L110 192 L42 154 L42 66 Z" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3" />
+            <path d="M110 34 L171 70 L171 150 L110 186 L49 150 L49 70 Z" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="2" />
+            <path d="M110 44 L164 76 L164 144 L110 176 L56 144 L56 76 Z" fill="none" stroke="currentColor" strokeOpacity=".08" strokeWidth="1" />
             <text
                 x="110"
                 y="132"
@@ -26,7 +26,7 @@ const HexRF = ({ cx, cy, size }: { cx: number; cy: number; size: number }) => {
                 textAnchor="middle"
                 fontFamily="Arial, Helvetica, sans-serif"
                 fontWeight="800"
-                fill="white"
+                fill="currentColor"
                 fillOpacity=".35"
             >
                 RF
@@ -64,7 +64,7 @@ export default function DeputyCard({
                 }}
             >
                 <CardHoloOverlay/>
-                <CardItem translateZ="0" className="absolute inset-0 w-full h-full pointer-events-none">
+                <CardItem translateZ="0" className="deputy-card-nameplate-text absolute inset-0 w-full h-full pointer-events-none">
                     <svg viewBox="0 0 192 280" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
                         <HexRF cx={96} cy={140} size={220} />
                     </svg>
@@ -95,10 +95,10 @@ export default function DeputyCard({
                 </CardItem>
 
                 <CardItem translateZ={50} className="w-full text-center z-10 pb-1">
-                    <p className="font-bold text-white text-xs leading-tight truncate w-full">
+                    <p className="deputy-card-nameplate-text font-bold text-xs leading-tight truncate w-full">
                         {nom}
                     </p>
-                    <p className="text-white/60 text-xs mt-0.5 truncate">
+                    <p className="deputy-card-nameplate-muted text-xs mt-0.5 truncate">
                         {role ?? "Député"}
                     </p>
                 </CardItem>

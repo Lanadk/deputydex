@@ -60,11 +60,11 @@ const WireframeAnchorLayout = () => (
                         key={i}
                         className="flex items-center gap-2 px-2 py-1.5 rounded text-xs"
                         style={{
-                            backgroundColor: i === 0 ? "var(--accent)" : "transparent",
-                            color: i === 0 ? "white" : "var(--subtitle-accent)",
+                            backgroundColor: i === 0 ? "var(--surface-3)" : "transparent",
+                            color: i === 0 ? "var(--accent)" : "var(--subtitle-accent)",
                         }}
                     >
-                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: i === 0 ? "white" : "var(--surface-3)" }} />
+                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: i === 0 ? "var(--accent)" : "var(--surface-3)" }} />
                         {s}
                     </div>
                 ))}

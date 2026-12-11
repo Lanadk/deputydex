@@ -21,6 +21,44 @@ const PANEL_POSITION: Record<NonNullable<ThemeSwitcherLibProps["side"]>, string>
     top: "bottom-full left-0 mb-2",
 };
 
+type Theme = "light" | "dark" | "accessible";
+
+/**
+ * Change de thème sans transition : sinon chaque élément animé (bouton, tuile, et surtout les
+ * graphiques MUI, qui animent `fill`) fond vers ses nouvelles couleurs à sa propre vitesse.
+ * La classe `theme-switching` (globals.css) coupe les transitions ; elle n'est retirée qu'après
+ * un recalcul forcé des styles (`offsetHeight`) avec la classe du nouveau thème posée. Retirée
+ * avant ce recalcul (au bout de quelques images, ou avec `disableTransitionOnChange` de
+ * next-themes), le navigateur voit le changement de couleur avec les transitions rétablies.
+ */
+function switchTheme(setTheme: (theme: Theme) => void, theme: Theme) {
+    const root = document.documentElement;
+    const finish = () => {
+        void root.offsetHeight;
+        root.classList.remove("theme-switching");
+    };
+    root.classList.add("theme-switching");
+    if (root.classList.contains(theme)) {
+        setTheme(theme);
+        finish();
+        return;
+    }
+    // next-themes pose la classe du thème dans un effet, après ce gestionnaire de clic.
+    // Filet : si la classe n'arrive jamais, les transitions (survols…) ne restent pas coupées.
+    const fallback = setTimeout(() => {
+        observer.disconnect();
+        finish();
+    }, 500);
+    const observer = new MutationObserver(() => {
+        if (!root.classList.contains(theme)) return;
+        observer.disconnect();
+        clearTimeout(fallback);
+        finish();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    setTheme(theme);
+}
+
 /**
  * Sélecteur de thème (Light, Dark, Accessible) : un bouton qui ouvre un petit
  * panneau. Intégré dans la barre latérale (plus de bouton flottant, qui
@@ -90,19 +128,19 @@ export function ThemeSwitcherLib({ label, triggerClassName = "", side = "right" 
                             text="Light"
                             variant={mounted && theme === 'light' ? 'primary' : 'tertiary'}
                             icon={FaLightbulb}
-                            onClick={() => setTheme('light')}
+                            onClick={() => switchTheme(setTheme, 'light')}
                         />
                         <ButtonLib
                             text="Dark"
                             variant={mounted && theme === 'dark' ? 'primary' : 'tertiary'}
                             icon={FaMoon}
-                            onClick={() => setTheme('dark')}
+                            onClick={() => switchTheme(setTheme, 'dark')}
                         />
                         <ButtonLib
                             text="Accessible"
                             variant={mounted && theme === 'accessible' ? 'primary' : 'tertiary'}
                             icon={FaAccessibleIcon}
-                            onClick={() => setTheme('accessible')}
+                            onClick={() => switchTheme(setTheme, 'accessible')}
                         />
                     </div>
                 </div>

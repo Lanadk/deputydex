@@ -26,7 +26,7 @@ export const ScrutinHeader: React.FC<ScrutinHeaderProps> = ({ scrutin }) => {
                     {scrutin.resultat.libelle && (
                         <BadgeLib
                             text={scrutin.resultat.libelle}
-                            style={{ color: "white", backgroundColor: resultatColor }}
+                            style={{ color: "var(--ui-white)", backgroundColor: resultatColor }}
                         />
                     )}
                 </div>
@@ -42,7 +42,7 @@ export const ScrutinHeader: React.FC<ScrutinHeaderProps> = ({ scrutin }) => {
                             href={scrutin.lienAN}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1 rounded-full border text-sm hover:bg-gray-50"
+                            className="px-3 py-1 rounded-full border text-sm hover:bg-surface-3"
                         >
                             Sur le site de l&apos;Assemblée ↗
                         </a>
@@ -50,7 +50,7 @@ export const ScrutinHeader: React.FC<ScrutinHeaderProps> = ({ scrutin }) => {
                 </div>
 
                 {scrutin.typeMajorite && (
-                    <p className="text-sm text-gray-600">{scrutin.typeMajorite}</p>
+                    <p className="text-sm text-subtitle-accent">{scrutin.typeMajorite}</p>
                 )}
             </div>
         </div>

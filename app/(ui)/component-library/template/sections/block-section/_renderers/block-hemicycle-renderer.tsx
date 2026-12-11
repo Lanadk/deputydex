@@ -33,7 +33,7 @@ export function BlockHemicycleRenderer({ config, data, loading }: BlockHemicycle
                     />
                 </div>
             ) : (
-                <p className="text-sm text-gray-500">{loading ? "Chargement…" : "Plan de l'hémicycle indisponible pour ce scrutin."}</p>
+                <p className="text-sm text-subtitle-accent">{loading ? "Chargement…" : "Plan de l'hémicycle indisponible pour ce scrutin."}</p>
             )}
         </div>
     );
