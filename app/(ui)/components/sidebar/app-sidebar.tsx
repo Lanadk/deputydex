@@ -117,16 +117,16 @@ export default function AppSidebar() {
                 </nav>
 
                 {/* Thème (Light / Dark / Accessible) : ici plutôt qu'en bouton flottant, qui recouvrait les notifications. */}
-                <div className="p-2 border-t border-main shrink-0">
-                    {/* Le bouton du thème a déjà son nom accessible (« Thème ») quand il est replié. */}
-                    <TooltipLib content="Thème" disabled={isOpen} placement="right">
-                        <div>
-                            <ThemeSwitcherLib
-                                label={isOpen ? "Thème" : undefined}
-                                triggerClassName="flex w-full items-center gap-3 px-2.5 py-2.5 rounded-lg sidebar-link"
-                            />
-                        </div>
-                    </TooltipLib>
+                <div className={`p-2 border-t border-main shrink-0 flex items-center ${isOpen ? "gap-3 pl-4.5" : "justify-center"}`}>
+                    {isOpen && (
+                        <SpanLib
+                            className="flex-1 text-sm whitespace-nowrap overflow-hidden text-subtitle-accent"
+                            style={{animation: "fadeIn 0.15s ease 0.15s both"}}
+                        >
+                            Thème
+                        </SpanLib>
+                    )}
+                    <ThemeSwitcherLib orientation={isOpen ? "horizontal" : "vertical"}/>
                 </div>
 
                 {/* Copyright / mentions légales */}
