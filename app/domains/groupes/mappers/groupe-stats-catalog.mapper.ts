@@ -54,33 +54,42 @@ export function mapGroupeStatEffectifsToDTO(rows: GroupeStatEffectifRow[]): Grou
     };
 }
 
+/** Échelle 0-1 de la vue source → sur 100, arrondi à 1 décimale (null → 0). */
+function surCentUneDecimale(value: number | null): number {
+    return value != null ? Math.round(value * 1000) / 10 : 0;
+}
+
+/** Part des votes alignés sur la position majoritaire du groupe, mois par mois, en %. */
 export function mapGroupeStatCohesionToDTO(rows: GroupeStatCohesionPointEntity[]): GroupeStatCohesionDTO {
     return {
         points: rows.map((row) => ({
             label: row.mois.toISOString().slice(0, 7),
-            value: row.taux_cohesion ?? 0,
+            value: surCentUneDecimale(row.taux_alignement),
         })),
     };
 }
 
-/**
- * Une série par groupe, un item "Pour"/"Contre"/"Abstention" par série —
- * ordre des groupes préservé (déjà trié par le repository). Le nom de série
- * est le CODE court du groupe (ex: "RN"), pas le libellé complet (ex:
- * "Rassemblement National") — trop long pour tenir sur l'axe d'un
- * stacked-bar avec un groupe par barre.
- */
-/** Un item par groupe (label = CODE, même convention que `mapGroupeStatParticipationToDTO`) — convertit l'échelle 0-1 de la vue source en %, arrondi à 1 décimale. */
+/** Un item par groupe (label = CODE, même convention que `mapGroupeStatParticipationToDTO`) — part des votes alignés, en %, arrondie à 1 décimale. */
 export function mapGroupeStatCohesionLegislatureToDTO(rows: GroupeStatCohesionParGroupeRow[]): GroupeStatCohesionLegislatureDTO {
     return {
         items: rows.map((row) => ({
             label: row.groupe_code,
-            value: row.taux_cohesion != null ? Math.round(row.taux_cohesion * 1000) / 10 : 0,
+            value: surCentUneDecimale(row.taux_alignement),
         })),
     };
 }
 
-/** Une série par groupe (nom = CODE), un item par mois — même principe que `mapGroupeStatParticipationEvolutionTousToDTO`, avec la même conversion 0-1 → % que `mapGroupeStatCohesionLegislatureToDTO`. */
+/** Même lignes que `mapGroupeStatCohesionLegislatureToDTO`, mais l'indice de Hix (sur 100, 1 décimale) au lieu de la part des votes alignés. */
+export function mapGroupeStatCohesionHixLegislatureToDTO(rows: GroupeStatCohesionParGroupeRow[]): GroupeStatCohesionLegislatureDTO {
+    return {
+        items: rows.map((row) => ({
+            label: row.groupe_code,
+            value: surCentUneDecimale(row.taux_cohesion),
+        })),
+    };
+}
+
+/** Une série par groupe (nom = CODE), un item par mois — même principe que `mapGroupeStatParticipationEvolutionTousToDTO`, part des votes alignés en %. */
 export function mapGroupeStatCohesionEvolutionTousToDTO(rows: GroupeStatCohesionEvolutionTousRow[]): GroupeStatCohesionEvolutionTousDTO {
     const byGroupe = new Map<string, { name: string; items: { label: string; value: number }[] }>();
 
@@ -90,7 +99,7 @@ export function mapGroupeStatCohesionEvolutionTousToDTO(rows: GroupeStatCohesion
         }
         byGroupe.get(row.groupe_code)!.items.push({
             label: row.mois.toISOString().slice(0, 7),
-            value: row.taux_cohesion != null ? Math.round(row.taux_cohesion * 1000) / 10 : 0,
+            value: surCentUneDecimale(row.taux_alignement),
         });
     }
 
@@ -107,6 +116,13 @@ export function mapGroupeStatCumulMandatsToDTO(rows: GroupeStatCumulMandatsParGr
     };
 }
 
+/**
+ * Une série par groupe, un item "Pour"/"Contre"/"Abstention" par série —
+ * ordre des groupes préservé (déjà trié par le repository). Le nom de série
+ * est le CODE court du groupe (ex: "RN"), pas le libellé complet (ex:
+ * "Rassemblement National") — trop long pour tenir sur l'axe d'un
+ * stacked-bar avec un groupe par barre.
+ */
 export function mapGroupeStatPositionsVoteToDTO(rows: GroupeStatPositionVoteRow[]): GroupeStatPositionsVoteDTO {
     const byGroupe = new Map<string, { name: string; items: { label: string; value: number }[] }>();
 

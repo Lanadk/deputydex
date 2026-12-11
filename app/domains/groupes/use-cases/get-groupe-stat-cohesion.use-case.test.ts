@@ -25,9 +25,9 @@ function makeRepository(overrides: Partial<IGroupesStatsRepository> = {}): IGrou
 }
 
 describe("getGroupeStatCohesionUseCase", () => {
-    it("maps every row to a label/value point", async () => {
+    it("maps every row to a label/value point, taux_alignement converted to a %", async () => {
         const repository = makeRepository({
-            getCohesionEvolution: jest.fn().mockResolvedValue([{ mois: new Date("2024-09-01"), taux_cohesion: 85 }]),
+            getCohesionEvolution: jest.fn().mockResolvedValue([{ mois: new Date("2024-09-01"), taux_alignement: 0.85 }]),
         });
 
         const result = await getGroupeStatCohesionUseCase(repository, "RN", 17);

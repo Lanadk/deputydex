@@ -224,7 +224,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         slug: "cohesion-groupes",
         color: "bleu",
         title: "La cohésion des groupes",
-        teaser: "Part des scrutins où les membres d'un même groupe votent dans le même sens.",
+        teaser: "Part des votes des membres d'un groupe qui suivent la position majoritaire du groupe.",
         icon: Vote,
         category: "votes",
         sections: COHESION_GROUPES_SECTIONS,

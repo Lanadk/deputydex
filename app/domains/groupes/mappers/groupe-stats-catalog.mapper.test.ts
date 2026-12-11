@@ -1,6 +1,7 @@
 import {
     mapGroupeListToDTO,
     mapGroupeStatCohesionEvolutionTousToDTO,
+    mapGroupeStatCohesionHixLegislatureToDTO,
     mapGroupeStatCohesionLegislatureToDTO,
     mapGroupeStatCohesionToDTO,
     mapGroupeStatCumulMandatsToDTO,
@@ -43,27 +44,42 @@ describe("mapGroupeStatEffectifsToDTO", () => {
 });
 
 describe("mapGroupeStatCohesionToDTO", () => {
-    it("maps mois/taux_cohesion rows to label/value points, formatting mois as YYYY-MM", () => {
-        const dto = mapGroupeStatCohesionToDTO([{ mois: new Date("2024-09-01"), taux_cohesion: 85 }]);
-        expect(dto).toEqual({ points: [{ label: "2024-09", value: 85 }] });
+    it("maps mois/taux_alignement rows to label/value points, formatting mois as YYYY-MM and converting to a %", () => {
+        const dto = mapGroupeStatCohesionToDTO([{ mois: new Date("2024-09-01"), taux_alignement: 0.8512 }]);
+        expect(dto).toEqual({ points: [{ label: "2024-09", value: 85.1 }] });
     });
 
-    it("defaults a null taux_cohesion to 0", () => {
-        const dto = mapGroupeStatCohesionToDTO([{ mois: new Date("2024-09-01"), taux_cohesion: null }]);
+    it("defaults a null taux_alignement to 0", () => {
+        const dto = mapGroupeStatCohesionToDTO([{ mois: new Date("2024-09-01"), taux_alignement: null }]);
         expect(dto).toEqual({ points: [{ label: "2024-09", value: 0 }] });
     });
 });
 
 describe("mapGroupeStatCohesionLegislatureToDTO", () => {
-    it("maps rows to label/value items, label = CODE, converting the 0-1 scale to a % rounded to 1 decimal", () => {
+    it("maps rows to label/value items, label = CODE, value = taux_alignement as a % rounded to 1 decimal", () => {
         const dto = mapGroupeStatCohesionLegislatureToDTO([
-            { groupe_code: "RN", groupe_label: "Rassemblement National", taux_cohesion: 0.8765 },
+            { groupe_code: "RN", groupe_label: "Rassemblement National", taux_alignement: 0.9846, taux_cohesion: 0.9769 },
         ]);
-        expect(dto).toEqual({ items: [{ label: "RN", value: 87.7 }] });
+        expect(dto).toEqual({ items: [{ label: "RN", value: 98.5 }] });
+    });
+
+    it("defaults a null taux_alignement to 0", () => {
+        const dto = mapGroupeStatCohesionLegislatureToDTO([{ groupe_code: "RN", groupe_label: null, taux_alignement: null, taux_cohesion: null }]);
+        expect(dto).toEqual({ items: [{ label: "RN", value: 0 }] });
+    });
+});
+
+describe("mapGroupeStatCohesionHixLegislatureToDTO", () => {
+    it("maps rows to label/value items, value = taux_cohesion (Hix) out of 100 rounded to 1 decimal, order preserved", () => {
+        const dto = mapGroupeStatCohesionHixLegislatureToDTO([
+            { groupe_code: "RN", groupe_label: "Rassemblement National", taux_alignement: 0.9846, taux_cohesion: 0.9769 },
+            { groupe_code: "LIOT", groupe_label: null, taux_alignement: 0.8537, taux_cohesion: 0.7805 },
+        ]);
+        expect(dto).toEqual({ items: [{ label: "RN", value: 97.7 }, { label: "LIOT", value: 78.1 }] });
     });
 
     it("defaults a null taux_cohesion to 0", () => {
-        const dto = mapGroupeStatCohesionLegislatureToDTO([{ groupe_code: "RN", groupe_label: null, taux_cohesion: null }]);
+        const dto = mapGroupeStatCohesionHixLegislatureToDTO([{ groupe_code: "RN", groupe_label: null, taux_alignement: 0.9, taux_cohesion: null }]);
         expect(dto).toEqual({ items: [{ label: "RN", value: 0 }] });
     });
 });
@@ -85,8 +101,8 @@ describe("mapGroupeStatCumulMandatsToDTO", () => {
 describe("mapGroupeStatCohesionEvolutionTousToDTO", () => {
     it("groups rows by groupe_code into one series per group, named by CODE, converting the 0-1 scale to a %", () => {
         const dto = mapGroupeStatCohesionEvolutionTousToDTO([
-            { groupe_code: "RN", groupe_label: "Rassemblement National", mois: new Date("2024-09-01"), taux_cohesion: 0.912 },
-            { groupe_code: "SOC-NUPES", groupe_label: "Socialistes et apparentés - NUPES", mois: new Date("2022-07-01"), taux_cohesion: null },
+            { groupe_code: "RN", groupe_label: "Rassemblement National", mois: new Date("2024-09-01"), taux_alignement: 0.912 },
+            { groupe_code: "SOC-NUPES", groupe_label: "Socialistes et apparentés - NUPES", mois: new Date("2022-07-01"), taux_alignement: null },
         ]);
 
         expect(dto).toEqual({

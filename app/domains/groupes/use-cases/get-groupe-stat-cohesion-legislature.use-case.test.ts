@@ -25,11 +25,11 @@ function makeRepository(overrides: Partial<IGroupesStatsRepository> = {}): IGrou
 }
 
 describe("getGroupeStatCohesionLegislatureUseCase", () => {
-    it("maps repository rows to label/value items, converting the 0-1 scale to a %", async () => {
+    it("maps repository rows to label/value items, value = taux_alignement converted to a %", async () => {
         const repository = makeRepository({
             getCohesionParGroupe: jest.fn().mockResolvedValue([
-                { groupe_code: "RN", groupe_label: "Rassemblement National", taux_cohesion: 0.912 },
-                { groupe_code: "LFI", groupe_label: "La France insoumise", taux_cohesion: 0.854 },
+                { groupe_code: "RN", groupe_label: "Rassemblement National", taux_alignement: 0.912, taux_cohesion: 0.868 },
+                { groupe_code: "LFI", groupe_label: "La France insoumise", taux_alignement: 0.854, taux_cohesion: 0.781 },
             ]),
         });
 

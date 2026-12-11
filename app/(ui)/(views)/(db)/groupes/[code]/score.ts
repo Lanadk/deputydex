@@ -12,7 +12,7 @@ import { calculerScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
  */
 
 const COMPOSANTES_APERCU: GroupeScoreComposanteDTO[] = [
-    { id: "cohesion", label: "Cohésion", description: "Part des scrutins où ses membres votent dans le même sens.", poids: 30, score: 84 },
+    { id: "cohesion", label: "Cohésion", description: "Part des votes de ses membres qui suivent la position majoritaire du groupe.", poids: 30, score: 84 },
     { id: "votes", label: "Participation aux votes", description: "Votes exprimés par ses membres parmi les scrutins où ils pouvaient voter.", poids: 25, score: 61 },
     { id: "presence", label: "Présence", description: "Jours de présence de ses membres parmi les jours où ils étaient attendus.", poids: 20, score: 66 },
     { id: "amendements", label: "Amendements", description: "Amendements déposés et adoptés par ses membres, rapportés à son effectif.", poids: 15, score: 52 },

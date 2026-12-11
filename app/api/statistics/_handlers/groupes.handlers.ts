@@ -3,6 +3,7 @@ import { getGroupeStatPariteUseCase } from "@/app/domains/groupes/use-cases/get-
 import { getGroupeStatEffectifsUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-effectifs.use-case";
 import { getGroupeStatCohesionUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-cohesion.use-case";
 import { getGroupeStatCohesionLegislatureUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-cohesion-legislature.use-case";
+import { getGroupeStatCohesionHixLegislatureUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-cohesion-hix-legislature.use-case";
 import { getGroupeStatCohesionEvolutionTousUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-cohesion-evolution-tous.use-case";
 import { getGroupeStatCumulMandatsUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-cumul-mandats.use-case";
 import { getGroupeStatPariteMoyenneUseCase } from "@/app/domains/groupes/use-cases/get-groupe-stat-parite-moyenne.use-case";
@@ -100,6 +101,14 @@ export const GROUPES_STAT_HANDLERS: Record<string, StatHandler> = {
         if (!legislature) return err("INVALID_INPUT");
 
         const result = await getGroupeStatCohesionLegislatureUseCase(prismaGroupesStatsRepository, legislature);
+        if (isErr(result)) return result;
+        return ok({ shape: "distribution", items: result.data.items });
+    },
+    "cohesion-hix-legislature": async (params) => {
+        const legislature = params.filters?.legislature as number | undefined;
+        if (!legislature) return err("INVALID_INPUT");
+
+        const result = await getGroupeStatCohesionHixLegislatureUseCase(prismaGroupesStatsRepository, legislature);
         if (isErr(result)) return result;
         return ok({ shape: "distribution", items: result.data.items });
     },
