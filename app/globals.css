@@ -889,14 +889,14 @@
 }
 
 @utility divide-main {
-    & > :not(:last-child) {
+    > :not(:last-child) {
         border-color: var(--border-main);
     }
 }
 
 /* Focus */
 @utility ring-accent {
-    &:focus-visible {
+    @variant focus-visible {
         outline: 2px solid var(--toggle-focus);
         outline-offset: 2px;
     }
