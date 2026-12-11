@@ -90,7 +90,7 @@ export const DeputyFilter: React.FC<DeputyFilterProps> = ({
                         onClick={() => onSelectGroupeAction(null)}
                         className={`px-3 py-1 rounded-full text-xs font-bold border-2 transition-all ${
                             selectedGroupe === null
-                                ? "bg-primary text-primary-foreground border-primary"
+                                ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-[var(--btn-primary-bg)]"
                                 : "border-main text-subtitle-accent opacity-70 hover:opacity-100"
                         }`}
                     >

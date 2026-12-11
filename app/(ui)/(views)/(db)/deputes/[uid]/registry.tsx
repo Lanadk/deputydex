@@ -148,7 +148,7 @@ const DEPUTE_TABLE_REGISTRY = {
                                 href={r.lienAN}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="ml-1 text-xs text-gray-500 hover:underline"
+                                className="ml-1 text-xs text-subtitle-accent hover:underline"
                                 aria-label="Voir le scrutin sur le site de l'Assemblée nationale"
                                 title="Voir sur le site de l'Assemblée nationale"
                             >

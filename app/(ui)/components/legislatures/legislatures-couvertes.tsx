@@ -2,6 +2,7 @@ import React from "react";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { libelleLegislature } from "@/app/domains/legislatures/institutions";
 import { FriseLegislatureDTO } from "@/app/domains/legislatures/dto/legislatures-frise.dto";
+import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 
 /** Durée lisible entre deux dates AAAA-MM-JJ : « 1 an et 11 mois », « 4 mois ». */
 export function dureeLisible(debut: string, fin: string): string {
@@ -35,9 +36,7 @@ export function LegislaturesCouvertes({ legislatures, aujourdhui }: { legislatur
                         <li key={l.numero} className="flex flex-col gap-1 rounded-lg border border-main bg-surface-2 p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-base font-semibold">{libelleLegislature(l.numero)}</span>
-                                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${enCours ? "bg-accent text-white" : "bg-surface-3 text-subtitle-accent"}`}>
-                                    {enCours ? "En cours" : "Terminée"}
-                                </span>
+                                <BadgeLib text={enCours ? "En cours" : "Terminée"} variant={enCours ? "primary" : "tertiary"} />
                             </div>
                             <p className="text-sm">
                                 {l.fin === null

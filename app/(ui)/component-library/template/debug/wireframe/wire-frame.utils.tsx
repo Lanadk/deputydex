@@ -4,7 +4,7 @@ export const WireBox = ({
                      label,
                      height = "h-8",
                      color = "bg-surface-2",
-                     textColor = "text-subtitle",
+                     textColor = "text-subtitle-accent",
                      className = "",
                      children,
                  }: {

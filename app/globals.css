@@ -45,7 +45,7 @@
     /* Steels — text / border scale */
     --p1-steel-1: #d7e0ea; /* lightest border */
     --p1-steel-2: #a8b8c8; /* base            */
-    --p1-steel-3: #5f738a; /* muted text      */
+    --p1-steel-3: #4d6176; /* muted text      */
     --p1-steel-4: #223244; /* main text       */
 
     /* -------------------------------------------------------
@@ -139,8 +139,9 @@
     /* Ligne alternée des tableaux zébrés (TableLib `striped`) */
     --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
 
-    /* Accents */
-    --accent: var(--ui-info);
+    /* Accents. --accent sert aussi de couleur de texte (liens, onglet actif) :
+       le bleu clair (--ui-info) n'atteint pas 4,5:1 sur les fonds clairs. */
+    --accent: var(--ui-info-strong);
     --accent-warm: var(--ui-warm);
     --accent-danger: var(--ui-danger);
 
@@ -171,9 +172,9 @@
     --border-accent-2: var(--highlight);
     --border-accent-3: var(--title-accent);
 
-    /* Buttons */
-    --btn-primary-bg: var(--ui-info);
-    --btn-primary-hover: var(--ui-info-strong);
+    /* Buttons (texte blanc sur --ui-info : 2,1:1 seulement, d'où le bleu foncé) */
+    --btn-primary-bg: var(--ui-info-strong);
+    --btn-primary-hover: color-mix(in srgb, var(--ui-info-strong) 75%, var(--ui-ink));
     --btn-primary-text: var(--ui-white);
 
     /* Active tab of TabsLib "segmented" (white on blue-3 would be too faint) */
@@ -197,6 +198,9 @@
 
     /* Span */
     --span-clickable: var(--ui-info-strong);
+
+    /* Pastille numérotée de TimelineLib, sur --ui-warning */
+    --timeline-marker-text: var(--ui-white);
 
     /* Deputy card */
     /* Cadre d'appareil : téléphone, tablette (DeviceFrameLib) */
@@ -223,7 +227,7 @@
 
     /* Backgrounds */
     --deputy-card-bg-start: var(--p1-steel-4); /* #223244 — dark navy */
-    --deputy-card-bg-mid: var(--p1-steel-3); /* #5f738a */
+    --deputy-card-bg-mid: var(--p1-steel-3); /* #4d6176 */
     --deputy-card-bg-end: var(--p1-steel-4); /* #223244 */
 
     /* Triple border — neon tricolor */
@@ -306,7 +310,7 @@
 
     --p1-steel-1: #d7e0ea;
     --p1-steel-2: #a8b8c8;
-    --p1-steel-3: #5f738a;
+    --p1-steel-3: #4d6176;
     --p1-steel-4: #223244;
 
     /* P2 */
@@ -381,12 +385,13 @@
     --field-surface: var(--surface-1);
     --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
 
-    --accent: var(--ui-info);
+    /* Teintes claires : lisibles sur le fond et sur les cartes bleu foncé (--surface-2) */
+    --accent: var(--ui-info-soft);
     --accent-warm: var(--type-yellow); /* yellow replaces red-warm in dark */
-    --accent-danger: var(--ui-danger);
+    --accent-danger: var(--ui-red-light);
 
     --title-accent: var(--type-yellow); /* yellow titles in dark */
-    --subtitle-accent: var(--ui-steel);
+    --subtitle-accent: var(--ui-steel-soft);
     --highlight: var(--type-yellow);
 
     /* Statistiques — « types » blanc / rouge / bleu de la palette P1 (voir le
@@ -428,7 +433,9 @@
     --toggle-border: var(--border-main);
     --toggle-focus: var(--accent);
 
-    --span-clickable: var(--ui-info);
+    --span-clickable: var(--ui-info-soft);
+
+    --timeline-marker-text: var(--ui-ink);
 
     /* Cadre d'appareil : téléphone, tablette (DeviceFrameLib) */
     --device-bezel: var(--ui-ink);
@@ -436,7 +443,7 @@
 
     --card-surface-1: var(--ui-ink);
     --card-surface-2: var(--ui-info-strong);
-    --text-muted: var(--ui-steel);
+    --text-muted: var(--ui-steel-soft);
     --card-text-muted: var(--ui-info-soft); /* light blue: readable on the blue-deep card bg */
 
     --plate-1: var(--type-yellow);
@@ -518,7 +525,7 @@
 
     --p1-steel-1: #d7e0ea;
     --p1-steel-2: #a8b8c8;
-    --p1-steel-3: #5f738a;
+    --p1-steel-3: #4d6176;
     --p1-steel-4: #223244;
 
     /* P2 */
@@ -620,7 +627,7 @@
     --border-accent-3: var(--ui-info);
 
     --btn-primary-bg: var(--ui-info);
-    --btn-primary-hover: var(--p1-blue-3);
+    --btn-primary-hover: var(--ui-ink); /* texte blanc : le bleu clair n'atteint pas 4,5:1 */
     --btn-primary-text: var(--ui-white);
 
     --tab-segmented-active-bg: var(--ui-info); /* blue-4 in accessible */
@@ -641,6 +648,8 @@
     --toggle-focus: var(--accent);
 
     --span-clickable: var(--ui-info);
+
+    --timeline-marker-text: var(--ui-white);
 
     /* Cadre d'appareil : téléphone, tablette (DeviceFrameLib) */
     --device-bezel: var(--ui-ink);
@@ -734,94 +743,106 @@
     }
 }
 
-@layer utilities {
+/* Utilitaires du thème. Déclarés avec @utility, et non dans @layer utilities, pour que les variantes
+   (hover:, group-hover:, md:…) s'y appliquent. */
 
-    /* Surfaces */
-    .bg-surface-1 {
-        background-color: var(--surface-1);
-    }
+/* Surfaces */
+@utility bg-surface-1 {
+    background-color: var(--surface-1);
+}
 
-    .bg-surface-2 {
-        background-color: var(--surface-2);
-    }
+@utility bg-surface-2 {
+    background-color: var(--surface-2);
+}
 
-    .bg-surface-3 {
-        background-color: var(--surface-3);
-    }
+@utility bg-surface-3 {
+    background-color: var(--surface-3);
+}
 
-    /* Text */
-    .text-accent {
-        color: var(--accent);
-    }
+/* Text */
+@utility text-accent {
+    color: var(--accent);
+}
 
-    .text-accent-warm {
-        color: var(--accent-warm);
-    }
+@utility text-accent-warm {
+    color: var(--accent-warm);
+}
 
-    .text-accent-danger {
-        color: var(--accent-danger);
-    }
+@utility text-accent-danger {
+    color: var(--accent-danger);
+}
 
-    .text-title-accent {
-        color: var(--title-accent);
-    }
+@utility text-title-accent {
+    color: var(--title-accent);
+}
 
-    .text-subtitle-accent {
-        color: var(--subtitle-accent);
-    }
+@utility text-subtitle-accent {
+    color: var(--subtitle-accent);
+}
 
-    .text-card-muted {
-        color: var(--card-text-muted);
-    }
+@utility text-card-muted {
+    color: var(--card-text-muted);
+}
 
-    .text-highlight {
-        color: var(--highlight);
-    }
+@utility text-main {
+    color: var(--foreground);
+}
 
-    /* Backgrounds */
-    .bg-main {
-        background-color: var(--background);
-    }
+@utility text-highlight {
+    color: var(--highlight);
+}
 
-    .bg-card {
-        background-color: var(--bg-card);
-    }
+/* Backgrounds */
+@utility bg-main {
+    background-color: var(--background);
+}
 
-    .bg-accent {
-        background-color: var(--accent);
-    }
+@utility bg-card {
+    background-color: var(--bg-card);
+}
 
-    .bg-accent-warm {
-        background-color: var(--accent-warm);
-    }
+@utility bg-accent {
+    background-color: var(--accent);
+}
 
-    .bg-accent-danger {
-        background-color: var(--accent-danger);
-    }
+@utility bg-accent-warm {
+    background-color: var(--accent-warm);
+}
 
-    /* Borders */
-    .border-main {
+@utility bg-accent-danger {
+    background-color: var(--accent-danger);
+}
+
+/* Borders */
+@utility border-main {
+    border-color: var(--border-main);
+}
+
+@utility border-header {
+    border-color: var(--border-header);
+}
+
+@utility border-accent {
+    border-color: var(--accent);
+}
+
+@utility border-accent-warm {
+    border-color: var(--accent-warm);
+}
+
+@utility border-accent-danger {
+    border-color: var(--accent-danger);
+}
+
+@utility divide-main {
+    & > :not(:last-child) {
         border-color: var(--border-main);
     }
+}
 
-    .border-header {
-        border-color: var(--border-header);
-    }
-
-    .border-accent {
-        border-color: var(--accent);
-    }
-
-    .border-accent-warm {
-        border-color: var(--accent-warm);
-    }
-
-    .border-accent-danger {
-        border-color: var(--accent-danger);
-    }
-
-    /* Focus */
-    .ring-accent:focus-visible {
+/* Focus */
+@utility ring-accent {
+    &:focus-visible {
         outline: 2px solid var(--toggle-focus);
         outline-offset: 2px;
     }
@@ -1354,7 +1375,7 @@
         height: 20px;
         border-radius: 999px;
         background-color: var(--ui-warning);
-        color: var(--background);
+        color: var(--timeline-marker-text);
         font-size: 11px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -3192,7 +3213,7 @@
 
     .fb-field-row__remove .span-lib {
         font-size: 16px;
-        color: var(--ui-steel);
+        color: var(--text-muted);
         padding: 0 12px;
         line-height: 44px;
     }

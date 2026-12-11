@@ -66,7 +66,7 @@ export const DifficultyGaugeLib: React.FC<DifficultyGaugeLibProps> = ({
             </div>
 
             {showLabel && (
-                <span className="difficulty-gauge__label" style={{color}}>
+                <span className="difficulty-gauge__label">
                     {displayLabel}
                 </span>
             )}

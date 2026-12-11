@@ -61,7 +61,7 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
                 <Link href={`/scrutins/${r.uid}`} className="hover:underline">
                     {r.titre ? capitalizeFirst(r.titre) : `Scrutin n° ${r.numero ?? r.uid}`}
                 </Link>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-subtitle-accent">
                     n° {r.numero ?? "—"} · {r.objet.libelle} · {r.type.libelle ? capitalizeFirst(r.type.libelle) : "—"}
                 </span>
             </div>
@@ -74,7 +74,7 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
         cell: (r) => r.resultat.libelle ? (
             <BadgeLib
                 text={r.resultat.libelle}
-                style={{ color: "white", backgroundColor: scrutinResultatColor(r.resultat.isAdopte) }}
+                style={{ color: "var(--ui-white)", backgroundColor: scrutinResultatColor(r.resultat.isAdopte) }}
             />
         ) : "—",
     },
@@ -161,7 +161,7 @@ export default function ScrutinsPageClient() {
                     <SelectLib label="Objet" options={OBJET_OPTIONS} value={filters.objet} onChange={setFilter("objet")} />
                 </div>
 
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-subtitle-accent">
                     {failed ? "Impossible de charger les scrutins." : result ? `${result.total} scrutin(s)` : "Chargement…"}
                 </span>
 
