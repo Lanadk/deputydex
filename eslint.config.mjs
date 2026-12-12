@@ -68,6 +68,10 @@ const EVERYWHERE_SYNTAX = [
     selector: "CallExpression[callee.property.name=/^reduce(Right)?$/][arguments.length=1]",
     message: rule("TS-04", "Pas de `reduce` sans valeur initiale (il lève sur un tableau vide) : passez-en une, ou utilisez maxBy / minBy (app/_shared/utils/max-by.ts)."),
   },
+  {
+    selector: "CallExpression[callee.name='cachedRead'] CallExpression[callee.name=/UseCase$/]",
+    message: rule("ERR-08", "Un use-case se met en cache avec cachedResult, pas cachedRead : cachedRead garderait un DB_ERROR en cache pendant tout le TTL."),
+  },
 ];
 const NO_CATCH_CONSOLE = {
   selector: "CallExpression[callee.property.name='catch'] > MemberExpression.arguments[object.name='console']",
