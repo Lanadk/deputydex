@@ -96,6 +96,8 @@ const NO_HARDCODED_COLOR = [
   { selector: `Property[key.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
   { selector: `JSXAttribute[name.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
 ];
+const UI_SYNTAX = [NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR, ...EVERYWHERE_SYNTAX];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -333,7 +335,30 @@ const eslintConfig = defineConfig([
     files: ["app/(ui)/**/*.{ts,tsx}"],
     ignores: ["app/(ui)/theme/**", ...TESTS],
     rules: {
-      "no-restricted-syntax": ["error", NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR, ...EVERYWHERE_SYNTAX],
+      "no-restricted-syntax": ["error", ...UI_SYNTAX],
+    },
+  },
+  // Une section se déclare par defineSection (docs/adr/0001-moteur-de-sections-type.md) :
+  // la donnée de chaque bloc est vérifiée à la compilation, sans cast.
+  {
+    files: [
+      "app/(ui)/**/config.ts",
+      "app/(ui)/**/*.sections.ts",
+      "app/(ui)/**/registry.{ts,tsx}",
+    ],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": ["error",
+        ...UI_SYNTAX,
+        {
+          selector: "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+          message: rule("ARCH-14", "Pas de `as unknown as` dans une config de section : defineSection infère la donnée du fetch, corrigez le type de la donnée ou du bloc."),
+        },
+        {
+          selector: "Property[key.name='gatewayFn']",
+          message: rule("ARCH-14", "Pas de gatewayFn écrit à la main : déclarez la section avec defineSection({ fetch, blocks… })."),
+        },
+      ],
     },
   },
 
