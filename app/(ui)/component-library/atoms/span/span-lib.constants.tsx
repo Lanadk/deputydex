@@ -8,7 +8,7 @@ export const SPAN_EMOJI = `<SpanLib>🎉 Avec emoji</SpanLib>`;
 export const SPAN_LUCIDE_ICON = `<SpanLib>
   <Heart size={16}/> J'aime
 </SpanLib>`;
-export const SPAN_ICON_CLICKABLE = `<SpanLib onClick={() => console.log('clicked')}>
+export const SPAN_ICON_CLICKABLE = `<SpanLib onClick={() => alert('Cliqué!')}>
   Voir plus <ChevronRight size={16}/>
 </SpanLib>`;
 export const SPAN_CLICKABLE = `<SpanLib onClick={() => setClickCount(clickCount + 1)}>

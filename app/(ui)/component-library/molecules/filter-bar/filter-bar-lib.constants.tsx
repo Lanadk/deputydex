@@ -12,7 +12,7 @@ const CODE_BASIC_SORT = `import { FilterBarLib } from "@/app/(ui)/component-libr
 
 <FilterBarLib
   sortOptions={ACTEURS_SORT_OPTIONS}
-  onQueryChange={(query) => console.log(query)}
+  onQueryChange={setQuery}
 />`;
 
 const CODE_AND_SORT = `import { FilterBarLib } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
@@ -20,7 +20,7 @@ const CODE_AND_SORT = `import { FilterBarLib } from "@/app/(ui)/component-librar
 <FilterBarLib
   sortOptions={ACTEURS_SORT_OPTIONS}
   filterFields={ACTEURS_FILTER_FIELDS}
-  onQueryChange={(query) => console.log(query)}
+  onQueryChange={setQuery}
 />`;
 
 const CODE_SERVER = `import { useEffect, useState } from "react";

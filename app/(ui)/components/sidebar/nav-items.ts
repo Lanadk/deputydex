@@ -13,12 +13,12 @@ export const NAVITEMS = [
     {label: "Groupes", href: "/groupes", icon: Layers, section: "deputydex"},
     {label: "Scrutins", href: "/scrutins", icon: Vote, section: "deputydex"},
     {label: "Législatures", href: "/legislatures", icon: Landmark, section: "deputydex"},
-    {label: "Statistiques", href: "/statistics", icon: BarChart3, section: "deputydex"}, //TODO V2
+    {label: "Statistiques", href: "/statistics", icon: BarChart3, section: "deputydex"},
     {label: "Data Sources", href: "/data-sources", icon: Database, section: "info"},
     {label: "About us", href: "/about-us", icon: MessageCircleMore, section: "info"},
     {label: "Contribuer", href: "/contribute", icon: GitPullRequest, section: "info"},
     {label: "Mentions légales", href: "/mentions-legales", icon: Scale, section: "legal-notice"},
-    //{label: "Donations", href: "/donations", icon: HandHelping, section: "info"}, //TODO V2
+    //{label: "Donations", href: "/donations", icon: HandHelping, section: "info"}, // TODO(#256) : page à remplir avant de l'afficher
     // Visible uniquement en dev : la route elle-même est bloquée en prod
     // par un notFound() côté serveur dans component-library/layout.tsx.
     ...(process.env.NODE_ENV !== "production"
