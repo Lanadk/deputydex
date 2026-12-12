@@ -23,6 +23,7 @@ const THEMES = {
   LIB: "Component library",
   THEME: "Thèmes",
   PERF: "Performance et pages",
+  TS: "TypeScript",
 };
 const rule = (id, text) => `[${id} · ${THEMES[id.split("-")[0]]}] ${text} → app/9.CONFORMITE.md`;
 
@@ -47,12 +48,31 @@ const NO_UI_API = {
   regex: `${APP}api(/|$)`,
   message: rule("ARCH-10", "L'UI n'importe pas les routes API : elle les appelle en HTTP via une gateway."),
 };
-const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA];
+const NO_UNWRAP = {
+  regex: "result-pattern/result$",
+  importNames: ["unwrap"],
+  message: rule("ERR-07", "Pas de `unwrap` : il lève sur un échec. Testez le Result (`isErr`), ou utilisez `unwrapOr` / `unwrapOrElse`."),
+};
+// Une seule config de no-restricted-imports s'applique à un fichier : chaque
+// bloc qui la redéfinit reprend ces motifs, valables partout.
+const EVERYWHERE_IMPORTS = [NO_UNWRAP];
+const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYWHERE_IMPORTS];
 
 // Syntaxe interdite (no-restricted-syntax). Une seule config de cette règle
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
 // `console.*` passe par ici plutôt que par no-console, qui n'accepte pas de message.
 const noConsole = (id, text) => ({ selector: "CallExpression[callee.object.name='console']", message: rule(id, text) });
+// Comme EVERYWHERE_IMPORTS : chaque bloc qui redéfinit no-restricted-syntax reprend ces sélecteurs.
+const EVERYWHERE_SYNTAX = [
+  {
+    selector: "CallExpression[callee.property.name=/^reduce(Right)?$/][arguments.length=1]",
+    message: rule("TS-04", "Pas de `reduce` sans valeur initiale (il lève sur un tableau vide) : passez-en une, ou utilisez maxBy / minBy (app/_shared/utils/max-by.ts)."),
+  },
+  {
+    selector: "CallExpression[callee.name='cachedRead'] CallExpression[callee.name=/UseCase$/]",
+    message: rule("ERR-08", "Un use-case se met en cache avec cachedResult, pas cachedRead : cachedRead garderait un DB_ERROR en cache pendant tout le TTL."),
+  },
+];
 const NO_CATCH_CONSOLE = {
   selector: "CallExpression[callee.property.name='catch'] > MemberExpression.arguments[object.name='console']",
   message: rule("ERR-06", "Pas de `.catch(console.*)` : un chargement en échec affiche ErrorStateLib (useAsyncData / useFetchSectionData), un échec en arrière-plan passe par useNotifications()."),
@@ -76,6 +96,8 @@ const NO_HARDCODED_COLOR = [
   { selector: `Property[key.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
   { selector: `JSXAttribute[name.name=${COLOR_PROPERTY}] > Literal[value=${NAMED_COLOR}]`, message: COLOR_MESSAGE },
 ];
+const UI_SYNTAX = [NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR, ...EVERYWHERE_SYNTAX];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -99,6 +121,20 @@ const eslintConfig = defineConfig([
     },
   },
 
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    ignores: ["app/_shared/result-pattern/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: EVERYWHERE_IMPORTS }],
+    },
+  },
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", ...EVERYWHERE_SYNTAX],
+    },
+  },
+
   // Frontières de l'architecture hexagonale (voir app/1.CLEAN-ARCHI_server_side.md).
   // Tout ce bloc et les suivants sont vérifiés en CI (job `lint`) : voir
   // app/9.CONFORMITE.md pour la liste des règles et ce qui reste à la revue.
@@ -117,6 +153,7 @@ const eslintConfig = defineConfig([
           NO_NEXT,
           NO_REACT,
           NO_PRISMA,
+          ...EVERYWHERE_IMPORTS,
         ],
       }],
       "no-restricted-globals": ["error",
@@ -139,6 +176,7 @@ const eslintConfig = defineConfig([
           message: rule("ERR-01", "Le domaine ne lève pas : renvoyez un Result (err(\"NOT_FOUND\"), err(\"INVALID_INPUT\")…). Une panne du repository devient DB_ERROR via fromRepository."),
         },
         noConsole("ERR-02", "Le domaine ne journalise pas : il renvoie un Result, fromRepository journalise les pannes."),
+        ...EVERYWHERE_SYNTAX,
       ],
     },
   },
@@ -157,6 +195,7 @@ const eslintConfig = defineConfig([
           },
           NO_REACT,
           NO_PRISMA,
+          ...EVERYWHERE_IMPORTS,
         ],
       }],
     },
@@ -167,10 +206,13 @@ const eslintConfig = defineConfig([
     files: ["app/infrastructure/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {
-        patterns: [{
-          regex: `${APP}(\\(ui\\)|api)(/|$)`,
-          message: rule("ARCH-07", "L'infrastructure implémente les ports du domaine : elle ne dépend ni de l'UI ni des routes."),
-        }],
+        patterns: [
+          {
+            regex: `${APP}(\\(ui\\)|api)(/|$)`,
+            message: rule("ARCH-07", "L'infrastructure implémente les ports du domaine : elle ne dépend ni de l'UI ni des routes."),
+          },
+          ...EVERYWHERE_IMPORTS,
+        ],
       }],
     },
   },
@@ -185,7 +227,23 @@ const eslintConfig = defineConfig([
           message: rule("ERR-03", "Un repository lève en gardant la cause : `throw new Error(message, { cause: error })`."),
         },
         noConsole("ERR-04", "Un repository ne journalise pas : il lève, fromRepository journalise la panne."),
+        ...EVERYWHERE_SYNTAX,
       ],
+    },
+  },
+
+  // Une route passe par le repository de l'infra, jamais par Prisma directement.
+  {
+    files: ["app/api/**/*.ts"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          NO_PRISMA,
+          { regex: `${APP}infrastructure/db/prisma(/|$)`, message: NO_PRISMA.message },
+          ...EVERYWHERE_IMPORTS,
+        ],
+      }],
     },
   },
 
@@ -195,10 +253,13 @@ const eslintConfig = defineConfig([
   {
     files: ["app/api/**/route.ts"],
     rules: {
-      "no-restricted-syntax": ["error", {
-        selector: "TryStatement:has(CallExpression[callee.name=/UseCase$|^cachedResult$|^cachedRead$/])",
-        message: rule("ERR-05", "Pas de try/catch autour d'un use-case dans une route : déclarez-la avec createReadRoute (ou cachedResult + resultToResponse)."),
-      }],
+      "no-restricted-syntax": ["error",
+        {
+          selector: "TryStatement:has(CallExpression[callee.name=/UseCase$|^cachedResult$|^cachedRead$/])",
+          message: rule("ERR-05", "Pas de try/catch autour d'un use-case dans une route : déclarez-la avec createReadRoute (ou cachedResult + resultToResponse)."),
+        },
+        ...EVERYWHERE_SYNTAX,
+      ],
     },
   },
 
@@ -225,6 +286,23 @@ const eslintConfig = defineConfig([
           {
             regex: "^next/(navigation|link|router)$",
             message: rule("LIB-05", "La component library ne dépend pas du routage Next : utilisez `<a href>` et des callbacks, la page fait la navigation."),
+          },
+        ],
+      }],
+    },
+  },
+  // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :
+  // la donnée se charge dans config.ts (fetch, loadItems).
+  {
+    files: ["app/(ui)/**/registry.{ts,tsx}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          ...UI_IMPORTS,
+          {
+            regex: "(\\(ui\\)/|^(\\.\\./)+)gateways(/|$)",
+            message: rule("ARCH-13", "Un registry déclare l'affichage, pas la donnée : appelez la gateway dans le fetch (ou le loadItems) de config.ts."),
           },
         ],
       }],
@@ -257,7 +335,30 @@ const eslintConfig = defineConfig([
     files: ["app/(ui)/**/*.{ts,tsx}"],
     ignores: ["app/(ui)/theme/**", ...TESTS],
     rules: {
-      "no-restricted-syntax": ["error", NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR],
+      "no-restricted-syntax": ["error", ...UI_SYNTAX],
+    },
+  },
+  // Une section se déclare par defineSection (docs/adr/0001-moteur-de-sections-type.md) :
+  // la donnée de chaque bloc est vérifiée à la compilation, sans cast.
+  {
+    files: [
+      "app/(ui)/**/config.ts",
+      "app/(ui)/**/*.sections.ts",
+      "app/(ui)/**/registry.{ts,tsx}",
+    ],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": ["error",
+        ...UI_SYNTAX,
+        {
+          selector: "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+          message: rule("ARCH-14", "Pas de `as unknown as` dans une config de section : defineSection infère la donnée du fetch, corrigez le type de la donnée ou du bloc."),
+        },
+        {
+          selector: "Property[key.name='gatewayFn']",
+          message: rule("ARCH-14", "Pas de gatewayFn écrit à la main : déclarez la section avec defineSection({ fetch, blocks… })."),
+        },
+      ],
     },
   },
 

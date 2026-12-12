@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isOk, Result } from "@/app/_shared/result-pattern/result";
-import { cachedRead, cachedResult } from "@/app/_shared/cache/cached-response";
+import { cachedResult } from "@/app/_shared/cache/cached-response";
 import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
@@ -83,7 +83,7 @@ export async function getHomeData(): Promise<HomeData> {
     const filtresDerniers = parseScrutinListFilters(numero, { pageSize: String(HOME_DERNIERS_VOTES) });
 
     const [cards, derniers, groupes, chiffres, tendances, plusSerre] = await Promise.all([
-        donnee(() => cachedRead(() => getDeputesCardsSampleUseCase(prismaDeputesCardsRepository, numero), ["depute-cards-sample", n])),
+        donnee(() => cachedResult(() => getDeputesCardsSampleUseCase(prismaDeputesCardsRepository, numero), ["depute-cards-sample", n])),
         donnee(() => cachedResult(() => getScrutinsListUseCase(prismaScrutinListRepository, filtresDerniers), ["scrutins-list", JSON.stringify(filtresDerniers)])),
         donnee(() => cachedResult(() => getGroupeCardsUseCase(prismaGroupesCardsRepository, numero), ["groupe-cards", n])),
         donnee(() => cachedResult(() => getLegislatureChiffresUseCase(prismaLegislatureOrganisationRepository, numero, aujourdhui), ["legislature-chiffres", n, aujourdhui])),
