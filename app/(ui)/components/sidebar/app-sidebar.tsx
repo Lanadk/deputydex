@@ -19,7 +19,7 @@ export default function AppSidebar() {
     const activeItem = NAVITEMS.find(item => isNavItemActive(item.href, pathname));
     const sectionLabel = activeItem?.label ?? SITE_LABEL;
 
-    //TODO garder le state de la side bar dans les cookies ou jsp , comme ca lors d'un refresh ou d'une navigation entre les pages on garde le même comportement (open ou close)
+    // TODO(#124) : persister l'état ouvert/fermé de la sidebar entre deux chargements.
 
     // Tant que `isMobile` vaut null (avant le premier effet), le rendu suit uniquement les
     // classes Tailwind responsive ci-dessous (ouvert en desktop, replié en mobile) donc le SSR
