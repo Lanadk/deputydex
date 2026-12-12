@@ -23,6 +23,7 @@ const THEMES = {
   LIB: "Component library",
   THEME: "Thèmes",
   PERF: "Performance et pages",
+  TS: "TypeScript",
 };
 const rule = (id, text) => `[${id} · ${THEMES[id.split("-")[0]]}] ${text} → app/9.CONFORMITE.md`;
 
@@ -61,6 +62,13 @@ const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYW
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
 // `console.*` passe par ici plutôt que par no-console, qui n'accepte pas de message.
 const noConsole = (id, text) => ({ selector: "CallExpression[callee.object.name='console']", message: rule(id, text) });
+// Comme EVERYWHERE_IMPORTS : chaque bloc qui redéfinit no-restricted-syntax reprend ces sélecteurs.
+const EVERYWHERE_SYNTAX = [
+  {
+    selector: "CallExpression[callee.property.name=/^reduce(Right)?$/][arguments.length=1]",
+    message: rule("TS-04", "Pas de `reduce` sans valeur initiale (il lève sur un tableau vide) : passez-en une, ou utilisez maxBy / minBy (app/_shared/utils/max-by.ts)."),
+  },
+];
 const NO_CATCH_CONSOLE = {
   selector: "CallExpression[callee.property.name='catch'] > MemberExpression.arguments[object.name='console']",
   message: rule("ERR-06", "Pas de `.catch(console.*)` : un chargement en échec affiche ErrorStateLib (useAsyncData / useFetchSectionData), un échec en arrière-plan passe par useNotifications()."),
@@ -114,6 +122,12 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { patterns: EVERYWHERE_IMPORTS }],
     },
   },
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", ...EVERYWHERE_SYNTAX],
+    },
+  },
 
   // Frontières de l'architecture hexagonale (voir app/1.CLEAN-ARCHI_server_side.md).
   // Tout ce bloc et les suivants sont vérifiés en CI (job `lint`) : voir
@@ -156,6 +170,7 @@ const eslintConfig = defineConfig([
           message: rule("ERR-01", "Le domaine ne lève pas : renvoyez un Result (err(\"NOT_FOUND\"), err(\"INVALID_INPUT\")…). Une panne du repository devient DB_ERROR via fromRepository."),
         },
         noConsole("ERR-02", "Le domaine ne journalise pas : il renvoie un Result, fromRepository journalise les pannes."),
+        ...EVERYWHERE_SYNTAX,
       ],
     },
   },
@@ -206,6 +221,7 @@ const eslintConfig = defineConfig([
           message: rule("ERR-03", "Un repository lève en gardant la cause : `throw new Error(message, { cause: error })`."),
         },
         noConsole("ERR-04", "Un repository ne journalise pas : il lève, fromRepository journalise la panne."),
+        ...EVERYWHERE_SYNTAX,
       ],
     },
   },
@@ -231,10 +247,13 @@ const eslintConfig = defineConfig([
   {
     files: ["app/api/**/route.ts"],
     rules: {
-      "no-restricted-syntax": ["error", {
-        selector: "TryStatement:has(CallExpression[callee.name=/UseCase$|^cachedResult$|^cachedRead$/])",
-        message: rule("ERR-05", "Pas de try/catch autour d'un use-case dans une route : déclarez-la avec createReadRoute (ou cachedResult + resultToResponse)."),
-      }],
+      "no-restricted-syntax": ["error",
+        {
+          selector: "TryStatement:has(CallExpression[callee.name=/UseCase$|^cachedResult$|^cachedRead$/])",
+          message: rule("ERR-05", "Pas de try/catch autour d'un use-case dans une route : déclarez-la avec createReadRoute (ou cachedResult + resultToResponse)."),
+        },
+        ...EVERYWHERE_SYNTAX,
+      ],
     },
   },
 
@@ -310,7 +329,7 @@ const eslintConfig = defineConfig([
     files: ["app/(ui)/**/*.{ts,tsx}"],
     ignores: ["app/(ui)/theme/**", ...TESTS],
     rules: {
-      "no-restricted-syntax": ["error", NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR],
+      "no-restricted-syntax": ["error", NO_CATCH_CONSOLE, ...NO_HARDCODED_COLOR, ...EVERYWHERE_SYNTAX],
     },
   },
 
