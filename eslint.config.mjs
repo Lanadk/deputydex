@@ -266,6 +266,23 @@ const eslintConfig = defineConfig([
       }],
     },
   },
+  // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :
+  // la donnée se charge dans config.ts (fetch, loadItems).
+  {
+    files: ["app/(ui)/**/registry.{ts,tsx}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          ...UI_IMPORTS,
+          {
+            regex: "(\\(ui\\)/|^(\\.\\./)+)gateways(/|$)",
+            message: rule("ARCH-13", "Un registry déclare l'affichage, pas la donnée : appelez la gateway dans le fetch (ou le loadItems) de config.ts."),
+          },
+        ],
+      }],
+    },
+  },
   // Graphiques à la demande (app/4.CONFIG-DRIVEN_client_side.md) : hors du
   // dossier des graphiques, on importe `lazy-charts` ; un graphique importé
   // directement remet @mui/x-charts dans le JS initial de la page. Les types
