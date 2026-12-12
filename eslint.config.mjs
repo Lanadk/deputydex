@@ -47,7 +47,15 @@ const NO_UI_API = {
   regex: `${APP}api(/|$)`,
   message: rule("ARCH-10", "L'UI n'importe pas les routes API : elle les appelle en HTTP via une gateway."),
 };
-const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA];
+const NO_UNWRAP = {
+  regex: "result-pattern/result$",
+  importNames: ["unwrap"],
+  message: rule("ERR-07", "Pas de `unwrap` : il lève sur un échec. Testez le Result (`isErr`), ou utilisez `unwrapOr` / `unwrapOrElse`."),
+};
+// Une seule config de no-restricted-imports s'applique à un fichier : chaque
+// bloc qui la redéfinit reprend ces motifs, valables partout.
+const EVERYWHERE_IMPORTS = [NO_UNWRAP];
+const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYWHERE_IMPORTS];
 
 // Syntaxe interdite (no-restricted-syntax). Une seule config de cette règle
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
@@ -99,6 +107,14 @@ const eslintConfig = defineConfig([
     },
   },
 
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    ignores: ["app/_shared/result-pattern/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: EVERYWHERE_IMPORTS }],
+    },
+  },
+
   // Frontières de l'architecture hexagonale (voir app/1.CLEAN-ARCHI_server_side.md).
   // Tout ce bloc et les suivants sont vérifiés en CI (job `lint`) : voir
   // app/9.CONFORMITE.md pour la liste des règles et ce qui reste à la revue.
@@ -117,6 +133,7 @@ const eslintConfig = defineConfig([
           NO_NEXT,
           NO_REACT,
           NO_PRISMA,
+          ...EVERYWHERE_IMPORTS,
         ],
       }],
       "no-restricted-globals": ["error",
@@ -157,6 +174,7 @@ const eslintConfig = defineConfig([
           },
           NO_REACT,
           NO_PRISMA,
+          ...EVERYWHERE_IMPORTS,
         ],
       }],
     },
@@ -167,10 +185,13 @@ const eslintConfig = defineConfig([
     files: ["app/infrastructure/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {
-        patterns: [{
-          regex: `${APP}(\\(ui\\)|api)(/|$)`,
-          message: rule("ARCH-07", "L'infrastructure implémente les ports du domaine : elle ne dépend ni de l'UI ni des routes."),
-        }],
+        patterns: [
+          {
+            regex: `${APP}(\\(ui\\)|api)(/|$)`,
+            message: rule("ARCH-07", "L'infrastructure implémente les ports du domaine : elle ne dépend ni de l'UI ni des routes."),
+          },
+          ...EVERYWHERE_IMPORTS,
+        ],
       }],
     },
   },
@@ -198,6 +219,7 @@ const eslintConfig = defineConfig([
         patterns: [
           NO_PRISMA,
           { regex: `${APP}infrastructure/db/prisma(/|$)`, message: NO_PRISMA.message },
+          ...EVERYWHERE_IMPORTS,
         ],
       }],
     },
