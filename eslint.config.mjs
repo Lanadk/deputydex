@@ -189,6 +189,20 @@ const eslintConfig = defineConfig([
     },
   },
 
+  // Une route passe par le repository de l'infra, jamais par Prisma directement.
+  {
+    files: ["app/api/**/*.ts"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          NO_PRISMA,
+          { regex: `${APP}infrastructure/db/prisma(/|$)`, message: NO_PRISMA.message },
+        ],
+      }],
+    },
+  },
+
   // Une route ne met pas un use-case dans un try/catch : ses pannes arrivent
   // déjà en DB_ERROR, et resultToResponse est le seul à choisir le statut HTTP.
   // Un try autour d'un JSON.parse ou d'un req.json() reste permis.
