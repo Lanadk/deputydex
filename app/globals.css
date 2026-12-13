@@ -1148,18 +1148,10 @@
         border: 1px solid var(--border-main);
     }
 
-    .btn-lib--primary:not(:disabled):hover {
-        background-color: var(--btn-primary-hover);
-    }
-
     .btn-lib--secondary {
         background-color: var(--btn-secondary-bg);
         color: var(--btn-secondary-text);
         border: 1px solid var(--border-main);
-    }
-
-    .btn-lib--secondary:not(:disabled):hover {
-        background-color: var(--btn-secondary-hover);
     }
 
     .btn-lib--tertiary {
@@ -1168,8 +1160,20 @@
         border: 1px solid var(--border-main);
     }
 
-    .btn-lib--tertiary:not(:disabled):hover {
-        background-color: var(--btn-tertiary-hover);
+    /* Survol réservé aux appareils qui en ont un (souris) : sur écran tactile, :hover reste
+       collé au dernier bouton touché, et le survol du secondaire a la couleur du primaire. */
+    @media (hover: hover) {
+        .btn-lib--primary:not(:disabled):hover {
+            background-color: var(--btn-primary-hover);
+        }
+
+        .btn-lib--secondary:not(:disabled):hover {
+            background-color: var(--btn-secondary-hover);
+        }
+
+        .btn-lib--tertiary:not(:disabled):hover {
+            background-color: var(--btn-tertiary-hover);
+        }
     }
 
     /* -------------------------------------------------------
