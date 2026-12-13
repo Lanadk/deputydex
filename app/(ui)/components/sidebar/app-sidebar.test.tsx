@@ -1,30 +1,54 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/groupes" }));
 
 const mockToggle = jest.fn();
+const mockSetOpen = jest.fn();
 let mockIsOpen = true;
 jest.mock("@/app/(ui)/providers/sidebar-provider", () => ({
-    useSidebar: () => ({ isOpen: mockIsOpen, toggle: mockToggle, setOpen: jest.fn() }),
+    useSidebar: () => ({ isOpen: mockIsOpen, toggle: mockToggle, setOpen: mockSetOpen }),
 }));
 
 import AppSidebar from "@/app/(ui)/components/sidebar/app-sidebar";
 
-const setViewportWidth = (width: number) => {
-    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
-};
+const setViewportWidth = (width: number) => mockMatchMedia(width);
+
+describe("AppSidebar — ouvert ou fermé selon la largeur", () => {
+    beforeEach(() => mockSetOpen.mockClear());
+
+    it("s'ouvre sur grand écran, reste fermé sur mobile", () => {
+        setViewportWidth(1440);
+        const { unmount } = render(<AppSidebar />);
+        expect(mockSetOpen).toHaveBeenLastCalledWith(true);
+        unmount();
+
+        setViewportWidth(820);
+        render(<AppSidebar />);
+        expect(mockSetOpen).toHaveBeenLastCalledWith(false);
+    });
+
+    it("se referme quand la fenêtre passe sous 1024 px, sans se rouvrir au retour", () => {
+        const fenetre = setViewportWidth(1440);
+        render(<AppSidebar />);
+        mockSetOpen.mockClear();
+
+        act(() => fenetre.resize(820));
+        expect(mockSetOpen).toHaveBeenCalledWith(false);
+
+        mockSetOpen.mockClear();
+        act(() => fenetre.resize(1440));
+        expect(mockSetOpen).not.toHaveBeenCalled();
+    });
+});
 
 describe("AppSidebar — fond du menu mobile", () => {
-    const originalWidth = window.innerWidth;
-
     beforeEach(() => {
         mockToggle.mockClear();
         mockIsOpen = true;
     });
-
-    afterAll(() => setViewportWidth(originalWidth));
 
     it("en mobile, menu ouvert : un bouton « Fermer le menu » ferme le menu", () => {
         setViewportWidth(800);
