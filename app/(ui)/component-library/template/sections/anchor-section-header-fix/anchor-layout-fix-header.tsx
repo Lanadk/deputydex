@@ -12,6 +12,8 @@ interface AnchorLayoutFixHeaderProps {
     title?: string;
     /** Sous-titre affiché dans le PageHeaderLib */
     subtitle?: string;
+    /** Sur téléphone, sous-titre coupé à deux lignes avec « En savoir plus » (voir PageHeaderLib) */
+    collapsibleSubtitle?: boolean;
     /** Header custom */
     header?: React.ReactNode;
     /** Barre sticky insérée dans le flux du contenu (sous le header, au-dessus des children) */
@@ -26,6 +28,7 @@ interface AnchorLayoutFixHeaderProps {
 export const AnchorLayoutFixHeader: React.FC<AnchorLayoutFixHeaderProps> = ({
                                                                                  title,
                                                                                  subtitle,
+                                                                                 collapsibleSubtitle = false,
                                                                                  sections,
                                                                                  header,
                                                                                  fixedBar,
@@ -37,8 +40,8 @@ export const AnchorLayoutFixHeader: React.FC<AnchorLayoutFixHeaderProps> = ({
             <BaseLayout>
                 {/* Header — soit custom, soit PageHeaderLib */}
                 {header ?? (
-                    <div className="border-b border-main pb-6 mb-8">
-                        <PageHeaderLib title={title!} subtitle={subtitle!} />
+                    <div className="border-b border-main pb-2 mb-4 sm:pb-6 sm:mb-8">
+                        <PageHeaderLib title={title!} subtitle={subtitle!} collapsible={collapsibleSubtitle} />
                     </div>
                 )}
 
@@ -52,7 +55,7 @@ export const AnchorLayoutFixHeader: React.FC<AnchorLayoutFixHeaderProps> = ({
 
                     <div className="flex-1 min-w-0 flex flex-col">
                         {fixedBar && (
-                            <div className="border-b border-main py-3 mb-6">
+                            <div className="border-b border-main pb-3 mb-4 sm:py-3 sm:mb-6">
                                 {fixedBar}
                             </div>
                         )}

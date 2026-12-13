@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
@@ -53,7 +53,6 @@ export default function DeputydexPageClient() {
     // Le groupe filtré vit dans l'URL (`?groupe=LFI-NFP`) : lien direct depuis
     // l'hémicycle ("Voir les députés"), partageable, conservé au rechargement.
     const searchParams = useSearchParams();
-    const router = useRouter();
     const pathname = usePathname();
     const selectedGroupe = searchParams.get("groupe") || null;
     const setSelectedGroupe = (code: string | null) => {
@@ -61,7 +60,9 @@ export default function DeputydexPageClient() {
         if (code) params.set("groupe", code);
         else params.delete("groupe");
         const query = params.toString();
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+        // History API plutôt que router.replace : Next met à jour useSearchParams tout de suite,
+        // sans aller-retour serveur qui retarderait l'affichage du groupe choisi.
+        window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
     };
     const [sortDir, setSortDir] = useState<SortDir>("asc");
     const [searchQuery, setSearchQuery] = useState("");
@@ -97,6 +98,7 @@ export default function DeputydexPageClient() {
     return (
         <AnchorLayoutFixHeader
             title="Députés"
+            collapsibleSubtitle
             subtitle="Parcourez l’ensemble des députés de l’Assemblée nationale, filtrez-les par groupe parlementaire ou rôle, et accédez à leur fiche détaillée."
             sections={[]}
             fixedBar={

@@ -149,6 +149,8 @@
     --field-surface: var(--surface-1);
     /* Ligne alternée des tableaux zébrés (TableLib `striped`) */
     --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
+    /* Voile posé sur la page derrière un panneau ouvert (FilterPanelLib) */
+    --overlay: color-mix(in srgb, var(--ui-ink) 45%, transparent);
 
     /* Accents. --accent sert aussi de couleur de texte (liens, onglet actif) :
        le bleu clair (--ui-info) n'atteint pas 4,5:1 sur les fonds clairs. */
@@ -413,6 +415,7 @@
     --surface-3: var(--p1-steel-3);
     --field-surface: var(--surface-1);
     --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
+    --overlay: color-mix(in srgb, var(--ui-ink) 65%, transparent);
 
     /* Teintes claires : lisibles sur le fond et sur les cartes bleu foncé (--surface-2) */
     --accent: var(--ui-info-soft);
@@ -646,6 +649,7 @@
     --surface-3: var(--ui-surface);
     --field-surface: var(--surface-1);
     --table-row-alt: color-mix(in srgb, var(--foreground) 16%, var(--surface-2));
+    --overlay: color-mix(in srgb, var(--ui-ink) 60%, transparent);
 
     --accent: var(--ui-info);
     --accent-warm: var(--type-yellow);
@@ -1144,18 +1148,10 @@
         border: 1px solid var(--border-main);
     }
 
-    .btn-lib--primary:not(:disabled):hover {
-        background-color: var(--btn-primary-hover);
-    }
-
     .btn-lib--secondary {
         background-color: var(--btn-secondary-bg);
         color: var(--btn-secondary-text);
         border: 1px solid var(--border-main);
-    }
-
-    .btn-lib--secondary:not(:disabled):hover {
-        background-color: var(--btn-secondary-hover);
     }
 
     .btn-lib--tertiary {
@@ -1164,8 +1160,20 @@
         border: 1px solid var(--border-main);
     }
 
-    .btn-lib--tertiary:not(:disabled):hover {
-        background-color: var(--btn-tertiary-hover);
+    /* Survol réservé aux appareils qui en ont un (souris) : sur écran tactile, :hover reste
+       collé au dernier bouton touché, et le survol du secondaire a la couleur du primaire. */
+    @media (hover: hover) {
+        .btn-lib--primary:not(:disabled):hover {
+            background-color: var(--btn-primary-hover);
+        }
+
+        .btn-lib--secondary:not(:disabled):hover {
+            background-color: var(--btn-secondary-hover);
+        }
+
+        .btn-lib--tertiary:not(:disabled):hover {
+            background-color: var(--btn-tertiary-hover);
+        }
     }
 
     /* -------------------------------------------------------
@@ -3416,6 +3424,114 @@
         margin-left: 8px;
         font-size: 12px;
         color: var(--subtitle-accent);
+    }
+
+    /* -------------------------------------------------------
+       FilterPanelLib : panneau de filtres sur téléphone,
+       transparent (display: contents) à partir de sm.
+       ------------------------------------------------------- */
+    .filter-panel-lib__trigger {
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .filter-panel-lib {
+        display: none;
+    }
+
+    .filter-panel-lib--open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+    }
+
+    .filter-panel-lib__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--overlay);
+    }
+
+    .filter-panel-lib__sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        max-height: 85dvh;
+        background: var(--surface-2);
+        border-top: 1px solid var(--border-main);
+        border-radius: 16px 16px 0 0;
+    }
+
+    .filter-panel-lib__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 8px 8px 16px;
+        border-bottom: 1px solid var(--border-main);
+    }
+
+    .filter-panel-lib__title {
+        font-size: var(--text-lead);
+        font-weight: 600;
+        color: var(--foreground);
+    }
+
+    .filter-panel-lib__close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        color: var(--subtitle-accent);
+    }
+
+    .filter-panel-lib__body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .filter-panel-lib__foot {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-main);
+    }
+
+    .filter-panel-lib__foot > .btn-lib {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    /* « En savoir plus » du sous-titre repliable de PageHeaderLib (téléphone) */
+    .page-header-lib__more {
+        padding: 10px 0;
+        font-size: var(--text-body);
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    @media (min-width: 40rem) {
+        .filter-panel-lib__trigger,
+        .filter-panel-lib__backdrop,
+        .filter-panel-lib__head,
+        .filter-panel-lib__foot {
+            display: none;
+        }
+
+        .filter-panel-lib,
+        .filter-panel-lib__sheet,
+        .filter-panel-lib__body {
+            display: contents;
+        }
     }
 
     /* -------------------------------------------------------

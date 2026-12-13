@@ -25,6 +25,14 @@ export const PAGE_HEADER_CODE_USE_CASE = `// Dans la page Button
   subtitle="Composant avatar rond avec photo ou initiales en fallback"
 />`;
 
+const COLLAPSIBLE_SUBTITLE = "Les votes de l'Assemblée nationale : résultat de chaque scrutin et position de chaque groupe et de chaque député. Par défaut, seuls les scrutins importants sont affichés : scrutins solennels, motions de censure et votes sur l'ensemble d'un texte.";
+
+export const PAGE_HEADER_CODE_COLLAPSIBLE = `<PageHeaderLib
+  collapsible
+  title="Scrutins"
+  subtitle="Les votes de l'Assemblée nationale : …"
+/>`;
+
 export const getPageHeaderSections = () => [
     {
         title: "Usage basique",
@@ -33,6 +41,17 @@ export const getPageHeaderSections = () => [
             <PageHeaderLib
                 title="Titre de la page"
                 subtitle="Description ou sous-titre de la page"
+            />
+        )
+    },
+    {
+        title: "Sous-titre repliable sur téléphone (pages listes, réduire la fenêtre sous 640 px)",
+        code: PAGE_HEADER_CODE_COLLAPSIBLE,
+        component: (
+            <PageHeaderLib
+                collapsible
+                title="Scrutins"
+                subtitle={COLLAPSIBLE_SUBTITLE}
             />
         )
     },

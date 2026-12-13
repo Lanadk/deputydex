@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
 
 jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
     legislaturesGateway: { getCurrent: jest.fn(), getAll: jest.fn() },
@@ -31,6 +32,7 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
     beforeAll(() => { window.scrollTo = jest.fn() as unknown as typeof window.scrollTo; });
 
     beforeEach(() => {
+        mockMatchMedia(1280);
         jest.clearAllMocks();
         getAll.mockResolvedValue([L18]);
         getDeputesCards.mockResolvedValue([]);
@@ -69,5 +71,16 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
 
         await waitFor(() => expect(getCurrent).toHaveBeenCalled());
         expect(getDeputesCards).not.toHaveBeenCalled();
+    });
+    it("met le groupe choisi dans l'URL sans navigation Next (affichage immédiat)", async () => {
+        getCurrent.mockResolvedValue(L18);
+        getDeputesCards.mockResolvedValue([{ deputeUID: "PA1", deputeFullName: "Amélie Test", deputeGroupeCode: "RN" }]);
+        const replaceState = jest.spyOn(window.history, "replaceState");
+
+        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        fireEvent.click(await screen.findByRole("button", { name: "Rassemblement National" }));
+
+        expect(replaceState).toHaveBeenCalledWith(null, "", "/deputydex?groupe=RN");
+        replaceState.mockRestore();
     });
 });
