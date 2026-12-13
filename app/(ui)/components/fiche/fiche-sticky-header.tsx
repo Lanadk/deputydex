@@ -22,7 +22,7 @@ export function FicheStickyHeader({ image, nom, children }: FicheStickyHeaderPro
     useEffect(() => {
         const el = sentinelle.current;
         if (!el || typeof IntersectionObserver === "undefined") return;
-        // La sentinelle, juste au-dessus de l'en-tête, sort par le haut quand il se colle.
+        // La sentinelle, posée juste au-dessus de la ligne de collage, sort par le haut de l'écran quand l'en-tête se colle.
         const observer = new IntersectionObserver(([entry]) => {
             if (entry) setColle(!entry.isIntersecting && entry.boundingClientRect.top < 0);
         });
@@ -31,16 +31,14 @@ export function FicheStickyHeader({ image, nom, children }: FicheStickyHeaderPro
     }, []);
 
     return (
-        <>
-            <div ref={sentinelle} aria-hidden="true" className="h-0" />
-            <div className={`fiche-sticky-header${colle ? " fiche-sticky-header--stuck" : ""}`}>
-                {/* Rappel visuel du toit (h1 déjà lu plus haut) : caché aux lecteurs d'écran. */}
-                <div className="fiche-sticky-header__identite" aria-hidden="true">
-                    <span className="fiche-sticky-header__image">{image}</span>
-                    <span className="fiche-sticky-header__nom">{nom}</span>
-                </div>
-                <div className="min-w-0 flex-1">{children}</div>
+        <div className={`fiche-sticky-header${colle ? " fiche-sticky-header--stuck" : ""}`}>
+            <div ref={sentinelle} aria-hidden="true" className="fiche-sticky-header__sentinelle" />
+            {/* Rappel visuel du toit (h1 déjà lu plus haut) : caché aux lecteurs d'écran. */}
+            <div className="fiche-sticky-header__identite" aria-hidden="true">
+                <span className="fiche-sticky-header__image">{image}</span>
+                <span className="fiche-sticky-header__nom">{nom}</span>
             </div>
-        </>
+            <div className="min-w-0 flex-1">{children}</div>
+        </div>
     );
 }

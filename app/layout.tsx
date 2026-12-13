@@ -111,7 +111,7 @@ export default function RootLayout({
                             <AppSidebar />
                             {/* min-w-0 : sans lui, un élément flexible ne rétrécit pas sous la largeur de son
                                 contenu le plus large (tableau, bloc de code…) et toute la page déborde de l'écran sur mobile. */}
-                            <main id="contenu" tabIndex={-1} className="flex-1 min-w-0 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:pt-0">
+                            <main id="contenu" tabIndex={-1} className="flex-1 min-w-0 pt-[var(--barre-mobile-hauteur)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
                                 {children}
                             </main>
                         </div>
