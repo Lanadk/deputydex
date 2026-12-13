@@ -38,6 +38,7 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'Checkbox', description: 'Case à cocher', path: '/component-library/molecules/checkbox' },
                 { name: 'ToggleSwitch', description: 'Interrupteur on / off', path: '/component-library/molecules/toggle-switch' },
                 { name: 'FilterGroup', description: 'Groupe de contrôles de filtre', path: '/component-library/molecules/filter-group' },
+                { name: 'FilterPanel', description: 'Filtres en panneau « Filtrer (n) » sur téléphone', path: '/component-library/molecules/filter-panel' },
                 { name: 'FilterBar', description: 'Barre de filtres complète', path: '/component-library/molecules/filter-bar' },
             ],
         },
