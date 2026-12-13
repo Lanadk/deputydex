@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useLayoutEffect, useRef} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {PanelLeftOpen, PanelLeftClose, Menu} from "lucide-react";
@@ -10,36 +10,32 @@ import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
 import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
 import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
+import {useMediaQuery} from "@/app/(ui)/_shared/hook/use-media-query";
+import {MEDIA_QUERIES} from "@/app/(ui)/_shared/hook/use-breakpoint";
 
 
 export default function AppSidebar() {
     const pathname = usePathname();
-    const [isMobile, setIsMobile] = useState<boolean | null>(null);
+    const isDesktop = useMediaQuery(MEDIA_QUERIES.lg);
+    const isMobile = isDesktop === null ? null : !isDesktop;
+    const previousMobile = useRef<boolean | null>(null);
     const {isOpen, toggle, setOpen} = useSidebar();
     const activeItem = NAVITEMS.find(item => isNavItemActive(item.href, pathname));
     const sectionLabel = activeItem?.label ?? SITE_LABEL;
 
     // TODO(#124) : persister l'état ouvert/fermé de la sidebar entre deux chargements.
 
-    // Tant que `isMobile` vaut null (avant le premier effet), le rendu suit uniquement les
+    // Tant que `isMobile` vaut null (rendu serveur et hydratation), le rendu suit uniquement les
     // classes Tailwind responsive ci-dessous (ouvert en desktop, replié en mobile) donc le SSR
     // et le tout premier paint client sont identiques : pas de flash "ouvert" sur mobile.
-    // Au montage on détermine le viewport et on aligne isOpen dans le même effet (batché),
-    // pour éviter une frame intermédiaire visible.
-    useEffect(() => {
-        let prevMobile: boolean | null = null;
-        const syncViewport = (isInitial: boolean) => {
-            const mobile = window.innerWidth < 1024;
-            setIsMobile(mobile);
-            if (isInitial) setOpen(!mobile); // 1er rendu : ouvert desktop / fermé mobile
-            else if (mobile && !prevMobile) setOpen(false); // on passe en mobile -> on referme
-            prevMobile = mobile;
-        };
-        syncViewport(true);
-        const handleResize = () => syncViewport(false);
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, [setOpen]);
+    // Layout effect : isOpen vaut true au départ ; un effet passif laisserait peindre une frame
+    // "mobile + ouvert" (menu visible qui se referme en glissant) avant de le fermer.
+    useLayoutEffect(() => {
+        if (isMobile === null) return;
+        if (previousMobile.current === null) setOpen(!isMobile); // 1er rendu : ouvert desktop / fermé mobile
+        else if (isMobile && !previousMobile.current) setOpen(false); // on passe en mobile -> on referme
+        previousMobile.current = isMobile;
+    }, [isMobile, setOpen]);
 
     return (
         <>
@@ -57,7 +53,8 @@ export default function AppSidebar() {
             <aside className={`fixed left-0 top-0 h-full z-50 bg-surface-2 border-r border-main
                       flex flex-col
                       ${isMobile === null
-                          ? "w-14 -translate-x-full lg:w-56 lg:translate-x-0"
+                          // overflow-hidden : isOpen vaut true ici, et le titre déborderait du menu replié hors écran.
+                          ? "w-14 -translate-x-full overflow-hidden lg:w-56 lg:translate-x-0"
                           : `transition-[width,transform] duration-300 ease-in-out ${isOpen ? "w-56 shadow-2xl translate-x-0" : "w-14 -translate-x-full lg:translate-x-0"}`}`}>
                 {/* Bouton toggle */}
                 <div className="h-14 flex items-center shrink-0 border-b border-main">
