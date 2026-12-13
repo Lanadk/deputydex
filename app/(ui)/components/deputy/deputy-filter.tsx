@@ -64,7 +64,7 @@ export const DeputyFilter: React.FC<DeputyFilterProps> = ({
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:contents">
                 <div className="flex items-center gap-2">
                     <span className="hidden sm:inline text-xs font-medium text-subtitle-accent">Rechercher :</span>
-                    <div className="flex-1 sm:min-w-[180px] sm:max-w-xs">
+                    <div className="min-w-0 flex-1 sm:min-w-[180px] sm:max-w-xs">
                         <InputLib
                             value={searchQuery}
                             onChange={onSearchQueryAction}

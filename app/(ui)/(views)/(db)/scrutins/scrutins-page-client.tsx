@@ -159,7 +159,7 @@ export default function ScrutinsPageClient() {
 
             <div className="flex flex-col gap-4 w-full">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
-                    <div className="sm:col-span-2 lg:col-span-1">
+                    <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                         <InputLib label="Recherche" placeholder="Rechercher dans le titre" value={search} onChange={setSearch} />
                     </div>
                     <FilterPanelLib
