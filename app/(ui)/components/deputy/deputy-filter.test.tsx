@@ -70,3 +70,36 @@ describe("DeputyFilter sur téléphone", () => {
         expect(screen.getByRole("button", { name: "A → Z" })).toHaveClass("btn-lib--secondary");
     });
 });
+
+describe("DeputyFilter — badges de groupe", () => {
+    beforeEach(() => {
+        mockMatchMedia(1280);
+    });
+
+    it("affiche chaque groupe en badge sur le fond de sa couleur, le choisi enfoncé", () => {
+        renderFilter("RN");
+
+        const rn = screen.getByRole("button", { name: "Rassemblement National" });
+        expect(rn).toHaveAttribute("aria-pressed", "true");
+        expect(rn.querySelector(".badge-lib")).toHaveStyle({ backgroundColor: "#003189", color: "#ffffff" });
+        expect(screen.getByRole("button", { name: "La France insoumise" })).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByRole("button", { name: "Tous" })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("garde le sigle pour le téléphone et le nom complet à partir de sm", () => {
+        renderFilter(null);
+
+        const lfi = screen.getByRole("button", { name: "La France insoumise" });
+        expect(lfi.querySelector(".sm\\:hidden")).toHaveTextContent("LFI-NFP");
+        expect(lfi.querySelector(".sm\\:inline-flex")).toHaveTextContent("La France insoumise");
+    });
+
+    it("choisit un groupe, et le désélectionne au second clic", async () => {
+        const onSelectGroupeAction = renderFilter("RN");
+
+        await userEvent.click(screen.getByRole("button", { name: "La France insoumise" }));
+        expect(onSelectGroupeAction).toHaveBeenLastCalledWith("LFI-NFP");
+        await userEvent.click(screen.getByRole("button", { name: "Rassemblement National" }));
+        expect(onSelectGroupeAction).toHaveBeenLastCalledWith(null);
+    });
+});

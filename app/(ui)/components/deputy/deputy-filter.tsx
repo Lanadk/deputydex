@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
@@ -13,6 +14,14 @@ import {
 } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 
 export type SortDir = "asc" | "desc";
+
+/** Badge de groupe cliquable : le choisi est cerclé, les autres s'estompent tant qu'un groupe est choisi. */
+function chipClassName(isActive: boolean, hasSelection: boolean): string {
+    const state = isActive
+        ? "outline-2 outline-offset-2 outline-[var(--foreground)]"
+        : hasSelection ? "opacity-55 hover:opacity-100" : "";
+    return `inline-flex min-h-10 sm:min-h-0 items-center rounded-full font-semibold transition-opacity ${state}`;
+}
 
 type DeputyFilterProps = {
     count: number;
@@ -95,41 +104,30 @@ export const DeputyFilter: React.FC<DeputyFilterProps> = ({
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="w-full sm:w-auto text-xs font-medium text-subtitle-accent">Groupe :</span>
                             <button
+                                type="button"
+                                aria-pressed={selectedGroupe === null}
                                 onClick={() => onSelectGroupeAction(null)}
-                                className={`min-h-10 sm:min-h-0 px-3 py-1 rounded-full text-xs font-bold border-2 transition-all ${
-                                    selectedGroupe === null
-                                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-[var(--btn-primary-bg)]"
-                                        : "border-main text-subtitle-accent opacity-70 hover:opacity-100"
-                                }`}
+                                className={chipClassName(selectedGroupe === null, selectedGroupe !== null)}
                             >
-                                Tous
+                                <BadgeLib text="Tous" variant={selectedGroupe === null ? "primary" : "secondary"}/>
                             </button>
                             {groupes.map((code) => {
                                 const theme = getGroupCardTheme(getCanonicalGroupCode(code));
                                 const label = getGroupFullLabel(code);
                                 const isActive = selectedGroupe === code;
+                                const badgeStyle = { backgroundColor: theme.badgeBg, color: theme.badgeText };
                                 return (
                                     <button
                                         key={code}
+                                        type="button"
+                                        aria-label={label}
+                                        aria-pressed={isActive}
                                         onClick={() => onSelectGroupeAction(isActive ? null : code)}
-                                        title={label}
-                                        className="min-h-10 sm:min-h-0 px-3 py-1 rounded-full text-xs font-bold border-2 transition-all"
-                                        style={
-                                            isActive
-                                                ? {
-                                                      background: `linear-gradient(90deg, ${theme.bg[0]}, ${theme.bg[1]})`,
-                                                      color: theme.text,
-                                                      borderColor: theme.border,
-                                                  }
-                                                : {
-                                                      background: "transparent",
-                                                      color: theme.border,
-                                                      borderColor: theme.border,
-                                                      opacity: 0.7,
-                                                  }
-                                        }
+                                        className={chipClassName(isActive, selectedGroupe !== null)}
                                     >
-                                        {label}
+                                        {/* Téléphone : le sigle, pour que les groupes tiennent sur peu de lignes ; nom complet à partir de sm. */}
+                                        <span className="inline-flex sm:hidden"><BadgeLib text={code} style={badgeStyle}/></span>
+                                        <span className="hidden sm:inline-flex"><BadgeLib text={label} style={badgeStyle}/></span>
                                     </button>
                                 );
                             })}
