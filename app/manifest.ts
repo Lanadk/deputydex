@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { APP_BACKGROUND_COLOR, DEFAULT_DESCRIPTION, SITE_NAME } from "@/app/_shared/seo/seo.config";
+import { APP_BACKGROUND_COLOR, APP_NAME, DEFAULT_DESCRIPTION } from "@/app/_shared/seo/seo.config";
 
 /** Ajouté à l'écran d'accueil, le site s'ouvre en plein écran, sans l'interface du navigateur. */
 export default function manifest(): MetadataRoute.Manifest {
     return {
-        name: SITE_NAME,
-        short_name: SITE_NAME,
+        name: APP_NAME,
+        short_name: APP_NAME,
         description: DEFAULT_DESCRIPTION,
         lang: "fr",
         start_url: "/",

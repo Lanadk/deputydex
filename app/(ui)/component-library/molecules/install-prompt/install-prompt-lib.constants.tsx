@@ -6,7 +6,7 @@ import { DeviceFrameLib } from "@/app/(ui)/component-library/molecules/device-fr
 
 const CODE_IPHONE = `<InstallPromptLib
   icon={<Image src="/icons/icon-192.png" alt="" width={52} height={52} />}
-  title="Installer Députédex"
+  title="Installer DéputéDex"
   description="Ouvrez-le depuis votre écran d'accueil, en plein écran, comme une application."
   steps={[
     <>Touchez <Share className="install-prompt-lib__ui-icon" /><strong>Partager</strong></>,
@@ -20,7 +20,7 @@ const CODE_IPHONE = `<InstallPromptLib
 
 const CODE_ANDROID = `<InstallPromptLib
   icon={<Image src="/icons/icon-192.png" alt="" width={52} height={52} />}
-  title="Installer Députédex"
+  title="Installer DéputéDex"
   description="Ouvrez-le depuis votre écran d'accueil, en plein écran, comme une application."
   action={{ label: "Installer l'application", onClick: install }}
   onDismiss={dismiss}
@@ -57,7 +57,7 @@ export const getInstallPromptSections = () => [
         code: CODE_IPHONE,
         component: (
             <OnPhone>
-                <InstallPromptLib icon={icon} title="Installer Députédex" description={description} steps={IPHONE_STEPS} pointsDown onDismiss={noop} />
+                <InstallPromptLib icon={icon} title="Installer DéputéDex" description={description} steps={IPHONE_STEPS} pointsDown onDismiss={noop} />
             </OnPhone>
         ),
     },
@@ -68,7 +68,7 @@ export const getInstallPromptSections = () => [
             <OnPhone>
                 <InstallPromptLib
                     icon={icon}
-                    title="Installer Députédex"
+                    title="Installer DéputéDex"
                     description={description}
                     action={{ label: "Installer l'application", onClick: noop }}
                     onDismiss={noop}

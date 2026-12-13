@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Share, SquarePlus } from "lucide-react";
 import { InstallPromptLib } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib";
 import { useBreakpoint } from "@/app/(ui)/_shared/hook/use-breakpoint";
+import { APP_NAME } from "@/app/_shared/seo/seo.config";
 import { useMediaQuery } from "@/app/(ui)/_shared/hook/use-media-query";
 import {
     INSTALL_PROMPT_DELAY_MS,
@@ -51,7 +52,7 @@ function writeDismissedAt(value: number): void {
 }
 
 /**
- * Propose, sur téléphone, d'ajouter Députédex à l'écran d'accueil. Règles d'affichage :
+ * Propose, sur téléphone, d'ajouter l'application à l'écran d'accueil. Règles d'affichage :
  * `install-prompt.rules.ts`. À poser une fois, dans le layout racine.
  */
 export function InstallPrompt() {
@@ -129,7 +130,7 @@ export function InstallPrompt() {
         <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <InstallPromptLib
                 icon={<Image src="/icons/icon-192.png" alt="" width={52} height={52} />}
-                title="Installer Députédex"
+                title={`Installer ${APP_NAME}`}
                 description="Ouvrez-le depuis votre écran d'accueil, en plein écran, comme une application."
                 steps={platform === "ios-safari" ? IOS_SAFARI_STEPS : undefined}
                 pointsDown={platform === "ios-safari"}

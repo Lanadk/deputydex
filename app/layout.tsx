@@ -8,7 +8,7 @@ import {LegislatureProvider} from "@/app/(ui)/providers/legislature-provider";
 import {NotificationProvider} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {DevPerfRecorder} from "@/app/(ui)/_shared/dev-perf/dev-perf-recorder";
-import {APP_BACKGROUND_COLOR, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
+import {APP_BACKGROUND_COLOR, APP_NAME, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
 import {InstallPrompt} from "@/app/(ui)/components/pwa/install-prompt";
 import {ThemeColorSync} from "@/app/(ui)/components/pwa/theme-color-sync";
 
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     // bandeau du haut, qui la colore ainsi dans les trois thèmes (voir safe-area dans app-sidebar).
     appleWebApp: {
         capable: true,
-        title: SITE_NAME,
+        title: APP_NAME,
         statusBarStyle: "black-translucent",
     },
 };

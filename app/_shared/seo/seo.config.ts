@@ -8,6 +8,9 @@ export const SITE_URL = "https://deputedex.fr";
 
 export const SITE_NAME = "Députédex";
 
+/** Nom de l'application installée sur l'écran d'accueil (sous l'icône, à l'installation). */
+export const APP_NAME = "DéputéDex";
+
 /**
  * Fond de l'application installée (manifest, barre d'état avant le chargement du thème).
  * Le manifest et les balises meta ne lisent pas les variables CSS : c'est la valeur
