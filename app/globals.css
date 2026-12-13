@@ -4908,7 +4908,7 @@
 
     /* Sous lg, bandeau fixe de 3.5rem en haut : centrée dans la place restante. */
     @media (max-width: 1023px) {
-        .scroll-progress-lib--fixed { top: calc(50% + 1.75rem); }
+        .scroll-progress-lib--fixed { top: calc(50% + 1.75rem + env(safe-area-inset-top) / 2); }
     }
 
     /* Mobile : fine, collée au bord, dans la marge de 16px du contenu ; pas de libellés. */
@@ -5294,7 +5294,7 @@
     .stat-categorie { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
 
     @media (max-width: 1023px) {
-        .stat-categorie { scroll-margin-top: calc(3.5rem + 16px); } /* sous le bandeau fixe */
+        .stat-categorie { scroll-margin-top: calc(3.5rem + env(safe-area-inset-top) + 16px); } /* sous le bandeau fixe */
     }
 
     .stat-categorie__header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -5527,11 +5527,12 @@
         min-height: 100vh;
     }
 
-    /* Sous lg, la sidebar devient un bandeau fixe de 3.5rem (main a pt-14).
+    /* Sous lg, la sidebar devient un bandeau fixe de 3.5rem, plus la barre d'état en plein écran iPhone
+       (même marge haute que main, voir app/layout.tsx).
        svh et non dvh : dvh suit la barre d'adresse mobile, qui se replie et réapparaît
        au défilement — la hauteur changerait et toute la page sauterait. */
     @media (max-width: 1023px) {
-        .home__layout { min-height: calc(100svh - 3.5rem); }
+        .home__layout { min-height: calc(100svh - 3.5rem - env(safe-area-inset-top)); }
     }
 
     .home__hero {

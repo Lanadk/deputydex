@@ -45,7 +45,7 @@ export function LegislatureSelector() {
     if (loading) return null;
 
     return (
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50">
             {isOpen ? (
                 <div className="bg-card border border-main rounded-lg shadow-lg p-4 flex flex-col gap-2 min-w-56">
                     <div className="flex items-center justify-between mb-1">

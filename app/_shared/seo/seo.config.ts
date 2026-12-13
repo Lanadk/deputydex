@@ -8,6 +8,13 @@ export const SITE_URL = "https://deputedex.fr";
 
 export const SITE_NAME = "Députédex";
 
+/**
+ * Fond de l'application installée (manifest, barre d'état avant le chargement du thème).
+ * Le manifest et les balises meta ne lisent pas les variables CSS : c'est la valeur
+ * de --surface-2 dans le thème clair, et celle du fond des icônes.
+ */
+export const APP_BACKGROUND_COLOR = "#ffffff";
+
 export const DEFAULT_TITLE = "Députédex — Base de données interactive des députés français";
 
 export const DEFAULT_DESCRIPTION =
