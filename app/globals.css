@@ -6316,7 +6316,7 @@
 
     .home-une__rubrique {
         display: block;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         letter-spacing: .12em;
         text-transform: uppercase;
@@ -6636,7 +6636,7 @@
         .home-vitrine__graphe:first-child { grid-column: 1 / -1; }
         .home-vitrine__graphe { grid-template-rows: 80px auto auto; padding: 10px; }
         .home-vitrine__graphe-titre { font-size: 12px; }
-        .home-vitrine__graphe-valeur { font-size: 11px; }
+        .home-vitrine__graphe-valeur { font-size: 12px; }
 
         .home-une__photo { width: 60px; height: 60px; }
     }
