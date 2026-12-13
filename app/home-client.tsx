@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { useInitialAsyncData } from "@/app/(ui)/_shared/hook/use-initial-async-data";
+import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
+import { useNearViewport } from "@/app/(ui)/_shared/hook/use-near-viewport";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
@@ -39,34 +41,38 @@ function LogoDeputedex({ alt, priority = false }: { alt: string; priority?: bool
  * l'Assemblée en chiffres, une tuile par rubrique ; l'actu du mois, en une de
  * journal.
  *
- * Toutes les données arrivent du serveur (`initial`, voir `getHomeData`) : aucun
- * appel API au chargement. Un bloc indisponible côté serveur (`null`) est
- * rechargé ici, avec chargement, erreur et « Réessayer ».
+ * Le haut de la page arrive du serveur (`initial`, voir `getHomeData`) ; un bloc
+ * indisponible côté serveur (`null`) est rechargé ici. Les données de l'Assemblée
+ * en chiffres et de l'actu ne sont chargées que quand leur section approche de
+ * l'écran, comme les sections paresseuses des fiches (`useNearViewport`).
  */
 export default function HomeClient({ initial }: { initial: HomeData }) {
     const current = useInitialAsyncData(initial.legislature, () => legislaturesGateway.getCurrent(), "current");
     const toutes = useInitialAsyncData(initial.legislatures, () => legislaturesGateway.getAll(), "all");
     const numero = current.data?.number ?? null;
-    const pour = <T,>(charger: (n: number) => Promise<T>) => (numero === null ? null : () => charger(numero));
+    const pour = <T,>(charger: (n: number) => Promise<T>, visible = true) => (numero === null || !visible ? null : () => charger(numero));
+    const { ref: vitrineRef, near: vitrineProche } = useNearViewport<HTMLDivElement>();
+    const { ref: actuRef, near: actuProche } = useNearViewport<HTMLDivElement>();
     const groupes = useInitialAsyncData(initial.groupes, pour((n) => groupesGateway.getGroupesCards(n)), `groupes|${numero}`);
     const chiffres = useInitialAsyncData(initial.chiffres, pour((n) => legislaturesGateway.getChiffres(n)), `chiffres|${numero}`);
     // Les derniers scrutins importants (liste par défaut, la plus récente d'abord).
-    const derniers = useInitialAsyncData(
-        initial.derniers,
-        pour((n) => scrutinsGateway.getScrutinsList(n, { pageSize: String(HOME_DERNIERS_VOTES) })),
+    // Les derniers scrutins importants (liste par défaut, la plus récente d'abord) : tuile Scrutins et une de l'actu.
+    const derniers = useAsyncData(
+        pour((n) => scrutinsGateway.getScrutinsList(n, { pageSize: String(HOME_DERNIERS_VOTES) }), vitrineProche || actuProche),
         `derniers|${numero}`,
     );
-    const tendances = useInitialAsyncData(initial.tendances, pour((n) => deputesGateway.getDeputesTendances(n)), `tendances|${numero}`);
-    const plusSerre = useInitialAsyncData(initial.plusSerre, pour((n) => scrutinsGateway.getScrutinPlusSerre(n)), `serre|${numero}`);
-    const positions = useInitialAsyncData(
-        initial.positions,
-        pour((n) => statisticsGateway.fetchStat("votes", "positions", { filters: { legislature: n } })),
+    const tendances = useAsyncData(pour((n) => deputesGateway.getDeputesTendances(n), actuProche), `tendances|${numero}`);
+    const plusSerre = useAsyncData(pour((n) => scrutinsGateway.getScrutinPlusSerre(n), actuProche), `serre|${numero}`);
+    const positions = useAsyncData(
+        pour((n) => statisticsGateway.fetchStat("votes", "positions", { filters: { legislature: n } }), vitrineProche),
         `positions|${numero}`,
     );
-    const participation = useInitialAsyncData(initial.participation, () => statisticsGateway.fetchStat("scrutins", "participation", {}), "participation");
-    const presence = useInitialAsyncData(
-        initial.presence,
-        pour((n) => statisticsGateway.fetchStat("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature: n } })),
+    const participation = useAsyncData(
+        vitrineProche ? () => statisticsGateway.fetchStat("scrutins", "participation", {}) : null,
+        "participation",
+    );
+    const presence = useAsyncData(
+        pour((n) => statisticsGateway.fetchStat("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature: n } }), vitrineProche),
         `presence|${numero}`,
     );
 
@@ -116,17 +122,22 @@ export default function HomeClient({ initial }: { initial: HomeData }) {
                 </HomeArene>
             </section>
 
-            <HomeVitrine
-                c={c}
-                debut={current.data?.startDate ?? null}
-                dernierVote={dernierVote}
-                presence={presence.data ?? null}
-                positions={positions.data ?? null}
-                participation={participation.data ?? null}
-                onRetry={enErreur.length > 0 ? () => enErreur.forEach((bloc) => bloc.retry()) : null}
-            />
+            <div ref={vitrineRef}>
+                <HomeVitrine
+                    c={c}
+                    debut={current.data?.startDate ?? null}
+                    dernierVote={dernierVote}
+                    presence={presence.data ?? null}
+                    positions={positions.data ?? null}
+                    participation={participation.data ?? null}
+                    onRetry={enErreur.length > 0 ? () => enErreur.forEach((bloc) => bloc.retry()) : null}
+                />
+            </div>
 
-            {numero !== null && <HomeMois derniers={derniers} tendances={tendances} plusSerre={plusSerre} />}
+            {/* Toujours monté : l'observateur de l'actu doit trouver l'élément dès le premier rendu. */}
+            <div ref={actuRef}>
+                {numero !== null && <HomeMois derniers={derniers} tendances={tendances} plusSerre={plusSerre} />}
+            </div>
 
             {/* Bord droit : où en est-on dans la page, et accès direct à chaque section. */}
             <ScrollProgressLib sections={sections} ariaLabel="Sections de l'accueil" />

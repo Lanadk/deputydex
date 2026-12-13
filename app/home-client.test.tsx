@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
@@ -46,12 +46,16 @@ const groupe = (code: string, membres: number): GroupeCardDTO => ({
     groupeCountMembers: membres, groupeImg: null, groupeHref: `/groupes/${code}`, groupePosition: null,
 });
 
-/** Toutes les données de l'accueil, telles que le serveur les fournit. */
+/** Le haut de l'accueil, tel que le serveur le fournit. */
 const SERVEUR: HomeData = {
     legislature: L17,
     legislatures: [L17, L16],
     groupes: [groupe("RN", 120), groupe("LFI-NFP", 71)],
     chiffres: CHIFFRES,
+};
+
+/** Le reste, chargé par le client à l'approche de chaque section. */
+const CLIENT = {
     derniers: { items: [SCRUTIN, PRECEDENT], total: 2, page: 1, pageSize: 4, pageCount: 1 },
     tendances: {
         periode: { debut: "2026-10-21", fin: "2026-11-19" },
@@ -72,23 +76,42 @@ const SERVEUR: HomeData = {
         points: [{ label: "2024-06", value: 50 }, { label: "2024-08", value: 60 }, { label: "2024-09", value: 62.5 }],
     },
 };
+const STATS: Record<string, unknown> = {
+    "votes/positions": CLIENT.positions,
+    "scrutins/participation": CLIENT.participation,
+    "legislatures/presence-moyenne-deputes-presents": CLIENT.presence,
+};
 
-const tousLesAppels = () => [
-    legislaturesGateway.getCurrent, legislaturesGateway.getAll, legislaturesGateway.getChiffres,
-    deputesGateway.getDeputesTendances,
-    scrutinsGateway.getScrutinsList, scrutinsGateway.getScrutinPlusSerre,
-    groupesGateway.getGroupesCards, statisticsGateway.fetchStat,
+/** Rendu, puis réponses des chargements client (sans IntersectionObserver, toutes les sections sont « proches »). */
+async function rendre(initial: HomeData = SERVEUR) {
+    const vue = render(<HomeClient initial={initial} />);
+    await act(async () => {});
+    return vue;
+}
+
+const appelsDuHaut = () => [
+    legislaturesGateway.getCurrent, legislaturesGateway.getAll, legislaturesGateway.getChiffres, groupesGateway.getGroupesCards,
+] as jest.Mock[];
+const appelsDuBas = () => [
+    deputesGateway.getDeputesTendances, scrutinsGateway.getScrutinsList, scrutinsGateway.getScrutinPlusSerre, statisticsGateway.fetchStat,
 ] as jest.Mock[];
 
 describe("HomeClient", () => {
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.clearAllMocks();
+        (scrutinsGateway.getScrutinsList as jest.Mock).mockResolvedValue(CLIENT.derniers);
+        (scrutinsGateway.getScrutinPlusSerre as jest.Mock).mockResolvedValue(CLIENT.plusSerre);
+        (deputesGateway.getDeputesTendances as jest.Mock).mockResolvedValue(CLIENT.tendances);
+        (statisticsGateway.fetchStat as jest.Mock).mockImplementation((domain: string, statId: string) => Promise.resolve(STATS[`${domain}/${statId}`]));
+    });
 
-    it("données du serveur : page complète, sans aucun appel API", () => {
+    it("haut de page du serveur : rendu d'emblée, sans appel API pour lui", async () => {
         render(<HomeClient initial={SERVEUR} />);
 
         expect(screen.getByText("17ᵉ législature en cours")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: /^Scrutins.*4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
-        for (const appel of tousLesAppels()) expect(appel).not.toHaveBeenCalled();
+        await act(async () => {});
+        for (const appel of appelsDuHaut()) expect(appel).not.toHaveBeenCalled();
     });
 
     it("bloc indisponible côté serveur : rechargé par le client, et seulement lui", async () => {
@@ -99,11 +122,11 @@ describe("HomeClient", () => {
         expect(await screen.findByRole("link", { name: /^Scrutins.*4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
         expect(legislaturesGateway.getChiffres).toHaveBeenCalledWith(17);
         expect(groupesGateway.getGroupesCards).not.toHaveBeenCalled();
-        expect(scrutinsGateway.getScrutinsList).not.toHaveBeenCalled();
+        expect(legislaturesGateway.getCurrent).not.toHaveBeenCalled();
     });
 
-    it("héros : le logo, deux accès directs, sièges, groupes et scrutins vers l'hémicycle, sans photo ni dernier vote", () => {
-        const { container } = render(<HomeClient initial={SERVEUR} />);
+    it("héros : le logo, deux accès directs, sièges, groupes et scrutins vers l'hémicycle, sans photo ni dernier vote", async () => {
+        const { container } = await rendre();
 
         const heros = within(screen.getByRole("region", { name: "Bienvenue sur Députédex" }));
         expect(heros.getByRole("link", { name: "Trouver un député" })).toHaveAttribute("href", "/deputydex");
@@ -115,9 +138,8 @@ describe("HomeClient", () => {
         expect(container.querySelector(".home__logo img[alt^='Députédex']")).not.toBeNull();
     });
 
-
-    it("l'Assemblée en chiffres : une tuile par rubrique, chiffre clé et aperçu tirés des données", () => {
-        const { container } = render(<HomeClient initial={SERVEUR} />);
+    it("l'Assemblée en chiffres : une tuile par rubrique, chiffre clé et aperçu tirés des données", async () => {
+        const { container } = await rendre();
 
         const section = within(screen.getByRole("region", { name: "L'Assemblée en chiffres" }));
         const tuiles = within(section.getByRole("navigation", { name: "Explorer Députédex" })).getAllByRole("link");
@@ -150,32 +172,22 @@ describe("HomeClient", () => {
         expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument();
     });
 
-    it("calendrier de présence indisponible : rechargé pour la législature en cours", async () => {
-        (statisticsGateway.fetchStat as jest.Mock).mockResolvedValue(SERVEUR.presence);
-
-        const { container } = render(<HomeClient initial={{ ...SERVEUR, presence: null }} />);
-
-        expect(statisticsGateway.fetchStat).toHaveBeenCalledWith("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature: 17 } });
-        expect(await screen.findByText(/députés présents/)).toBeInTheDocument();
-        expect(container.querySelector(".home-vitrine__calendrier--attente")).not.toBeInTheDocument();
-    });
-
-    it("indicateur de défilement : l'accueil, les chiffres, puis l'actu", () => {
-        render(<HomeClient initial={SERVEUR} />);
+    it("indicateur de défilement : l'accueil, les chiffres, puis l'actu", async () => {
+        await rendre();
 
         const nav = within(screen.getByRole("navigation", { name: "Sections de l'accueil" }));
         expect(nav.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#home-accueil", "#home-chiffres", "#home-actu"]);
         expect(nav.getAllByRole("link").map((a) => a.textContent)).toEqual(["Accueil", "En chiffres", "L'actu"]);
     });
 
-    it("sous le héros : l'Assemblée en chiffres, puis l'actu du mois", () => {
-        render(<HomeClient initial={SERVEUR} />);
+    it("sous le héros : l'Assemblée en chiffres, puis l'actu du mois", async () => {
+        await rendre();
 
         const titres = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
         expect(titres).toEqual(["L'Assemblée en chiffres", "Ce mois-ci à l'Assemblée"]);
     });
-    it("l'actu : à la une, le plus serré, juste avant, les députés du mois", () => {
-        render(<HomeClient initial={SERVEUR} />);
+    it("l'actu : à la une, le plus serré, juste avant, les députés du mois", async () => {
+        await rendre();
 
         expect(screen.getByText(/21 oct\. → 19 nov\. 2026/)).toHaveTextContent(/1\s?134 scrutins publics/);
         expect(screen.getByRole("heading", { level: 3, name: "L'ensemble du projet de loi de finances" })).toBeInTheDocument();
@@ -190,9 +202,56 @@ describe("HomeClient", () => {
         expect(screen.getByRole("link", { name: /Tous les scrutins/ })).toHaveAttribute("href", "/scrutins");
     });
 
-    it("indique les législatures couvertes", () => {
-        render(<HomeClient initial={SERVEUR} />);
+    it("indique les législatures couvertes", async () => {
+        await rendre();
 
         expect(screen.getByText("2 législatures couvertes : la 16ᵉ (2022 – 2024) et la 17ᵉ (depuis 2024)")).toBeInTheDocument();
+    });
+});
+
+describe("HomeClient — chargement à l'approche de chaque section", () => {
+    const observes = new Map<Element, IntersectionObserverCallback>();
+    const approcher = (element: Element | null | undefined) => act(async () => {
+        const cb = element ? observes.get(element) : undefined;
+        if (!cb) throw new Error("élément non observé");
+        cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    });
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        observes.clear();
+        globalThis.IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => ({
+            observe: (element: Element) => observes.set(element, cb),
+            disconnect: jest.fn(),
+        })) as unknown as typeof IntersectionObserver;
+        (scrutinsGateway.getScrutinsList as jest.Mock).mockResolvedValue(CLIENT.derniers);
+        (scrutinsGateway.getScrutinPlusSerre as jest.Mock).mockResolvedValue(CLIENT.plusSerre);
+        (deputesGateway.getDeputesTendances as jest.Mock).mockResolvedValue(CLIENT.tendances);
+        (statisticsGateway.fetchStat as jest.Mock).mockImplementation((domain: string, statId: string) => Promise.resolve(STATS[`${domain}/${statId}`]));
+    });
+    afterEach(() => {
+        Reflect.deleteProperty(globalThis, "IntersectionObserver");
+    });
+
+    it("hors de l'écran, rien n'est demandé ; chaque section charge ses données à son approche", async () => {
+        const { container } = render(<HomeClient initial={SERVEUR} />);
+        for (const appel of appelsDuBas()) expect(appel).not.toHaveBeenCalled();
+
+        await approcher(container.querySelector("#home-chiffres")?.parentElement);
+
+        expect(statisticsGateway.fetchStat).toHaveBeenCalledWith("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature: 17 } });
+        expect(statisticsGateway.fetchStat).toHaveBeenCalledWith("votes", "positions", { filters: { legislature: 17 } });
+        expect(statisticsGateway.fetchStat).toHaveBeenCalledWith("scrutins", "participation", {});
+        expect(scrutinsGateway.getScrutinsList).toHaveBeenCalledTimes(1);
+        expect(await screen.findByText(/en moyenne 400 députés présents/)).toBeInTheDocument();
+        expect(deputesGateway.getDeputesTendances).not.toHaveBeenCalled();
+        expect(scrutinsGateway.getScrutinPlusSerre).not.toHaveBeenCalled();
+
+        await approcher(container.querySelector("#home-actu")?.parentElement);
+
+        expect(deputesGateway.getDeputesTendances).toHaveBeenCalledWith(17);
+        expect(scrutinsGateway.getScrutinPlusSerre).toHaveBeenCalledWith(17);
+        expect(scrutinsGateway.getScrutinsList).toHaveBeenCalledTimes(1);
+        expect(await screen.findByText("Rejeté à égalité parfaite")).toBeInTheDocument();
     });
 });
