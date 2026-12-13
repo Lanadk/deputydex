@@ -72,4 +72,15 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
         await waitFor(() => expect(getCurrent).toHaveBeenCalled());
         expect(getDeputesCards).not.toHaveBeenCalled();
     });
+    it("met le groupe choisi dans l'URL sans navigation Next (affichage immédiat)", async () => {
+        getCurrent.mockResolvedValue(L18);
+        getDeputesCards.mockResolvedValue([{ deputeUID: "PA1", deputeFullName: "Amélie Test", deputeGroupeCode: "RN" }]);
+        const replaceState = jest.spyOn(window.history, "replaceState");
+
+        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        fireEvent.click(await screen.findByRole("button", { name: "Rassemblement National" }));
+
+        expect(replaceState).toHaveBeenCalledWith(null, "", "/deputydex?groupe=RN");
+        replaceState.mockRestore();
+    });
 });
