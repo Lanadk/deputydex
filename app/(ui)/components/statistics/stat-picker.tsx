@@ -59,8 +59,7 @@ interface StatPickerProps {
  *    déclencherait un fetch avec des paramètres incomplets côté serveur.
  *
  * Composant propre à la feature Statistics (types StatDefinition non
- * génériques) — volontairement hors component-library, voir
- * app/(ui)/components/groups/group-filters.tsx pour le même principe.
+ * génériques) — volontairement hors component-library.
  */
 export const StatPicker: React.FC<StatPickerProps> = ({
                                                             selectedStatIds,
