@@ -11,8 +11,8 @@ export const SITE_NAME = "Députédex";
 /**
  * Fond de l'application installée (manifest, barre d'état avant le chargement du thème).
  * Le manifest et les balises meta ne lisent pas les variables CSS : c'est la valeur
- * de --surface-2 dans le thème clair. Les icônes ont un fond foncé (--p1-steel-4) :
- * les colonnes blanches du logo disparaîtraient sur du blanc.
+ * de --surface-2 dans le thème clair. Les icônes ont leur propre fond, foncé (cadre doré,
+ * fond holographique sur --p1-steel-4) : les colonnes blanches du logo disparaîtraient sur du blanc.
  */
 export const APP_BACKGROUND_COLOR = "#ffffff";
 
