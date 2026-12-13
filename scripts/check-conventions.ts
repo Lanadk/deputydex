@@ -48,6 +48,7 @@ const DOMAIN_SUBFOLDERS = new Set([
 /** Tokens qui ne dépendent pas du thème : définis une seule fois dans :root. */
 const THEME_INDEPENDENT_TOKENS = new Set([
     "--card-radius", "--card-radius-lg", "--card-shadow-soft", "--card-shadow-hover", "--card-border",
+    "--barre-mobile-hauteur",
 ]);
 
 const isTest = (name: string) => /\.test(-helpers)?\.tsx?$/.test(name);
