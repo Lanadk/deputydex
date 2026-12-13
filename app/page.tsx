@@ -21,10 +21,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Accueil : toutes ses données sont lues ici, côté serveur, en un seul passage
- * (`getHomeData`) — la page arrive remplie (référencement) et le navigateur ne
- * fait aucun appel API au chargement. Un bloc en erreur côté serveur est
- * rechargé par le client.
+ * Accueil : les données du héros et des tuiles (législature, groupes, chiffres)
+ * sont lues ici, côté serveur (`getHomeData`) — le haut de la page arrive rempli
+ * (référencement) sans attendre le reste. Les mini-graphiques et l'actu du mois
+ * sont chargés par le client quand leur section approche de l'écran. Un bloc en
+ * erreur côté serveur est rechargé par le client.
  */
 export default async function Home() {
     const data = await getHomeData();

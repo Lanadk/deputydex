@@ -2652,6 +2652,7 @@
         @apply relative block h-9 w-9 shrink-0 overflow-hidden rounded-lg;
         border: 1px solid var(--border-main);
         background-color: var(--p1-white-1);
+        color: var(--p1-steel-4);
     }
     .fiche-sticky-header__nom {
         @apply max-w-48 truncate text-sm font-bold;
@@ -2668,15 +2669,12 @@
         height: 90px;
         border: 3px solid var(--p1-steel-4);
         background-color: var(--surface-3);
+        color: var(--foreground);
     }
     /* Logo de groupe : carré, sur blanc (les logos sont dessinés pour un fond blanc). */
     .fiche-arena-roof__photo--logo {
         width: 90px;
         background-color: var(--p1-white-1);
-    }
-    .fiche-arena-roof__initiales {
-        @apply text-2xl font-bold;
-        color: var(--foreground);
     }
     .fiche-arena-roof__identite {
         @apply flex min-w-0 flex-col gap-1;
@@ -3058,6 +3056,22 @@
     .avatar-lib__image {
         @apply w-full h-full object-cover;
     }
+
+    /* Initiales d'un député sans photo (PhotoDepute) : remplissent le cadre, taille
+       proportionnelle à lui, couleur de texte héritée. */
+    .photo-depute-initiales {
+        container-type: size;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        user-select: none;
+    }
+    .photo-depute-initiales > span { font-size: 38cqmin; }
 
     .avatar-lib__initials {
         @apply w-full h-full flex items-center justify-center font-semibold;
@@ -5608,81 +5622,137 @@
     }
 
     /* -------------------------------------------------------
-       Accueil
-       Les bascules se font en container queries sur la largeur RÉELLE de
-       la page (écran moins la sidebar, ouverte ou repliée), pas sur la
-       largeur de l'écran. À toutes les tailles, le mur de cartes incliné
-       couvre toute la page, en fond, atténué ; le texte passe par-dessus.
-       - large  (≥ 980px)   texte à gauche, voile dégradé derrière lui
-       - moyen  (< 980px)   texte sur toute la largeur, mur plus atténué
-       - étroit (≤ 600px)   mobile
-       Réglages (surchargés par largeur plus bas) :
-       --home-hero-top      espace au-dessus du logo
-       --home-gutter        marges latérales du texte
-       --home-wall-scale    taille du mur
-       --home-wall-opacity  opacité du mur (plus bas = texte plus lisible)
+       Accueil : le héros, de la hauteur de la fenêtre (moins la barre du haut sous
+       1024px), avec l'Assemblée en chiffres en tuiles, puis l'actu du mois en une de journal.
+       Les bascules se font en container queries sur la largeur réelle de la page
+       (écran moins la barre latérale). Tous les seuils sont sous 800px : au-dessus de
+       1024px d'écran, la page fait au moins 800px (barre latérale ouverte) ; un seuil
+       entre 800 et 1023px ferait sauter la mise en page d'un design à l'autre quand
+       la barre latérale passe en haut de l'écran.
+       - large  (> 799px)   héros en deux colonnes : texte à gauche, vitrine des rubriques à droite
+       - moyen  (≤ 799px)   texte centré, la vitrine dessous ; l'actu sur une colonne
+       - étroit (≤ 599px)   mobile ; tuiles sur deux colonnes
+       Réglages (surchargés par largeur plus bas, sur les enfants de .home : une
+       container query ne peut pas styler le conteneur .home lui-même) :
+       --home-gutter        marges latérales
+       --home-logo-width    largeur du logo
        ------------------------------------------------------- */
     .home {
-        --home-hero-top: clamp(24px, 7vh, 72px);
+        --home-ecran: 100svh;
         --home-gutter: 56px;
-        --home-wall-scale: 2.7;
-        --home-wall-opacity: .45;
-        --home-logo-width: clamp(200px, 22cqi, 300px);
-        /* Bande de droite réservée à ScrollProgressLib et à ses étiquettes (à gauche des
-           points, jusqu'à ~116px du bord) : la tablette n'y entre pas. */
-        --home-progress-lane: 128px;
+        --home-logo-width: clamp(234px, 47cqi, 676px);
+        --home-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
-        position: relative;
         container: home / inline-size;
-        /* clip et non hidden : hidden ferait de .home un conteneur de défilement,
-           et le mur (position: sticky) ne collerait plus à l'écran. */
-        overflow: clip;
     }
 
-    /* Mise en page portée par un enfant : une container query ne peut pas
-       styler le conteneur (.home) lui-même, seulement ses descendants. */
-    /* Contenu calé en haut à gauche (logo en tête), le mur remplit le reste. */
-    .home__layout {
-        position: relative;
-        display: flex;
-        align-items: flex-start;
-        min-height: 100vh;
-    }
-
-    /* Sous lg, la sidebar devient un bandeau fixe de 3.5rem, plus la barre d'état en plein écran iPhone
-       (même marge haute que main, voir app/layout.tsx).
-       svh et non dvh : dvh suit la barre d'adresse mobile, qui se replie et réapparaît
-       au défilement — la hauteur changerait et toute la page sauterait. */
     @media (max-width: 1023px) {
-        .home__layout { min-height: calc(100svh - 3.5rem - env(safe-area-inset-top)); }
+        .home { --home-ecran: calc(100svh - 3.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     }
 
+    /* Héros, de la hauteur de la fenêtre : un cadre d'arène (HomeArene) qui le remplit. */
     .home__hero {
-        position: relative;
-        z-index: 2;
-        flex: 0 1 620px;
-        min-width: 0;
-        padding: var(--home-hero-top) 32px 56px var(--home-gutter);
         display: flex;
         flex-direction: column;
-        justify-content: flex-start;
-        gap: 22px;
+        min-height: var(--home-ecran);
+        padding: clamp(36px, 5vh, 48px) var(--home-gutter) clamp(24px, 4vh, 40px);
+        text-align: center;
     }
 
-    /* Logo en tête de page ; hauteur réservée avant le montage (choix du logo selon le thème). */
+    /* Cadre d'arène de l'accueil : palette 1, comme ArenaFrameLib, sans toit. */
+    .home-arene {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 2vh, 18px);
+        padding: clamp(28px, 5vh, 48px) clamp(16px, 4cqi, 48px);
+        background-color: var(--background);
+        border: 4px solid var(--p1-steel-4);
+        border-radius: var(--card-radius-lg);
+        box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
+    }
+
+    /* Emblème : petit logo dans un cartouche, à cheval sur le bord haut ; son
+       fond masque le cadre derrière lui. */
+    .home-arene__embleme {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 1;
+        display: flex;
+        width: 72px;
+        aspect-ratio: 674 / 390;
+        box-sizing: content-box;
+        padding: 5px 10px;
+        background-color: var(--background);
+        border: 3px solid var(--p1-steel-4);
+        border-radius: 8px;
+        transform: translate(-50%, -50%);
+    }
+    .home-arene__embleme img { width: 100%; height: 100%; object-fit: contain; }
+    /* Filet intérieur, au rouge des toits d'arène. */
+    .home-arene::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 2px solid var(--p1-red-3);
+        border-radius: calc(var(--card-radius-lg) - 6px);
+        pointer-events: none;
+    }
+
+
+    .home-arene__plot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .home-arene__plot--tl { top: 18px; left: 18px; }
+    .home-arene__plot--tr { top: 18px; right: 18px; }
+    .home-arene__plot--br { bottom: 18px; right: 18px; }
+    .home-arene__plot--bl { bottom: 18px; left: 18px; }
+
+    .home-arene__socle {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 76px;
+        height: 22px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+        transform: translate(-50%, 60%);
+    }
+
+    /* Grand logo, au-dessus du titre. */
     .home__logo {
         display: flex;
         align-items: center;
         width: var(--home-logo-width);
+        max-width: 100%;
         aspect-ratio: 674 / 390; /* proportions du SVG */
     }
 
-    .home__logo img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+    .home__logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* Logo selon le thème, choisi en CSS : présent dès le rendu serveur. */
+    .home__logo-sombre,
+    :root.dark .home__logo-clair,
+    :root.accessible .home__logo-clair { display: none; }
+    :root.dark .home__logo-sombre,
+    :root.accessible .home__logo-sombre { display: block; }
 
     .home__title {
         margin: 0;
         /* cqi = % de la largeur de la page (pas de l'écran) : le titre suit la place réelle. */
-        font-size: clamp(36px, 4.4cqi, 64px);
+        font-size: clamp(36px, 5cqi, 68px);
         line-height: 1.02;
         font-weight: 800;
         letter-spacing: -.03em;
@@ -5690,85 +5760,46 @@
     }
 
     .home__lead {
-        max-width: 480px;
+        max-width: 620px;
         text-wrap: pretty;
     }
 
-    /* Mur de cartes incliné, en fond de TOUTE la page d'accueil (premier écran et sections). */
-    .card-wall {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        /* Invisible tant que ses photos ne sont pas chargées (voir CardWall), puis fondu. */
-        opacity: 0;
-        transition: opacity .9s ease;
-    }
+    .home__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-    .card-wall--pret { opacity: 1; }
-
-    /* Fenêtre de la taille de l'écran, collée en haut pendant le défilement :
-       le mur remplit toujours 100 % de ce qu'on voit. lvh (écran barre d'adresse
-       repliée) : le mur couvre tout l'écran dans les deux états de la barre, sans se
-       redimensionner quand elle bouge (dvh le ferait sauter). */
-    .card-wall__viewport {
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        height: 100lvh;
-        overflow: hidden;
-        perspective: 1600px;
-        perspective-origin: 50% 50%;
-    }
-
-    /* 9 colonnes de 150px + gouttières ≈ 1500px, agrandi (--home-wall-scale) :
-       une fois incliné, le plan déborde de l'écran dans tous les sens, y compris
-       en haut, où la perspective le rétrécit.
-       Hauteur ≤ celle d'un jeu de cartes d'une colonne (6 × (208 + 18) = 1356px),
-       sinon un trou apparaîtrait dans la boucle. */
-    .card-wall__plane {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 1500px;
-        height: 1350px;
-        margin: -675px 0 0 -750px;
-        display: flex;
-        justify-content: center;
-        gap: 18px;
-        overflow: hidden;
-        opacity: var(--home-wall-opacity);
-        transform: rotateX(50deg) rotateZ(-24deg) scale(var(--home-wall-scale));
-    }
-
-    .card-wall__col {
-        flex: 0 0 150px;
+    /* L'hémicycle aux couleurs des groupes : prend la hauteur qui reste dans l'écran. */
+    /* Le dessin garde ses proportions (celles du viewBox), sa hauteur bornée par
+       l'écran ; la légende suit en dessous, jamais par-dessus. */
+    .home__hemicycle {
+        flex: none;
         display: flex;
         flex-direction: column;
-        gap: 18px;
-        padding-bottom: 18px; /* = gap : boucle exacte à -50% */
-        animation: card-wall-climb 40s linear infinite;
+        align-items: center;
+        gap: 10px;
+        width: min(760px, 100%);
+        margin-top: 8px;
     }
 
-    @keyframes card-wall-climb {
-        from { transform: translateY(0); }
-        to { transform: translateY(-50%); }
+    .home__hemicycle-legende {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 14px;
+        font-size: 13px;
+        color: var(--subtitle-accent);
     }
 
-    .card-wall__fade {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
+    .home__hemicycle-legende .page-pill { margin: 0; }
+
+    .home__hemicycle-lien {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 700;
+        color: var(--span-clickable);
     }
 
-    /* Voile derrière le texte (à gauche) : le mur s'efface sous le titre. */
-    .card-wall__fade--left {
-        background: linear-gradient(90deg,
-            var(--background) 0%,
-            color-mix(in srgb, var(--background) 80%, transparent) 30%,
-            color-mix(in srgb, var(--background) 40%, transparent) 50%,
-            transparent 70%);
-    }
+    .home__hemicycle:hover .home__hemicycle-lien { text-decoration: underline; text-underline-offset: 3px; }
 
     .home__coverage {
         margin: 0;
@@ -5776,1213 +5807,844 @@
         color: var(--subtitle-accent);
     }
 
-    /* Tablette de l'accueil : à droite du texte, inclinée vers la gauche (vers le titre). */
-    .home-tablet {
-        position: relative;
-        z-index: 2;
-        flex: 1 1 0;
-        min-width: 0;
-        align-self: center;
+    /* L'Assemblée en chiffres : une tuile par rubrique, chacune avec son chiffre
+       clé et un aperçu dessiné. Quatre colonnes, trois rangées :
+       « hémicycle hémicycle dex groupes » / « stats ×4 » / « activité activité scrutins législatures ». */
+    .home-chiffres {
         display: flex;
         flex-direction: column;
-        align-items: center;
         gap: 28px;
-        padding: 48px var(--home-progress-lane) 48px 0;
-    }
-
-    /* Écran tactile : pas de barre de progression (voir ScrollProgressLib), la marge suffit. */
-    @media (hover: none) and (pointer: coarse) {
-        .home-tablet { --home-progress-lane: var(--home-gutter); }
-    }
-
-    .home-tablet__stage { perspective: 2000px; }
-
-    /* Zone de geste autour de la tablette : glisser à gauche / à droite change de sujet.
-       pan-y : le défilement vertical de la page reste au navigateur ; overscroll-behavior-x :
-       un glissement horizontal du trackpad ne déclenche pas « page précédente ». */
-    .home-tablet__swipe {
-        touch-action: pan-y;
-        overscroll-behavior-x: contain;
-        cursor: grab;
-        user-select: none;
-    }
-
-    .home-tablet__swipe:active { cursor: grabbing; }
-
-    /* Navigation manuelle entre les sujets, en haut à droite de la légende. */
-    .home-tablet__nav {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .home-tablet__nav-position {
-        margin-right: 4px;
-        font-size: 12px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        color: var(--subtitle-accent);
-    }
-
-    .home-tablet__nav-btn {
-        display: grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        border: 1px solid var(--border-main);
-        border-radius: 999px;
-        background: var(--surface-2);
-        color: var(--foreground);
-        cursor: pointer;
-        transition: border-color .2s, color .2s;
-    }
-
-    .home-tablet__nav-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .home-tablet__nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    /* Le titre de la légende laisse la place à la navigation. */
-    .home-tablet__caption-title { padding-right: 130px; }
-
-    /* Légende de l'écran affiché, sous la tablette (remontée à chaque écran : fondu d'entrée). */
-    .home-tablet__caption {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        width: min(100%, 680px);
-        padding: 16px 18px 18px;
-        border: 1px solid var(--border-main);
-        border-radius: 14px;
-        background: var(--surface-2);
-        overflow: hidden;
-        animation: home-tablet-caption-in .6s cubic-bezier(.2, .7, .2, 1);
-    }
-
-    @keyframes home-tablet-caption-in {
-        from { opacity: 0; transform: translateY(8px); }
-    }
-
-    .home-tablet__caption-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
-    .home-tablet__caption-text { margin: 0; font-size: 14px; color: var(--subtitle-accent); text-wrap: pretty; }
-
-    /* Temps restant avant l'écran suivant. */
-    .home-tablet__progress {
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        width: 100%;
-        height: 3px;
-        background: var(--accent);
-        transform-origin: left;
-        animation: home-tablet-progress linear forwards;
-    }
-
-    @keyframes home-tablet-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-    /* Largeur = la colonne laissée par le texte (100cqi − 620px du texte − bande de droite),
-       moins 40px : l'inclinaison 3D fait dépasser les coins de la boîte. Sous 624px (contenu
-       de l'écran illisible), la tablette passe sous le texte (voir @container home ≤ 1411px).
-       Calée sur 56cqi, elle débordait de sa colonne jusque sous la barre de progression. */
-    .home-tablet__frame {
-        --device-width: clamp(624px, 100cqi - 620px - var(--home-progress-lane) - 40px, 832px);
-        transform: rotateY(-20deg) rotateX(10deg) rotateZ(-5deg);
-        animation: home-tablet-float 7s ease-in-out infinite;
-    }
-
-    /* Téléphone : seulement sur mobile (voir @container home ≤ 600px). */
-    .home-tablet__frame--phone { display: none; }
-
-    @keyframes home-tablet-float {
-        0%, 100% { translate: 0 0; }
-        50% { translate: 0 -10px; }
-    }
-
-    .home-tablet__app {
-        display: flex;
-        height: 100%;
-        background: var(--background);
-    }
-
-    /* Barre latérale : les icônes du vrai menu, la rubrique de l'écran affiché en surbrillance. */
-    .home-tablet__rail {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        flex: 0 0 40px;
-        padding: 8px 0;
-        border-right: 1px solid var(--border-main);
-        color: var(--subtitle-accent);
-    }
-
-    .home-tablet__rail-item {
-        display: grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        transition: background-color .4s, color .4s;
-    }
-
-    .home-tablet__rail-item.is-active {
-        color: var(--accent);
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
-    }
-
-    .home-tablet__main {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 0;
-    }
-
-    .home-tablet__header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 4px 14px 8px;
+        padding: clamp(48px, 9vh, 96px) var(--home-gutter);
         border-bottom: 1px solid var(--border-main);
     }
 
-    .home-tablet__title {
-        font-size: 16px;
+    .home-chiffres__entete {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        max-width: 680px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .home-chiffres__surtitre {
+        margin: 0;
+        font-size: 12px;
         font-weight: 800;
-        letter-spacing: -.02em;
-        animation: home-tablet-fade .5s ease-out;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--span-clickable);
     }
 
-    .home-tablet__pill {
-        font-size: 10px;
-        font-weight: 600;
+    .home-chiffres__titre {
+        margin: 0;
+        font-size: clamp(28px, 3.4cqi, 44px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -.025em;
+    }
+
+    .home-chiffres__chapo { margin: 0; text-wrap: pretty; }
+
+    .home-vitrine {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: minmax(230px, auto) minmax(220px, auto) minmax(230px, auto);
+        grid-template-areas:
+            "hemicycle hemicycle dex groupes"
+            "stats stats stats stats"
+            "activite activite scrutins legislatures";
+        gap: 14px;
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .home-vitrine__erreur { max-width: 1280px; margin: 0 auto; }
+
+    .home-vitrine__tuile {
+        gap: 10px;
+        min-height: 0;
+        padding: 18px;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .home-vitrine__tuile.bento-tile--link:hover { border-color: color-mix(in srgb, var(--bento-tile-color) 60%, transparent); }
+
+    .home-vitrine__tuile--hemicycle { grid-area: hemicycle; }
+    .home-vitrine__tuile--dex { grid-area: dex; }
+    .home-vitrine__tuile--groupes { grid-area: groupes; }
+    .home-vitrine__tuile--stats { grid-area: stats; }
+    .home-vitrine__tuile--activite { grid-area: activite; }
+    .home-vitrine__tuile--scrutins { grid-area: scrutins; }
+    .home-vitrine__tuile--legislatures { grid-area: legislatures; }
+
+    /* Tuile large : en-tête en haut, le chiffre en bas à gauche, l'aperçu à droite. */
+    .home-vitrine__tuile--large {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "entete entete" "chiffre apercu";
+        column-gap: 20px;
+    }
+
+    .home-vitrine__tuile--large > .home-vitrine__entete { grid-area: entete; }
+    .home-vitrine__tuile--large > .home-vitrine__chiffre { grid-area: chiffre; align-self: end; }
+    .home-vitrine__tuile--large > :last-child { grid-area: apercu; min-height: 0; align-self: end; }
+
+    .home-vitrine__entete { display: flex; align-items: center; gap: 10px; }
+
+    .home-vitrine__icone {
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: var(--bento-tile-color);
+        background: color-mix(in srgb, var(--bento-tile-color) 16%, transparent);
+    }
+
+    .home-vitrine__rubrique {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .home-vitrine__fleche {
+        margin-left: auto;
+        flex-shrink: 0;
         color: var(--subtitle-accent);
-        border: 1px solid var(--border-main);
-        border-radius: 999px;
-        padding: 2px 8px;
+        transition: transform .25s, color .25s;
     }
 
-    /* Écrans superposés : l'actif glisse depuis la droite, le précédent part vers la gauche. */
-    .home-tablet__screens { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    .bento-tile--link:hover .home-vitrine__fleche { transform: translate(3px, -3px); color: var(--bento-tile-color); }
 
-    .home-tablet__screen {
+    .home-vitrine__chiffre { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .home-vitrine__valeur {
+        font-size: clamp(26px, min(3.4cqi, 5vh), 46px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -.045em;
+        font-variant-numeric: tabular-nums;
+        color: var(--bento-tile-color);
+    }
+
+    .home-vitrine__valeur--attente {
+        width: 3.2em;
+        height: 1em;
+        border-radius: 8px;
+        background: var(--surface-3);
+    }
+
+    .home-vitrine__libelle { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .home-vitrine__detail { font-size: 12px; line-height: 1.3; color: var(--subtitle-accent); }
+
+    /* Hémicycle dessiné (SVG) : un point par siège, calé en bas de sa place. */
+
+    /* Répartition des sièges : une barre aux couleurs des groupes, les plus grands nommés. */
+    .home-vitrine__repartition { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .home-vitrine__repartition-barre {
+        display: flex;
+        gap: 2px;
+        height: 22px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--surface-3);
+    }
+
+    .home-vitrine__repartition-barre > span {
+        flex-basis: 0;
+        transform-origin: left;
+        animation: home-vitrine-largeur .8s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    @keyframes home-vitrine-largeur {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+
+    .home-vitrine__legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
+
+    .home-vitrine__legende-item { display: inline-flex; align-items: center; gap: 6px; }
+    .home-vitrine__legende-item b { font-variant-numeric: tabular-nums; }
+    .home-vitrine__legende-item--attente { width: 56px; height: 14px; border-radius: 6px; background: var(--surface-3); }
+
+    .home-vitrine__puce { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* Éventail de fiches de députés, aux couleurs des plus grands groupes. */
+    .home-vitrine__fiches {
+        flex: 1 1 0;
+        display: grid;
+        place-items: center;
+        min-height: 0;
+    }
+
+    .home-vitrine__fiche {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 58px;
+        padding: 8px 6px;
+        border-radius: 9px;
+        color: var(--fiche-texte, var(--subtitle-accent));
+        background: linear-gradient(160deg, var(--fiche-g1, var(--surface-3)), var(--fiche-g2, var(--surface-3)));
+        box-shadow: 0 10px 24px -14px rgb(0 0 0 / .5);
+        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .home-vitrine__fiche:nth-child(1) { transform: translateX(-30px) rotate(-12deg); }
+    .home-vitrine__fiche:nth-child(2) { transform: translateY(-4px); z-index: 1; }
+    .home-vitrine__fiche:nth-child(3) { transform: translateX(30px) rotate(12deg); }
+
+    .home-vitrine__tuile--dex:hover .home-vitrine__fiche:nth-child(1) { transform: translateX(-42px) rotate(-16deg); }
+    .home-vitrine__tuile--dex:hover .home-vitrine__fiche:nth-child(3) { transform: translateX(42px) rotate(16deg); }
+
+    .home-vitrine__silhouette { width: 24px; height: 24px; opacity: .85; }
+
+    .home-vitrine__fiche-ligne { width: 80%; height: 3px; border-radius: 999px; background: currentColor; opacity: .5; }
+    .home-vitrine__fiche-ligne--courte { width: 50%; opacity: .3; }
+
+    .home-vitrine__fiche-code { font-size: 9px; font-weight: 800; letter-spacing: .04em; }
+
+    /* Sigles des groupes, de la gauche vers la droite. */
+    /* Une vignette par groupe ; la grille passe à la ligne plutôt que de tronquer. */
+    .home-vitrine__pastilles {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+        align-content: end;
+        gap: 8px 4px;
+    }
+
+    .home-vitrine__pastille {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .home-vitrine__pastille-logo {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        box-shadow: inset 0 0 0 2px var(--groupe);
+    }
+
+    .home-vitrine__pastille-logo img { width: 36px; height: 36px; object-fit: contain; }
+
+    .home-vitrine__pastille-logo b {
         position: absolute;
-        inset: 0;
-        opacity: 0;
-        transform: translateX(8%);
-        transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
+        right: -7px;
+        bottom: -5px;
+        min-width: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: var(--groupe);
+        color: var(--groupe-texte);
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 15px;
+        text-align: center;
     }
 
-    .home-tablet__screen.is-past { transform: translateX(-8%); }
-    .home-tablet__screen.is-active { opacity: 1; transform: none; }
+    .home-vitrine__pastille-sigle { font-size: 12px; font-weight: 900; color: var(--groupe); }
 
-    @keyframes home-tablet-fade {
+    .home-vitrine__pastille-code {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        color: var(--subtitle-accent);
+    }
+
+    .home-vitrine__pastille-logo--attente { background: var(--surface-3); box-shadow: none; }
+
+    /* Dernier vote important : résultat, titre, voix. */
+    .home-vitrine__vote { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-width: 0; }
+
+    .home-vitrine__vote-meta { font-size: 12px; color: var(--subtitle-accent); }
+
+    .home-vitrine__verdict { font-weight: 800; }
+
+    .home-vitrine__vote-titre {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-family: var(--home-serif);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .home-vitrine__vote-barre { flex-shrink: 0; display: flex; height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+    .home-vitrine__vote-barre > span { height: 100%; }
+
+    .home-vitrine__vote--attente > span { height: 12px; border-radius: 6px; background: var(--surface-3); }
+    .home-vitrine__vote--attente > span:nth-child(2) { height: 18px; }
+    .home-vitrine__vote--attente > span:last-child { width: 60%; }
+
+    /* Frise de la législature : une étape par gouvernement, de plus en plus soutenue. */
+    .home-vitrine__frise {
+        flex: 1 1 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        min-height: 0;
+    }
+
+    .home-vitrine__frise > span {
+        flex: 1;
+        height: 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--bento-tile-color) calc(35% + var(--etape) * 65%), transparent);
+    }
+
+    .home-vitrine__frise--attente > span { background: var(--surface-3); }
+
+    /* Tuile Statistiques : trois mini-graphiques côte à côte, chacun avec son titre et sa valeur clé. */
+    .home-vitrine__graphes {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        min-height: 0;
+    }
+
+    .home-vitrine__graphe {
+        display: grid;
+        grid-template-rows: 104px auto auto;
+        gap: 4px;
+        min-width: 0;
+        padding: 14px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--bento-tile-color) 7%, transparent);
+    }
+
+    .home-vitrine__graphe-dessin { display: grid; place-items: center; min-height: 0; }
+    .home-vitrine__graphe-dessin > * { width: 100%; height: 100%; }
+    .home-vitrine__graphe-titre { margin-top: 6px; font-size: 13px; font-weight: 700; }
+    .home-vitrine__graphe-valeur { font-size: 12px; color: var(--subtitle-accent); }
+
+    /* Graphique en barres : sièges par groupe, de la gauche vers la droite. */
+    .home-vitrine__barres {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        padding-top: 6px;
+        border-bottom: 1px solid var(--border-main);
+    }
+
+    .home-vitrine__barres > span {
+        flex: 1;
+        min-height: 3px;
+        border-radius: 3px 3px 0 0;
+        transform-origin: bottom;
+        animation: home-vitrine-barre .7s cubic-bezier(.2, .7, .2, 1) both;
+        animation-delay: calc(var(--rang, 0) * 40ms);
+    }
+
+    .home-vitrine__barres > .home-vitrine__barre-attente { background: var(--surface-3); animation: none; }
+
+    @keyframes home-vitrine-barre {
+        from { transform: scaleY(0); }
+        to { transform: scaleY(1); }
+    }
+
+    /* Anneau des positions de vote : les arcs se tracent un à un. */
+    .home-vitrine__anneau { max-width: 120px; max-height: 120px; transform: rotate(-90deg); }
+
+    .home-vitrine__anneau circle { fill: none; stroke-width: 6; }
+    .home-vitrine__anneau-fond { stroke: var(--surface-3); }
+    .home-vitrine__anneau-arc { animation: home-vitrine-trace 1s cubic-bezier(.2, .7, .2, 1) both; }
+
+    @keyframes home-vitrine-trace {
         from { opacity: 0; }
         to { opacity: 1; }
     }
 
-    .home-tablet__dots {
-        position: absolute;
-        right: 12px;
-        bottom: 12px;
-        display: flex;
-        gap: 5px;
-    }
+    /* Courbe de participation : elle se dessine de gauche à droite. */
+    .home-vitrine__courbe { overflow: visible; }
 
-    .home-tablet__dots > span {
-        width: 6px;
-        height: 6px;
-        border-radius: 999px;
-        background: var(--border-main);
-        transition: width .4s, background-color .4s;
-    }
-
-    .home-tablet__dots > span.is-active { width: 16px; background: var(--accent); }
-
-    /* Écran DéputéDex : la vraie grille (DeputyCard) en miniature, fixe. */
-    .home-tablet__deputes {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        height: 100%;
-        padding: 10px 14px 0;
-        overflow: hidden;
-    }
-
-    .home-tablet__toolbar { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-    .home-tablet__search,
-    .home-tablet__chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        height: 24px;
-        padding: 0 10px;
-        border: 1px solid var(--border-main);
-        border-radius: 8px;
-        background: var(--surface-2);
-        font-size: 10px;
-        color: var(--subtitle-accent);
-    }
-
-    .home-tablet__search { flex: 1; }
-
-    /* zoom : la grille est mise en page à taille réelle (6 colonnes d'environ
-       200px sur la plus grande tablette), puis réduite. */
-    .home-tablet__deputes-grid {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 16px;
-        zoom: .58;
-    }
-
-    /* Écran Statistiques : 4 graphiques d'illustration, animés à l'apparition de l'écran. */
-    .home-tablet__stats {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-auto-rows: 1fr;
-        gap: 10px;
-        height: 100%;
-        padding: 12px 14px 28px;
-    }
-
-    .home-tablet__panel {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-height: 0;
-        padding: 10px 12px;
-        border: 1px solid var(--border-main);
-        border-radius: 10px;
-        background: var(--surface-2);
-    }
-
-    .home-tablet__panel--row { flex-direction: row; align-items: center; gap: 12px; }
-    .home-tablet__panel-title { font-size: 11px; font-weight: 700; }
-    .home-tablet__panel-text { font-size: 10px; color: var(--subtitle-accent); }
-
-    .home-tablet__bars {
-        flex: 1;
-        display: flex;
-        align-items: flex-end;
-        gap: 5px;
-        min-height: 0;
-    }
-
-    .home-tablet__bars > span {
-        flex: 1;
-        border-radius: 3px 3px 0 0;
-        transform-origin: bottom;
-    }
-
-    .home-tablet__hbars {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-around;
-        min-height: 0;
-    }
-
-    .home-tablet__hbars > span {
-        height: 8px;
-        border-radius: 0 4px 4px 0;
-        transform-origin: left;
-    }
-
-    .home-tablet__screen.is-active .home-tablet__bars > span { animation: home-tablet-grow-y .7s cubic-bezier(.2, .7, .2, 1) backwards; }
-    .home-tablet__screen.is-active .home-tablet__hbars > span { animation: home-tablet-grow-x .7s cubic-bezier(.2, .7, .2, 1) backwards; }
-
-    @keyframes home-tablet-grow-y { from { transform: scaleY(0); } }
-    @keyframes home-tablet-grow-x { from { transform: scaleX(0); } }
-
-    .home-tablet__donut {
-        flex: 0 0 64px;
-        height: 64px;
-        border-radius: 999px;
-        background: conic-gradient(var(--chart-1) 0 37%, var(--chart-2) 37% 100%);
-        mask: radial-gradient(circle, transparent 52%, #000 53%);
-    }
-
-    .home-tablet__screen.is-active .home-tablet__donut { animation: home-tablet-spin .9s cubic-bezier(.2, .7, .2, 1); }
-
-    @keyframes home-tablet-spin { from { transform: rotate(-120deg); opacity: 0; } }
-
-    .home-tablet__line { flex: 1; width: 100%; min-height: 0; }
-
-    .home-tablet__line polyline {
+    .home-vitrine__courbe polyline,
+    .home-vitrine__courbe line {
         fill: none;
-        stroke: var(--chart-1);
+        stroke: var(--bento-tile-color);
         stroke-width: 2.5;
+        stroke-linecap: round;
         stroke-linejoin: round;
-        vector-effect: non-scaling-stroke;
-        stroke-dasharray: 400;
     }
 
-    .home-tablet__screen.is-active .home-tablet__line polyline { animation: home-tablet-draw 1.2s ease-out backwards; }
-
-    @keyframes home-tablet-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
-
-    /* Écran Fiche député : identité, chiffres de vote, calendrier d'activité (données réelles). */
-    .home-tablet__fiche {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        height: 100%;
-        padding: 14px 16px 28px;
+    .home-vitrine__courbe polyline {
+        stroke-dasharray: 1;
+        animation: home-vitrine-courbe 1.4s cubic-bezier(.4, 0, .2, 1) both;
     }
 
-    .home-tablet__fiche-tete { display: flex; align-items: center; gap: 12px; }
+    .home-vitrine__courbe--attente line { stroke: var(--surface-3); }
 
-    .home-tablet__fiche-photo {
-        flex: 0 0 56px;
-        height: 56px;
-        overflow: hidden;
-        border-radius: 999px;
+    @keyframes home-vitrine-courbe {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
     }
 
-    .home-tablet__fiche-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-    .home-tablet__fiche-nom { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
-
-    .home-tablet__fiche-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    .home-tablet__fiche-kpis > span {
-        display: flex;
-        flex-direction: column;
-        padding: 8px 10px;
-        border: 1px solid var(--border-main);
-        border-radius: 10px;
-        background: var(--surface-2);
-        font-size: 10px;
-        color: var(--subtitle-accent);
-    }
-
-    .home-tablet__fiche-kpis strong {
-        font-size: 20px;
-        font-weight: 800;
-        color: var(--foreground);
-        font-variant-numeric: tabular-nums;
-    }
-
-    /* Calendrier d'activité miniature : une colonne par semaine, une case par jour. */
-    .home-tablet__calendrier { display: flex; gap: 3px; }
-    .home-tablet__calendrier-semaine { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-
-    .home-tablet__calendrier-jour {
-        aspect-ratio: 1;
-        border-radius: 2px;
-        background: color-mix(in srgb, var(--foreground) 8%, transparent);
-    }
-
-    .home-tablet__calendrier-jour[data-niveau="-1"] { visibility: hidden; }
-    .home-tablet__calendrier-jour[data-niveau="1"] { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-    .home-tablet__calendrier-jour[data-niveau="2"] { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-    .home-tablet__calendrier-jour[data-niveau="3"] { background: color-mix(in srgb, var(--accent) 80%, transparent); }
-    .home-tablet__calendrier-jour[data-niveau="4"] { background: var(--accent); }
-
-    .home-tablet__screen.is-active .home-tablet__calendrier-jour { animation: home-tablet-fade .4s ease-out backwards; }
-
-    /* Écran Groupes : répartition des sièges puis un groupe par ligne (données réelles). */
-    .home-tablet__groupes {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        height: 100%;
-        padding: 12px 16px 28px;
-    }
-
-    .home-tablet__seats {
-        display: flex;
-        flex-shrink: 0;
-        height: 14px;
-        gap: 2px;
-        overflow: hidden;
-        border-radius: 999px;
-    }
-
-    .home-tablet__seats > span { transform-origin: left; }
-
-    .home-tablet__groupes-list {
-        display: flex;
-        flex-direction: column;
+    /* Calendrier d'activité : une colonne par semaine, les cases apparaissent semaine après semaine. */
+    .home-vitrine__calendrier {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 3px;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-        list-style: none;
+        width: 100%;
     }
 
-    .home-tablet__groupes-list > li {
+    .home-vitrine__semaine {
         display: grid;
-        grid-template-columns: 10px 64px minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 8px;
-        border-radius: 6px;
-        background: var(--surface-2);
-        font-size: 11px;
+        grid-template-rows: repeat(7, auto);
+        gap: 3px;
+        animation: home-vitrine-trace .4s ease-out both;
+        animation-delay: calc(var(--rang, 0) * 25ms);
     }
 
-    .home-tablet__groupe-chip { width: 10px; height: 10px; border-radius: 3px; }
-    .home-tablet__groupe-code { font-weight: 700; }
-    .home-tablet__groupe-nom { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .home-tablet__groupe-count { font-weight: 800; font-variant-numeric: tabular-nums; }
-
-    .home-tablet__screen.is-active .home-tablet__seats > span { animation: home-tablet-grow-x .8s cubic-bezier(.2, .7, .2, 1) backwards; }
-    .home-tablet__screen.is-active .home-tablet__groupes-list > li { animation: home-tablet-row-in .5s ease-out backwards; }
-
-    @keyframes home-tablet-row-in { from { opacity: 0; transform: translateX(10px); } }
-
-    /* Écran Scrutins : le dernier scrutin important. */
-    .home-tablet__scrutin {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        height: 100%;
-        padding: 16px 18px 28px;
-    }
-
-    .home-tablet__scrutin-titre {
-        margin: 0;
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1.3;
-        display: -webkit-box;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .home-tablet__badge {
-        align-self: flex-start;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        color: var(--ui-white);
-    }
-
-    .home-tablet__votes {
-        display: flex;
-        height: 12px;
-        margin-top: auto;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--surface-3);
-    }
-
-    .home-tablet__votes > span { transform-origin: left; }
-    .home-tablet__screen.is-active .home-tablet__votes > span { animation: home-tablet-grow-x .9s cubic-bezier(.2, .7, .2, 1) backwards; }
-
-    .home-tablet__counts {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin: 0;
-    }
-
-    .home-tablet__counts dt { font-size: 10px; color: var(--subtitle-accent); }
-    .home-tablet__counts dd { margin: 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-    /* Entre 600 et 1412px : plus la place à côté du texte pour une tablette de 624px
-       (620 + 624 + 128 + 40, voir .home-tablet__frame), elle passe dessous, moins inclinée. */
-    @container home (max-width: 1411px) {
-        .home__layout {
-            flex-wrap: wrap;
-            --home-logo-width: clamp(240px, 34cqi, 380px);
-        }
-        /* Texte au-dessus de la tablette : centré sur toute la largeur, logo et titre plus grands. */
-        .home__hero {
-            flex: 1 1 100%;
-            align-items: center;
-            text-align: center;
-            padding-inline: var(--home-gutter);
-        }
-        .home__logo img { object-position: center; }
-        .home__hero .page-pill { align-self: center; }
-        .home__title { font-size: clamp(40px, 6.4cqi, 76px); }
-        .home__lead { max-width: 560px; }
-        /* Plus de texte à gauche à protéger : voile uniforme au lieu du dégradé latéral. */
-        .card-wall__fade--left { background: color-mix(in srgb, var(--background) 45%, transparent); }
-        .home-tablet { flex: 1 1 100%; padding: 8px var(--home-progress-lane) 64px var(--home-gutter); }
-        .home-tablet__frame {
-            --device-width: min(728px, 100cqi - var(--home-gutter) - var(--home-progress-lane) - 24px);
-            transform: rotateX(14deg) rotateZ(-3deg);
-        }
-    }
-
-    /* Sous le premier écran : des « pages » d'un écran de haut chacune (.home-panel),
-       sur le mur. Contenu limité à 1200px. */
-    .home__sections {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .home-panel {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 72px;
-        /* svh et non dvh : stable quand la barre d'adresse mobile bouge (voir .home__layout). */
-        min-height: 100vh;
-        min-height: 100svh;
-        padding: 72px var(--home-gutter);
-        /* Voile : le mur reste visible, le texte lisible. Il part de l'opacité du voile
-           de la page précédente pour s'épaissir en douceur : pas de démarcation entre pages. */
-        background: linear-gradient(180deg,
-            color-mix(in srgb, var(--background) 55%, transparent) 0,
-            color-mix(in srgb, var(--background) 84%, transparent) 280px);
-    }
-
-    /* Toute la largeur, moins les marges latérales (pas de plafond : pas de vide à droite sur grand écran). */
-    .home-panel > * { width: 100%; }
-
-    /* Page de l'actu : le bento remplit toute la hauteur de l'écran (BentoGridLib `fill`).
-       Voile plus léger, le mur se devine à travers les tuiles en verre ;
-       le voile s'installe en douceur sous le premier écran. */
-    .home-panel--actu {
-        justify-content: flex-start;
-        background: linear-gradient(180deg,
-            transparent 0,
-            color-mix(in srgb, var(--background) 55%, transparent) 200px);
-    }
-
-    /* Fondu entre les pages, piloté par le défilement (sans JavaScript) : le contenu
-       d'une page apparaît en entrant dans l'écran et s'efface en sortant par le haut.
-       Navigateurs sans `animation-timeline` : pas d'effet, contenu affiché normalement. */
-    @supports (animation-timeline: view()) {
-        .home__hero, .home-tablet, .home-panel > * {
-            animation: home-page-in linear both, home-page-out linear both;
-            animation-timeline: view(), view();
-            animation-range: entry 0% entry 70%, exit 20% exit 100%;
-        }
-
-        /* Le premier écran est déjà affiché au chargement : il ne fait que sortir. */
-        .home__hero, .home-tablet { animation-name: none, home-page-out; }
-
-        @keyframes home-page-in {
-            from { opacity: 0; transform: translateY(48px); }
-        }
-
-        @keyframes home-page-out {
-            to { opacity: 0; transform: translateY(-32px); }
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .home__hero, .home-tablet, .home-panel > * { animation: none; }
-    }
-
-    .home-section { display: flex; flex-direction: column; gap: 20px; }
-
-    .home-section__header { display: flex; flex-direction: column; gap: 6px; max-width: 720px; }
-
-    .home-section__kicker {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        color: var(--accent);
-    }
-
-    .home-section__title {
-        margin: 0;
-        font-size: clamp(24px, 3cqi, 34px);
-        font-weight: 800;
-        letter-spacing: -.02em;
-        line-height: 1.1;
-    }
-
-    .home-section__lead { margin: 4px 0 0; color: var(--subtitle-accent); text-wrap: pretty; }
-
+    .home-vitrine__jour { aspect-ratio: 1; border-radius: 2px; }
+    .home-vitrine__jour--vide { visibility: hidden; }
+    .home-vitrine__calendrier--attente .home-vitrine__jour { visibility: visible; background: var(--surface-3); }
 
     .home-section__more {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        align-self: flex-start;
         font-weight: 600;
         color: var(--span-clickable);
     }
 
     .home-section__more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-    .home-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 14px;
-    }
-
-    .home-tile {
+    /* L'actu du mois, en une de journal : titres en serif, rubriques en capitales,
+       filets fins entre les articles, colonne de droite séparée d'un filet vertical. */
+    .home-une {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 20px;
-        border: 1px solid var(--border-main);
-        border-radius: 14px;
-        background: var(--surface-2);
-        color: var(--foreground);
-        transition: transform .2s, border-color .2s, box-shadow .2s;
+        gap: clamp(24px, 4vh, 40px);
+        padding: clamp(32px, 8vh, 88px) var(--home-gutter) clamp(32px, 6vh, 64px);
+        border-top: 1px solid var(--border-main);
     }
 
-    .home-tile:hover {
-        transform: translateY(-3px);
-        border-color: var(--home-tile-color);
-        box-shadow: 0 10px 24px -14px var(--home-tile-color);
+    .home-une__entete {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-top: 14px;
+        border-top: 3px solid var(--foreground);
     }
 
-    .home-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    /* Tuile au « type » d'un thème (blanc / rouge / bleu) : pastille teintée, icône à l'encre du type. */
-    .home-tile--type .home-tile__icon { color: var(--home-tile-ink); }
-
-    .home-tile__icon {
-        display: grid;
-        place-items: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        color: var(--home-tile-color);
-        background: color-mix(in srgb, var(--home-tile-color) 16%, transparent);
-    }
-
-    /* -------------------------------------------------------
-       L'actu de l'Assemblée — grille « bento » de tuiles en verre
-       (le mur 3D se devine derrière), grands chiffres, portraits détourés.
-       ------------------------------------------------------- */
-    .home-actu { display: flex; flex: 1 1 auto; flex-direction: column; gap: 28px; }
-
-    .home-actu__header { display: flex; flex-direction: column; gap: 10px; }
-
-    .home-actu__live {
-        display: inline-flex;
+    .home-une__bandeau {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        align-self: flex-start;
-        padding: 5px 12px;
-        border: 1px solid var(--border-main);
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+        justify-content: space-between;
+        gap: 6px 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-main);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: .06em;
+        letter-spacing: .1em;
         text-transform: uppercase;
     }
 
-    .home-actu__live-dot {
+    .home-une__direct { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-danger); }
+
+    .home-une__point {
         width: 8px;
         height: 8px;
         border-radius: 999px;
-        background: var(--ui-danger);
-        box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-danger) 60%, transparent);
-        animation: home-actu-pulse 2s ease-out infinite;
+        background: currentColor;
+        animation: home-une-pulse 2s ease-in-out infinite;
     }
 
-    @keyframes home-actu-pulse {
-        to { box-shadow: 0 0 0 10px transparent; }
+    @keyframes home-une-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent); }
+        50% { box-shadow: 0 0 0 6px transparent; }
     }
 
-    .home-actu__titre {
+    .home-une__periode { color: var(--subtitle-accent); font-variant-numeric: tabular-nums; }
+
+    .home-une__titre {
         margin: 0;
-        font-size: clamp(32px, 4.6cqi, 60px);
-        font-weight: 800;
-        letter-spacing: -.035em;
-        line-height: 1;
-    }
-
-    .home-actu__periode { margin: 0; font-size: 15px; color: var(--subtitle-accent); }
-
-    .home-actu__erreur { justify-content: center; }
-
-    /* L'Assemblée en chiffres : un grand chiffre par tuile bento, aux couleurs de
-       sa rubrique (--home-tile-color) : icône teintée, chiffre coloré, halo dans le coin. */
-    .home-chiffre { gap: 4px; }
-
-    .home-chiffre::before {
-        content: "";
-        position: absolute;
-        right: -30%;
-        top: -40%;
-        width: 80%;
-        aspect-ratio: 1;
-        border-radius: 999px;
-        background: radial-gradient(circle, color-mix(in srgb, var(--home-tile-color) 28%, transparent), transparent 70%);
-        pointer-events: none;
-        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
-    }
-
-    .home-chiffre:hover::before { transform: scale(1.15); }
-    .home-chiffre.bento-tile--link:hover { border-color: color-mix(in srgb, var(--home-tile-color) 60%, transparent); }
-
-    /* Icône dans le flux, en haut : elle pousse le chiffre et son texte vers le bas
-       (margin-bottom: auto), sans jamais les chevaucher. */
-    .home-chiffre__icone { position: relative; flex-shrink: 0; margin-bottom: auto; }
-    .home-chiffre__valeur { margin-top: 14px; }
-
-    .home-chiffre__valeur {
-        position: relative;
-        font-size: clamp(40px, 5cqi, 72px);
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -.045em;
-        line-height: 1;
-        color: var(--home-tile-color);
-    }
-
-    .home-chiffre__libelle, .home-chiffre__detail { position: relative; }
-
-    .home-chiffre__libelle { font-size: 15px; font-weight: 700; }
-    .home-chiffre__detail { font-size: 13px; color: var(--subtitle-accent); }
-
-    .home-actu__label {
-        font-size: 11px;
+        font-family: var(--home-serif);
+        font-size: clamp(36px, 5.2cqi, 72px);
         font-weight: 700;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        color: var(--subtitle-accent);
-    }
-
-    .home-actu__fleche {
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        color: var(--subtitle-accent);
-        transition: transform .25s, color .25s;
-    }
-
-    .bento-tile--link:hover .home-actu__fleche { transform: translate(3px, -3px); color: var(--accent); }
-
-    .home-actu__vide { font-size: 14px; color: var(--subtitle-accent); }
-
-    /* Dernier vote important */
-    .home-actu__verdict {
-        font-size: clamp(44px, 6cqi, 84px);
-        font-weight: 900;
-        letter-spacing: -.045em;
-        line-height: .9;
-    }
-
-    .home-actu__vote-titre {
-        max-width: 560px;
-        font-size: 18px;
-        font-weight: 600;
-        line-height: 1.35;
-        display: -webkit-box;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .home-actu__vote-bas { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
-
-    .home-actu__barre {
-        display: flex;
-        height: 10px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: var(--surface-3);
-    }
-
-    .home-actu__decompte { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--subtitle-accent); }
-
-    .home-actu__decompte strong {
-        margin-right: 4px;
-        font-size: 26px;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
+        line-height: 1;
         letter-spacing: -.02em;
+        text-wrap: balance;
     }
 
-    .home-actu__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--subtitle-accent); }
+    .home-une__grille {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+        gap: 0 clamp(24px, 3cqi, 48px);
+    }
 
-    .home-actu__tag {
-        padding: 2px 10px;
-        border: 1px solid var(--border-main);
+    .home-une__principal { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .home-une__colonne {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-width: 0;
+        padding-left: clamp(24px, 3cqi, 48px);
+        border-left: 1px solid var(--border-main);
+    }
+
+    .home-une__rubrique {
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .home-une__lien { color: inherit; text-decoration: none; }
+
+    .home-une__lien:hover, .home-une__lien:focus-visible {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: .15em;
+    }
+
+    .home-une__titre-principal {
+        margin: 0;
+        font-family: var(--home-serif);
+        font-size: clamp(28px, 3.6cqi, 50px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -.015em;
+        text-wrap: balance;
+    }
+
+    .home-une__chapo {
+        margin: 0;
+        max-width: 62ch;
+        font-size: clamp(16px, 1.5cqi, 19px);
+        line-height: 1.55;
+        color: var(--subtitle-accent);
+        text-wrap: pretty;
+    }
+
+    .home-une__chapo strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+    .home-une__verdict {
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        font-size: .82em;
+    }
+
+    .home-une__barre {
+        display: flex;
+        height: 6px;
+        overflow: hidden;
         border-radius: 999px;
+        background: var(--surface-2);
     }
 
-    /* Le plus serré */
-    .home-actu__score {
+    .home-une__barre > span { height: 100%; }
+
+    .home-une__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 0;
+        margin: 0;
+        font-size: 12px;
+        color: var(--subtitle-accent);
+    }
+
+    .home-une__meta > span + span::before { content: "·"; margin: 0 8px; }
+
+    .home-une__serre {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-main);
+    }
+
+    .home-une__score {
         display: flex;
         align-items: baseline;
-        gap: 14px;
-        font-size: clamp(48px, 5.4cqi, 76px);
-        font-weight: 900;
+        gap: 10px;
+        font-family: var(--home-serif);
+        font-size: clamp(44px, 5cqi, 68px);
+        font-weight: 700;
+        line-height: 1;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -.04em;
-        line-height: .95;
     }
 
-    .home-actu__score-sep { color: var(--subtitle-accent); font-weight: 300; }
+    .home-une__score-sep { color: var(--subtitle-accent); font-weight: 400; }
 
-    /* Balance : pour à gauche, contre à droite, la part « pour » en largeur. */
-    .home-actu__balance {
-        position: relative;
-        height: 6px;
+    .home-une__balance {
+        height: 4px;
         overflow: hidden;
         border-radius: 999px;
         background: var(--vote-contre);
     }
 
-    .home-actu__balance > span { position: absolute; inset: 0 auto 0 0; background: var(--vote-pour); }
+    .home-une__balance > span { display: block; height: 100%; background: var(--vote-pour); }
 
-    .home-actu__balance::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: -2px;
-        bottom: -2px;
-        width: 2px;
-        background: var(--foreground);
-        transform: translateX(-50%);
+    .home-une__serre-verdict { font-size: 13px; font-weight: 700; }
+
+    .home-une__serre-titre {
+        font-family: var(--home-serif);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.3;
     }
 
-    .home-actu__serre-verdict { font-weight: 700; }
+    .home-une__avant { display: flex; flex-direction: column; gap: 4px; }
 
-    .home-actu__serre-titre {
-        font-size: 13px;
-        color: var(--subtitle-accent);
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
+    .home-une__breves { margin: 0; padding: 0; list-style: none; }
 
-    /* Députés : carte de joueur — portrait détouré sur le dégradé du groupe, à droite. */
-    .home-actu__depute { padding: 0; }
-
-    /* Le portrait reste dans la moitié droite, et son bord gauche s'efface (masque) :
-       le texte, à gauche, est toujours sur le fond neutre de la tuile, jamais sur
-       la couleur du groupe. */
-    .home-actu__portrait {
-        position: absolute;
-        right: -8%;
-        bottom: 0;
-        width: 58%;
-        height: 100%;
-        background:
-            radial-gradient(circle at 62% 72%, var(--home-actu-g1) 0, var(--home-actu-g2) 42%, transparent 70%);
-        opacity: .95;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%);
-        mask-image: linear-gradient(90deg, transparent 0, #000 40%);
-    }
-
-    .home-actu__portrait img {
-        position: absolute;
-        right: 6%;
-        bottom: 0;
-        height: 88%;
-        width: auto;
-        max-width: none;
-        object-fit: contain;
-        object-position: bottom;
-        filter: drop-shadow(0 10px 18px rgb(0 0 0 / .25));
-        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
-    }
-
-    .home-actu__depute:hover .home-actu__portrait img { transform: scale(1.05); }
-
-    .home-actu__depute-texte {
-        position: relative;
-        z-index: 1;
+    .home-une__breve {
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        height: 100%;
-        max-width: 56%;
-        padding: 22px;
+        gap: 4px;
+        padding: 12px 0;
     }
 
-    .home-actu__chiffre {
-        margin-top: 10px;
-        font-size: clamp(40px, 4cqi, 56px);
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -.04em;
-        line-height: 1;
-    }
+    .home-une__breve + .home-une__breve { border-top: 1px solid var(--border-main); }
 
-    .home-actu__unite { font-size: 12px; color: var(--subtitle-accent); }
+    .home-une__breve-meta { font-size: 12px; color: var(--subtitle-accent); }
 
-    .home-actu__nom {
-        margin-top: auto;
-        font-size: 15px;
-        font-weight: 800;
-        line-height: 1.15;
-    }
-
-    .home-actu__groupe {
-        align-self: flex-start;
-        margin-top: 4px;
-        padding: 1px 8px;
-        border-radius: 999px;
-        background: var(--home-actu-g1);
-        color: var(--ui-white);
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    /* Votes précédents */
-    .home-actu__liste { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-
-    .home-actu__ligne {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 10px;
-        border-radius: 12px;
-        color: var(--foreground);
-        transition: background-color .2s;
-    }
-
-    .home-actu__ligne:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-    .home-actu__ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
-    .home-actu__pastille { flex: 0 0 10px; height: 10px; margin-top: 5px; border-radius: 999px; }
-
-    .home-actu__ligne-titre {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        font-size: 14px;
+    .home-une__breve-titre {
+        font-family: var(--home-serif);
+        font-size: 17px;
         font-weight: 600;
+        line-height: 1.3;
     }
 
-    .home-actu__ligne-meta { display: block; margin-top: 2px; font-size: 12px; color: var(--subtitle-accent); }
+    .home-une__deputes { display: flex; flex-direction: column; gap: 18px; }
 
-    /* Appel à l'action (tuile `accent`) : texte en bas. */
-    .home-actu__cta { justify-content: flex-end; }
-
-    .home-actu__cta-titre { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-    .home-actu__cta-texte { font-size: 13px; opacity: .85; }
-
-    .home-actu__cta-fleche {
-        position: absolute;
-        top: 22px;
-        right: 22px;
-        transition: transform .25s;
+    /* Intertitre entre deux filets, à la manière d'une rubrique de journal. */
+    .home-une__intertitre {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
     }
 
-    .home-actu__cta:hover .home-actu__cta-fleche { transform: translateX(4px); }
+    .home-une__intertitre::after { content: ""; flex: 1; height: 1px; background: var(--border-main); }
 
-    /* Urne en décor : grande, légèrement transparente, qui déborde du coin. */
-    .home-actu__cta-logo {
-        position: absolute;
-        right: -14px;
-        bottom: 18px;
-        width: 120px;
-        height: 120px;
-        opacity: .22;
-        transform: rotate(-10deg);
-        transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .35s;
+    .home-une__portraits {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        padding: 0;
+        list-style: none;
     }
 
-    .home-actu__cta:hover .home-actu__cta-logo { opacity: .32; transform: rotate(-4deg) scale(1.06); }
-
-    /* Titre et texte au-dessus de l'urne. */
-    .home-actu__cta-titre, .home-actu__cta-texte { position: relative; }
-
-    @media (prefers-reduced-motion: reduce) {
-        .home-actu__cta-logo { transition: none; }
+    .home-une__portrait {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 4px clamp(16px, 2cqi, 28px);
     }
 
-    .home-actu__note { margin: 0; max-width: 820px; font-size: 12px; color: var(--subtitle-accent); }
+    .home-une__portrait:first-child { padding-left: 0; }
+    .home-une__portrait + .home-une__portrait { border-left: 1px solid var(--border-main); }
 
-    @media (prefers-reduced-motion: reduce) {
-        .home-actu__live-dot { animation: none; }
-        .home-actu__portrait img, .home-actu__fleche, .home-actu__cta-fleche { transition: none; }
+    .home-une__photo {
+        flex-shrink: 0;
+        width: 76px;
+        height: 76px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: linear-gradient(160deg, var(--home-une-g1), var(--home-une-g2));
+        color: var(--home-une-texte);
     }
 
-    .home-tile__title { font-weight: 700; }
-    .home-tile__text { font-size: 14px; color: var(--subtitle-accent); }
+    .home-une__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 
-    /* Ordinateur (sans bandeau du haut, écran assez haut) : chaque page remplit l'écran.
-       Hauteur minimale de l'écran, marges et tailles de texte qui suivent la hauteur
-       (vh), rangées des bentos (fill) étirées pour occuper le reste.
-       Plus bas que 700px, on retombe sur min-height : la page grandit plutôt que de couper.
-       Placé après les règles de base de l'accueil : à spécificité égale, il les remplace. */
-    @media (min-width: 1024px) and (min-height: 700px) {
-        /* Hauteur MINIMALE et non fixe : quand tout tient, la page fait exactement l'écran
-           (les rangées fill s'étirent) ; sinon (écran de portable, tuiles des statistiques
-           sur deux lignes), elle grandit au lieu de faire chevaucher ses sections. */
-        .home-panel {
-            min-height: 100vh;
-            min-height: 100svh; /* tablette en paysage : barre d'adresse qui bouge, voir .home__layout */
-            padding-block: clamp(24px, 4vh, 56px);
-            gap: clamp(20px, 4vh, 48px);
+    .home-une__portrait-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+    .home-une__nom {
+        font-family: var(--home-serif);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .home-une__groupe { font-size: 12px; color: var(--subtitle-accent); }
+
+    .home-une__record { margin-top: 4px; font-size: 13px; color: var(--subtitle-accent); }
+
+    .home-une__record strong {
+        font-size: 18px;
+        color: var(--foreground);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .home-une__pied {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-main);
+    }
+
+    .home-une__note {
+        margin: 0;
+        max-width: 72ch;
+        font-size: 12px;
+        font-style: italic;
+        line-height: 1.5;
+        color: var(--subtitle-accent);
+    }
+
+    .home-une__vide { margin: 0; font-size: 14px; color: var(--subtitle-accent); }
+
+    /* Lignes grises de la hauteur du contenu à venir. */
+    .home-une__attente { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+
+    .home-une__attente > span {
+        height: 14px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        animation: home-une-attente 1.4s ease-in-out infinite;
+    }
+
+    .home-une__attente > span:first-child { height: 28px; }
+    .home-une__attente > span:last-child { width: 60%; }
+
+    @keyframes home-une-attente {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .5; }
+    }
+
+    /* Sous 1000px, quatre colonnes de tuiles seraient trop étroites pour leur titre : deux colonnes. */
+    @container home (max-width: 999px) {
+        .home-vitrine {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: none;
+            grid-auto-rows: minmax(200px, auto);
+            grid-template-areas:
+                "hemicycle hemicycle"
+                "dex groupes"
+                "stats stats"
+                "activite activite"
+                "scrutins legislatures";
         }
-
-        .home-panel--actu > .home-actu { min-height: 0; gap: clamp(14px, 2.4vh, 28px); }
-        .home-actu__header { gap: 6px; }
-        .home-actu__titre { font-size: clamp(30px, min(4.6cqi, 6vh), 60px); }
-        .home-actu .bento-tile { gap: 8px; padding: 20px; }
-        .home-actu .home-actu__depute { padding: 0; }
-        .home-actu__depute-texte { padding: 20px; }
-        .home-actu__verdict { font-size: clamp(40px, min(6cqi, 8vh), 84px); }
-        .home-actu__vote-titre { -webkit-line-clamp: 3; }
-        .home-actu__score { font-size: clamp(36px, min(5.4cqi, 6vh), 76px); }
-        .home-actu__chiffre { font-size: clamp(32px, min(4cqi, 5vh), 56px); }
-        .home-actu__ligne { padding: 8px 10px; }
-        .home-actu__ligne-titre { -webkit-line-clamp: 1; }
-
-        /* Explorer : les chiffres prennent la place laissée par les statistiques. */
-        .home-panel--explorer { justify-content: flex-start; }
-        .home-panel--explorer .home-section { gap: 14px; }
-        .home-section--chiffres { flex: 1 1 auto; min-height: 0; }
-        .home-section--chiffres .bento-tile { padding: 18px; }
-        .home-chiffre .home-tile__icon { width: 36px; height: 36px; }
-        .home-chiffre__valeur { margin-top: 10px; font-size: clamp(36px, min(5cqi, 6vh), 72px); }
-        .home-chiffre__detail {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* Statistiques : une seule rangée de tuiles basses, icône à gauche du texte. */
-        .home-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-        .home-tile {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-content: start;
-            gap: 4px 12px;
-            padding: 16px;
-        }
-        .home-tile .home-tile__icon { grid-row: span 2; width: 36px; height: 36px; }
-        .home-tile .home-tile__text { font-size: 13px; }
     }
 
-    /* Moyen : le texte prend toute la largeur ; voile uniforme au lieu du dégradé latéral. */
-    @container home (max-width: 979px) {
-        .home-panel { gap: 56px; }
-
-        .home__layout, .home__sections, .card-wall {
-            --home-hero-top: 32px;
+    /* Moyen : l'actu sur une colonne. */
+    @container home (max-width: 799px) {
+        .home > * {
             --home-gutter: 32px;
-            --home-wall-scale: 2.1;
-            --home-wall-opacity: .3;
+            --home-logo-width: clamp(234px, 65cqi, 468px);
         }
 
-        .home__hero { flex: 1 1 auto; padding-right: var(--home-gutter); }
         .home__title { font-size: clamp(36px, 7cqi, 60px); }
-        .card-wall__fade--left {
-            background: color-mix(in srgb, var(--background) 45%, transparent);
-        }
+        .home-chiffres__titre { font-size: clamp(26px, 5.5cqi, 38px); }
+        .home-vitrine__valeur { font-size: clamp(28px, 6cqi, 40px); }
+
+        .home-une__grille { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .home-une__colonne { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--border-main); }
+        .home-une__portraits { grid-template-columns: minmax(0, 1fr); }
+        .home-une__portrait { padding: 14px 0; }
+        .home-une__portrait + .home-une__portrait { border-left: 0; border-top: 1px solid var(--border-main); }
     }
 
-    /* Étroit (mobile) : marges de 16px, mur plus petit. */
-    @container home (max-width: 600px) {
-        .home__layout, .home__sections, .card-wall {
-            --home-hero-top: 16px;
+    /* Étroit (mobile) : marges de 16px ; tuiles larges en pleine largeur, aperçu sous le chiffre. */
+    @container home (max-width: 599px) {
+        .home > * {
             --home-gutter: 16px;
-            /* Écran étroit et haut : un plan moins agrandi suffit à le couvrir. */
-            --home-wall-scale: 1.6;
-            --home-logo-width: 210px;
+            --home-logo-width: min(150px, 42cqi);
         }
 
-        .home-grid { grid-template-columns: 1fr; }
-        /* Tablette illisible à cette largeur : un téléphone en portrait à la place. La barre
-           de progression y est fine et sans étiquettes : la marge normale suffit. */
-        .home-tablet { --home-progress-lane: var(--home-gutter); padding-bottom: 48px; }
-        .home-tablet__frame--tablet { display: none; }
-        .home-tablet__frame--phone {
-            display: block;
-            --device-width: min(280px, 72cqi);
-            transform: rotateX(10deg) rotateZ(-3deg);
+        /* Le cadre d'arène devient un en-tête : pleine largeur, bordure ardoise et filet
+           rouge en bas seulement, socle au centre. Il garde la hauteur de l'écran : une
+           section à la fois. */
+        .home__hero { padding: 0; }
+        .home-arene {
+            gap: 10px;
+            padding: 20px 16px 30px;
+            border-width: 0 0 4px;
+            border-radius: 0;
+            box-shadow: 0 2px 0 var(--p1-steel-3);
         }
-
-        /* Écrans resserrés pour le portrait (≈ 250px de large). */
-        .home-tablet__app--phone .home-tablet__header { padding: 4px 12px 8px; }
-        .home-tablet__app--phone .home-tablet__dots { right: 50%; bottom: 18px; translate: 50% 0; }
-        .home-tablet__app--phone .home-tablet__deputes { padding: 10px 12px 0; }
-        .home-tablet__app--phone .home-tablet__chip:last-child { display: none; }
-        .home-tablet__app--phone .home-tablet__deputes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); zoom: .5; }
-        .home-tablet__app--phone .home-tablet__stats { grid-template-columns: 1fr; padding: 12px 12px 36px; }
-        .home-tablet__app--phone .home-tablet__fiche { padding: 14px 12px 36px; }
-        .home-tablet__app--phone .home-tablet__fiche-kpis { gap: 6px; }
-        .home-tablet__app--phone .home-tablet__fiche-kpis > span { padding: 6px; font-size: 9px; }
-        .home-tablet__app--phone .home-tablet__fiche-kpis strong { font-size: 15px; }
-        /* Les 13 dernières semaines seulement : sur 26, les cases seraient minuscules. */
-        .home-tablet__app--phone .home-tablet__calendrier-semaine:nth-child(-n + 13) { display: none; }
-        .home-tablet__app--phone .home-tablet__groupes { padding: 12px 12px 36px; }
-        .home-tablet__app--phone .home-tablet__groupes-list > li { grid-template-columns: 10px minmax(0, 1fr) auto; }
-        .home-tablet__app--phone .home-tablet__groupe-nom { display: none; }
-        .home-tablet__app--phone .home-tablet__scrutin { padding: 14px 12px 40px; }
-        /* Mur : 5 colonnes (CARD_WALL_COLUMNS_MOBILE) ; les photos des colonnes masquées
-           (chargement différé) ne sont jamais téléchargées. */
-        .card-wall__col:nth-child(n + 6) { display: none; }
-
-        .home__hero { gap: 16px; }
+        .home-arene::before { inset: auto 0 6px; border-width: 0 0 2px; border-radius: 0; }
+        .home-arene__plot, .home-arene__embleme { display: none; }
         .home__title { font-size: clamp(30px, 9cqi, 40px); }
-
-        .home-panel { gap: 40px; padding-block: 40px; }
-
-        /* Statistiques : tuiles basses, icône à gauche du texte. */
-        .home-tile {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-content: start;
-            gap: 2px 12px;
-            padding: 14px;
+        .home__actions { flex-wrap: nowrap; width: 100%; gap: 8px; }
+        .home__actions > * { flex: 1 1 0; justify-content: center; padding-inline: 8px; text-align: center; }
+        .home__hemicycle { margin-top: 4px; }
+        .home-vitrine {
+            grid-auto-rows: minmax(160px, auto);
+            grid-template-areas:
+                "hemicycle hemicycle"
+                "dex legislatures"
+                "groupes groupes"
+                "stats stats"
+                "activite activite"
+                "scrutins scrutins";
+            gap: 10px;
         }
-        .home-tile .home-tile__icon { grid-row: span 2; width: 36px; height: 36px; }
-        .home-tile .home-tile__text { font-size: 13px; }
-    }
-
-    /* Actu de l'accueil, grille à 2 colonnes (tablette, mobile) : le dernier vote puis les
-       votes précédents, à la suite, avant le plus serré et les députés. Sur 4 colonnes
-       l'ordre du HTML convient (« Juste avant » sous le dernier vote, à gauche). */
-    @container bento (max-width: 899px) {
-        .home-actu__vedette { order: -2; }
-        .home-actu__precedents { order: -1; }
-    }
-
-    /* Bentos de l'accueil sur mobile (mobileColumns={2}) : contenu resserré pour les
-       tuiles en demi-largeur ; un député devient une carte de joueur verticale,
-       portrait en haut, texte dessous (en demi-largeur, côte à côte, ils se chevaucheraient). */
-    @container bento (max-width: 519px) {
-        .bento-lib--mobile-2 .home-actu__depute { padding: 0; }
-        .home-actu__depute .home-actu__portrait {
-            position: relative;
-            right: auto;
-            flex-shrink: 0;
-            width: 100%;
-            height: 96px;
-            background: radial-gradient(circle at 50% 95%, var(--home-actu-g1) 0, var(--home-actu-g2) 45%, transparent 75%);
-            -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
-            mask-image: linear-gradient(180deg, #000 60%, transparent);
+        .home-vitrine__tuile { padding: 14px; border-radius: 18px; gap: 8px; }
+        /* Sur téléphone : la tuile entière est le lien, la flèche prendrait la place du titre. */
+        .home-vitrine__fleche { display: none; }
+        .home-vitrine__icone { width: 28px; height: 28px; border-radius: 8px; }
+        .home-vitrine__rubrique { font-size: 14px; }
+        /* Le chiffre clé sur une ligne avec ce qu'il compte, en couleur de texte (la couleur reste sur l'icône). */
+        .home-vitrine__chiffre { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+        .home-vitrine__valeur { font-size: 24px; color: var(--foreground); }
+        .home-vitrine__detail { flex-basis: 100%; }
+        .home-vitrine__fiches { flex: none; min-height: 96px; }
+        .home-vitrine__tuile--large {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto auto;
+            grid-template-areas: "entete" "chiffre" "apercu";
+            row-gap: 12px;
         }
-        .home-actu__depute .home-actu__portrait img { right: 50%; height: 100%; translate: 50% 0; }
-        .home-actu__depute-texte { max-width: none; padding: 2px 14px 14px; }
-        .home-actu__chiffre { margin-top: 4px; font-size: 30px; }
-        .home-actu__nom { margin-top: 6px; font-size: 14px; }
+        .home-vitrine__pastilles { flex: none; }
+        /* Barres en pleine largeur, anneau et courbe côte à côte dessous. */
+        .home-vitrine__graphes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .home-vitrine__graphe:first-child { grid-column: 1 / -1; }
+        .home-vitrine__graphe { grid-template-rows: 80px auto auto; padding: 10px; }
+        .home-vitrine__graphe-titre { font-size: 12px; }
+        .home-vitrine__graphe-valeur { font-size: 12px; }
 
-        .home-actu__verdict { font-size: 40px; }
-        .home-actu__vote-titre { font-size: 16px; -webkit-line-clamp: 3; }
-        .home-actu__decompte strong { font-size: 22px; }
-        .home-actu__score { font-size: 40px; }
-        .home-actu__cta-titre { font-size: 18px; }
-        .home-actu__cta-logo { width: 80px; height: 80px; }
-
-        .home-chiffre .home-tile__icon { width: 32px; height: 32px; }
-        .home-chiffre__valeur { margin-top: 8px; font-size: 34px; }
-        .home-chiffre__libelle { font-size: 14px; }
-        .home-chiffre__detail { font-size: 12px; }
+        .home-une__photo { width: 60px; height: 60px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .card-wall { transition: none; }
-        .card-wall__col, .home-tablet__frame, .home-tablet__title, .home-tablet__caption,
-        .home-tablet__screen * { animation: none !important; }
-        .home-tablet__screen, .home-tablet__rail-item, .home-tablet__dots > span { transition: none; }
-        .home-tile { transition: none; }
+        .home-vitrine__repartition-barre > span, .home-vitrine__barres > span, .home-vitrine__anneau-arc,
+        .home-vitrine__courbe polyline, .home-vitrine__semaine, .home-une__point, .home-une__attente > span { animation: none; }
+        .home-vitrine__fiche, .home-vitrine__fleche { transition: none; }
     }
 }
 

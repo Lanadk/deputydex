@@ -36,6 +36,22 @@ describe("cache-warm-pages", () => {
         ]));
     });
 
+    it("préchauffe aussi les données que l'accueil charge à l'approche de ses sections", async () => {
+        const fetchSpy = mockFetch();
+
+        await Promise.all(menuPageTasks(17).map((task) => task.run()));
+
+        const legislature17 = encodeURIComponent(JSON.stringify({ legislature: 17 }));
+        expect(calledUrls(fetchSpy)).toEqual(expect.arrayContaining([
+            `${BASE}/api/scrutins/list/17?pageSize=4`,
+            `${BASE}/api/deputes/tendances/17`,
+            `${BASE}/api/scrutins/plus-serre/17`,
+            `${BASE}/api/statistics/votes/positions?filters=${legislature17}`,
+            `${BASE}/api/statistics/scrutins/participation`,
+            `${BASE}/api/statistics/legislatures/presence-moyenne-deputes-presents?filters=${legislature17}`,
+        ]));
+    });
+
     it("une tâche par section chargée de chaque thème, avec la législature en params", async () => {
         const gatewayFn = jest.fn().mockResolvedValue({});
         const section = (id: string, withData = true): PageSection =>

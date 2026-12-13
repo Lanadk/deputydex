@@ -4,6 +4,8 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
+import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
+import { HOME_DERNIERS_VOTES } from "@/app/(ui)/components/home/home-mois.helpers";
 import { DEFAULT_FILTERS } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 import { KeyFigureTheme, themesDisponibles } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
@@ -36,6 +38,13 @@ export function keyFigureThemeTasks(legislature: number, themes: KeyFigureTheme[
 export function menuPageTasks(legislature: number): CacheWarmTask[] {
     return [
         { label: "/", run: () => getPage("/") },
+        // Chargés par l'accueil à l'approche de leur section, avec les paramètres de `home-client.tsx`.
+        { label: "/ · derniers scrutins", run: () => scrutinsGateway.getScrutinsList(legislature, { pageSize: String(HOME_DERNIERS_VOTES) }) },
+        { label: "/ · députés du mois", run: () => deputesGateway.getDeputesTendances(legislature) },
+        { label: "/ · scrutin le plus serré", run: () => scrutinsGateway.getScrutinPlusSerre(legislature) },
+        { label: "/ · positions de vote", run: () => statisticsGateway.fetchStat("votes", "positions", { filters: { legislature } }) },
+        { label: "/ · participation", run: () => statisticsGateway.fetchStat("scrutins", "participation", {}) },
+        { label: "/ · présence", run: () => statisticsGateway.fetchStat("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature } }) },
         // Partagés par plusieurs pages (et sections) : en tête, pour qu'elles les trouvent en cache.
         { label: "/deputydex, /hemicycle · cartes députés", run: () => deputesGateway.getDeputesCards(legislature) },
         { label: "/groupes, /hemicycle · cartes groupes", run: () => groupesGateway.getGroupesCards(legislature) },

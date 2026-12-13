@@ -1,4 +1,4 @@
-import { htmlToPlainText, normalizeForSearch } from "@/app/_shared/utils/string";
+import { htmlToPlainText, initiales, normalizeForSearch } from "@/app/_shared/utils/string";
 
 describe("normalizeForSearch", () => {
     it("strips accents", () => {
@@ -56,5 +56,22 @@ describe("htmlToPlainText", () => {
         htmlToPlainText("<".repeat(50_000) + "x");
         // Linéaire : quelques ms ; l'ancienne regex (<[^>]*>) mettait ~1 s ici.
         expect(performance.now() - start).toBeLessThan(200);
+    });
+});
+
+describe("initiales", () => {
+    it("takes the first letter of the first and last words", () => {
+        expect(initiales("Laurence Gardet")).toBe("LG");
+        expect(initiales("Marie-Charlotte  Garin ")).toBe("MG");
+        expect(initiales("Yaël Braun-Pivet")).toBe("YB");
+    });
+
+    it("upper-cases accented letters", () => {
+        expect(initiales("édouard philippe")).toBe("ÉP");
+    });
+
+    it("takes two letters of a single word, nothing of an empty name", () => {
+        expect(initiales("Titi")).toBe("TI");
+        expect(initiales("   ")).toBe("");
     });
 });
