@@ -1,6 +1,5 @@
 import React from "react";
-import Image from "next/image";
-import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
+import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 
 /**
@@ -24,18 +23,12 @@ export function DeputeArenaRoof({ identity }: { identity: DeputeIdentityDTO }) {
     return (
         <div className="fiche-arena-roof">
             <div className="fiche-arena-roof__photo">
-                {identity.photoUrl ? (
-                    <Image
-                        src={identity.photoUrl}
-                        alt={`${identity.prenom} ${identity.nom}`}
-                        {...PHOTO_DEPUTE}
-                        fetchPriority="high"
-                        loading="eager"
-                        className="w-full h-full object-cover"
-                    />
-                ) : (
-                    <span className="fiche-arena-roof__initiales">{(identity.prenom?.[0] ?? "") + (identity.nom?.[0] ?? "")}</span>
-                )}
+                <PhotoDepute
+                    src={identity.photoUrl}
+                    nom={`${identity.prenom} ${identity.nom}`}
+                    priority
+                    className="w-full h-full object-cover"
+                />
             </div>
 
             <div className="fiche-arena-roof__identite">

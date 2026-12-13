@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo } from "react";
-import Image from "next/image";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -18,6 +17,7 @@ import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-
 import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
 import { DeputeArenaRoof } from "@/app/(ui)/components/deputy/fiche/depute-arena-roof";
 import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-header";
+import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
@@ -86,7 +86,7 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                         <div className="flex flex-col gap-6">
                             <FicheStickyHeader
                                 nom={id ? `${id.prenom} ${id.nom}` : ""}
-                                image={id?.photoUrl ? <Image src={id.photoUrl} alt="" fill sizes="36px" className="object-cover" /> : null}
+                                image={id ? <PhotoDepute src={id.photoUrl} nom={`${id.prenom} ${id.nom}`} alt="" fill sizes="36px" className="object-cover" /> : null}
                             >
                                 <TabBarLib sections={DEPUTE_ONGLETS} label="Fiche du député" />
                             </FicheStickyHeader>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { initiales } from '@/app/_shared/utils/string';
 
 export interface AvatarLibProps {
     src?: string;
@@ -16,17 +17,8 @@ export const AvatarLib: React.FC<AvatarLibProps> = ({
                                                         size = 'medium',
                                                         alt
                                                     }) => {
-    const getInitials = (fullName: string): string => {
-        const [first = '', ...rest] = fullName.trim().split(' ');
-        const last = rest[rest.length - 1];
-        if (last === undefined) {
-            return first.substring(0, 2).toUpperCase();
-        }
-        return (first.charAt(0) + last.charAt(0)).toUpperCase();
-    };
-
     const [imageError, setImageError] = React.useState(false);
-    const initials = getInitials(name);
+    const initials = initiales(name);
     const showInitials = !src || imageError;
 
     const sizeMap = {

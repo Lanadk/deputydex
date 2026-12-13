@@ -45,3 +45,17 @@ export function htmlToPlainText(html: string): string {
 export function capitalizeFirst(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+/**
+ * Initiales d'une personne, pour remplacer une photo absente : première lettre du
+ * premier et du dernier mot (« Laurence Gardet » → "LG", « Yaël Braun-Pivet » → "YB"),
+ * les deux premières lettres d'un nom en un seul mot.
+ */
+export function initiales(nomComplet: string): string {
+    const mots = nomComplet.trim().split(/\s+/).filter(Boolean);
+    const [premier] = mots;
+    const dernier = mots.at(-1);
+    if (premier === undefined || dernier === undefined) return "";
+    const lettres = mots.length === 1 ? premier.slice(0, 2) : premier.charAt(0) + dernier.charAt(0);
+    return lettres.toLocaleUpperCase("fr-FR");
+}

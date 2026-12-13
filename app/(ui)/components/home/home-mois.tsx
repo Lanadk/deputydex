@@ -1,8 +1,7 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
+import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
@@ -128,9 +127,9 @@ function Portrait({ label, record, unite }: { label: string; record: DeputeTenda
             <span
                 className="home-une__photo"
                 aria-hidden="true"
-                style={{ "--home-une-g1": theme.bg[0], "--home-une-g2": theme.bg[1] } as React.CSSProperties}
+                style={{ "--home-une-g1": theme.bg[0], "--home-une-g2": theme.bg[1], "--home-une-texte": theme.text } as React.CSSProperties}
             >
-                {depute.deputeImage && <Image src={depute.deputeImage} alt="" {...PHOTO_DEPUTE} />}
+                <PhotoDepute src={depute.deputeImage} nom={depute.deputeFullName} alt="" />
             </span>
             <span className="home-une__portrait-texte">
                 <Rubrique>{label}</Rubrique>
