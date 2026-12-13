@@ -97,6 +97,7 @@ export default function DeputydexPageClient() {
     return (
         <AnchorLayoutFixHeader
             title="Députés"
+            collapsibleSubtitle
             subtitle="Parcourez l’ensemble des députés de l’Assemblée nationale, filtrez-les par groupe parlementaire ou rôle, et accédez à leur fiche détaillée."
             sections={[]}
             fixedBar={
