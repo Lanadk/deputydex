@@ -19,7 +19,6 @@ export const AvatarLib: React.FC<AvatarLibProps> = ({
                                                     }) => {
     const [imageError, setImageError] = React.useState(false);
     const initials = initiales(name);
-    const showInitials = !src || imageError;
 
     const sizeMap = {
         small: { width: 32, height: 32 },
@@ -28,28 +27,20 @@ export const AvatarLib: React.FC<AvatarLibProps> = ({
         picture: { width: 160, height: 200 },
     };
 
-    const isSvg = src?.endsWith('.svg');
-
     return (
         <div className={`avatar-lib avatar-lib--${size}`}>
-            {showInitials ? (
+            {!src || imageError ? (
                 <div className="avatar-lib__initials">
                     {initials}
                 </div>
-            ) : isSvg ? (
-                //svg
-                <img
-                    src={src}
-                    alt={alt || name}
-                    className="avatar-lib__image"
-                    onError={() => setImageError(true)}
-                />
             ) : (
                 <Image
-                    src={src!}
+                    src={src}
                     alt={alt || name}
                     width={sizeMap[size].width}
                     height={sizeMap[size].height}
+                    // L'optimiseur d'images de Next refuse les SVG : servis tels quels.
+                    unoptimized={src.endsWith('.svg')}
                     className="avatar-lib__image"
                     onError={() => setImageError(true)}
                 />
