@@ -5955,7 +5955,7 @@
         line-height: 1;
         letter-spacing: -.045em;
         font-variant-numeric: tabular-nums;
-        color: var(--bento-tile-color);
+        color: var(--foreground);
     }
 
     .home-vitrine__valeur--attente {
@@ -6639,9 +6639,9 @@
         .home-vitrine__fleche { display: none; }
         .home-vitrine__icone { width: 28px; height: 28px; border-radius: 8px; }
         .home-vitrine__rubrique { font-size: 14px; }
-        /* Le chiffre clé sur une ligne avec ce qu'il compte, en couleur de texte (la couleur reste sur l'icône). */
+        /* Le chiffre clé sur une ligne avec ce qu'il compte. */
         .home-vitrine__chiffre { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
-        .home-vitrine__valeur { font-size: 24px; color: var(--foreground); }
+        .home-vitrine__valeur { font-size: 24px; }
         .home-vitrine__detail { flex-basis: 100%; }
         .home-vitrine__fiches { flex: none; min-height: 96px; }
         .home-vitrine__tuile--large {
