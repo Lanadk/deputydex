@@ -39,8 +39,9 @@ export default function AppSidebar() {
 
     return (
         <>
-            {/* Bandeau mobile */}
-            <div className="lg:hidden fixed top-0 left-0 right-0 h-14 z-40 bg-surface-2 border-b border-main flex items-center px-4 gap-3">
+            {/* Bandeau mobile. Ouvert depuis l'écran d'accueil de l'iPhone, il passe sous la barre d'état
+                (safe-area-inset-top) et la colore ; ailleurs, ces marges valent 0. */}
+            <div className="lg:hidden fixed top-0 left-0 right-0 h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] z-40 bg-surface-2 border-b border-main flex items-center gap-3">
                 <ButtonLib
                     icon={Menu}
                     variant="tertiary"
@@ -50,7 +51,7 @@ export default function AppSidebar() {
                 <SpanLib className="text-sm font-semibold">{sectionLabel}</SpanLib>
             </div>
 
-            <aside className={`fixed left-0 top-0 h-full z-50 bg-surface-2 border-r border-main
+            <aside className={`fixed left-0 top-0 h-full z-50 bg-surface-2 border-r border-main pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]
                       flex flex-col
                       ${isMobile === null
                           // overflow-hidden : isOpen vaut true ici, et le titre déborderait du menu replié hors écran.

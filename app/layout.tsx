@@ -1,4 +1,4 @@
-import type {Metadata} from "next";
+import type {Metadata, Viewport} from "next";
 import "./globals.css";
 import {ThemeProvider} from "next-themes";
 import {MuiProvider} from "@/app/(ui)/providers/mui-provider";
@@ -8,7 +8,9 @@ import {LegislatureProvider} from "@/app/(ui)/providers/legislature-provider";
 import {NotificationProvider} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {DevPerfRecorder} from "@/app/(ui)/_shared/dev-perf/dev-perf-recorder";
-import {DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
+import {APP_BACKGROUND_COLOR, APP_NAME, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
+import {InstallPrompt} from "@/app/(ui)/components/pwa/install-prompt";
+import {ThemeColorSync} from "@/app/(ui)/components/pwa/theme-color-sync";
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -44,6 +46,21 @@ export const metadata: Metadata = {
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
     },
+    // iPhone, ajouté à l'écran d'accueil : plein écran, barre d'état transparente au-dessus du
+    // bandeau du haut, qui la colore ainsi dans les trois thèmes (voir safe-area dans app-sidebar).
+    appleWebApp: {
+        capable: true,
+        title: APP_NAME,
+        statusBarStyle: "black-translucent",
+    },
+};
+
+// viewport-fit=cover : la page occupe tout l'écran, encoche et barre d'accueil comprises ;
+// les marges env(safe-area-inset-*) gardent le contenu hors de ces zones.
+// themeColor : valeur du thème clair au premier affichage, puis ThemeColorSync suit le thème choisi.
+export const viewport: Viewport = {
+    viewportFit: "cover",
+    themeColor: APP_BACKGROUND_COLOR,
 };
 
 const websiteJsonLd = {
@@ -94,10 +111,12 @@ export default function RootLayout({
                             <AppSidebar />
                             {/* min-w-0 : sans lui, un élément flexible ne rétrécit pas sous la largeur de son
                                 contenu le plus large (tableau, bloc de code…) et toute la page déborde de l'écran sur mobile. */}
-                            <main id="contenu" tabIndex={-1} className="flex-1 min-w-0 pt-14 lg:pt-0">
+                            <main id="contenu" tabIndex={-1} className="flex-1 min-w-0 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:pt-0">
                                 {children}
                             </main>
                         </div>
+                        <ThemeColorSync />
+                        <InstallPrompt />
                         </LegislatureProvider>
                         </NotificationProvider>
                     </SidebarProvider>
