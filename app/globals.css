@@ -5640,7 +5640,7 @@
     .home {
         --home-ecran: 100svh;
         --home-gutter: 56px;
-        --home-logo-width: clamp(160px, 14cqi, 230px);
+        --home-logo-width: clamp(234px, 47cqi, 676px);
         --home-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
         container: home / inline-size;
@@ -5650,21 +5650,88 @@
         .home { --home-ecran: calc(100svh - 3.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     }
 
-    /* Héros centré, de la hauteur de la fenêtre : logo, dernier vote, titre,
-       actions, puis l'hémicycle qui prend la place restante. */
+    /* Héros, de la hauteur de la fenêtre : un cadre d'arène (HomeArene) qui le remplit. */
     .home__hero {
+        display: flex;
+        flex-direction: column;
+        min-height: var(--home-ecran);
+        padding: clamp(36px, 5vh, 48px) var(--home-gutter) clamp(24px, 4vh, 40px);
+        text-align: center;
+    }
+
+    /* Cadre d'arène de l'accueil : palette 1, comme ArenaFrameLib, sans toit. */
+    .home-arene {
+        position: relative;
+        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: clamp(10px, 2vh, 18px);
-        min-height: var(--home-ecran);
-        padding: clamp(16px, 4vh, 48px) var(--home-gutter);
-        text-align: center;
-        border-bottom: 1px solid var(--border-main);
+        padding: clamp(28px, 5vh, 48px) clamp(16px, 4cqi, 48px);
+        background-color: var(--background);
+        border: 4px solid var(--p1-steel-4);
+        border-radius: var(--card-radius-lg);
+        box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
     }
 
-    /* Hauteur réservée avant le montage (choix du logo selon le thème). */
+    /* Emblème : petit logo dans un cartouche, à cheval sur le bord haut ; son
+       fond masque le cadre derrière lui. */
+    .home-arene__embleme {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 1;
+        display: flex;
+        width: 72px;
+        aspect-ratio: 674 / 390;
+        box-sizing: content-box;
+        padding: 5px 10px;
+        background-color: var(--background);
+        border: 3px solid var(--p1-steel-4);
+        border-radius: 8px;
+        transform: translate(-50%, -50%);
+    }
+    .home-arene__embleme img { width: 100%; height: 100%; object-fit: contain; }
+    /* Filet intérieur, au rouge des toits d'arène. */
+    .home-arene::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 2px solid var(--p1-red-3);
+        border-radius: calc(var(--card-radius-lg) - 6px);
+        pointer-events: none;
+    }
+
+
+    .home-arene__plot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .home-arene__plot--tl { top: 18px; left: 18px; }
+    .home-arene__plot--tr { top: 18px; right: 18px; }
+    .home-arene__plot--br { bottom: 18px; right: 18px; }
+    .home-arene__plot--bl { bottom: 18px; left: 18px; }
+
+    .home-arene__socle {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 76px;
+        height: 22px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+        transform: translate(-50%, 60%);
+    }
+
+    /* Grand logo, au-dessus du titre. */
     .home__logo {
         display: flex;
         align-items: center;
@@ -5675,37 +5742,12 @@
 
     .home__logo img { width: 100%; height: 100%; object-fit: contain; }
 
-    /* Annonce : le dernier vote, en pastille cliquable au-dessus du titre. */
-    .home__annonce {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        max-width: min(640px, 100%);
-        padding: 5px 14px 5px 5px;
-        border: 1px solid var(--border-main);
-        border-radius: 999px;
-        font-size: 13px;
-        background: var(--surface-2, transparent);
-        transition: border-color .2s;
-    }
-
-    .home__annonce:hover { border-color: var(--span-clickable); }
-
-    .home__annonce-badge {
-        flex-shrink: 0;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .03em;
-        text-transform: uppercase;
-        color: var(--span-clickable);
-        background: color-mix(in srgb, var(--span-clickable) 14%, transparent);
-    }
-
-    .home__annonce-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-    .home__annonce-verdict { flex-shrink: 0; font-weight: 800; }
-    .home__annonce > svg { flex-shrink: 0; color: var(--subtitle-accent); }
+    /* Logo selon le thème, choisi en CSS : présent dès le rendu serveur. */
+    .home__logo-sombre,
+    :root.dark .home__logo-clair,
+    :root.accessible .home__logo-clair { display: none; }
+    :root.dark .home__logo-sombre,
+    :root.accessible .home__logo-sombre { display: block; }
 
     .home__title {
         margin: 0;
@@ -6523,7 +6565,7 @@
     @container home (max-width: 799px) {
         .home > * {
             --home-gutter: 32px;
-            --home-logo-width: clamp(160px, 30cqi, 220px);
+            --home-logo-width: clamp(234px, 65cqi, 468px);
         }
 
         .home__title { font-size: clamp(36px, 7cqi, 60px); }
@@ -6541,14 +6583,25 @@
     @container home (max-width: 599px) {
         .home > * {
             --home-gutter: 16px;
-            --home-logo-width: min(130px, 36cqi);
+            --home-logo-width: min(150px, 42cqi);
         }
 
-        .home__hero { gap: 12px; }
+        /* Le cadre d'arène devient un en-tête : pleine largeur, bordure ardoise et filet
+           rouge en bas seulement, socle au centre. Il garde la hauteur de l'écran : une
+           section à la fois. */
+        .home__hero { padding: 0; }
+        .home-arene {
+            gap: 10px;
+            padding: 20px 16px 30px;
+            border-width: 0 0 4px;
+            border-radius: 0;
+            box-shadow: 0 2px 0 var(--p1-steel-3);
+        }
+        .home-arene::before { inset: auto 0 6px; border-width: 0 0 2px; border-radius: 0; }
+        .home-arene__plot, .home-arene__embleme { display: none; }
         .home__title { font-size: clamp(30px, 9cqi, 40px); }
         .home__actions { flex-wrap: nowrap; width: 100%; gap: 8px; }
         .home__actions > * { flex: 1 1 0; justify-content: center; padding-inline: 8px; text-align: center; }
-        .home__annonce-titre { display: none; }
         .home__hemicycle { margin-top: 4px; }
         .home-vitrine {
             grid-auto-rows: minmax(160px, auto);

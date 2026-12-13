@@ -17,7 +17,6 @@ jest.mock("@/app/(ui)/gateways/scrutins/scrutins.gateway", () => ({
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
     groupesGateway: { getGroupesCards: jest.fn() },
 }));
-jest.mock("next-themes", () => ({ useTheme: () => ({ resolvedTheme: "light" }) }));
 
 import HomeClient from "@/app/home-client";
 import type { HomeData } from "@/app/home-data";
@@ -88,7 +87,7 @@ describe("HomeClient", () => {
         render(<HomeClient initial={SERVEUR} />);
 
         expect(screen.getByText("17ᵉ législature en cours")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
+        expect(screen.getByRole("link", { name: /^Scrutins.*4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
         for (const appel of tousLesAppels()) expect(appel).not.toHaveBeenCalled();
     });
 
@@ -97,23 +96,25 @@ describe("HomeClient", () => {
 
         render(<HomeClient initial={{ ...SERVEUR, chiffres: null }} />);
 
-        expect(await screen.findByRole("link", { name: /4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
+        expect(await screen.findByRole("link", { name: /^Scrutins.*4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
         expect(legislaturesGateway.getChiffres).toHaveBeenCalledWith(17);
         expect(groupesGateway.getGroupesCards).not.toHaveBeenCalled();
         expect(scrutinsGateway.getScrutinsList).not.toHaveBeenCalled();
     });
 
-    it("héros : le dernier vote, deux accès directs, le lien vers l'hémicycle, sans photo", () => {
+    it("héros : le logo, deux accès directs, sièges, groupes et scrutins vers l'hémicycle, sans photo ni dernier vote", () => {
         const { container } = render(<HomeClient initial={SERVEUR} />);
 
         const heros = within(screen.getByRole("region", { name: "Bienvenue sur Députédex" }));
-        expect(heros.getByRole("link", { name: /^Dernier vote.*L'ensemble du projet de loi de finances.*adopté le/ }))
-            .toHaveAttribute("href", "/scrutins/VOTE1");
         expect(heros.getByRole("link", { name: "Trouver un député" })).toHaveAttribute("href", "/deputydex");
         expect(heros.getByRole("link", { name: "Voir les derniers votes" })).toHaveAttribute("href", "/scrutins");
-        expect(heros.getByRole("link", { name: /191 sièges, 2 groupes politiques.*Explorer l'hémicycle/ })).toHaveAttribute("href", "/hemicycle");
+        expect(heros.getByRole("link", { name: /191 sièges, 2 groupes politiques, 4\s321 scrutins publics.*Explorer l'hémicycle/ }))
+            .toHaveAttribute("href", "/hemicycle");
+        expect(heros.queryByRole("link", { name: /^Dernier vote/ })).toBeNull();
         expect(container.querySelectorAll(".home__hero img:not([src*='ASS_DEX'])")).toHaveLength(0);
+        expect(container.querySelector(".home__logo img[alt^='Députédex']")).not.toBeNull();
     });
+
 
     it("l'Assemblée en chiffres : une tuile par rubrique, chiffre clé et aperçu tirés des données", () => {
         const { container } = render(<HomeClient initial={SERVEUR} />);
@@ -145,7 +146,7 @@ describe("HomeClient", () => {
         render(<HomeClient initial={{ ...SERVEUR, chiffres: null }} />);
 
         fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
-        expect(await screen.findByRole("link", { name: /4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
+        expect(await screen.findByRole("link", { name: /^Scrutins.*4\s?321.*scrutins publics/ })).toHaveAttribute("href", "/scrutins");
         expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument();
     });
 

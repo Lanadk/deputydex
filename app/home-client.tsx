@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useTheme } from "next-themes";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { useInitialAsyncData } from "@/app/(ui)/_shared/hook/use-initial-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -14,37 +13,37 @@ import { libelleLegislature } from "@/app/domains/legislatures/institutions";
 import { HomeVitrine } from "@/app/(ui)/components/home/home-vitrine";
 import { chiffresVitrine } from "@/app/(ui)/components/home/home-vitrine.helpers";
 import { HomeMois } from "@/app/(ui)/components/home/home-mois";
+import { HomeArene } from "@/app/(ui)/components/home/home-arene";
 import { HOME_DERNIERS_VOTES } from "@/app/(ui)/components/home/home-mois.helpers";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { resumeLegislaturesCouvertes } from "@/app/(ui)/components/home/home-legislatures";
 import { ScrollProgressLib } from "@/app/(ui)/component-library/molecules/scroll-progress/scroll-progress-lib";
-import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { capitalizeFirst } from "@/app/_shared/utils/string";
-import { formatJourCourtFr } from "@/app/_shared/utils/date";
 import type { HomeData } from "@/app/home-data";
 
+/** Logo Députédex, dans les deux versions ; le CSS du thème affiche la bonne. */
+function LogoDeputedex({ alt, priority = false }: { alt: string; priority?: boolean }) {
+    return (
+        <>
+            <Image src="/assets/imgs/ASS_DEX_LIGHT.svg" alt={alt} width={300} height={174} priority={priority} className="home__logo-clair" />
+            <Image src="/assets/imgs/ASS_DEX_ACC.svg" alt="" width={300} height={174} className="home__logo-sombre" />
+        </>
+    );
+}
 /**
  * Accueil. Il présente la législature EN COURS lue en base, pas celle du
  * sélecteur global : changer de législature ailleurs sur le site ne modifie pas
  * l'accueil (le sélecteur y est masqué).
  *
- * Trois temps : le héros centré, de la hauteur de la fenêtre (le dernier vote,
- * ce qu'est le site, l'hémicycle aux couleurs des groupes) ; l'Assemblée en
- * chiffres, une tuile par rubrique ; l'actu du mois, en une de journal.
+ * Trois temps : le héros, de la hauteur de la fenêtre, dans un cadre d'arène
+ * (logo, ce qu'est le site, deux accès directs, l'hémicycle en chiffres) ;
+ * l'Assemblée en chiffres, une tuile par rubrique ; l'actu du mois, en une de
+ * journal.
  *
  * Toutes les données arrivent du serveur (`initial`, voir `getHomeData`) : aucun
  * appel API au chargement. Un bloc indisponible côté serveur (`null`) est
  * rechargé ici, avec chargement, erreur et « Réessayer ».
  */
 export default function HomeClient({ initial }: { initial: HomeData }) {
-    const { resolvedTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setMounted(true);
-    }, []);
-
     const current = useInitialAsyncData(initial.legislature, () => legislaturesGateway.getCurrent(), "current");
     const toutes = useInitialAsyncData(initial.legislatures, () => legislaturesGateway.getAll(), "all");
     const numero = current.data?.number ?? null;
@@ -84,56 +83,37 @@ export default function HomeClient({ initial }: { initial: HomeData }) {
     return (
         <div className="home">
             <section id="home-accueil" className="home__hero" aria-labelledby="home-titre">
-                <div className="home__logo">
-                    {mounted && (
-                        <Image
-                            src={
-                                resolvedTheme === "light"
-                                    ? "/assets/imgs/ASS_DEX_LIGHT.svg"
-                                    : "/assets/imgs/ASS_DEX_ACC.svg"
-                            }
-                            alt="Députédex - base de données des députés français"
-                            width={300}
-                            height={174}
-                            priority
-                        />
-                    )}
-                </div>
+                <HomeArene embleme={<LogoDeputedex alt="" />}>
+                    <div className="home__logo">
+                        <LogoDeputedex alt="Députédex - base de données des députés français" priority />
+                    </div>
 
-                <h1 id="home-titre" className="home__title">Bienvenue sur Députédex</h1>
-                <p className="subtitle home__lead">
-                    La base de données interactive des députés français : mandats, groupes
-                    parlementaires, scrutins, votes et statistiques de l&apos;Assemblée nationale.
-                </p>
+                    <h1 id="home-titre" className="home__title">Bienvenue sur Députédex</h1>
+                    <p className="subtitle home__lead">
+                        La base de données interactive des députés français : mandats, groupes
+                        parlementaires, scrutins, votes et statistiques de l&apos;Assemblée nationale.
+                    </p>
 
-                {couvertes && <p className="home__coverage">{couvertes}</p>}
+                    {couvertes && <p className="home__coverage">{couvertes}</p>}
 
-                <div className="home__actions">
-                    <Link href="/deputydex" className="btn-lib btn-lib--primary btn-lib--medium">Trouver un député</Link>
-                    <Link href="/scrutins" className="btn-lib btn-lib--secondary btn-lib--medium">Voir les derniers votes</Link>
-                </div>
+                    <div className="home__actions">
+                        <Link href="/deputydex" className="btn-lib btn-lib--primary btn-lib--medium">Trouver un député</Link>
+                        <Link href="/scrutins" className="btn-lib btn-lib--secondary btn-lib--medium">Voir les derniers votes</Link>
+                    </div>
 
-                <Link href="/hemicycle" className="home__hemicycle">
-                    <span className="home__hemicycle-legende">
-                        {numero !== null && <span className="page-pill">{libelleLegislature(numero)} en cours</span>}
-                        {c.hemicycle.valeur !== null && (
-                            <span>{c.hemicycle.valeur.toLocaleString("fr-FR")} sièges, {c.groupes.valeur} {c.groupes.libelle}</span>
-                        )}
-                        <span className="home__hemicycle-lien">Explorer l&apos;hémicycle <ArrowRight size={14} aria-hidden="true" /></span>
-                    </span>
-                </Link>
-
-                {dernierVote && (
-                    <Link href={`/scrutins/${dernierVote.uid}`} className="home__annonce">
-                        <span className="home__annonce-badge">Dernier vote</span>
-                        <span className="home__annonce-titre">{capitalizeFirst(dernierVote.titre ?? dernierVote.objet.libelle)}</span>
-                        <span className="home__annonce-verdict" style={{ color: scrutinResultatColor(dernierVote.resultat.isAdopte) }}>
-                            {dernierVote.resultat.isAdopte ? "adopté" : "rejeté"}
-                            {dernierVote.date && ` le ${formatJourCourtFr(dernierVote.date)}`}
+                    <Link href="/hemicycle" className="home__hemicycle">
+                        <span className="home__hemicycle-legende">
+                            {numero !== null && <span className="page-pill">{libelleLegislature(numero)} en cours</span>}
+                            {c.hemicycle.valeur !== null && (
+                                <span>
+                                    {c.hemicycle.valeur.toLocaleString("fr-FR")} sièges, {c.groupes.valeur} {c.groupes.libelle}
+                                    {c.scrutins.valeur !== null && `, ${c.scrutins.valeur.toLocaleString("fr-FR")} ${c.scrutins.libelle}`}
+                                </span>
+                            )}
+                            <span className="home__hemicycle-lien">Explorer l&apos;hémicycle <ArrowRight size={14} aria-hidden="true" /></span>
                         </span>
-                        <ArrowRight size={16} aria-hidden="true" />
                     </Link>
-                )}
+                </HomeArene>
             </section>
 
             <HomeVitrine
