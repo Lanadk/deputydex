@@ -15,7 +15,8 @@ import { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/domains/scrutins/d
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { ALL, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
+import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
+import { ALL, countActiveFilters, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 
 const PORTEE_OPTIONS = [
     { value: "importants", label: "Scrutins importants" },
@@ -139,26 +140,38 @@ export default function ScrutinsPageClient() {
         setPage(1);
     };
 
+    const resetFilters = () => {
+        setFilters(DEFAULT_FILTERS);
+        setPage(1);
+    };
+
     const pageCount = result?.pageCount ?? 1;
 
     return (
         <BaseLayout>
-            <div className="mb-8 border-b border-main pb-6">
+            <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
                 <PageHeaderLib
+                    collapsible
                     title="Scrutins"
                     subtitle="Les votes de l'Assemblée nationale : résultat de chaque scrutin et position de chaque groupe et de chaque député. Par défaut, seuls les scrutins importants sont affichés : scrutins solennels, motions de censure et votes sur l'ensemble d'un texte."
                 />
             </div>
 
             <div className="flex flex-col gap-4 w-full">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
                     <div className="sm:col-span-2 lg:col-span-1">
                         <InputLib label="Recherche" placeholder="Rechercher dans le titre" value={search} onChange={setSearch} />
                     </div>
-                    <SelectLib label="Portée" options={PORTEE_OPTIONS} value={filters.portee} onChange={setFilter("portee")} />
-                    <SelectLib label="Résultat" options={RESULTAT_OPTIONS} value={filters.resultat} onChange={setFilter("resultat")} />
-                    <SelectLib label="Type" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter("type")} />
-                    <SelectLib label="Objet" options={OBJET_OPTIONS} value={filters.objet} onChange={setFilter("objet")} />
+                    <FilterPanelLib
+                        activeCount={countActiveFilters(filters)}
+                        resultLabel={result && !loading ? `Voir ${result.total} scrutin(s)` : "Voir les scrutins"}
+                        onReset={resetFilters}
+                    >
+                        <SelectLib label="Portée" options={PORTEE_OPTIONS} value={filters.portee} onChange={setFilter("portee")} />
+                        <SelectLib label="Résultat" options={RESULTAT_OPTIONS} value={filters.resultat} onChange={setFilter("resultat")} />
+                        <SelectLib label="Type" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter("type")} />
+                        <SelectLib label="Objet" options={OBJET_OPTIONS} value={filters.objet} onChange={setFilter("objet")} />
+                    </FilterPanelLib>
                 </div>
 
                 <span className="text-sm text-subtitle-accent">
