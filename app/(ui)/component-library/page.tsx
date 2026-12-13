@@ -79,6 +79,7 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'InfoTip', description: "Icône « i » et bulle d'information", path: '/component-library/molecules/info-tip' },
                 { name: 'Tooltip', description: "Bulle d'aide au survol et au focus clavier", path: '/component-library/molecules/tooltip' },
                 { name: 'Notification', description: 'Notification temporaire (toast)', path: '/component-library/molecules/notification' },
+                { name: 'InstallPrompt', description: "Suggestion d'installer l'application", path: '/component-library/molecules/install-prompt' },
                 { name: 'Spinner', description: 'Indicateur de chargement', path: '/component-library/molecules/spinner' },
             ],
         },

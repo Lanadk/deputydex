@@ -9,6 +9,7 @@ import {NotificationProvider} from "@/app/(ui)/component-library/molecules/notif
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {DevPerfRecorder} from "@/app/(ui)/_shared/dev-perf/dev-perf-recorder";
 import {APP_BACKGROUND_COLOR, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
+import {InstallPrompt} from "@/app/(ui)/components/pwa/install-prompt";
 import {ThemeColorSync} from "@/app/(ui)/components/pwa/theme-color-sync";
 
 export const metadata: Metadata = {
@@ -115,6 +116,7 @@ export default function RootLayout({
                             </main>
                         </div>
                         <ThemeColorSync />
+                        <InstallPrompt />
                         </LegislatureProvider>
                         </NotificationProvider>
                     </SidebarProvider>

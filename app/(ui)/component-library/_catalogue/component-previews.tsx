@@ -33,6 +33,7 @@ import { getErrorStateSections } from "@/app/(ui)/component-library/molecules/er
 import { getFormulaSections } from "@/app/(ui)/component-library/molecules/formula/formula-lib.constants";
 import { getAccordionSections } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib.constants";
 import { getCalloutSections } from "@/app/(ui)/component-library/molecules/callout/callout-lib.constants";
+import { getInstallPromptSections } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib.constants";
 import { getComingSoonSections } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib.constants";
 import { getNotificationSections } from "@/app/(ui)/component-library/molecules/notification/notification-lib.constants";
 import { getSpinnerSections } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib.constants";
@@ -98,6 +99,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/callout': { width: 560, render: () => getCalloutSections()[0]?.component },
     '/component-library/molecules/coming-soon': { width: 320, render: () => getComingSoonSections()[0]?.component },
     '/component-library/molecules/notification': { width: 440, render: () => getNotificationSections()[1]?.component },
+    '/component-library/molecules/install-prompt': { width: 440, render: () => getInstallPromptSections()[0]?.component },
     '/component-library/molecules/spinner': { width: 440, render: () => getSpinnerSections()[1]?.component },
     '/component-library/molecules/theme-switcher': { width: 440, render: () => getThemeSwitcherSections()[0]?.component },
     '/component-library/molecules/code-block': { width: 600, render: () => getCodeBlockSections()[0]?.component },
