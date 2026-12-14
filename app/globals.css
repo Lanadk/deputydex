@@ -1122,6 +1122,24 @@
     .score-card__arc { transition: stroke-dashoffset .6s cubic-bezier(.2, .7, .2, 1); }
     .score-card__piste { stroke: var(--surface-3); }
 
+    /* Lien « rang · Voir le classement » sous la légende de la carte de score */
+    .score-card__classement {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border: 1px solid var(--border-main);
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        transition: background-color .15s;
+    }
+    .score-card__classement:hover { background: var(--surface-3); }
+    .score-card__classement:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .score-card__classement-rang { color: var(--foreground); }
+    .score-card__classement-rang::after { content: "·"; margin-left: 6px; color: var(--subtitle-accent); }
+
     /* Chiffre d'un score (styleChiffreScore) : couleur du palier ; en sombre,
        blanc cerné de cette couleur (les couleurs vives des paliers y bavent). */
     .score-chiffre { color: var(--score-couleur); }
@@ -1259,11 +1277,6 @@
         font-size: 11px;
         line-height: 1.4;
         color: var(--subtitle-accent);
-    }
-    .score-breakdown__action {
-        margin-top: 10px;
-        display: flex;
-        justify-content: flex-end;
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,7 @@ import { isNavItemActive, NAVITEMS, SITE_LABEL } from "@/app/(ui)/components/sid
 describe("NAVITEMS", () => {
     it("ordre du menu principal : des personnes vers l'Assemblée, puis le contexte et les analyses", () => {
         expect(NAVITEMS.filter((i) => i.section === "deputydex").map((i) => i.label)).toEqual([
-            "Accueil", "DéputéDex", "Hémicycle", "Groupes", "Scrutins", "Législatures", "Statistiques",
+            "Accueil", "DéputéDex", "Hémicycle", "Groupes", "Scrutins", "Législatures", "Classement", "Statistiques",
         ]);
     });
 

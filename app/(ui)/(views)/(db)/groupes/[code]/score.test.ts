@@ -1,12 +1,15 @@
-import { legendeScoreGroupe } from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import { legendeScoreGroupe, libelleRangGroupe } from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
 import { badgesGroupeApercu } from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
 
 describe("score du groupe", () => {
-    it("légende : score médian et rang parmi les groupes, chacun seulement s'il est connu", () => {
-        expect(legendeScoreGroupe(55, "4e sur 11")).toBe("Député médian : mieux que 55 % des députés · 4e sur 11 groupes");
-        expect(legendeScoreGroupe(null, "4e sur 11")).toBe("4e sur 11 groupes");
-        expect(legendeScoreGroupe(55, null)).toBe("Député médian : mieux que 55 % des députés");
-        expect(legendeScoreGroupe(null, null)).toBeUndefined();
+    it("légende : le score du député médian, seulement s'il est connu", () => {
+        expect(legendeScoreGroupe(55)).toBe("Député médian : mieux que 55 % des députés");
+        expect(legendeScoreGroupe(null)).toBeUndefined();
+    });
+
+    it("rang du lien vers le classement : parmi les groupes, null sans rang", () => {
+        expect(libelleRangGroupe("4e sur 11")).toBe("4e sur 11 groupes");
+        expect(libelleRangGroupe(null)).toBeNull();
     });
 });
 

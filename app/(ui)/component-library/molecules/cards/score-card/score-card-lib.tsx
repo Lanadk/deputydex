@@ -1,5 +1,5 @@
 import React from "react";
-import { ListOrdered } from "lucide-react";
+import { ChevronRight, ListOrdered } from "lucide-react";
 import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
 import { ScoreCardBadge } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 
@@ -57,6 +57,11 @@ type ScoreCardLibProps = {
     caption?: string;
     /** Badge en tête de carte (ex. « Aperçu »). */
     badge?: string;
+    /**
+     * Lien vers le classement complet, sous la légende : `label` (ex. le rang,
+     * « 12e sur 650 ») puis « Voir le classement ».
+     */
+    classement?: { label?: string | null; href: string };
     /** Badges obtenus, listés sous le verdict ; la description sert d'info-bulle. */
     badges?: ScoreCardBadge[];
     /** Sans cadre (bordure, fond, marge) : pour la poser dans un conteneur qui a le sien. */
@@ -96,6 +101,7 @@ export const ScoreCardLib: React.FC<ScoreCardLibProps> = ({
     caption,
     badge,
     badges = [],
+    classement,
     bare = false,
     onToggleDetails,
     detailsOpen = false,
@@ -104,7 +110,7 @@ export const ScoreCardLib: React.FC<ScoreCardLibProps> = ({
     className = "",
 }) => {
     const cadre = bare ? "" : "border border-main rounded-lg bg-surface-2 p-5";
-    const corps = <ScoreCardCorps score={score} max={max} verdict={verdict} caption={caption} badges={badges} />;
+    const corps = <ScoreCardCorps score={score} max={max} verdict={verdict} caption={caption} classement={classement} badges={badges} />;
 
     return (
         <div className={`score-card ${cadre} flex flex-col items-center gap-3 text-center ${className}`}>
@@ -137,10 +143,10 @@ export const ScoreCardLib: React.FC<ScoreCardLibProps> = ({
     );
 };
 
-type ScoreCardCorpsProps = Pick<ScoreCardLibProps, "score" | "verdict" | "caption"> & { max: number; badges: ScoreCardBadge[] };
+type ScoreCardCorpsProps = Pick<ScoreCardLibProps, "score" | "verdict" | "caption" | "classement"> & { max: number; badges: ScoreCardBadge[] };
 
 /** Jauge, verdict, légende et badges : tout ce qui se floute quand le score est à venir. */
-const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, caption, badges }) => {
+const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, caption, classement, badges }) => {
     const part = score == null ? 0 : Math.max(0, Math.min(score / max, 1));
     const couleur = couleurScore(score, max);
 
@@ -172,6 +178,13 @@ const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, ca
 
             {verdict && <p className="text-lg font-bold">{verdict}</p>}
             {caption && <p className="text-sm text-subtitle-accent">{caption}</p>}
+            {classement && (
+                <a href={classement.href} className="score-card__classement">
+                    {classement.label && <span className="score-card__classement-rang">{classement.label}</span>}
+                    <span>Voir le classement</span>
+                    <ChevronRight aria-hidden="true" size={14} />
+                </a>
+            )}
 
             {badges.length > 0 && (
                 <div className="score-card__badges">
