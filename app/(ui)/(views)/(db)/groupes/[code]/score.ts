@@ -8,13 +8,14 @@ import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/
  * badges sont à part : voir badges.ts.
  */
 
-/** Légende de la carte : les deux lectures du score (député médian, rang parmi les groupes). */
-export function legendeScoreGroupe(score: number | null, rang: string | null): string | undefined {
-    const parts = [
-        score != null ? `Député médian : mieux que ${score} % des députés` : null,
-        rang != null ? `${rang} groupes` : null,
-    ].filter((p): p is string => p != null);
-    return parts.length > 0 ? parts.join(" · ") : undefined;
+/** Légende de la carte : la lecture du score par le député médian (le rang est dans le lien vers le classement). */
+export function legendeScoreGroupe(score: number | null): string | undefined {
+    return score != null ? `Député médian : mieux que ${score} % des députés` : undefined;
+}
+
+/** Rang du groupe pour le lien vers le classement (ex. « 4e sur 11 groupes ») ; null sans rang. */
+export function libelleRangGroupe(rang: string | null): string | null {
+    return rang != null ? `${rang} groupes` : null;
 }
 
 /** Sous le détail du score du groupe : comment lire les chiffres. */

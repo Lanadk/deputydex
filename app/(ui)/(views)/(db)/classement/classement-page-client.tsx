@@ -11,7 +11,7 @@ import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib
 import { TableLib, type ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { couleurScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
@@ -54,7 +54,7 @@ type ClassementVueProps<L extends LigneClassement> = {
 
 function ScoreCell({ score }: { score: number | null }) {
     if (score === null) return <span className="text-subtitle-accent">—</span>;
-    return <span className="font-semibold tabular-nums" style={{ color: couleurScore(score) }}>{score}</span>;
+    return <span className="score-chiffre font-bold tabular-nums" style={styleChiffreScore(score)}>{score}</span>;
 }
 
 function RangCell({ rang }: { rang: number | null }) {
@@ -96,9 +96,9 @@ function ClassementVue<L extends LigneClassement>({
 
     const columns = useMemo<ColumnDef<L>[]>(() => {
         const base: ColumnDef<L>[] = [
-            { id: "rang", header: "Rang", align: "right", width: "64px", cell: (l) => <RangCell rang={l.rang} /> },
+            { id: "rang", header: "Rang", align: "center", cell: (l) => <RangCell rang={l.rang} /> },
             ...colonneEntite,
-            { id: "score", header: "Score", align: "right", width: "80px", cell: (l) => <ScoreCell score={l.score} /> },
+            { id: "score", header: "Score", align: "center", cell: (l) => <ScoreCell score={l.score} /> },
         ];
         const unite = data?.unite ?? null;
         if (unite === null) return base;
@@ -107,8 +107,7 @@ function ClassementVue<L extends LigneClassement>({
             {
                 id: "valeur",
                 header: "Mesure",
-                align: "right",
-                width: "120px",
+                align: "center",
                 cell: (l) => <span className="tabular-nums">{formatValeurScore(l.valeur, unite) ?? "—"}</span>,
             },
         ];
@@ -180,8 +179,9 @@ const COLONNES_DEPUTES: ColumnDef<DeputeClassementLigneDTO>[] = [
     {
         id: "depute",
         header: "Député",
+        align: "center",
         cell: (l) => (
-            <Link href={`/deputes/${l.uid}`} className="flex items-center gap-3 font-medium hover:underline">
+            <Link href={`/deputes/${l.uid}`} className="inline-flex items-center gap-3 font-medium hover:underline">
                 <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
                     <PhotoDepute src={l.photoPath} nom={`${l.prenom} ${l.nom}`} fill sizes="36px" />
                 </span>
@@ -192,13 +192,16 @@ const COLONNES_DEPUTES: ColumnDef<DeputeClassementLigneDTO>[] = [
     {
         id: "groupe",
         header: "Groupe",
-        cell: (l) => (l.groupeCode ? <GroupCell code={l.groupeCode} label={l.groupeLabel} /> : <span className="text-subtitle-accent">—</span>),
+        align: "center",
+        cell: (l) => (l.groupeCode
+            ? <GroupCell code={l.groupeCode} label={l.groupeLabel} />
+            : <span className="text-subtitle-accent">—</span>),
     },
 ];
 
 const COLONNES_GROUPES: ColumnDef<GroupeClassementLigneDTO>[] = [
-    { id: "groupe", header: "Groupe", cell: (l) => <span className="flex items-center gap-3"><GroupCell code={l.code} label={l.label} /><span>{l.label}</span></span> },
-    { id: "membres", header: "Députés", align: "right", width: "90px", cell: (l) => <span className="tabular-nums">{l.nbDeputes}</span> },
+    { id: "groupe", header: "Groupe", align: "center", cell: (l) => <span className="inline-flex items-center gap-3"><GroupCell code={l.code} label={l.label} /><span>{l.label}</span></span> },
+    { id: "membres", header: "Députés", align: "center", cell: (l) => <span className="tabular-nums">{l.nbDeputes}</span> },
 ];
 
 const cleDepute = (l: DeputeClassementLigneDTO) => l.uid;

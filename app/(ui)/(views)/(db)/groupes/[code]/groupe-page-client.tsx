@@ -3,7 +3,6 @@
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
 import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
@@ -16,7 +15,7 @@ import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
-import {LECTURE_SCORE_GROUPE, legendeScoreGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
 import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
@@ -111,7 +110,11 @@ export default function GroupePageClient({code}: { code: string }) {
                             title="Score"
                             score={score?.score ?? null}
                             verdict={score ? verdictScore(score.score) : undefined}
-                            caption={score ? legendeScoreGroupe(score.score, formatRang(score.rang, score.effectif)) : undefined}
+                            caption={score ? legendeScoreGroupe(score.score) : undefined}
+                            classement={{
+                                label: score ? libelleRangGroupe(formatRang(score.rang, score.effectif)) : null,
+                                href: `/classement?vue=groupes&focus=${encodeURIComponent(code)}`,
+                            }}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
                             detailsOpen={detailsOuvert}
                             detailsId={detailsId}
@@ -125,7 +128,6 @@ export default function GroupePageClient({code}: { code: string }) {
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_GROUPE}
-                            action={<Link href={`/classement?vue=groupes&focus=${encodeURIComponent(code)}`} className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</Link>}
                         />
                     ) : <SpinnerLib/>) : undefined}
                     highlights={

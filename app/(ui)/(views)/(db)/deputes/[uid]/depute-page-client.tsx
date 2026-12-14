@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useId, useMemo, useState } from "react";
-import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -22,7 +21,7 @@ import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
-import { composantesToBreakdownItems } from "@/app/(ui)/_shared/adapter/score.adapter";
+import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { LECTURE_SCORE_DEPUTE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
@@ -81,6 +80,10 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                             score={score?.score ?? null}
                             verdict={score ? verdictScore(score.score) : undefined}
                             caption={score?.score != null ? `Mieux que ${score.score} % des députés de la législature` : undefined}
+                            classement={{
+                                label: score ? formatRang(score.rang, score.effectif) : null,
+                                href: `/classement?vue=deputes&focus=${encodeURIComponent(uid)}`,
+                            }}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
                             detailsOpen={detailsOuvert}
                             detailsId={detailsId}
@@ -94,7 +97,6 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_DEPUTE}
-                            action={<Link href={`/classement?vue=deputes&focus=${encodeURIComponent(uid)}`} className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</Link>}
                         />
                     ) : <SpinnerLib />) : undefined}
                     highlights={
