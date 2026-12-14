@@ -11,7 +11,7 @@ import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib
 import { TableLib, type ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { couleurScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
@@ -54,7 +54,7 @@ type ClassementVueProps<L extends LigneClassement> = {
 
 function ScoreCell({ score }: { score: number | null }) {
     if (score === null) return <span className="text-subtitle-accent">—</span>;
-    return <span className="font-semibold tabular-nums" style={{ color: couleurScore(score) }}>{score}</span>;
+    return <span className="score-chiffre font-bold tabular-nums" style={styleChiffreScore(score)}>{score}</span>;
 }
 
 function RangCell({ rang }: { rang: number | null }) {

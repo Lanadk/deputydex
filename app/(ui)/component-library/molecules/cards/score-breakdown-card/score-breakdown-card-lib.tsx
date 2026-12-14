@@ -1,5 +1,5 @@
 import React from "react";
-import { couleurScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { couleurScore, styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { ScoreBreakdownItem } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 
@@ -93,11 +93,11 @@ const ScoreBreakdownCompact: React.FC<Omit<ScoreBreakdownCardLibProps, "compact"
                 <li key={item.label} className="score-breakdown__tuile" title={infoBulle(item)}>
                     <div className="score-breakdown__tuile-tete">
                         <span className="score-breakdown__tuile-label">{item.label}</span>
-                        <span className="score-breakdown__tuile-score" style={item.score == null ? undefined : { color: couleurScore(item.score) }}>
+                        <span className={`score-breakdown__tuile-score ${item.score == null ? "" : "score-chiffre"}`} style={styleChiffreScore(item.score)}>
                             {item.score ?? "—"}
                         </span>
                     </div>
-                    <div className="score-breakdown__tuile-barre" aria-hidden="true">
+                    <div className="score-breakdown__tuile-barre" aria-hidden="true" style={styleChiffreScore(item.score)}>
                         <div style={{ width: `${item.score ?? 0}%`, backgroundColor: couleurScore(item.score) }} />
                     </div>
                     <div className="score-breakdown__tuile-pied">

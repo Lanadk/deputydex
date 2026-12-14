@@ -34,6 +34,16 @@ export function couleurScore(score: number | null, max = 100): string {
     return palierScore(score, max)?.couleur ?? "var(--surface-3)";
 }
 
+/**
+ * Style d'un chiffre de score (classe `score-chiffre`) : passe la couleur du
+ * palier en `--score-couleur`. En thème clair le chiffre en prend la couleur ;
+ * en thème sombre il est blanc, cerné de cette couleur.
+ */
+export function styleChiffreScore(score: number | null, max = 100): React.CSSProperties | undefined {
+    if (score == null) return undefined;
+    return { "--score-couleur": couleurScore(score, max) } as React.CSSProperties;
+}
+
 type ScoreCardLibProps = {
     /** Score affiché ; null = pas de donnée. */
     score: number | null;
@@ -136,9 +146,9 @@ const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, ca
 
     return (
         <div className="flex w-full flex-col items-center gap-3">
-            <div className="relative w-36 h-36">
+            <div className="score-card__jauge relative w-36 h-36" style={{ "--score-couleur": couleur } as React.CSSProperties}>
                 <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
-                    <circle cx="60" cy="60" r={RAYON} fill="none" stroke="var(--surface-3)" strokeWidth="10" />
+                    <circle cx="60" cy="60" r={RAYON} fill="none" strokeWidth="10" className="score-card__piste" />
                     <circle
                         cx="60"
                         cy="60"
@@ -153,7 +163,7 @@ const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, ca
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-extrabold tabular-nums leading-none" style={score == null ? undefined : { color: couleur }}>
+                    <span className={`text-4xl font-extrabold tabular-nums leading-none ${score == null ? "" : "score-chiffre score-chiffre--grand"}`} style={styleChiffreScore(score, max)}>
                         {score ?? "—"}
                     </span>
                     <span className="text-xs text-subtitle-accent mt-1">sur {max}</span>
