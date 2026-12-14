@@ -1,5 +1,6 @@
 "use client"
 
+import { useId, useState } from "react";
 import { ArenaBadgeCaseItem, ArenaBadgeCaseLib } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 import { DEPUTY_ACHIEVEMENTS_PROPOSAL } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
@@ -84,6 +85,67 @@ export const ARENA_BADGE_CASE_PAGE_CODE = `<ArenaBadgeCaseLib
     details={…}                                      // dessous, toute la largeur
 />`;
 
+export const ARENA_BADGE_CASE_SCORE_DETAILS_CODE = `const [ouvert, setOuvert] = useState(false);
+const detailsId = useId();
+
+<ArenaBadgeCaseLib
+    …
+    score={
+        <ScoreCardLib
+            …
+            onToggleDetails={() => setOuvert((o) => !o)}  // bouton rond en haut à droite
+            detailsOpen={ouvert}
+            detailsId={detailsId}
+        />
+    }
+    highlights={kpis}
+    scoreDetailsId={detailsId}
+    scoreDetailsTitle="Classement par thème"
+    // large : la carte de score s'étend vers la droite, sur les chiffres clés et les badges ; étroit : dessous
+    scoreDetails={ouvert ? <ScoreBreakdownCardLib bare compact items={classements} /> : undefined}
+/>`;
+
+const DEMO_CLASSEMENTS = [
+    { label: "Votes solennels", poids: 20, score: 81, valeur: "94 %", rang: "110e sur 577" },
+    { label: "Scrutins ordinaires", poids: 15, score: 58, valeur: "21 %", rang: "243e sur 577" },
+    { label: "Travail en commission", poids: 15, score: 73, valeur: "78 %", rang: "157e sur 577" },
+    { label: "Interventions en séance", poids: 10, score: 46, valeur: "6,2 par mois", rang: "312e sur 577" },
+    { label: "Questions au Gouvernement", poids: 10, score: 62, valeur: "4,1 par mois", rang: "220e sur 577" },
+    { label: "Amendements déposés", poids: 10, score: 69, valeur: "18,5 par mois", rang: "180e sur 577" },
+    { label: "Amendements adoptés", poids: 10, score: 55, valeur: "0,8 par mois", rang: "261e sur 577" },
+    { label: "Rapports", poids: 10, score: null },
+];
+
+function DemoScoreDetails() {
+    const [ouvert, setOuvert] = useState(true);
+    const detailsId = useId();
+    return (
+        <ArenaBadgeCaseLib
+            title="Jeanne Dupont"
+            showProgress={false}
+            frame={{ roofColor: "var(--chart-1)", emblem: "inline", studs: false, roof: <h1 className="m-0 text-2xl font-extrabold" style={{ color: "var(--arena-roof-title)" }}>Jeanne Dupont</h1> }}
+            badges={DEMO_BADGES}
+            badgeSize={44}
+            score={
+                <ScoreCardLib
+                    bare
+                    title="Score"
+                    score={68}
+                    verdict="Actif"
+                    caption="Mieux que 68 % des députés de la législature"
+                    onToggleDetails={() => setOuvert((o) => !o)}
+                    detailsOpen={ouvert}
+                    detailsId={detailsId}
+                />
+            }
+            highlights={DEMO_KPIS}
+            scoreDetailsId={detailsId}
+            scoreDetailsTitle="Classement par thème"
+            scoreDetails={ouvert ? <ScoreBreakdownCardLib bare compact items={DEMO_CLASSEMENTS} footer="Sur 100 : la part des députés qu'il fait mieux que." /> : undefined}
+        />
+    );
+}
+
 const DEMO_KPIS = (
     <div className="grid h-full grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
         <KpiCardLib size="sm" kpiValue="17e" kpiLabel="législature" />
@@ -109,6 +171,11 @@ export const getArenaBadgeCaseSections = () => [
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
         ),
+    },
+    {
+        title: "Détail du score (`scoreDetails`) : le bouton rond l'ouvre à la place des chiffres clés et des badges (sous le score en étroit)",
+        code: ARENA_BADGE_CASE_SCORE_DETAILS_CODE,
+        component: <DemoScoreDetails />,
     },
     {
         title: "Carte d'arène : score, badges et détail du score",

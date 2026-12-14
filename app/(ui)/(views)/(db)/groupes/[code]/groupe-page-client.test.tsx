@@ -11,7 +11,11 @@ jest.mock("@/app/(ui)/providers/legislature-provider", () => ({
     }),
 }));
 jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
-    groupesGateway: { getGroupeInfos: jest.fn(), getGroupeLegislatures: jest.fn() },
+    groupesGateway: {
+        getGroupeInfos: jest.fn(),
+        getGroupeLegislatures: jest.fn(),
+        getGroupeScore: () => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [] }),
+    },
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPE_ONGLETS: [], GROUPES_SECTIONS: [] }));

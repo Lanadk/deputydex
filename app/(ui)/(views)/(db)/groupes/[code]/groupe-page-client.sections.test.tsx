@@ -13,6 +13,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
     groupesGateway: {
         getGroupeInfos: jest.fn().mockResolvedValue({ label: "Rassemblement National" }),
         getGroupeLegislatures: jest.fn().mockResolvedValue([17]),
+        getGroupeScore: () => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [] }),
     },
 }));
 

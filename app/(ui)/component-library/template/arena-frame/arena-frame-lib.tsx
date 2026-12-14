@@ -47,6 +47,8 @@ export type ArenaFrameLibProps = {
 };
 
 export type ArenaFrameZoneLibProps = {
+    /** id de la zone (ex. cible d'un bouton qui l'ouvre, via aria-controls) */
+    id?: string;
     /** Titre de la zone (facultatif) */
     title?: string;
     /** Contenu centré dans la zone (ex. un score) */
@@ -62,7 +64,7 @@ export type ArenaFrameZoneLibProps = {
 const STUDS = ["tl", "tr", "br", "bl"] as const;
 
 /** Une zone du cadre : bordure bleue, plots en losange dans les coins. */
-export function ArenaFrameZoneLib({ title, centered = false, fullWidth = false, comingSoon, className = "", children }: ArenaFrameZoneLibProps) {
+export function ArenaFrameZoneLib({ id, title, centered = false, fullWidth = false, comingSoon, className = "", children }: ArenaFrameZoneLibProps) {
     const classes = [
         "arena-frame-lib__zone",
         centered ? "arena-frame-lib__zone--centered" : "",
@@ -70,7 +72,7 @@ export function ArenaFrameZoneLib({ title, centered = false, fullWidth = false, 
         className,
     ].filter(Boolean).join(" ");
     return (
-        <div className={classes}>
+        <div id={id} className={classes}>
             {STUDS.map((position) => (
                 <span key={position} className={`arena-frame-lib__stud arena-frame-lib__stud--${position}`} aria-hidden="true" />
             ))}

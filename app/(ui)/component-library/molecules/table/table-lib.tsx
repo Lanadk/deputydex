@@ -20,6 +20,8 @@ type TableLibProps<T> = {
     emptyLabel?: string;
     /** Lignes alternées en fond contrasté (zébrage), pour les tableaux longs. */
     striped?: boolean;
+    /** Clé (`getRowKeyAction`) de la ligne mise en évidence (ex. l'entité d'où l'on vient), marquée `aria-current`. */
+    highlightedRowKey?: string | null;
 };
 
 export function TableLib<T>({
@@ -29,6 +31,7 @@ export function TableLib<T>({
                                 loading = false,
                                 emptyLabel = "Aucun résultat",
                                 striped = false,
+                                highlightedRowKey = null,
                             }: TableLibProps<T>) {
     return (
         <div className={striped ? "table-lib table-lib--striped" : "table-lib"}>
@@ -65,8 +68,15 @@ export function TableLib<T>({
                             </td>
                         </tr>
                     ) : (
-                        rows.map((row) => (
-                            <tr key={getRowKeyAction(row)} className="table-lib__tr">
+                        rows.map((row) => {
+                            const key = getRowKeyAction(row);
+                            const highlighted = highlightedRowKey !== null && key === highlightedRowKey;
+                            return (
+                            <tr
+                                key={key}
+                                className={highlighted ? "table-lib__tr table-lib__tr--highlight" : "table-lib__tr"}
+                                aria-current={highlighted || undefined}
+                            >
                                 {columns.map((c) => (
                                     <td
                                         key={c.id}
@@ -77,7 +87,8 @@ export function TableLib<T>({
                                     </td>
                                 ))}
                             </tr>
-                        ))
+                            );
+                        })
                     )}
                     </tbody>
                 </table>

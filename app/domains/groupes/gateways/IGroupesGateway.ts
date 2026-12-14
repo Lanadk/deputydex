@@ -11,6 +11,8 @@ import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
 import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
+import {GroupesClassementDTO} from "@/app/domains/groupes/dto/groupe-classement.dto";
 
 export interface IGroupesGateway {
     getGroupesCards(legislature: number): Promise<GroupeCardDTO[]>;
@@ -45,4 +47,9 @@ export interface IGroupesGateway {
 
     /** Bilan des votes de chaque groupe politique (non-inscrits et groupes sans membre actuel exclus), de la gauche vers la droite. */
     getGroupesVotesBilan(legislature: number): Promise<GroupeVotesBilanDTO[]>;
+
+    /** Score d'activité et ses thèmes ; score vide (null, sans thème) pour les non-inscrits. */
+    getGroupeScore(code: string, legislature: number): Promise<GroupeScoreDTO>;
+    /** Classement des groupes sur le score global (`THEME_GLOBAL`) ou un thème. */
+    getGroupesClassement(legislature: number, theme: string): Promise<GroupesClassementDTO>;
 }

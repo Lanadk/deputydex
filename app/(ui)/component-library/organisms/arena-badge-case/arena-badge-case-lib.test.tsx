@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { ArenaBadgeCaseLib, ArenaBadgeCaseItem } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
 
@@ -104,6 +104,61 @@ describe("ArenaBadgeCaseLib", () => {
 
         expect(screen.getAllByText("Disponible bientôt")).toHaveLength(1);
         expect(screen.getByText("17e législature").closest(".coming-soon")).toBeNull();
+    });
+
+    it("score details: closed by default, no zone", () => {
+        const { container } = render(<ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} highlights={<p>17e législature</p>} />);
+
+        expect(container.querySelector(".arena-badge-case-lib__zone--score-details")).toBeNull();
+        expect(container.querySelector(".arena-badge-case-lib--score-details")).toBeNull();
+    });
+
+    it("score details: open, inside the score zone (which extends over the badges), titled, with the id the button points to", () => {
+        const { container } = render(
+            <ArenaBadgeCaseLib
+                badges={BADGES}
+                score={<p>Score 60</p>}
+                highlights={<p>17e législature</p>}
+                scoreDetails={<p>Votes solennels</p>}
+                scoreDetailsTitle="Classement par thème"
+                scoreDetailsId="detail-score"
+            />
+        );
+
+        const zones = [...container.querySelectorAll(".arena-frame-lib__zone")];
+        expect(zones.map((z) => z.className)).toEqual([
+            expect.stringContaining("--score"),
+            expect.stringContaining("--with-highlights"),
+        ]);
+        const detail = screen.getByRole("region", { name: "Classement par thème" });
+        expect(detail).toHaveAttribute("id", "detail-score");
+        expect(zones[0]).toContainElement(detail);
+        expect(within(detail).getByText("Votes solennels")).toBeInTheDocument();
+        expect(container.querySelector(".arena-badge-case-lib--score-details")).not.toBeNull();
+    });
+
+    it("score details: on close, kept (hidden) until the end of the closing animation", () => {
+        const carte = (detail?: React.ReactNode) => (
+            <ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} scoreDetails={detail} scoreDetailsTitle="Classement par thème" />
+        );
+        const { container, rerender } = render(carte(<p>Votes solennels</p>));
+
+        rerender(carte());
+        const detail = container.querySelector(".arena-badge-case-lib__score-details");
+        expect(detail).toHaveAttribute("aria-hidden", "true");
+        expect(detail).toHaveTextContent("Votes solennels");
+        expect(container.querySelector(".arena-badge-case-lib--score-details-fermeture")).not.toBeNull();
+
+        fireEvent.animationEnd(detail as Element);
+        expect(container.querySelector(".arena-badge-case-lib__score-details")).toBeNull();
+        expect(container.querySelector(".arena-badge-case-lib--score-details")).toBeNull();
+    });
+
+    it("score details: no score, no place for them", () => {
+        const { container } = render(<ArenaBadgeCaseLib badges={BADGES} scoreDetails={<p>Votes solennels</p>} />);
+
+        expect(screen.queryByText("Votes solennels")).not.toBeInTheDocument();
+        expect(container.querySelector(".arena-badge-case-lib--score-details")).toBeNull();
     });
 
     it("without highlights: badges on two rows", () => {

@@ -151,6 +151,29 @@ function TableStripedExample() {
     );
 }
 
+const CODE_HIGHLIGHT = `<TableLib
+  rows={acteurs}
+  columns={columns}
+  getRowKeyAction={(a) => a.id}
+  striped
+  highlightedRowKey="1003" // ex. le député d'où l'on vient
+/>
+`;
+
+function TableHighlightExample() {
+    const acteurs = useMemo(() => makeMockActeurs(6), []);
+
+    return (
+        <TableLib
+            rows={acteurs}
+            columns={columns}
+            getRowKeyAction={(a) => a.id}
+            striped
+            highlightedRowKey="1003"
+        />
+    );
+}
+
 function TableWithLocalPaginationExample() {
     const acteurs = useMemo(() => makeMockActeurs(67), []);
     const [page, setPage] = useState(1);
@@ -337,6 +360,11 @@ export const getTableSections = () => [
         title: "Table — lignes zébrées (striped)",
         code: CODE_STRIPED,
         component: <TableStripedExample/>,
+    },
+    {
+        title: "Table — ligne mise en évidence (highlightedRowKey)",
+        code: CODE_HIGHLIGHT,
+        component: <TableHighlightExample/>,
     },
     {
         title: "Table — pagination locale (client-side)",
