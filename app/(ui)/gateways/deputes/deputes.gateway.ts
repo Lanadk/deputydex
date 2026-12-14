@@ -2,6 +2,7 @@ import { IDeputesGateway } from "@/app/domains/deputes/gateways/IDeputesGateway"
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
+import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
 import { DeputeAmendementStatsDTO } from "@/app/domains/deputes/dto/depute-amendement-stats.dto";
 import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
@@ -47,6 +48,9 @@ export const deputesGateway: IDeputesGateway = {
 
     getDeputeVoteStats: (uid, legislature) =>
         getJson<DeputeVoteStatsDTO>(`/api/deputes/${uid}/vote-stats/${legislature}`, { errorMessage: "Failed to get depute vote stats" }),
+
+    getDeputeScore: (uid, legislature) =>
+        getJson<DeputeScoreDTO>(`/api/deputes/${uid}/score/${legislature}`, { errorMessage: "Failed to get depute score" }),
 
     getDeputeRecentVotes: (uid, legislature) =>
         getJson<DeputeRecentVoteDTO[]>(`/api/deputes/${uid}/recent-votes/${legislature}`, { errorMessage: "Failed to get depute recent votes" }),

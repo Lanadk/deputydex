@@ -12,6 +12,7 @@ import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
 import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
 import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {getJson} from "@/app/(ui)/_shared/http/get-json";
 
 export const groupesGateway: IGroupesGateway = {
@@ -59,4 +60,7 @@ export const groupesGateway: IGroupesGateway = {
 
     getGroupesVotesBilan: (legislature: number) =>
         getJson<GroupeVotesBilanDTO[]>(`/api/groupes/votes-bilan-groupes/${legislature}`, { errorMessage: "Failed to get groupes votes bilan" }),
+
+    getGroupeScore: (code: string, legislature: number) =>
+        getJson<GroupeScoreDTO>(`/api/groupes/score/${code}/${legislature}`, { errorMessage: "Failed to get groupe score" }),
 };

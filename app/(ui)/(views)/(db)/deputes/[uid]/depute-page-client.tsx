@@ -22,15 +22,16 @@ import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parli
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import { composantesToBreakdownItems } from "@/app/(ui)/_shared/adapter/score.adapter";
-import { LECTURE_SCORE_DEPUTE, scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { LECTURE_SCORE_DEPUTE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 
 /**
  * Fiche du député en carte d'arène (bord à bord en mobile) : identité sur le
  * toit (couleur du groupe), score à gauche, chiffres clés et badges à droite,
- * onglets dessous. Score et badges : maquettes (score.ts, badges.ts) en
- * attendant les données de deputydex-data, donc floutés.
+ * onglets dessous. Badges : maquette (badges.ts) en attendant les données
+ * de deputydex-data, donc floutés.
  */
 export default function DeputePageClient({ uid }: { uid: string }) {
     const { legislature } = useLegislature();
@@ -47,7 +48,11 @@ export default function DeputePageClient({ uid }: { uid: string }) {
 
     const id = identity.data;
     const roofColor = id ? getGroupCardTheme(getCanonicalGroupCode(id.groupeCode ?? "")).badgeBg : undefined;
-    const score = scoreDeputeApercu();
+    const scoreData = useAsyncData<DeputeScoreDTO>(
+        legislatureNum === null ? null : () => deputesGateway.getDeputeScore(uid, legislatureNum),
+        `${uid}|${legislatureNum}`
+    );
+    const score = scoreData.data;
     const [detailsOuvert, setDetailsOuvert] = useState(false);
     const detailsId = useId();
 
@@ -66,28 +71,30 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                     badges={badgesDeputeApercu()}
                     badgeSize={44}
                     comingSoon={{ blur: 3, zones: ["badges"] }}
-                    score={
+                    score={scoreData.error ? (
+                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={scoreData.retry} />
+                    ) : (
                         <ScoreCardLib
                             bare
                             title="Score"
-                            score={score.score}
-                            verdict={verdictScore(score.score)}
-                            caption={score.score != null ? `Mieux que ${score.score} % des députés de la législature` : undefined}
+                            score={score?.score ?? null}
+                            verdict={score ? verdictScore(score.score) : undefined}
+                            caption={score?.score != null ? `Mieux que ${score.score} % des députés de la législature` : undefined}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
                             detailsOpen={detailsOuvert}
                             detailsId={detailsId}
                         />
-                    }
+                    )}
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle="Classement par thème"
-                    scoreDetails={detailsOuvert ? (
+                    scoreDetails={detailsOuvert ? (score ? (
                         <ScoreBreakdownCardLib
                             bare
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_DEPUTE}
                         />
-                    ) : undefined}
+                    ) : <SpinnerLib />) : undefined}
                     highlights={
                         id ? (
                             <div className="grid h-full grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">

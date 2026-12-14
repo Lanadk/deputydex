@@ -36,7 +36,6 @@ export interface DeputeScoreDTO {
     rang: number | null;
     /** Nombre de députés classés. */
     effectif: number | null;
+    /** Ses thèmes, du plus lourd au plus léger ; vide sans score sur la législature. */
     composantes: DeputeScoreComposanteDTO[];
-    /** Données fictives (maquette) : l'interface l'annonce. */
-    apercu: boolean;
 }

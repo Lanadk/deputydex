@@ -11,7 +11,11 @@ jest.mock("@/app/(ui)/providers/legislature-provider", () => ({
     }),
 }));
 jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
-    deputesGateway: { getDeputeIdentity: jest.fn(), getDeputeLegislatures: jest.fn() },
+    deputesGateway: {
+        getDeputeIdentity: jest.fn(),
+        getDeputeLegislatures: jest.fn(),
+        getDeputeScore: () => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [] }),
+    },
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/config", () => ({ DEPUTE_ONGLETS: [], DEPUTE_SECTIONS: [] }));

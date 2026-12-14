@@ -34,7 +34,6 @@ export interface GroupeScoreDTO {
     rang: number | null;
     /** Nombre de groupes classés. */
     effectif: number | null;
+    /** Ses thèmes, du plus lourd au plus léger ; vide sans score sur la législature (ex. non-inscrits). */
     composantes: GroupeScoreComposanteDTO[];
-    /** Données fictives (maquette) : l'interface l'annonce. */
-    apercu: boolean;
 }

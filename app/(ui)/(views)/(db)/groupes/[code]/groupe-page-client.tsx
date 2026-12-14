@@ -15,7 +15,8 @@ import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
-import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {LECTURE_SCORE_GROUPE, legendeScoreGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
@@ -30,9 +31,8 @@ import {useNotifications} from "@/app/(ui)/component-library/molecules/notificat
 /**
  * Fiche du groupe en carte d'arène (bord à bord en mobile), comme la fiche
  * député : identité sur le toit (couleur du groupe), score à gauche, chiffres
- * clés et badges à droite, onglets dessous. Score et badges : maquettes
- * (score.ts, badges.ts) en attendant les données de deputydex-data, donc
- * floutés.
+ * clés et badges à droite, onglets dessous. Badges : maquette (badges.ts)
+ * en attendant les données de deputydex-data, donc floutés.
  */
 export default function GroupePageClient({code}: { code: string }) {
     const {legislature, legislatures, setUnavailableLegislatureNumbers} = useLegislature();
@@ -79,7 +79,11 @@ export default function GroupePageClient({code}: { code: string }) {
     }, [code, legislatures, setUnavailableLegislatureNumbers, notify]);
 
     const groupe = infos.data;
-    const score = scoreGroupeApercu();
+    const scoreData = useAsyncData<GroupeScoreDTO>(
+        legislatureNum === null ? null : () => groupesGateway.getGroupeScore(code, legislatureNum),
+        `${code}|${legislatureNum}`
+    );
+    const score = scoreData.data;
     const [detailsOuvert, setDetailsOuvert] = useState(false);
     const detailsId = useId();
 
@@ -98,28 +102,30 @@ export default function GroupePageClient({code}: { code: string }) {
                     badges={badgesGroupeApercu()}
                     badgeSize={44}
                     comingSoon={{ blur: 3, zones: ["badges"] }}
-                    score={
+                    score={scoreData.error ? (
+                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={scoreData.retry}/>
+                    ) : (
                         <ScoreCardLib
                             bare
                             title="Score"
-                            score={score.score}
-                            verdict={verdictScore(score.score)}
-                            caption={legendeScoreGroupe(score.score, formatRang(score.rang, score.effectif))}
+                            score={score?.score ?? null}
+                            verdict={score ? verdictScore(score.score) : undefined}
+                            caption={score ? legendeScoreGroupe(score.score, formatRang(score.rang, score.effectif)) : undefined}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
                             detailsOpen={detailsOuvert}
                             detailsId={detailsId}
                         />
-                    }
+                    )}
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle="Classement par thème"
-                    scoreDetails={detailsOuvert ? (
+                    scoreDetails={detailsOuvert ? (score ? (
                         <ScoreBreakdownCardLib
                             bare
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_GROUPE}
                         />
-                    ) : undefined}
+                    ) : <SpinnerLib/>) : undefined}
                     highlights={
                         groupe ? (
                             <div className="grid h-full grid-cols-3 gap-3 items-stretch">
