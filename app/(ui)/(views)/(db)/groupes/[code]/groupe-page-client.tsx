@@ -3,6 +3,7 @@
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
 import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
@@ -124,6 +125,7 @@ export default function GroupePageClient({code}: { code: string }) {
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_GROUPE}
+                            action={<Link href={`/classement?vue=groupes&focus=${encodeURIComponent(code)}`} className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</Link>}
                         />
                     ) : <SpinnerLib/>) : undefined}
                     highlights={

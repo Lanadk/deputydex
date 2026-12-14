@@ -86,6 +86,7 @@ const SCORE_BREAKDOWN_CARD_COMPACT_USAGE = `<ScoreBreakdownCardLib
         { label: "Rapports", poids: 10, score: null },
     ]}
     footer="Sur 100 : la part des députés qu'il fait mieux que."
+    action={<a href="/classement" className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</a>}
 />`
 
 function DemoScoreCardDetails() {
@@ -219,7 +220,7 @@ export const getCardsSections = () => [
         component: <DemoScoreCardDetails/>,
     },
     {
-        title: 'Score breakdown card compacte (`compact`) : tuiles sur deux colonnes, poids et description en info-bulle',
+        title: 'Score breakdown card compacte (`compact`) : tuiles sur deux colonnes, poids et description en info-bulle, lien en bas (`action`)',
         code: SCORE_BREAKDOWN_CARD_COMPACT_USAGE,
         component: (
             <div className="max-w-md">
@@ -233,6 +234,7 @@ export const getCardsSections = () => [
                         {label: "Rapports", poids: 10, score: null},
                     ]}
                     footer="Sur 100 : la part des députés qu'il fait mieux que."
+                    action={<a href="/classement" className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</a>}
                 />
             </div>
         )

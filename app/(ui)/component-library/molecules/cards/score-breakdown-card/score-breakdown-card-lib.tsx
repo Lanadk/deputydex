@@ -7,6 +7,8 @@ type ScoreBreakdownCardLibProps = {
     title?: string;
     items: ScoreBreakdownItem[];
     footer?: string;
+    /** Sous le détail, à droite (ex. un lien vers le classement complet). */
+    action?: React.ReactNode;
     /** Sans cadre (bordure, fond, marge) : pour la poser dans un conteneur qui a le sien. */
     bare?: boolean;
     /**
@@ -33,9 +35,9 @@ function sousLigne(item: ScoreBreakdownItem): string {
  * classement ou, à défaut, les points qu'elle apporte au score (poids ×
  * sous-score).
  */
-export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "" }) =>
+export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, action, bare = false, compact = false, className = "" }) =>
     compact ? (
-        <ScoreBreakdownCompact title={title} items={items} footer={footer} bare={bare} className={className} />
+        <ScoreBreakdownCompact title={title} items={items} footer={footer} action={action} bare={bare} className={className} />
     ) : (
     <div className={`${bare ? "" : "border border-main rounded-lg bg-surface-2 p-5"} ${className}`}>
         {title && <h3 className="text-sm font-bold uppercase tracking-wide mb-5">{title}</h3>}
@@ -73,6 +75,7 @@ export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ ti
                 <p className="text-sm text-subtitle-accent">{footer}</p>
             </>
         )}
+        {action && <div className="score-breakdown__action">{action}</div>}
     </div>
     );
 
@@ -81,7 +84,7 @@ function infoBulle(item: ScoreBreakdownItem): string {
     return [`${item.label} : poids ${item.poids} %`, item.description].filter(Boolean).join(". ");
 }
 
-const ScoreBreakdownCompact: React.FC<Omit<ScoreBreakdownCardLibProps, "compact">> = ({ title, items, footer, bare = false, className = "" }) => (
+const ScoreBreakdownCompact: React.FC<Omit<ScoreBreakdownCardLibProps, "compact">> = ({ title, items, footer, action, bare = false, className = "" }) => (
     <div className={`score-breakdown--compact ${bare ? "" : "border border-main rounded-lg bg-surface-2 p-4"} ${className}`}>
         {title && <h3 className="score-breakdown__titre-compact">{title}</h3>}
 
@@ -106,5 +109,6 @@ const ScoreBreakdownCompact: React.FC<Omit<ScoreBreakdownCardLibProps, "compact"
         </ul>
 
         {footer && <p className="score-breakdown__note-compact">{footer}</p>}
+        {action && <div className="score-breakdown__action">{action}</div>}
     </div>
 );

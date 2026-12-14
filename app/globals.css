@@ -1243,6 +1243,11 @@
         line-height: 1.4;
         color: var(--subtitle-accent);
     }
+    .score-breakdown__action {
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+    }
 
     @media (prefers-reduced-motion: reduce) {
         .score-card__arc { transition: none; }
@@ -4006,6 +4011,12 @@
     /* Zébrage : une ligne sur deux en fond contrasté, pour suivre une ligne à l'œil */
     .table-lib--striped .table-lib__tbody .table-lib__tr:nth-child(even) {
         background: var(--table-row-alt);
+    }
+
+    /* Ligne mise en évidence (highlightedRowKey) : passe devant le zébrage */
+    .table-lib .table-lib__tbody .table-lib__tr--highlight {
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        box-shadow: inset 3px 0 0 var(--accent);
     }
 
     /* -------------------------------------------------------

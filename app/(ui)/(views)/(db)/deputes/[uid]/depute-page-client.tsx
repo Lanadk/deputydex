@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -93,6 +94,7 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                             compact
                             items={composantesToBreakdownItems(score.composantes)}
                             footer={LECTURE_SCORE_DEPUTE}
+                            action={<Link href={`/classement?vue=deputes&focus=${encodeURIComponent(uid)}`} className="btn-lib btn-lib--secondary btn-lib--small">Voir le classement</Link>}
                         />
                     ) : <SpinnerLib />) : undefined}
                     highlights={
