@@ -4005,9 +4005,12 @@
         overflow-x: auto;
     }
 
+    /* Mise en page fixe : les colonnes sans largeur se partagent la place à parts égales,
+       au lieu que la plus longue absorbe tout l'espace libre. */
     .table-lib__table {
         width: 100%;
         border-collapse: collapse;
+        table-layout: fixed;
     }
 
     .table-lib__th {

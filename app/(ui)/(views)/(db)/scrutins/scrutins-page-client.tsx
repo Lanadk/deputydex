@@ -72,6 +72,7 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
         id: "resultat",
         header: "Résultat",
         align: "center",
+        width: 140,
         cell: (r) => r.resultat.libelle ? (
             <BadgeLib
                 text={r.resultat.libelle}
@@ -79,9 +80,9 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
             />
         ) : "—",
     },
-    { id: "pour", header: "Pour", align: "center", cell: (r) => r.pour ?? "—" },
-    { id: "contre", header: "Contre", align: "center", cell: (r) => r.contre ?? "—" },
-    { id: "abstentions", header: "Abst.", align: "center", cell: (r) => r.abstentions ?? "—" },
+    { id: "pour", header: "Pour", align: "center", width: 80, cell: (r) => r.pour ?? "—" },
+    { id: "contre", header: "Contre", align: "center", width: 80, cell: (r) => r.contre ?? "—" },
+    { id: "abstentions", header: "Abst.", align: "center", width: 80, cell: (r) => r.abstentions ?? "—" },
 ];
 
 export default function ScrutinsPageClient() {

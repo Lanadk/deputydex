@@ -180,6 +180,7 @@ const COLONNES_DEPUTES: ColumnDef<DeputeClassementLigneDTO>[] = [
     {
         id: "depute",
         header: "Député",
+        align: "left",
         cell: (l) => (
             <Link href={`/deputes/${l.uid}`} className="flex items-center gap-3 font-medium hover:underline">
                 <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
@@ -197,7 +198,7 @@ const COLONNES_DEPUTES: ColumnDef<DeputeClassementLigneDTO>[] = [
 ];
 
 const COLONNES_GROUPES: ColumnDef<GroupeClassementLigneDTO>[] = [
-    { id: "groupe", header: "Groupe", cell: (l) => <span className="flex items-center gap-3"><GroupCell code={l.code} label={l.label} /><span>{l.label}</span></span> },
+    { id: "groupe", header: "Groupe", align: "left", cell: (l) => <span className="flex items-center gap-3"><GroupCell code={l.code} label={l.label} /><span>{l.label}</span></span> },
     { id: "membres", header: "Députés", align: "right", width: "90px", cell: (l) => <span className="tabular-nums">{l.nbDeputes}</span> },
 ];
 

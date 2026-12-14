@@ -162,12 +162,14 @@ const DEPUTE_TABLE_REGISTRY = {
                 id: "date",
                 header: "Date",
                 align: "center",
+                width: 110,
                 cell: (r: DeputeRecentVoteDTO) => r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—",
             },
             {
                 id: "position",
                 header: "Position",
                 align: "center",
+                width: 110,
                 cell: (r: DeputeRecentVoteDTO) => (
                     <span style={{ color: votePositionColor(r.position), fontWeight: 600 }}>
                         {r.position}
@@ -178,6 +180,7 @@ const DEPUTE_TABLE_REGISTRY = {
                 id: "groupe",
                 header: "Groupe",
                 align: "center",
+                width: 110,
                 cell: (r: DeputeRecentVoteDTO) => r.groupePosition ? (
                     <span style={{ color: votePositionColor(r.groupePosition), fontWeight: 600 }}>
                         {r.groupePosition}

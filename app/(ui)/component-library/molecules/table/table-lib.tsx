@@ -8,6 +8,7 @@ export type ColumnDef<T> = {
     header: React.ReactNode;
     cell: (row: T) => React.ReactNode;
     align?: "left" | "center" | "right";
+    /** Largeur fixe ; les colonnes sans largeur se partagent la place restante à parts égales. */
     width?: string | number;
 };
 
@@ -24,6 +25,21 @@ type TableLibProps<T> = {
     highlightedRowKey?: string | null;
 };
 
+/** Largeur plancher d'une colonne sans `width` : en dessous, le tableau défile au lieu d'écraser son contenu. */
+export const LARGEUR_MIN_COLONNE_LIBRE = 120;
+
+/**
+ * Largeur minimale du tableau : les colonnes de largeur fixe (nombre ou `px`) plus le plancher
+ * de chaque colonne libre. Une largeur dans une autre unité compte comme une colonne libre.
+ */
+export function largeurMinTable(columns: ReadonlyArray<Pick<ColumnDef<unknown>, "width">>): number {
+    return columns.reduce((total, c) => {
+        if (typeof c.width === "number") return total + c.width;
+        if (typeof c.width === "string" && /^\d+(\.\d+)?px$/.test(c.width.trim())) return total + parseFloat(c.width);
+        return total + LARGEUR_MIN_COLONNE_LIBRE;
+    }, 0);
+}
+
 export function TableLib<T>({
                                 rows,
                                 columns,
@@ -36,17 +52,17 @@ export function TableLib<T>({
     return (
         <div className={striped ? "table-lib table-lib--striped" : "table-lib"}>
             <div className="table-lib__wrap">
-                <table className="table-lib__table">
+                <table className="table-lib__table" style={{ minWidth: largeurMinTable(columns) }}>
+                    <colgroup>
+                        {columns.map((c) => <col key={c.id} style={{ width: c.width }} />)}
+                    </colgroup>
                     <thead className="table-lib__thead">
                     <tr className="table-lib__tr">
                         {columns.map((c) => (
                             <th
                                 key={c.id}
                                 className="table-lib__th"
-                                style={{
-                                    textAlign: c.align ?? "center",
-                                    width: c.width,
-                                }}
+                                style={{ textAlign: c.align ?? "center" }}
                             >
                                 {c.header}
                             </th>
