@@ -1,7 +1,7 @@
 "use client";
 
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
-import React, {useEffect, useMemo} from "react";
+import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
@@ -15,7 +15,9 @@ import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
-import {scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, scoreGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
 import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
@@ -78,6 +80,8 @@ export default function GroupePageClient({code}: { code: string }) {
 
     const groupe = infos.data;
     const score = scoreGroupeApercu();
+    const [detailsOuvert, setDetailsOuvert] = useState(false);
+    const detailsId = useId();
 
     const roof = infos.error
         ? <ErrorStateLib message="Impossible de charger les informations du groupe pour le moment." onRetry={infos.retry}/>
@@ -93,17 +97,29 @@ export default function GroupePageClient({code}: { code: string }) {
                     showProgress={false}
                     badges={badgesGroupeApercu()}
                     badgeSize={44}
-                    comingSoon={{ blur: 3, zones: ["score", "badges"] }}
+                    comingSoon={{ blur: 3, zones: ["badges"] }}
                     score={
                         <ScoreCardLib
                             bare
                             title="Score"
                             score={score.score}
                             verdict={verdictScore(score.score)}
-                            caption={score.percentile != null ? `Mieux que ${score.percentile} % des groupes de la législature` : undefined}
-                            badge={score.apercu ? "Aperçu" : undefined}
+                            caption={legendeScoreGroupe(score.score, formatRang(score.rang, score.effectif))}
+                            onToggleDetails={() => setDetailsOuvert((o) => !o)}
+                            detailsOpen={detailsOuvert}
+                            detailsId={detailsId}
                         />
                     }
+                    scoreDetailsId={detailsId}
+                    scoreDetailsTitle="Classement par thème"
+                    scoreDetails={detailsOuvert ? (
+                        <ScoreBreakdownCardLib
+                            bare
+                            compact
+                            items={composantesToBreakdownItems(score.composantes)}
+                            footer={LECTURE_SCORE_GROUPE}
+                        />
+                    ) : undefined}
                     highlights={
                         groupe ? (
                             <div className="grid h-full grid-cols-3 gap-3 items-stretch">

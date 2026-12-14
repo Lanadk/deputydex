@@ -43,6 +43,16 @@ export type ArenaBadgeCaseLibProps = {
      * score ; les badges, sans titre, sont dessous sur deux rangées.
      */
     highlights?: React.ReactNode;
+    /**
+     * Détail du score, ouvert (absent : fermé), dans la zone du score. Large :
+     * la zone s'étend vers la droite, à la place des chiffres clés et des
+     * badges, et le détail s'affiche à côté du score. Étroit : sous le score.
+     */
+    scoreDetails?: React.ReactNode;
+    /** Titre du détail du score (facultatif) */
+    scoreDetailsTitle?: string;
+    /** id du détail du score (cible du bouton qui l'ouvre, via aria-controls) */
+    scoreDetailsId?: string;
     /** Zone sous le score et les badges, sur toute la largeur (ex. détail du score). */
     details?: React.ReactNode;
     /** Titre de la zone des badges, quand il y a d'autres zones (défaut : « Badges ») */
@@ -74,7 +84,8 @@ export type ArenaComingSoon = {
  *
  * Seul, c'est un étui à badges. Avec `score` et / ou `details`, c'est une carte
  * d'arène : score à gauche, badges à droite, détail dessous sur toute la
- * largeur ; les zones s'empilent quand la carte est étroite.
+ * largeur ; les zones s'empilent quand la carte est étroite. `scoreDetails`
+ * étend la zone du score vers la droite, sur les badges (dessous en étroit).
  */
 export function ArenaBadgeCaseLib({
     title = "Badges",
@@ -84,6 +95,9 @@ export function ArenaBadgeCaseLib({
     showProgress = true,
     emptyLabel = "Aucun badge pour le moment.",
     score,
+    scoreDetails,
+    scoreDetailsTitle,
+    scoreDetailsId,
     highlights,
     details,
     badgesTitle = "Badges",
@@ -93,6 +107,27 @@ export function ArenaBadgeCaseLib({
     className = "",
 }: ArenaBadgeCaseLibProps) {
     const multiZones = score != null || highlights != null || details != null;
+    // À la fermeture, le dernier détail reste affiché le temps de l'animation
+    // inverse, puis disparaît (fin de l'animation du détail).
+    const [dernierDetail, setDernierDetail] = React.useState<React.ReactNode>(null);
+    if (scoreDetails != null && scoreDetails !== dernierDetail) setDernierDetail(scoreDetails);
+    const detailAffiche = scoreDetails ?? dernierDetail;
+    // Le détail se place par rapport au score : sans score, il n'a pas de place.
+    const detailsOuvert = score != null && detailAffiche != null;
+    const fermeture = detailsOuvert && scoreDetails == null;
+    // Largeur du score, mesurée carte fermée : ouverte, la carte s'étend mais
+    // le score (et son bouton) garde exactement sa largeur, donc sa place.
+    const scoreMainRef = React.useRef<HTMLDivElement>(null);
+    const [largeurScore, setLargeurScore] = React.useState<number | null>(null);
+    React.useLayoutEffect(() => {
+        const el = scoreMainRef.current;
+        if (el == null || detailsOuvert || typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(([entry]) => {
+            if (entry) setLargeurScore(entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width);
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [detailsOuvert]);
     // Badges obtenus d'abord, non obtenus (grisés) à la fin ; ordre d'origine conservé dans chaque groupe.
     const ordered = [...badges.filter((b) => !b.locked), ...badges.filter((b) => b.locked)];
     const earned = badges.filter((b) => !b.locked).length;
@@ -153,11 +188,35 @@ export function ArenaBadgeCaseLib({
             tone={tone}
             headerAside={progression}
             aside={score != null}
-            className={`arena-badge-case-lib ${className}`}
+            className={[
+                "arena-badge-case-lib",
+                detailsOuvert ? "arena-badge-case-lib--score-details" : "",
+                fermeture ? "arena-badge-case-lib--score-details-fermeture" : "",
+                className,
+            ].filter(Boolean).join(" ")}
         >
             {score != null && (
                 <ArenaFrameZoneLib centered comingSoon={flou("score")} className="arena-badge-case-lib__zone--score">
-                    {score}
+                    <div
+                        className="arena-badge-case-lib__score-row"
+                        style={largeurScore == null ? undefined : ({ "--arena-score-main-largeur": `${largeurScore}px` } as React.CSSProperties)}
+                    >
+                        <div ref={scoreMainRef} className="arena-badge-case-lib__score-main">{score}</div>
+                        {detailsOuvert && (
+                            <section
+                                id={scoreDetailsId}
+                                aria-label={scoreDetailsTitle ?? "Détail du score"}
+                                aria-hidden={fermeture || undefined}
+                                className="arena-badge-case-lib__score-details"
+                                onAnimationEnd={(e) => {
+                                    if (fermeture && e.target === e.currentTarget) setDernierDetail(null);
+                                }}
+                            >
+                                {scoreDetailsTitle && <h4 className="arena-badge-case-lib__score-details-title">{scoreDetailsTitle}</h4>}
+                                {detailAffiche}
+                            </section>
+                        )}
+                    </div>
                 </ArenaFrameZoneLib>
             )}
 

@@ -1,3 +1,5 @@
+"use client"
+
 import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import {getCardsSections} from "@/app/(ui)/component-library/molecules/cards/cards-lib.constants";
 export default function KpiCardPage() {

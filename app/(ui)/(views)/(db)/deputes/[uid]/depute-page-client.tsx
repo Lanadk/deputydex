@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useId, useMemo, useState } from "react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -20,7 +20,9 @@ import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-head
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
-import { scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import { composantesToBreakdownItems } from "@/app/(ui)/_shared/adapter/score.adapter";
+import { LECTURE_SCORE_DEPUTE, scoreDeputeApercu, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 
@@ -46,6 +48,8 @@ export default function DeputePageClient({ uid }: { uid: string }) {
     const id = identity.data;
     const roofColor = id ? getGroupCardTheme(getCanonicalGroupCode(id.groupeCode ?? "")).badgeBg : undefined;
     const score = scoreDeputeApercu();
+    const [detailsOuvert, setDetailsOuvert] = useState(false);
+    const detailsId = useId();
 
     const roof = identity.error
         ? <ErrorStateLib message="Impossible de charger les informations du député pour le moment." onRetry={identity.retry} />
@@ -61,17 +65,29 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                     showProgress={false}
                     badges={badgesDeputeApercu()}
                     badgeSize={44}
-                    comingSoon={{ blur: 3, zones: ["score", "badges"] }}
+                    comingSoon={{ blur: 3, zones: ["badges"] }}
                     score={
                         <ScoreCardLib
                             bare
                             title="Score"
                             score={score.score}
                             verdict={verdictScore(score.score)}
-                            caption={score.percentile != null ? `Mieux que ${score.percentile} % des députés de la législature` : undefined}
-                            badge={score.apercu ? "Aperçu" : undefined}
+                            caption={score.score != null ? `Mieux que ${score.score} % des députés de la législature` : undefined}
+                            onToggleDetails={() => setDetailsOuvert((o) => !o)}
+                            detailsOpen={detailsOuvert}
+                            detailsId={detailsId}
                         />
                     }
+                    scoreDetailsId={detailsId}
+                    scoreDetailsTitle="Classement par thème"
+                    scoreDetails={detailsOuvert ? (
+                        <ScoreBreakdownCardLib
+                            bare
+                            compact
+                            items={composantesToBreakdownItems(score.composantes)}
+                            footer={LECTURE_SCORE_DEPUTE}
+                        />
+                    ) : undefined}
                     highlights={
                         id ? (
                             <div className="grid h-full grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">

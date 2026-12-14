@@ -114,6 +114,10 @@ export type ScoreBreakdownItem = {
     poids: number;
     /** Sous-score sur 100 ; null = pas de donnée */
     score: number | null;
+    /** Valeur mesurée, déjà formatée (ex. « 92 % ») */
+    valeur?: string;
+    /** Rang dans un classement, déjà formaté (ex. « 45e sur 577 ») : remplace les points apportés */
+    rang?: string;
 };
 
 /** Détail d'un score par composante : voir `ScoreBreakdownCardLib`. */

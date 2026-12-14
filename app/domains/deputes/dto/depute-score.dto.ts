@@ -1,24 +1,41 @@
-/** Une composante du score d'un député (ex. présence, participation aux votes). */
+/** Unité de la valeur brute d'un thème du score : un taux, ou un nombre rapporté à la durée du mandat. */
+export type ScoreUnite = "pourcentage" | "par_mois" | "par_an";
+
+/** Un thème du score d'un député (ex. votes solennels, questions au Gouvernement). */
 export interface DeputeScoreComposanteDTO {
     id: string;
     label: string;
-    /** Ce que la composante mesure, en une phrase. */
+    /** Ce que le thème mesure, en une phrase. */
     description: string;
-    /** Poids dans le score, en % (la somme des poids vaut 100). */
+    /** Poids dans le score global, en % (la somme des poids vaut 100). */
     poids: number;
-    /** Sous-score sur 100 ; null = pas de donnée (composante ignorée, poids redistribué). */
+    /**
+     * Score du thème sur 100 : part des députés de la législature qu'il fait
+     * strictement mieux que. null = sous le seuil ou sans donnée (thème
+     * ignoré, poids redistribué).
+     */
     score: number | null;
+    /** Rang parmi les députés classés sur ce thème (1 = le premier) ; null avec un score null. */
+    rang: number | null;
+    /** Nombre de députés classés sur ce thème. */
+    effectif: number | null;
+    /** Valeur brute mesurée (ex. 92 pour 92 %), dans l'unité `unite`. */
+    valeur: number | null;
+    unite: ScoreUnite;
 }
 
 /**
- * Score d'un député sur 100, pour une législature : moyenne pondérée de ses
- * composantes. Une première idée du député, pas un jugement.
+ * Score d'un député sur 100, pour une législature : son classement sur la
+ * moyenne pondérée des scores de ses thèmes. Une première idée du député, pas
+ * un jugement.
  */
 export interface DeputeScoreDTO {
-    /** Score sur 100 ; null = pas assez de données. */
+    /** Part des députés de la législature qu'il fait strictement mieux que ; null = pas assez de données. */
     score: number | null;
-    /** Part des députés de la législature ayant un score inférieur, en %. */
-    percentile: number | null;
+    /** Rang parmi les députés classés (1 = le premier). */
+    rang: number | null;
+    /** Nombre de députés classés. */
+    effectif: number | null;
     composantes: DeputeScoreComposanteDTO[];
     /** Données fictives (maquette) : l'interface l'annonce. */
     apercu: boolean;
