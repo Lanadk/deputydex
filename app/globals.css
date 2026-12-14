@@ -1150,9 +1150,8 @@
     }
     :root.dark .score-chiffre--grand { -webkit-text-stroke-width: 5px; }
 
-    /* Jauge en sombre : piste teintée du palier et arc lumineux, pour qu'elle se détache du fond. */
+    /* Jauge en sombre : piste teintée du palier, pour qu'elle se détache du fond. */
     :root.dark .score-card__piste { stroke: color-mix(in srgb, var(--score-couleur) 22%, var(--surface-3)); }
-    :root.dark .score-card__arc { filter: drop-shadow(0 0 5px var(--score-couleur)); }
     :root.dark .score-breakdown__tuile-barre { background: color-mix(in srgb, var(--score-couleur, var(--surface-3)) 22%, var(--surface-3)); }
     :root.dark .score-breakdown__tuile-barre > div { box-shadow: 0 0 6px var(--score-couleur); }
 
