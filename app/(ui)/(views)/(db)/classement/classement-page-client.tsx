@@ -96,7 +96,7 @@ function ClassementVue<L extends LigneClassement>({
 
     const columns = useMemo<ColumnDef<L>[]>(() => {
         const base: ColumnDef<L>[] = [
-            { id: "rang", header: "Rang", align: "right", width: "64px", cell: (l) => <RangCell rang={l.rang} /> },
+            { id: "rang", header: "Rang", align: "center", width: "80px", cell: (l) => <RangCell rang={l.rang} /> },
             ...colonneEntite,
             { id: "score", header: "Score", align: "right", width: "80px", cell: (l) => <ScoreCell score={l.score} /> },
         ];
@@ -193,7 +193,10 @@ const COLONNES_DEPUTES: ColumnDef<DeputeClassementLigneDTO>[] = [
     {
         id: "groupe",
         header: "Groupe",
-        cell: (l) => (l.groupeCode ? <GroupCell code={l.groupeCode} label={l.groupeLabel} /> : <span className="text-subtitle-accent">—</span>),
+        align: "left",
+        cell: (l) => (l.groupeCode
+            ? <span className="flex min-w-0 items-center gap-3"><GroupCell code={l.groupeCode} label={l.groupeLabel} />{l.groupeLabel && <span className="truncate">{l.groupeLabel}</span>}</span>
+            : <span className="text-subtitle-accent">—</span>),
     },
 ];
 
