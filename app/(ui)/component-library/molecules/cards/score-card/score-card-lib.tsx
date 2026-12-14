@@ -37,7 +37,7 @@ export function couleurScore(score: number | null, max = 100): string {
 /**
  * Style d'un chiffre de score (classe `score-chiffre`) : passe la couleur du
  * palier en `--score-couleur`. En thème clair le chiffre en prend la couleur ;
- * en thème sombre il est blanc, cerné de cette couleur.
+ * en thème sombre il est blanc.
  */
 export function styleChiffreScore(score: number | null, max = 100): React.CSSProperties | undefined {
     if (score == null) return undefined;
@@ -169,7 +169,7 @@ const ScoreCardCorps: React.FC<ScoreCardCorpsProps> = ({ score, max, verdict, ca
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className={`text-4xl font-extrabold tabular-nums leading-none ${score == null ? "" : "score-chiffre score-chiffre--grand"}`} style={styleChiffreScore(score, max)}>
+                    <span className={`text-4xl font-extrabold tabular-nums leading-none ${score == null ? "" : "score-chiffre"}`} style={styleChiffreScore(score, max)}>
                         {score ?? "—"}
                     </span>
                     <span className="text-xs text-subtitle-accent mt-1">sur {max}</span>
