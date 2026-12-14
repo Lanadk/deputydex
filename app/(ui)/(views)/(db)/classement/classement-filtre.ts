@@ -1,6 +1,6 @@
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 
-export const TAILLE_PAGE_CLASSEMENT = 50;
+export const TAILLE_PAGE_CLASSEMENT = 15;
 
 export type VueClassement = "deputes" | "groupes";
 
