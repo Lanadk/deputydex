@@ -5,13 +5,10 @@ import { RadarChart } from "@mui/x-charts/RadarChart";
 import { useDrawingArea, useRadiusAxes, useRotationAxis } from "@mui/x-charts/hooks";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
-import {
-    getCanonicalGroupChartColor,
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import { axisTextColor, gridColor } from "@/app/(ui)/theme/charts/chart.config";
-import { defaultChartColors } from "@/app/(ui)/theme/charts/chart-default-theme";
+import { axisTextColor, gridColor } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import { defaultChartColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
+import { DEFAULT_LOCALE } from "@/app/(ui)/component-library/_core/utils/format";
 import {
     initialRadarSelection,
     toggleRadarSelection,
@@ -19,11 +16,11 @@ import {
 
 export type RadarSeriesLib = {
     id: string;
-    /** Nom de la série (légende, info-bulle). Avec `variant="parliament-group"`, un code de groupe : il donne la couleur. */
+    /** Nom de la série (légende, info-bulle) ; donne sa couleur avec `colorByLabel`. */
     label: string;
     /** Une valeur par axe, dans l'ordre de `axes`. */
     data: number[];
-    /** Couleur imposée (ex. `var(--chart-3)`) ; sinon la palette du variant. */
+    /** Couleur imposée (ex. `var(--chart-3)`) ; sinon `colorByLabel`, puis la palette. */
     color?: string;
 };
 
@@ -36,7 +33,8 @@ type RadarChartLibProps = {
     height?: number;
     loading?: boolean;
     emptyLabel?: string;
-    variant?: "default" | "parliament-group";
+    /** Couleur propre à un libellé de série ou d'axe (sinon la palette). */
+    colorByLabel?: ChartColorByLabel;
     /** Valeur au bord du radar (le centre vaut 0). Défaut : 100. */
     max?: number;
     /** Unité accolée aux valeurs dans l'info-bulle (ex. « % »). */
@@ -55,10 +53,12 @@ type RadarChartLibProps = {
     selectLabel?: string;
     /**
      * Colore le libellé de chaque axe : couleur de la série de même libellé
-     * (cas « un axe = une entité = une série », ex. les groupes), sinon, avec
-     * `variant="parliament-group"`, la couleur du groupe nommé par l'axe.
+     * (cas « un axe = une entité = une série »), sinon celle que
+     * `colorByLabel` donne au libellé de l'axe.
      */
     coloredAxes?: boolean;
+    /** Locale du formatage des valeurs. */
+    locale?: string;
 };
 
 /**
@@ -118,7 +118,7 @@ const radarChartSx = {
  * Graphique radar (« toile d'araignée ») : N axes partant du centre, une
  * valeur par axe et par série, de 0 (centre) à `max` (bord). Pensé pour
  * comparer un profil sur plusieurs dimensions, ou une entité à N autres
- * (ex. la proximité de vote d'un groupe avec chacun des autres).
+ * (ex. la proximité d'une équipe avec chacune des autres).
  */
 export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                                                                 axes,
@@ -128,7 +128,7 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                                                                 height = 420,
                                                                 loading = false,
                                                                 emptyLabel = "Aucune donnée",
-                                                                variant = "default",
+                                                                colorByLabel,
                                                                 max = 100,
                                                                 valueSuffix,
                                                                 selectable = false,
@@ -136,15 +136,16 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                                                                 maxSelected = 3,
                                                                 selectLabel = "Afficher",
                                                                 coloredAxes = false,
+                                                                locale = DEFAULT_LOCALE,
                                                             }) => {
-    const colored = useMemo(() => {
-        const withVariant = isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(series) : series;
-        return withVariant.map((s, i) => ({ ...s, color: s.color ?? defaultChartColors[i % defaultChartColors.length] }));
-    }, [series, variant]);
+    const colored = useMemo(
+        () => withLabelColors(series, colorByLabel, defaultChartColors),
+        [series, colorByLabel],
+    );
 
     const ids = useMemo(() => colored.map((s) => s.id), [colored]);
     const [selected, setSelected] = useState<string[]>(() => initialRadarSelection(ids, defaultSelected, maxSelected));
-    // Données rechargées (autre législature) : on retombe sur une sélection valide.
+    // Données rechargées (autres séries) : on retombe sur une sélection valide.
     const effectiveSelected = selected.some((id) => ids.includes(id))
         ? selected.filter((id) => ids.includes(id))
         : initialRadarSelection(ids, defaultSelected, maxSelected);
@@ -152,15 +153,14 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
     const axisColors = useMemo(() => {
         if (!coloredAxes) return null;
         const byLabel = new Map(colored.map((s) => [s.label, s.color]));
-        return axes.map((axe) =>
-            byLabel.get(axe) ?? (isParliamentGroupVariant(variant) ? getCanonicalGroupChartColor(axe) : undefined));
-    }, [coloredAxes, colored, axes, variant]);
+        return axes.map((axe) => byLabel.get(axe) ?? colorByLabel?.(axe));
+    }, [coloredAxes, colored, axes, colorByLabel]);
 
     const displayed = selectable ? colored.filter((s) => effectiveSelected.includes(s.id)) : colored;
     const empty = axes.length < 3 || displayed.length === 0;
 
     const formatValue = (v: number | null) =>
-        v == null ? "—" : `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}${valueSuffix ? ` ${valueSuffix}` : ""}`;
+        v == null ? "—" : `${v.toLocaleString(locale, { maximumFractionDigits: 1 })}${valueSuffix ? ` ${valueSuffix}` : ""}`;
 
     const legend = selectable ? (
         <div className="radar-chart-lib__selector" role="group" aria-label={selectLabel}>

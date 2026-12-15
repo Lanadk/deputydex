@@ -128,6 +128,13 @@ export function getCanonicalGroupChartColor(group: string | null | undefined): s
     return getCanonicalGroupTheme(group).chart;
 }
 
+/** `colorByLabel` des charts de la lib : la couleur du groupe nommé par chaque libellé, pour le variant "parliament-group". */
+export function chartColorByLabel(
+    variant: ChartColorVariant | null | undefined,
+): ((label: string) => string) | undefined {
+    return isParliamentGroupVariant(variant) ? getCanonicalGroupChartColor : undefined;
+}
+
 
 export function getGroupCardTheme(group: string | null | undefined): GroupTheme {
     return getGroupTheme(group);

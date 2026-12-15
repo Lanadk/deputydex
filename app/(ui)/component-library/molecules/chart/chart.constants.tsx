@@ -7,6 +7,28 @@ import { DashedLineChartLib } from "@/app/(ui)/component-library/molecules/chart
 import { DonutChartLib } from "@/app/(ui)/component-library/molecules/chart/pie-chart/donut-chart-lib";
 import { RadarChartLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
 import { ChartLoadingFrame, LazyBarChartLib } from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
+import type { ChartColorByLabel } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
+
+/** Couleur fixe par catégorie : une région garde sa couleur d'un graphique à l'autre, quel que soit l'ordre des données. */
+const REGION_COLORS: Record<string, string> = {
+    Nord: "var(--chart-1)",
+    Sud: "var(--chart-2)",
+    Est: "var(--chart-3)",
+    Ouest: "var(--chart-4)",
+    Centre: "var(--chart-5)",
+    Outre: "var(--chart-6)",
+};
+
+const regionColor: ChartColorByLabel = (label) => REGION_COLORS[label];
+
+const CODE_REGION_COLOR = `// Couleur fixe par libellé ; un libellé inconnu prend la palette (--chart-1…8).
+const REGION_COLORS: Record<string, string> = {
+  Nord: "var(--chart-1)",
+  Sud: "var(--chart-2)",
+  Est: "var(--chart-3)",
+  Ouest: "var(--chart-4)",
+};
+const regionColor: ChartColorByLabel = (label) => REGION_COLORS[label];`;
 
 const CODE_LAZY_CHART = `// Même API que BarChartLib ; le code de @mui/x-charts n'est téléchargé qu'au premier affichage.
 // Un cadre de même hauteur occupe la place pendant ce temps. Existe pour chaque graphique (LazyLineChartLib…).
@@ -14,12 +36,12 @@ import { LazyBarChartLib } from "@/app/(ui)/component-library/molecules/chart/la
 
 LazyBarChartLib.preload(); // facultatif : lance le téléchargement plus tôt
 
-<LazyBarChartLib title="Votes par mois" data={monthlyVotes} />`;
+<LazyBarChartLib title="Ventes par mois" data={monthlySales} />`;
 
 const CODE_CHART_LOADING_FRAME = `// Graphique en attente de ses données, sans charger @mui/x-charts.
-<ChartLoadingFrame title="Votes par mois" subtitle="En attente des données" />`;
+<ChartLoadingFrame title="Ventes par mois" subtitle="En attente des données" />`;
 
-const CODE_BAR_CHART_DEFAULT = `const monthlyVotes = [
+const CODE_BAR_CHART_DEFAULT = `const monthlySales = [
   { label: "Jan", value: 12 },
   { label: "Fév", value: 18 },
   { label: "Mars", value: 21 },
@@ -27,110 +49,108 @@ const CODE_BAR_CHART_DEFAULT = `const monthlyVotes = [
 ];
 
 <BarChartLib
-  title="Votes mensuels"
-  subtitle="Série simple générique"
-  data={monthlyVotes}
+  title="Ventes mensuelles"
+  subtitle="Série simple, palette par défaut"
+  data={monthlySales}
 />`;
 
-const CODE_BAR_CHART_PARLIAMENT = `const votesParGroupe = [
-  { label: "LFI-NFP", value: 72 },
-  { label: "RN", value: 88 },
-  { label: "EPR", value: 96 },
-  { label: "SOC", value: 41 },
+const CODE_BAR_CHART_COLOR_BY_LABEL = `${CODE_REGION_COLOR}
+
+const salesByRegion = [
+  { label: "Nord", value: 72 },
+  { label: "Sud", value: 88 },
+  { label: "Est", value: 96 },
+  { label: "Ouest", value: 41 },
 ];
 
+// Série simple + colorByLabel : une couleur par barre, sans légende.
 <BarChartLib
-  title="Votes par groupe"
-  subtitle="Répartition des votes exprimés"
-  variant="parliament-group"
-  data={votesParGroupe}
+  title="Ventes par région"
+  subtitle="Une couleur par catégorie"
+  colorByLabel={regionColor}
+  data={salesByRegion}
 />`;
 
 const CODE_BAR_CHART_MULTI_DEFAULT = `const monthlyComparison = [
-  { label: "Jan", majorite: 12, opposition: 18 },
-  { label: "Fév", majorite: 15, opposition: 16 },
-  { label: "Mars", majorite: 19, opposition: 14 },
+  { label: "Jan", online: 12, store: 18 },
+  { label: "Fév", online: 15, store: 16 },
+  { label: "Mars", online: 19, store: 14 },
 ];
 
 <BarChartLib
   title="Comparaison mensuelle"
-  subtitle="Multi-séries générique"
+  subtitle="Multi-séries, palette par défaut"
   data={monthlyComparison}
   series={[
-    { dataKey: "majorite", label: "Majorité" },
-    { dataKey: "opposition", label: "Opposition" },
+    { dataKey: "online", label: "En ligne" },
+    { dataKey: "store", label: "En magasin" },
   ]}
 />`;
 
-const CODE_BAR_CHART_MULTI_PARLIAMENT = `const activiteMensuelle = [
-  { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-  { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-  { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
+const CODE_BAR_CHART_MULTI_COLOR_BY_LABEL = `const monthlyByRegion = [
+  { label: "Jan", nord: 12, sud: 18, est: 9 },
+  { label: "Fév", nord: 15, sud: 16, est: 11 },
+  { label: "Mars", nord: 19, sud: 14, est: 13 },
 ];
 
+// Multi-séries : colorByLabel reçoit le libellé de chaque série.
 <BarChartLib
-  title="Activité mensuelle"
-  subtitle="Comparaison par groupe"
-  variant="parliament-group"
-  data={activiteMensuelle}
+  title="Ventes mensuelles par région"
+  subtitle="Une couleur par série"
+  colorByLabel={regionColor}
+  data={monthlyByRegion}
   series={[
-    { dataKey: "RN", label: "RN" },
-    { dataKey: "EPR", label: "EPR" },
-    { dataKey: "SOC", label: "SOC" },
+    { dataKey: "nord", label: "Nord" },
+    { dataKey: "sud", label: "Sud" },
+    { dataKey: "est", label: "Est" },
   ]}
 />`;
 
-const CODE_PIE_CHART_DEFAULT = `const participationData = [
-  { label: "Présents", value: 421 },
-  { label: "Absents", value: 156 },
-  { label: "Excusés", value: 23 },
+const CODE_PIE_CHART_DEFAULT = `const channelData = [
+  { label: "En ligne", value: 421 },
+  { label: "En magasin", value: 156 },
+  { label: "Par téléphone", value: 23 },
 ];
 
 <PieChartLib
-  title="Participation"
-  subtitle="Répartition générique"
-  data={participationData}
+  title="Canaux de vente"
+  subtitle="Palette par défaut"
+  data={channelData}
 />`;
 
-const CODE_PIE_CHART_PARLIAMENT = `const votesParGroupe = [
-  { label: "LFI-NFP", value: 72 },
-  { label: "RN", value: 88 },
-  { label: "EPR", value: 96 },
-  { label: "SOC", value: 41 },
-];
-
-<PieChartLib
+const CODE_PIE_CHART_COLOR_BY_LABEL = `<PieChartLib
   title="Répartition"
-  subtitle="Votes exprimés par groupe"
-  variant="parliament-group"
-  data={votesParGroupe}
+  subtitle="Ventes par région"
+  colorByLabel={regionColor}
+  data={salesByRegion}
 />`;
 
-const CODE_DONUT_CHART_DEFAULT = `const presenceData = [
-  { id: "present", label: "Présents", value: 421 },
-  { id: "absent", label: "Absents", value: 156 },
+const CODE_DONUT_CHART_DEFAULT = `const statusData = [
+  { id: "done", label: "Terminées", value: 421 },
+  { id: "pending", label: "En attente", value: 156 },
 ];
 
 <DonutChartLib
-  title="Présence"
-  data={presenceData}
+  title="Commandes"
+  data={statusData}
 />`;
 
-const CODE_DONUT_CHART_PARLIAMENT = `const repartitionSieges = [
-  { id: "rn", label: "RN", value: 122 },
-  { id: "epr", label: "EPR", value: 91 },
-  { id: "lfi", label: "LFI-NFP", value: 71 },
-  { id: "soc", label: "SOC", value: 69 },
+const CODE_DONUT_CHART_COLOR_BY_LABEL = `const storesByRegion = [
+  { id: "nord", label: "Nord", value: 122 },
+  { id: "sud", label: "Sud", value: 91 },
+  { id: "est", label: "Est", value: 71 },
+  // Une couleur explicite l'emporte sur colorByLabel.
+  { id: "ouest", label: "Ouest", value: 69, color: "var(--chart-8)" },
 ];
 
 <DonutChartLib
-  title="Répartition des sièges"
-  subtitle="Assemblée nationale"
-  variant="parliament-group"
-  data={repartitionSieges}
+  title="Magasins par région"
+  subtitle="Couleur explicite prioritaire"
+  colorByLabel={regionColor}
+  data={storesByRegion}
 />`;
 
-const CODE_LINE_CHART_DEFAULT = `const evolutionData = [
+const CODE_LINE_CHART_DEFAULT = `const trendData = [
   { label: "Jan", value: 12 },
   { label: "Fév", value: 18 },
   { label: "Mars", value: 21 },
@@ -139,87 +159,64 @@ const CODE_LINE_CHART_DEFAULT = `const evolutionData = [
 
 <LineChartLib
   title="Évolution"
-  subtitle="Série simple générique"
-  data={evolutionData}
+  subtitle="Série simple, palette par défaut"
+  data={trendData}
 />`;
 
-const CODE_LINE_CHART_PARLIAMENT = `const evolutionSoc = [
-  { label: "Jan", value: 12 },
-  { label: "Fév", value: 18 },
-  { label: "Mars", value: 21 },
-  { label: "Avr", value: 17 },
-];
-
-<LineChartLib
-  title="Évolution du groupe SOC"
-  subtitle="Série simple avec couleur métier"
-  variant="parliament-group"
-  groupLabel="SOC"
-  data={evolutionSoc}
+const CODE_LINE_CHART_COLOR = `<LineChartLib
+  title="Évolution de la région Est"
+  subtitle="Série simple, couleur imposée"
+  color="var(--chart-3)"
+  data={trendData}
 />`;
 
 const CODE_LINE_CHART_MULTI_DEFAULT = `const lineComparison = [
-  { label: "Jan", majorite: 12, opposition: 18 },
-  { label: "Fév", majorite: 15, opposition: 16 },
-  { label: "Mars", majorite: 19, opposition: 14 },
-  { label: "Avr", majorite: 17, opposition: 13 },
+  { label: "Jan", online: 12, store: 18 },
+  { label: "Fév", online: 15, store: 16 },
+  { label: "Mars", online: 19, store: 14 },
+  { label: "Avr", online: 17, store: 13 },
 ];
 
 <LineChartLib
   title="Évolution comparée"
-  subtitle="Multi-séries générique"
+  subtitle="Multi-séries, palette par défaut"
   data={lineComparison}
   series={[
-    { dataKey: "majorite", label: "Majorité" },
-    { dataKey: "opposition", label: "Opposition" },
+    { dataKey: "online", label: "En ligne" },
+    { dataKey: "store", label: "En magasin" },
   ]}
 />`;
 
-const CODE_LINE_CHART_MULTI_PARLIAMENT = `const lineGroups = [
-  { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-  { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-  { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
-  { label: "Avr", RN: 17, EPR: 12, SOC: 15 },
+const CODE_LINE_CHART_MULTI_COLOR_BY_LABEL = `const lineRegions = [
+  { label: "Jan", nord: 12, sud: 18, est: 9 },
+  { label: "Fév", nord: 15, sud: 16, est: 11 },
+  { label: "Mars", nord: 19, sud: 14, est: 13 },
+  { label: "Avr", nord: 17, sud: 12, est: 15 },
 ];
 
 <LineChartLib
-  title="Évolution des groupes"
-  subtitle="Multi-séries métier"
-  variant="parliament-group"
-  data={lineGroups}
+  title="Évolution des régions"
+  subtitle="Multi-séries, une couleur par catégorie"
+  colorByLabel={regionColor}
+  data={lineRegions}
   series={[
-    { dataKey: "RN", label: "RN" },
-    { dataKey: "EPR", label: "EPR" },
-    { dataKey: "SOC", label: "SOC" },
+    { dataKey: "nord", label: "Nord" },
+    { dataKey: "sud", label: "Sud" },
+    { dataKey: "est", label: "Est" },
   ]}
 />`;
 
-const CODE_DASHED_LINE_CHART_DEFAULT = `const monthlyEstimate = [
-  { label: "Jan", value: 12 },
-  { label: "Fév", value: 18 },
-  { label: "Mars", value: 21 },
-  { label: "Avr", value: 17 },
-];
-
-<DashedLineChartLib
-  title="Activité mensuelle estimée"
-  subtitle="Version générique"
-  data={monthlyEstimate}
+const CODE_DASHED_LINE_CHART_DEFAULT = `<DashedLineChartLib
+  title="Ventes mensuelles estimées"
+  subtitle="Palette par défaut"
+  data={trendData}
 />`;
 
-const CODE_DASHED_LINE_CHART_PARLIAMENT = `const monthlyEstimateEpr = [
-  { label: "Jan", value: 12 },
-  { label: "Fév", value: 18 },
-  { label: "Mars", value: 21 },
-  { label: "Avr", value: 17 },
-];
-
-<DashedLineChartLib
-  title="Activité mensuelle estimée EPR"
-  subtitle="Version métier"
-  variant="parliament-group"
-  groupLabel="EPR"
-  data={monthlyEstimateEpr}
+const CODE_DASHED_LINE_CHART_COLOR = `<DashedLineChartLib
+  title="Ventes estimées de la région Sud"
+  subtitle="Couleur imposée"
+  color="var(--chart-2)"
+  data={trendData}
 />`;
 
 const CODE_DASHED_LINE_CHART_MULTI_DEFAULT = `const dashedComparison = [
@@ -231,7 +228,7 @@ const CODE_DASHED_LINE_CHART_MULTI_DEFAULT = `const dashedComparison = [
 
 <DashedLineChartLib
   title="Projection comparée"
-  subtitle="Multi-séries générique"
+  subtitle="Multi-séries, palette par défaut"
   data={dashedComparison}
   series={[
     { dataKey: "projectionA", label: "Projection A" },
@@ -239,35 +236,34 @@ const CODE_DASHED_LINE_CHART_MULTI_DEFAULT = `const dashedComparison = [
   ]}
 />`;
 
-const CODE_DASHED_LINE_CHART_MULTI_PARLIAMENT = `const dashedGroups = [
-  { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-  { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-  { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
-  { label: "Avr", RN: 17, EPR: 12, SOC: 15 },
-];
-
-<DashedLineChartLib
-  title="Projection des groupes"
-  subtitle="Multi-séries métier"
-  variant="parliament-group"
-  data={dashedGroups}
+const CODE_DASHED_LINE_CHART_MULTI_COLOR_BY_LABEL = `<DashedLineChartLib
+  title="Projection des régions"
+  subtitle="Multi-séries, une couleur par catégorie"
+  colorByLabel={regionColor}
+  data={lineRegions}
   series={[
-    { dataKey: "RN", label: "RN" },
-    { dataKey: "EPR", label: "EPR" },
-    { dataKey: "SOC", label: "SOC" },
+    { dataKey: "nord", label: "Nord" },
+    { dataKey: "sud", label: "Sud" },
+    { dataKey: "est", label: "Est" },
   ]}
 />`;
 
-const CODE_STACKED_CHART = `const votesStackedData = [
-  { label: "LFI-NFP", pour: 12, contre: 30, abstention: 4 },
-  { label: "EPR", pour: 40, contre: 8, abstention: 2 },
-  { label: "RN", pour: 9, contre: 27, abstention: 6 },
+const CODE_STACKED_CHART = `const satisfactionByRegion = [
+  { label: "Nord", satisfied: 12, neutral: 30, unsatisfied: 4 },
+  { label: "Sud", satisfied: 40, neutral: 8, unsatisfied: 2 },
+  { label: "Est", satisfied: 9, neutral: 27, unsatisfied: 6 },
 ];
 
+// Un segment par série, empilés ; sans color, la palette s'applique dans l'ordre.
 <StackedBarChartLib
-  title="Votes par groupe"
-  subtitle="Pour / Contre / Abstention"
-  data={votesStackedData}
+  title="Satisfaction par région"
+  subtitle="Satisfaits / Neutres / Insatisfaits"
+  data={satisfactionByRegion}
+  series={[
+    { dataKey: "satisfied", label: "Satisfaits", color: "var(--ui-success)" },
+    { dataKey: "neutral", label: "Neutres", color: "var(--ui-warning)" },
+    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--ui-danger)" },
+  ]}
 />`;
 
 const CODE_SCATTER_CHART_DEFAULT = `const genericScatterSeries = [
@@ -293,7 +289,7 @@ const CODE_SCATTER_CHART_DEFAULT = `const genericScatterSeries = [
 
 <ScatterChartLib
   title="Nuage de points"
-  subtitle="Version générique"
+  subtitle="Palette par défaut"
   xLabel="Axe X"
   yLabel="Axe Y"
   series={genericScatterSeries}
@@ -301,23 +297,23 @@ const CODE_SCATTER_CHART_DEFAULT = `const genericScatterSeries = [
 
 const CODE_SCATTER_CHART_SEUILS = `// Une rangée par catégorie : y = rang + petit décalage ; graduations nommées.
 <ScatterChartLib
-  title="Participation par session"
+  title="Objectif atteint par trimestre"
   xMin={40}
   xMax={100}
   xSuffix="%"
-  yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
+  yTicks={[{ value: 0, label: "T1" }, { value: 1, label: "T2" }]}
   markerSize={4}
   referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
   series={[
     { id: "sous", label: "Sous le seuil", color: "var(--ui-danger)",
-      data: [{ id: "s-1", x: 48, y: 0.1, label: "Député A · 48 %" }] },
+      data: [{ id: "s-1", x: 48, y: 0.1, label: "Magasin A · 48 %" }] },
     // ...
   ]}
 />`;
 
 const CODE_SCATTER_CHART_DEUX_AXES = `// Seuils sur les deux axes : repère vertical { x }, horizontal { y }.
 <ScatterChartLib
-  title="Votes solennels et tous les scrutins"
+  title="Objectif annuel et objectif mensuel"
   xMin={0} xMax={100} xSuffix="%"
   yMin={0} yMax={100} ySuffix="%"
   referenceLines={[{ x: 200 / 3, label: "2/3" }, { y: 200 / 3, label: "2/3" }]}
@@ -325,7 +321,7 @@ const CODE_SCATTER_CHART_DEUX_AXES = `// Seuils sur les deux axes : repère vert
   // Sélecteur « Couleur » : mêmes points, autres séries.
   colorings={[
     { id: "seuil", label: "Seuil", series: parSeuil },
-    { id: "groupe", label: "Groupe politique", series: parGroupe },
+    { id: "region", label: "Région", series: parRegion },
   ]}
 />`;
 
@@ -334,111 +330,102 @@ const deuxAxesScatterSeries = [
         id: "sans",
         label: "Au-dessus des 2/3 sur les deux axes",
         color: "var(--ui-success)",
-        data: [{ id: "d-1", x: 95, y: 78, label: "Député A" }, { id: "d-2", x: 88, y: 70, label: "Député B" }],
+        data: [{ id: "d-1", x: 95, y: 78, label: "Magasin A" }, { id: "d-2", x: 88, y: 70, label: "Magasin B" }],
     },
     {
         id: "simule",
         label: "Sous les 2/3 en ordonnée seulement",
         color: "var(--ui-danger)",
         data: [
-            { id: "d-3", x: 92, y: 31, label: "Député C" },
-            { id: "d-4", x: 80, y: 18, label: "Député D" },
-            { id: "d-5", x: 70, y: 45, label: "Député E" },
+            { id: "d-3", x: 92, y: 31, label: "Magasin C" },
+            { id: "d-4", x: 80, y: 18, label: "Magasin D" },
+            { id: "d-5", x: 70, y: 45, label: "Magasin E" },
         ],
     },
 ];
 
-const deuxAxesParGroupe = [
-    { id: "RN", label: "RN", color: "var(--chart-1)", data: [{ id: "d-1", x: 95, y: 78, label: "Député A" }, { id: "d-3", x: 92, y: 31, label: "Député C" }] },
-    { id: "EPR", label: "EPR", color: "var(--chart-2)", data: [{ id: "d-2", x: 88, y: 70, label: "Député B" }, { id: "d-4", x: 80, y: 18, label: "Député D" }, { id: "d-5", x: 70, y: 45, label: "Député E" }] },
+const deuxAxesParRegion = [
+    { id: "nord", label: "Nord", color: "var(--chart-1)", data: [{ id: "d-1", x: 95, y: 78, label: "Magasin A" }, { id: "d-3", x: 92, y: 31, label: "Magasin C" }] },
+    { id: "sud", label: "Sud", color: "var(--chart-2)", data: [{ id: "d-2", x: 88, y: 70, label: "Magasin B" }, { id: "d-4", x: 80, y: 18, label: "Magasin D" }, { id: "d-5", x: 70, y: 45, label: "Magasin E" }] },
 ];
 
-const CODE_SCATTER_CHART_PARLIAMENT = `const activitySeries = [
+const CODE_SCATTER_CHART_COLOR_BY_LABEL = `const storeSeries = [
   {
-    id: "lfi",
-    label: "LFI-NFP",
+    id: "nord",
+    label: "Nord",
     data: [
-      { id: "lfi-1", x: 128, y: 91 },
-      { id: "lfi-2", x: 154, y: 83 },
-      { id: "lfi-3", x: 98, y: 89 },
+      { id: "n-1", x: 128, y: 91 },
+      { id: "n-2", x: 154, y: 83 },
+      { id: "n-3", x: 98, y: 89 },
     ],
   },
   {
-    id: "epr",
-    label: "EPR",
+    id: "sud",
+    label: "Sud",
     data: [
-      { id: "epr-1", x: 77, y: 95 },
-      { id: "epr-2", x: 66, y: 93 },
-      { id: "epr-3", x: 12, y: 97 },
+      { id: "s-1", x: 77, y: 95 },
+      { id: "s-2", x: 66, y: 93 },
+      { id: "s-3", x: 12, y: 97 },
     ],
   },
-  {
-    id: "rn",
-    label: "RN",
-    data: [
-      { id: "rn-1", x: 42, y: 88 },
-      { id: "rn-2", x: 185, y: 64 },
-      { id: "rn-3", x: 21, y: 72 },
-    ],
-  },
+  // ...
 ];
 
 <ScatterChartLib
-  title="Activité parlementaire"
-  subtitle="Amendements déposés vs présence"
-  variant="parliament-group"
-  xLabel="Amendements déposés"
-  yLabel="Présence (%)"
-  series={activitySeries}
+  title="Performance des magasins"
+  subtitle="Commandes vs satisfaction"
+  colorByLabel={regionColor}
+  xLabel="Commandes"
+  yLabel="Satisfaction (%)"
+  series={storeSeries}
 />`;
 
 const CODE_RADAR_CHART_DEFAULT = `<RadarChartLib
-  title="Profil d'activité"
+  title="Profil de compétences"
   subtitle="Un axe par dimension, 0 au centre, 100 au bord"
-  axes={["Présence", "Amendements", "Questions", "Rapports", "Interventions"]}
+  axes={["Vitesse", "Précision", "Endurance", "Technique", "Esprit d'équipe"]}
   series={[
-    { id: "a", label: "Député A", data: [82, 40, 65, 20, 55] },
-    { id: "b", label: "Député B", data: [60, 85, 30, 70, 45] },
+    { id: "a", label: "Profil A", data: [82, 40, 65, 20, 55] },
+    { id: "b", label: "Profil B", data: [60, 85, 30, 70, 45] },
   ]}
 />`;
 
-const CODE_RADAR_CHART_PARLIAMENT = `// N groupes = N axes ; une série par groupe, sélectionnable par puces.
+const CODE_RADAR_CHART_COLOR_BY_LABEL = `// N catégories = N axes ; une série par catégorie, sélectionnable par puces.
 <RadarChartLib
-  title="Proximité de vote"
-  variant="parliament-group"
+  title="Similarité entre régions"
+  colorByLabel={regionColor}
   valueSuffix="%"
   selectable
-  defaultSelected={["SOC"]}
+  defaultSelected={["Est"]}
   maxSelected={3}
-  coloredAxes // libellés d'axes dans la couleur de chaque groupe
-  axes={["LFI", "ECOS", "SOC", "EPR", "DR", "RN"]}
+  coloredAxes // libellés d'axes dans la couleur de chaque catégorie
+  axes={["Nord", "Sud", "Est", "Ouest", "Centre", "Outre"]}
   series={[
-    { id: "SOC", label: "SOC", data: [78, 88, 100, 55, 40, 30] },
-    // ...une série par groupe
+    { id: "Est", label: "Est", data: [78, 88, 100, 55, 40, 30] },
+    // ...une série par région
   ]}
 />`;
 
-const radarAxesGroupes = ["LFI", "ECOS", "SOC", "EPR", "DR", "RN"];
-const radarSeriesGroupes = [
-    { id: "LFI", label: "LFI", data: [100, 85, 78, 30, 22, 25] },
-    { id: "ECOS", label: "ECOS", data: [85, 100, 88, 42, 30, 24] },
-    { id: "SOC", label: "SOC", data: [78, 88, 100, 55, 40, 30] },
-    { id: "EPR", label: "EPR", data: [30, 42, 55, 100, 82, 48] },
-    { id: "DR", label: "DR", data: [22, 30, 40, 82, 100, 62] },
-    { id: "RN", label: "RN", data: [25, 24, 30, 48, 62, 100] },
+const radarAxesRegions = ["Nord", "Sud", "Est", "Ouest", "Centre", "Outre"];
+const radarSeriesRegions = [
+    { id: "Nord", label: "Nord", data: [100, 85, 78, 30, 22, 25] },
+    { id: "Sud", label: "Sud", data: [85, 100, 88, 42, 30, 24] },
+    { id: "Est", label: "Est", data: [78, 88, 100, 55, 40, 30] },
+    { id: "Ouest", label: "Ouest", data: [30, 42, 55, 100, 82, 48] },
+    { id: "Centre", label: "Centre", data: [22, 30, 40, 82, 100, 62] },
+    { id: "Outre", label: "Outre", data: [25, 24, 30, 48, 62, 100] },
 ];
 
-const votesParGroupe = [
-    { label: "LFI-NFP", value: 72 },
-    { label: "RN", value: 88 },
-    { label: "EPR", value: 96 },
-    { label: "SOC", value: 41 },
-    { label: "LR", value: 41 },
-    { label: "ECOS", value: 41 },
-    { label: "LIOT", value: 41 },
+const salesByRegion = [
+    { label: "Nord", value: 72 },
+    { label: "Sud", value: 88 },
+    { label: "Est", value: 96 },
+    { label: "Ouest", value: 41 },
+    { label: "Centre", value: 41 },
+    { label: "Outre", value: 41 },
 ];
 
-const monthlyVotes = [
+const monthlySales = [
     { label: "Jan", value: 12 },
     { label: "Fév", value: 18 },
     { label: "Mars", value: 21 },
@@ -446,36 +433,42 @@ const monthlyVotes = [
 ];
 
 const monthlyComparison = [
-    { label: "Jan", majorite: 12, opposition: 18 },
-    { label: "Fév", majorite: 15, opposition: 16 },
-    { label: "Mars", majorite: 19, opposition: 14 },
+    { label: "Jan", online: 12, store: 18 },
+    { label: "Fév", online: 15, store: 16 },
+    { label: "Mars", online: 19, store: 14 },
 ];
 
-const activiteMensuelle = [
-    { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-    { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-    { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
+const monthlyByRegion = [
+    { label: "Jan", nord: 12, sud: 18, est: 9 },
+    { label: "Fév", nord: 15, sud: 16, est: 11 },
+    { label: "Mars", nord: 19, sud: 14, est: 13 },
 ];
 
-const participationData = [
-    { label: "Présents", value: 421 },
-    { label: "Absents", value: 156 },
-    { label: "Excusés", value: 23 },
+const regionSeries = [
+    { dataKey: "nord", label: "Nord" },
+    { dataKey: "sud", label: "Sud" },
+    { dataKey: "est", label: "Est" },
 ];
 
-const presenceData = [
-    { id: "present", label: "Présents", value: 421 },
-    { id: "absent", label: "Absents", value: 156 },
+const channelData = [
+    { label: "En ligne", value: 421 },
+    { label: "En magasin", value: 156 },
+    { label: "Par téléphone", value: 23 },
 ];
 
-const repartitionSieges = [
-    { id: "rn", label: "RN", value: 122 },
-    { id: "epr", label: "EPR", value: 91 },
-    { id: "lfi", label: "LFI-NFP", value: 71 },
-    { id: "soc", label: "SOC", value: 69 },
+const statusData = [
+    { id: "done", label: "Terminées", value: 421 },
+    { id: "pending", label: "En attente", value: 156 },
 ];
 
-const evolutionData = [
+const storesByRegion = [
+    { id: "nord", label: "Nord", value: 122 },
+    { id: "sud", label: "Sud", value: 91 },
+    { id: "est", label: "Est", value: 71 },
+    { id: "ouest", label: "Ouest", value: 69, color: "var(--chart-8)" },
+];
+
+const trendData = [
     { label: "Jan", value: 12 },
     { label: "Fév", value: 18 },
     { label: "Mars", value: 21 },
@@ -483,17 +476,17 @@ const evolutionData = [
 ];
 
 const lineComparison = [
-    { label: "Jan", majorite: 12, opposition: 18 },
-    { label: "Fév", majorite: 15, opposition: 16 },
-    { label: "Mars", majorite: 19, opposition: 14 },
-    { label: "Avr", majorite: 17, opposition: 13 },
+    { label: "Jan", online: 12, store: 18 },
+    { label: "Fév", online: 15, store: 16 },
+    { label: "Mars", online: 19, store: 14 },
+    { label: "Avr", online: 17, store: 13 },
 ];
 
-const lineGroups = [
-    { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-    { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-    { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
-    { label: "Avr", RN: 17, EPR: 12, SOC: 15 },
+const lineRegions = [
+    { label: "Jan", nord: 12, sud: 18, est: 9 },
+    { label: "Fév", nord: 15, sud: 16, est: 11 },
+    { label: "Mars", nord: 19, sud: 14, est: 13 },
+    { label: "Avr", nord: 17, sud: 12, est: 15 },
 ];
 
 const dashedComparison = [
@@ -503,17 +496,16 @@ const dashedComparison = [
     { label: "Avr", projectionA: 17, projectionB: 13 },
 ];
 
-const dashedGroups = [
-    { label: "Jan", RN: 12, EPR: 18, SOC: 9 },
-    { label: "Fév", RN: 15, EPR: 16, SOC: 11 },
-    { label: "Mars", RN: 19, EPR: 14, SOC: 13 },
-    { label: "Avr", RN: 17, EPR: 12, SOC: 15 },
+const satisfactionByRegion = [
+    { label: "Nord", satisfied: 12, neutral: 30, unsatisfied: 4 },
+    { label: "Sud", satisfied: 40, neutral: 8, unsatisfied: 2 },
+    { label: "Est", satisfied: 9, neutral: 27, unsatisfied: 6 },
 ];
 
-const votesStackedData = [
-    { label: "LFI-NFP", pour: 12, contre: 30, abstention: 4 },
-    { label: "EPR", pour: 40, contre: 8, abstention: 2 },
-    { label: "RN", pour: 9, contre: 27, abstention: 6 },
+const satisfactionSeries = [
+    { dataKey: "satisfied", label: "Satisfaits", color: "var(--ui-success)" },
+    { dataKey: "neutral", label: "Neutres", color: "var(--ui-warning)" },
+    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--ui-danger)" },
 ];
 
 /** Nuage « en bandes » : une rangée par catégorie (y entier + petit décalage), couleur d'état, info-bulle nommée. */
@@ -523,8 +515,8 @@ const seuilsScatterSeries = [
         label: "Sous le seuil",
         color: "var(--ui-danger)",
         data: [
-            { id: "s-1", x: 48, y: 0.1, label: "Député A · 48 %" },
-            { id: "s-2", x: 61, y: 0.9, label: "Député B · 61 %" },
+            { id: "s-1", x: 48, y: 0.1, label: "Magasin A · 48 %" },
+            { id: "s-2", x: 61, y: 0.9, label: "Magasin B · 61 %" },
         ],
     },
     {
@@ -532,8 +524,8 @@ const seuilsScatterSeries = [
         label: "Juste au-dessus",
         color: "var(--ui-warning)",
         data: [
-            { id: "j-1", x: 67, y: -0.2, label: "Député C · 67 %" },
-            { id: "j-2", x: 70, y: 1.15, label: "Député D · 70 %" },
+            { id: "j-1", x: 67, y: -0.2, label: "Magasin C · 67 %" },
+            { id: "j-2", x: 70, y: 1.15, label: "Magasin D · 70 %" },
         ],
     },
     {
@@ -541,10 +533,10 @@ const seuilsScatterSeries = [
         label: "Marge confortable",
         color: "var(--ui-success)",
         data: [
-            { id: "l-1", x: 82, y: 0.2, label: "Député E · 82 %" },
-            { id: "l-2", x: 95, y: -0.1, label: "Député F · 95 %" },
-            { id: "l-3", x: 88, y: 1, label: "Député G · 88 %" },
-            { id: "l-4", x: 100, y: 0.85, label: "Député H · 100 %" },
+            { id: "l-1", x: 82, y: 0.2, label: "Magasin E · 82 %" },
+            { id: "l-2", x: 95, y: -0.1, label: "Magasin F · 95 %" },
+            { id: "l-3", x: 88, y: 1, label: "Magasin G · 88 %" },
+            { id: "l-4", x: 100, y: 0.85, label: "Magasin H · 100 %" },
         ],
     },
 ];
@@ -570,34 +562,34 @@ const genericScatterSeries = [
     },
 ];
 
-const activitySeries = [
+const storeSeries = [
     {
-        id: "lfi",
-        label: "LFI-NFP",
+        id: "nord",
+        label: "Nord",
         data: [
-            { id: "lfi-1", x: 128, y: 91 },
-            { id: "lfi-2", x: 154, y: 83 },
-            { id: "lfi-3", x: 98, y: 89 },
+            { id: "n-1", x: 128, y: 91 },
+            { id: "n-2", x: 154, y: 83 },
+            { id: "n-3", x: 98, y: 89 },
         ],
     },
     {
-        id: "epr",
-        label: "EPR",
+        id: "sud",
+        label: "Sud",
         data: [
-            { id: "epr-1", x: 77, y: 95 },
-            { id: "epr-2", x: 66, y: 93 },
-            { id: "epr-3", x: 12, y: 97 },
-            { id: "epr-4", x: 15, y: 100 },
-            { id: "epr-5", x: 45, y: 29 },
+            { id: "s-1", x: 77, y: 95 },
+            { id: "s-2", x: 66, y: 93 },
+            { id: "s-3", x: 12, y: 97 },
+            { id: "s-4", x: 15, y: 100 },
+            { id: "s-5", x: 45, y: 29 },
         ],
     },
     {
-        id: "rn",
-        label: "RN",
+        id: "est",
+        label: "Est",
         data: [
-            { id: "rn-1", x: 42, y: 88 },
-            { id: "rn-2", x: 185, y: 64 },
-            { id: "rn-3", x: 21, y: 72 },
+            { id: "e-1", x: 42, y: 88 },
+            { id: "e-2", x: 185, y: 64 },
+            { id: "e-3", x: 21, y: 72 },
         ],
     },
 ];
@@ -608,21 +600,21 @@ export const getChartSection = () => [
         code: CODE_BAR_CHART_DEFAULT,
         component: (
             <BarChartLib
-                title="Votes mensuels"
-                subtitle="Série simple générique"
-                data={monthlyVotes}
+                title="Ventes mensuelles"
+                subtitle="Série simple, palette par défaut"
+                data={monthlySales}
             />
         ),
     },
     {
-        title: "Bar chart · simple · parliament-group",
-        code: CODE_BAR_CHART_PARLIAMENT,
+        title: "Bar chart · simple · colorByLabel",
+        code: CODE_BAR_CHART_COLOR_BY_LABEL,
         component: (
             <BarChartLib
-                title="Votes par groupe"
-                subtitle="Répartition des votes exprimés"
-                variant="parliament-group"
-                data={votesParGroupe}
+                title="Ventes par région"
+                subtitle="Une couleur par catégorie"
+                colorByLabel={regionColor}
+                data={salesByRegion}
             />
         ),
     },
@@ -632,29 +624,25 @@ export const getChartSection = () => [
         component: (
             <BarChartLib
                 title="Comparaison mensuelle"
-                subtitle="Multi-séries générique"
+                subtitle="Multi-séries, palette par défaut"
                 data={monthlyComparison}
                 series={[
-                    { dataKey: "majorite", label: "Majorité" },
-                    { dataKey: "opposition", label: "Opposition" },
+                    { dataKey: "online", label: "En ligne" },
+                    { dataKey: "store", label: "En magasin" },
                 ]}
             />
         ),
     },
     {
-        title: "Bar chart · multi-series · parliament-group",
-        code: CODE_BAR_CHART_MULTI_PARLIAMENT,
+        title: "Bar chart · multi-series · colorByLabel",
+        code: CODE_BAR_CHART_MULTI_COLOR_BY_LABEL,
         component: (
             <BarChartLib
-                title="Activité mensuelle"
-                subtitle="Comparaison par groupe"
-                variant="parliament-group"
-                data={activiteMensuelle}
-                series={[
-                    { dataKey: "RN", label: "RN" },
-                    { dataKey: "EPR", label: "EPR" },
-                    { dataKey: "SOC", label: "SOC" },
-                ]}
+                title="Ventes mensuelles par région"
+                subtitle="Une couleur par série"
+                colorByLabel={regionColor}
+                data={monthlyByRegion}
+                series={regionSeries}
             />
         ),
     },
@@ -663,21 +651,21 @@ export const getChartSection = () => [
         code: CODE_PIE_CHART_DEFAULT,
         component: (
             <PieChartLib
-                title="Participation"
-                subtitle="Répartition générique"
-                data={participationData}
+                title="Canaux de vente"
+                subtitle="Palette par défaut"
+                data={channelData}
             />
         ),
     },
     {
-        title: "Pie chart · parliament-group",
-        code: CODE_PIE_CHART_PARLIAMENT,
+        title: "Pie chart · colorByLabel",
+        code: CODE_PIE_CHART_COLOR_BY_LABEL,
         component: (
             <PieChartLib
                 title="Répartition"
-                subtitle="Votes exprimés par groupe"
-                variant="parliament-group"
-                data={votesParGroupe}
+                subtitle="Ventes par région"
+                colorByLabel={regionColor}
+                data={salesByRegion}
             />
         ),
     },
@@ -686,20 +674,20 @@ export const getChartSection = () => [
         code: CODE_DONUT_CHART_DEFAULT,
         component: (
             <DonutChartLib
-                title="Présence"
-                data={presenceData}
+                title="Commandes"
+                data={statusData}
             />
         ),
     },
     {
-        title: "Donut chart · parliament-group",
-        code: CODE_DONUT_CHART_PARLIAMENT,
+        title: "Donut chart · colorByLabel · couleur explicite",
+        code: CODE_DONUT_CHART_COLOR_BY_LABEL,
         component: (
             <DonutChartLib
-                title="Répartition des sièges"
-                subtitle="Assemblée nationale"
-                variant="parliament-group"
-                data={repartitionSieges}
+                title="Magasins par région"
+                subtitle="Couleur explicite prioritaire"
+                colorByLabel={regionColor}
+                data={storesByRegion}
             />
         ),
     },
@@ -709,21 +697,20 @@ export const getChartSection = () => [
         component: (
             <LineChartLib
                 title="Évolution"
-                subtitle="Série simple générique"
-                data={evolutionData}
+                subtitle="Série simple, palette par défaut"
+                data={trendData}
             />
         ),
     },
     {
-        title: "Line chart · simple · parliament-group",
-        code: CODE_LINE_CHART_PARLIAMENT,
+        title: "Line chart · simple · color",
+        code: CODE_LINE_CHART_COLOR,
         component: (
             <LineChartLib
-                title="Évolution du groupe SOC"
-                subtitle="Série simple avec couleur métier"
-                variant="parliament-group"
-                groupLabel="SOC"
-                data={evolutionData}
+                title="Évolution de la région Est"
+                subtitle="Série simple, couleur imposée"
+                color="var(--chart-3)"
+                data={trendData}
             />
         ),
     },
@@ -733,29 +720,25 @@ export const getChartSection = () => [
         component: (
             <LineChartLib
                 title="Évolution comparée"
-                subtitle="Multi-séries générique"
+                subtitle="Multi-séries, palette par défaut"
                 data={lineComparison}
                 series={[
-                    { dataKey: "majorite", label: "Majorité" },
-                    { dataKey: "opposition", label: "Opposition" },
+                    { dataKey: "online", label: "En ligne" },
+                    { dataKey: "store", label: "En magasin" },
                 ]}
             />
         ),
     },
     {
-        title: "Line chart · multi-series · parliament-group",
-        code: CODE_LINE_CHART_MULTI_PARLIAMENT,
+        title: "Line chart · multi-series · colorByLabel",
+        code: CODE_LINE_CHART_MULTI_COLOR_BY_LABEL,
         component: (
             <LineChartLib
-                title="Évolution des groupes"
-                subtitle="Multi-séries métier"
-                variant="parliament-group"
-                data={lineGroups}
-                series={[
-                    { dataKey: "RN", label: "RN" },
-                    { dataKey: "EPR", label: "EPR" },
-                    { dataKey: "SOC", label: "SOC" },
-                ]}
+                title="Évolution des régions"
+                subtitle="Multi-séries, une couleur par catégorie"
+                colorByLabel={regionColor}
+                data={lineRegions}
+                series={regionSeries}
             />
         ),
     },
@@ -764,9 +747,10 @@ export const getChartSection = () => [
         code: CODE_STACKED_CHART,
         component: (
             <StackedBarChartLib
-                title="Votes par groupe"
-                subtitle="Pour / Contre / Abstention"
-                data={votesStackedData}
+                title="Satisfaction par région"
+                subtitle="Satisfaits / Neutres / Insatisfaits"
+                data={satisfactionByRegion}
+                series={satisfactionSeries}
             />
         ),
     },
@@ -775,22 +759,21 @@ export const getChartSection = () => [
         code: CODE_DASHED_LINE_CHART_DEFAULT,
         component: (
             <DashedLineChartLib
-                title="Activité mensuelle estimée"
-                subtitle="Version générique"
-                data={evolutionData}
+                title="Ventes mensuelles estimées"
+                subtitle="Palette par défaut"
+                data={trendData}
             />
         ),
     },
     {
-        title: "Dashed line chart · parliament-group",
-        code: CODE_DASHED_LINE_CHART_PARLIAMENT,
+        title: "Dashed line chart · color",
+        code: CODE_DASHED_LINE_CHART_COLOR,
         component: (
             <DashedLineChartLib
-                title="Activité mensuelle estimée EPR"
-                subtitle="Version métier"
-                variant="parliament-group"
-                groupLabel="EPR"
-                data={evolutionData}
+                title="Ventes estimées de la région Sud"
+                subtitle="Couleur imposée"
+                color="var(--chart-2)"
+                data={trendData}
             />
         ),
     },
@@ -800,7 +783,7 @@ export const getChartSection = () => [
         component: (
             <DashedLineChartLib
                 title="Projection comparée"
-                subtitle="Multi-séries générique"
+                subtitle="Multi-séries, palette par défaut"
                 data={dashedComparison}
                 series={[
                     { dataKey: "projectionA", label: "Projection A" },
@@ -810,19 +793,15 @@ export const getChartSection = () => [
         ),
     },
     {
-        title: "Dashed line chart · multi-series · parliament-group",
-        code: CODE_DASHED_LINE_CHART_MULTI_PARLIAMENT,
+        title: "Dashed line chart · multi-series · colorByLabel",
+        code: CODE_DASHED_LINE_CHART_MULTI_COLOR_BY_LABEL,
         component: (
             <DashedLineChartLib
-                title="Projection des groupes"
-                subtitle="Multi-séries métier"
-                variant="parliament-group"
-                data={dashedGroups}
-                series={[
-                    { dataKey: "RN", label: "RN" },
-                    { dataKey: "EPR", label: "EPR" },
-                    { dataKey: "SOC", label: "SOC" },
-                ]}
+                title="Projection des régions"
+                subtitle="Multi-séries, une couleur par catégorie"
+                colorByLabel={regionColor}
+                data={lineRegions}
+                series={regionSeries}
             />
         ),
     },
@@ -832,7 +811,7 @@ export const getChartSection = () => [
         component: (
             <ScatterChartLib
                 title="Nuage de points"
-                subtitle="Version générique"
+                subtitle="Palette par défaut"
                 xLabel="Axe X"
                 yLabel="Axe Y"
                 series={genericScatterSeries}
@@ -840,16 +819,16 @@ export const getChartSection = () => [
         ),
     },
     {
-        title: "Scatter chart · parliament-group",
-        code: CODE_SCATTER_CHART_PARLIAMENT,
+        title: "Scatter chart · colorByLabel",
+        code: CODE_SCATTER_CHART_COLOR_BY_LABEL,
         component: (
             <ScatterChartLib
-                title="Activité parlementaire"
-                subtitle="Amendements déposés vs présence"
-                variant="parliament-group"
-                xLabel="Amendements déposés"
-                yLabel="Présence (%)"
-                series={activitySeries}
+                title="Performance des magasins"
+                subtitle="Commandes vs satisfaction"
+                colorByLabel={regionColor}
+                xLabel="Commandes"
+                yLabel="Satisfaction (%)"
+                series={storeSeries}
             />
         ),
     },
@@ -858,13 +837,13 @@ export const getChartSection = () => [
         code: CODE_SCATTER_CHART_SEUILS,
         component: (
             <ScatterChartLib
-                title="Participation par session"
-                subtitle="Un point par député ; seuils en pointillés"
-                xLabel="Participation"
+                title="Objectif atteint par trimestre"
+                subtitle="Un point par magasin ; seuils en pointillés"
+                xLabel="Objectif atteint"
                 xMin={40}
                 xMax={100}
                 xSuffix="%"
-                yTicks={[{ value: 0, label: "2024-2025" }, { value: 1, label: "2025-2026" }]}
+                yTicks={[{ value: 0, label: "T1" }, { value: 1, label: "T2" }]}
                 markerSize={4}
                 referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
                 series={seuilsScatterSeries}
@@ -876,10 +855,10 @@ export const getChartSection = () => [
         code: CODE_SCATTER_CHART_DEUX_AXES,
         component: (
             <ScatterChartLib
-                title="Votes solennels et tous les scrutins"
+                title="Objectif annuel et objectif mensuel"
                 subtitle="Repères verticaux et horizontaux, unité sur les deux axes"
-                xLabel="Votes solennels"
-                yLabel="Tous les scrutins"
+                xLabel="Objectif annuel"
+                yLabel="Objectif mensuel"
                 xMin={0}
                 xMax={100}
                 xSuffix="%"
@@ -890,7 +869,7 @@ export const getChartSection = () => [
                 series={deuxAxesScatterSeries}
                 colorings={[
                     { id: "seuil", label: "Seuil", series: deuxAxesScatterSeries },
-                    { id: "groupe", label: "Groupe politique", series: deuxAxesParGroupe },
+                    { id: "region", label: "Région", series: deuxAxesParRegion },
                 ]}
             />
         ),
@@ -900,31 +879,31 @@ export const getChartSection = () => [
         code: CODE_RADAR_CHART_DEFAULT,
         component: (
             <RadarChartLib
-                title="Profil d'activité"
+                title="Profil de compétences"
                 subtitle="Un axe par dimension, 0 au centre, 100 au bord"
-                axes={["Présence", "Amendements", "Questions", "Rapports", "Interventions"]}
+                axes={["Vitesse", "Précision", "Endurance", "Technique", "Esprit d'équipe"]}
                 series={[
-                    { id: "a", label: "Député A", data: [82, 40, 65, 20, 55] },
-                    { id: "b", label: "Député B", data: [60, 85, 30, 70, 45] },
+                    { id: "a", label: "Profil A", data: [82, 40, 65, 20, 55] },
+                    { id: "b", label: "Profil B", data: [60, 85, 30, 70, 45] },
                 ]}
             />
         ),
     },
     {
-        title: "Radar chart · parliament-group · sélectionnable",
-        code: CODE_RADAR_CHART_PARLIAMENT,
+        title: "Radar chart · colorByLabel · sélectionnable",
+        code: CODE_RADAR_CHART_COLOR_BY_LABEL,
         component: (
             <RadarChartLib
-                title="Proximité de vote"
-                subtitle="Cliquez sur un groupe pour l'afficher (3 au plus)"
-                variant="parliament-group"
+                title="Similarité entre régions"
+                subtitle="Cliquez sur une région pour l'afficher (3 au plus)"
+                colorByLabel={regionColor}
                 valueSuffix="%"
                 selectable
-                defaultSelected={["SOC"]}
+                defaultSelected={["Est"]}
                 maxSelected={3}
                 coloredAxes
-                axes={radarAxesGroupes}
-                series={radarSeriesGroupes}
+                axes={radarAxesRegions}
+                series={radarSeriesRegions}
             />
         ),
     },
@@ -932,12 +911,12 @@ export const getChartSection = () => [
         title: "Chargement à la demande · LazyBarChartLib",
         code: CODE_LAZY_CHART,
         component: (
-            <LazyBarChartLib title="Votes par mois" subtitle="Code du graphique chargé à son premier affichage" data={monthlyVotes} />
+            <LazyBarChartLib title="Ventes par mois" subtitle="Code du graphique chargé à son premier affichage" data={monthlySales} />
         ),
     },
     {
         title: "Cadre de chargement · ChartLoadingFrame",
         code: CODE_CHART_LOADING_FRAME,
-        component: <ChartLoadingFrame title="Votes par mois" subtitle="En attente des données" />,
+        component: <ChartLoadingFrame title="Ventes par mois" subtitle="En attente des données" />,
     },
 ];

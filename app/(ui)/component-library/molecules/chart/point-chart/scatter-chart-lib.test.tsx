@@ -19,9 +19,9 @@ const PAR_REGLE = [
     { id: "retenue", label: "Retenue", color: "red", data: [point("a"), point("b")] },
     { id: "aucune", label: "Aucune", color: "green", data: [point("c")] },
 ];
-const PAR_GROUPE = [
-    { id: "groupe-RN", label: "RN", color: "blue", data: [point("a"), point("c")] },
-    { id: "groupe-EPR", label: "EPR", color: "gold", data: [point("b")] },
+const PAR_CATEGORIE = [
+    { id: "cat-alpha", label: "Alpha", color: "blue", data: [point("a"), point("c")] },
+    { id: "cat-beta", label: "Beta", color: "gold", data: [point("b")] },
 ];
 
 const series = () => screen.getAllByTestId("serie").map((li) => li.textContent);
@@ -47,21 +47,21 @@ describe("ScatterChartLib", () => {
         expect(screen.getByRole("button", { name: "Vide" })).toBeInTheDocument();
     });
 
-    it("jeux de couleurs : choix « Groupe politique », puis un ou plusieurs groupes", () => {
+    it("jeux de couleurs : choix « Catégorie », puis une ou plusieurs catégories", () => {
         render(
             <ScatterChartLib
                 series={PAR_REGLE}
-                colorings={[{ id: "regle", label: "Retenue", series: PAR_REGLE }, { id: "groupe", label: "Groupe politique", series: PAR_GROUPE }]}
+                colorings={[{ id: "regle", label: "Retenue", series: PAR_REGLE }, { id: "categorie", label: "Catégorie", series: PAR_CATEGORIE }]}
             />,
         );
 
-        fireEvent.click(screen.getByRole("tab", { name: "Groupe politique" }));
-        expect(series()).toEqual(["groupe-RN:2", "groupe-EPR:1"]);
+        fireEvent.click(screen.getByRole("tab", { name: "Catégorie" }));
+        expect(series()).toEqual(["cat-alpha:2", "cat-beta:1"]);
 
-        fireEvent.click(screen.getByRole("button", { name: "EPR" }));
-        expect(series()).toEqual(["groupe-EPR:1"]);
-        fireEvent.click(screen.getByRole("button", { name: "RN" }));
-        expect(series()).toEqual(["groupe-RN:2", "groupe-EPR:1"]);
-        expect(screen.getByRole("button", { name: "RN" })).toHaveAttribute("aria-pressed", "true");
+        fireEvent.click(screen.getByRole("button", { name: "Beta" }));
+        expect(series()).toEqual(["cat-beta:1"]);
+        fireEvent.click(screen.getByRole("button", { name: "Alpha" }));
+        expect(series()).toEqual(["cat-alpha:2", "cat-beta:1"]);
+        expect(screen.getByRole("button", { name: "Alpha" })).toHaveAttribute("aria-pressed", "true");
     });
 });

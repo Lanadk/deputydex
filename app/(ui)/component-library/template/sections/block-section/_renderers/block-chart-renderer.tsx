@@ -12,6 +12,7 @@ import {
     RadarData
 } from "../chart-config.types";
 import {useEffect} from "react";
+import {chartColorByLabel, getSingleSeriesGroupColor} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {assertNever} from "@/app/_shared/utils/assert-never";
 import {
     CHART_DEFAULT_HEIGHT,
@@ -69,10 +70,10 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
             const d = data as { data: SimpleDatum[] };
             if (config.displayType === 'donut')
                 return <DonutChartLib {...base} data={d.data.map(x => ({...x, id: x.label}))}
-                                      variant={config.variant}/>;
+                                      colorByLabel={chartColorByLabel(config.variant)}/>;
             if (config.displayType === 'pie')
-                return <PieChartLib {...base} data={d.data} variant={config.variant}/>;
-            return <BarChartLib {...base} data={d.data} variant={config.variant}/>;
+                return <PieChartLib {...base} data={d.data} colorByLabel={chartColorByLabel(config.variant)}/>;
+            return <BarChartLib {...base} data={d.data} colorByLabel={chartColorByLabel(config.variant)}/>;
         }
         case 'bar-multi':
         case 'stacked-bar':
@@ -80,19 +81,19 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
         case 'line-dashed-multi': {
             const d = data as { data: MultiDatum[]; series: SeriesConfig[]; markers?: ChartMarker[] };
             if (config.displayType === 'stacked-bar')
-                return <StackedBarChartLib {...base} data={d.data as never}/>;
+                return <StackedBarChartLib {...base} data={d.data} series={d.series}/>;
             if (config.displayType === 'line-multi')
-                return <LineChartLib {...base} data={d.data} series={d.series} variant={config.variant} markers={d.markers}/>;
+                return <LineChartLib {...base} data={d.data} series={d.series} colorByLabel={chartColorByLabel(config.variant)} markers={d.markers}/>;
             if (config.displayType === 'line-dashed-multi')
-                return <DashedLineChartLib {...base} data={d.data} series={d.series} variant={config.variant}/>;
-            return <BarChartLib {...base} data={d.data} series={d.series} variant={config.variant}/>;
+                return <DashedLineChartLib {...base} data={d.data} series={d.series} colorByLabel={chartColorByLabel(config.variant)}/>;
+            return <BarChartLib {...base} data={d.data} series={d.series} colorByLabel={chartColorByLabel(config.variant)}/>;
         }
         case 'line':
         case 'line-dashed': {
             const d = data as { data: SimpleDatum[]; groupLabel?: string; markers?: ChartMarker[] };
             if (config.displayType === 'line-dashed')
-                return <DashedLineChartLib {...base} data={d.data} variant={config.variant} groupLabel={d.groupLabel}/>;
-            return <LineChartLib {...base} data={d.data} variant={config.variant} groupLabel={d.groupLabel} markers={d.markers}/>;
+                return <DashedLineChartLib {...base} data={d.data} color={getSingleSeriesGroupColor(config.variant, d.groupLabel)}/>;
+            return <LineChartLib {...base} data={d.data} color={getSingleSeriesGroupColor(config.variant, d.groupLabel)} markers={d.markers}/>;
         }
         case 'scatter': {
             const {series, ...options} = data as { series: ScatterSeries[] } & ScatterOptions;
@@ -113,7 +114,7 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
                     selectLabel={d.selectLabel}
                     height={d.height}
                     coloredAxes={d.coloredAxes}
-                    variant={config.variant}
+                    colorByLabel={chartColorByLabel(config.variant)}
                 />
             );
         }

@@ -6,18 +6,25 @@ import { BarChart } from "@mui/x-charts/BarChart";
 import {
     axisTextColor,
     cartesianChartSx,
-} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 
+/** Une barre : son libellé et une valeur par segment (clé = `dataKey` d'une série). */
 export type StackedBarDatum = {
     label: string;
-    pour: number;
-    contre: number;
-    abstention: number;
+    [key: string]: string | number | null | undefined;
+};
+
+/** Un segment empilé : sa clé dans les lignes, son libellé, sa couleur (sinon la palette). */
+export type StackedBarSeriesConfig = {
+    dataKey: string;
+    label: string;
+    color?: string;
 };
 
 type StackedBarChartLibProps = {
     data: StackedBarDatum[];
+    series: StackedBarSeriesConfig[];
     title?: string;
     subtitle?: string;
     loading?: boolean;
@@ -27,13 +34,14 @@ type StackedBarChartLibProps = {
 
 export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                                                                           data,
+                                                                          series,
                                                                           title,
                                                                           subtitle,
                                                                           loading = false,
                                                                           height = 320,
                                                                           emptyLabel = "Aucune donnée",
                                                                       }) => {
-    const empty = data.length === 0;
+    const empty = data.length === 0 || series.length === 0;
 
     return (
         <ChartContainerLib
@@ -80,11 +88,12 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                         },
                     },
                 ]}
-                series={[
-                    { dataKey: "pour", label: "Pour", stack: "votes" },
-                    { dataKey: "contre", label: "Contre", stack: "votes" },
-                    { dataKey: "abstention", label: "Abstention", stack: "votes" },
-                ]}
+                series={series.map((s) => ({
+                    dataKey: s.dataKey,
+                    label: s.label,
+                    stack: "total",
+                    ...(s.color ? { color: s.color } : {}),
+                }))}
                 sx={cartesianChartSx}
             />
         </ChartContainerLib>

@@ -5,16 +5,11 @@ import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
-    type ChartColorVariant,
-    getSingleSeriesGroupColor,
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {
     axisTextColor,
     cartesianChartSx,
-} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type LineChartDatum = {
     label: string;
@@ -29,9 +24,6 @@ export type LineChartDatasetRow = {
 export type LineChartSeriesConfig = {
     dataKey: string;
     label: string;
-};
-
-export type ColoredLineChartSeriesConfig = LineChartSeriesConfig & {
     color?: string;
 };
 
@@ -42,13 +34,15 @@ type LineChartLibProps = {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
-    variant?: ChartColorVariant;
-    groupLabel?: string | null;
+    /** Couleur de la courbe, avec une seule série (sinon la palette). */
+    color?: string;
+    /** Couleur propre au libellé de chaque série, avec plusieurs séries. */
+    colorByLabel?: ChartColorByLabel;
     series?: LineChartSeriesConfig[];
     /**
      * Repères verticaux : `at` = un libellé de l'axe des x (ex: « 2024-07 »),
-     * `label` = texte du repère (ex: « Début de la 17ᵉ législature »). Un
-     * repère dont `at` n'est pas sur l'axe est ignoré.
+     * `label` = texte du repère (ex: « Nouvelle version »). Un repère dont
+     * `at` n'est pas sur l'axe est ignoré.
      */
     markers?: { at: string; label: string }[];
 };
@@ -60,8 +54,8 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                                                               loading = false,
                                                               height = 320,
                                                               emptyLabel = "Aucune donnée",
-                                                              variant = "default",
-                                                              groupLabel,
+                                                              color,
+                                                              colorByLabel,
                                                               series,
                                                               markers = [],
                                                           }) => {
@@ -70,23 +64,22 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
     const reperes = markers.filter((m) => libellesAxe.has(m.at));
     const isMultiSeries = Array.isArray(series) && series.length > 0;
 
-    const singleSeriesColor = getSingleSeriesGroupColor(variant, groupLabel);
-
-    const multiSeries: ColoredLineChartSeriesConfig[] = isMultiSeries
-        ? isParliamentGroupVariant(variant)
-            ? mapSeriesToGroupColors(series)
-            : series
-        : [];
-
-    const singleSeries = !isMultiSeries
-        ? [
+    const resolvedSeries = isMultiSeries
+        ? series.map((item) => {
+            const seriesColor = item.color ?? colorByLabel?.(item.label);
+            return {
+                dataKey: item.dataKey,
+                label: item.label,
+                ...(seriesColor ? { color: seriesColor } : {}),
+            };
+        })
+        : [
             {
                 data: (data as LineChartDatum[]).map((d) => d.value),
                 label: title ?? "Valeur",
-                ...(singleSeriesColor ? { color: singleSeriesColor } : {}),
+                ...(color ? { color } : {}),
             },
-        ]
-        : [];
+        ];
 
     return (
         <ChartContainerLib
@@ -100,7 +93,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
             <LineChart
                 height={height}
                 dataset={isMultiSeries ? (data as LineChartDatasetRow[]) : undefined}
-                colors={isParliamentGroupVariant(variant) ? undefined : defaultChartColors}
+                colors={defaultChartColors}
                 xAxis={[
                     {
                         scaleType: "point",
@@ -139,15 +132,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                         },
                     },
                 ]}
-                series={
-                    isMultiSeries
-                        ? multiSeries.map((item) => ({
-                            dataKey: item.dataKey,
-                            label: item.label,
-                            ...(item.color ? { color: item.color } : {}),
-                        }))
-                        : singleSeries
-                }
+                series={resolvedSeries}
                 sx={cartesianChartSx}
             >
                 {reperes.map((m) => (

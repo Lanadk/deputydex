@@ -15,7 +15,7 @@ import {
 } from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { ChartColorVariant, chartColorByLabel, getSingleSeriesGroupColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 
 interface RenderStatChartProps {
@@ -43,6 +43,8 @@ interface RenderStatChartProps {
  * format possible par block de page).
  */
 export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayType, loading, title, variant, groupLabel }) => {
+    const colorByLabel = chartColorByLabel(variant);
+
     if (!data) {
         return loading ? <ChartLoadingFrame title={title} /> : <ChartContainerLib title={title} empty>{null}</ChartContainerLib>;
     }
@@ -58,23 +60,23 @@ export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayT
             // Un item par label ici (ex: un groupe par item pour
             // groupes.effectifs) — chaque item peut être coloré individuellement.
             if (displayType === "donut") {
-                return <DonutChartLib title={title} loading={loading} data={data.items.map((i) => ({ ...i, id: i.label }))} variant={variant} />;
+                return <DonutChartLib title={title} loading={loading} data={data.items.map((i) => ({ ...i, id: i.label }))} colorByLabel={colorByLabel} />;
             }
             if (displayType === "pie") {
-                return <PieChartLib title={title} loading={loading} data={data.items} variant={variant} />;
+                return <PieChartLib title={title} loading={loading} data={data.items} colorByLabel={colorByLabel} />;
             }
-            return <BarChartLib title={title} loading={loading} data={data.items} variant={variant} />;
+            return <BarChartLib title={title} loading={loading} data={data.items} colorByLabel={colorByLabel} />;
         }
 
         case "timeseries": {
             // Une seule série (l'entité sélectionnée, ex: groupes.cohesion) —
             // `groupLabel` colore toute la courbe, pas item par item.
             if (displayType === "line-dashed") {
-                return <DashedLineChartLib title={title} loading={loading} data={data.points} variant={variant} groupLabel={groupLabel} />;
+                return <DashedLineChartLib title={title} loading={loading} data={data.points} color={getSingleSeriesGroupColor(variant, groupLabel)} />;
             }
             if (displayType === "line") {
                 // `markers` : repères posés par le serveur (ex: début de chaque législature sur une courbe « toutes »).
-                return <LineChartLib title={title} loading={loading} data={data.points} variant={variant} groupLabel={groupLabel} markers={data.markers} />;
+                return <LineChartLib title={title} loading={loading} data={data.points} color={getSingleSeriesGroupColor(variant, groupLabel)} markers={data.markers} />;
             }
             // Fallback bar : les labels sont des mois, pas des groupes — pas
             // de variant ici, `BarChartLib` chercherait un groupe par mois.
@@ -86,12 +88,12 @@ export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayT
             const dataset = toMultiSeriesDataset(data.series, stacked);
 
             if (displayType === "line-multi") {
-                return <LineChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} variant={variant} markers={data.markers} />;
+                return <LineChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} colorByLabel={colorByLabel} markers={data.markers} />;
             }
             if (displayType === "line-dashed-multi") {
-                return <DashedLineChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} variant={variant} />;
+                return <DashedLineChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} colorByLabel={colorByLabel} />;
             }
-            return <BarChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} variant={variant} />;
+            return <BarChartLib title={title} loading={loading} data={dataset.data} series={dataset.series} colorByLabel={colorByLabel} />;
         }
 
         case "points": {

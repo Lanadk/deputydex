@@ -3,7 +3,6 @@ import { PageSection } from "@/app/(ui)/component-library/template/sections/anch
 import { defineSection } from "@/app/(ui)/component-library/template/sections/block-section/define-section";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
-import type { StackedBarDatum } from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
@@ -12,8 +11,17 @@ import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan
 import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 import { maxBy } from "@/app/_shared/utils/max-by";
 
-/** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe pour `StackedBarChartLib`, figé sur pour/contre/abstention. */
-function toStackedBarData(series: { name: string; items: { label: string; value: number }[] }[]): StackedBarDatum[] {
+type PositionsVoteRow = { label: string; pour: number; contre: number; abstention: number };
+
+/** Segments empilés de `StackedBarChartLib`, dans l'ordre de la palette. */
+const POSITIONS_VOTE_SERIES = [
+    { dataKey: "pour", label: "Pour" },
+    { dataKey: "contre", label: "Contre" },
+    { dataKey: "abstention", label: "Abstention" },
+];
+
+/** Une série par groupe (`groupes.positions-de-vote`, shape `multi-series`) → une ligne par groupe, un segment par position. */
+function toStackedBarData(series: { name: string; items: { label: string; value: number }[] }[]): PositionsVoteRow[] {
     return series.map((s) => ({
         label: s.name,
         pour: s.items.find((i) => i.label === "Pour")?.value ?? 0,
@@ -22,9 +30,9 @@ function toStackedBarData(series: { name: string; items: { label: string; value:
     }));
 }
 
-type PositionsRecitData = { legislature: number; rows: StackedBarDatum[] };
+type PositionsRecitData = { legislature: number; rows: PositionsVoteRow[] };
 
-function plusHaut(rows: StackedBarDatum[], key: "pour" | "contre" | "abstention"): StackedBarDatum | null {
+function plusHaut(rows: PositionsVoteRow[], key: "pour" | "contre" | "abstention"): PositionsVoteRow | null {
     return maxBy(rows, (r) => r[key]) ?? null;
 }
 
@@ -63,9 +71,8 @@ function buildPositionsRecit(dto: PositionsRecitData | undefined): ParagraphItem
  * chaque groupe politique, sur l'ensemble des scrutins de la législature.
  * Nouvelle stat catalogue `groupes.positions-de-vote` (scope aggregate,
  * shape multi-series) — voir `groupes.handlers.ts` /
- * `catalog/domains/groupes/registry.ts`. `StackedBarChartLib` est figé sur
- * les clés pour/contre/abstention, d'où la conversion depuis le shape
- * générique `multi-series` (`toStackedBarData`) plutôt qu'un passage direct.
+ * `catalog/domains/groupes/registry.ts`. Conversion depuis le shape générique
+ * `multi-series` (`toStackedBarData`) : une ligne par groupe, réutilisée par le récit.
  */
 export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
     defineSection({
@@ -96,7 +103,7 @@ export const POSITIONS_DE_VOTE_SECTIONS: PageSection[] = [
 
             return {
                 "positions-recit": { legislature: leg, rows },
-                "chart-positions-vote-groupes": { data: rows },
+                "chart-positions-vote-groupes": { data: rows, series: POSITIONS_VOTE_SERIES },
                 "kpi-scrutins-total-legislature": {
                     data: { value: totalScrutins ?? "—", label: `scrutins — ${leg}ᵉ législature` },
                 },
