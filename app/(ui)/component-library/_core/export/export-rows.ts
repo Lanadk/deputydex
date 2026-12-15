@@ -1,5 +1,5 @@
-import {CsvColumn, toCsv} from "@/app/_shared/export/csv";
-import {ExportFormat} from "@/app/_shared/export/export.types";
+import {CsvColumn, toCsv} from "@/app/(ui)/component-library/_core/export/csv";
+import {ExportFormat} from "@/app/(ui)/component-library/_core/export/export.types";
 
 type ExportOptions<T> = {
     /** base sans extension (ex: "acteurs_export") */

@@ -1,20 +1,22 @@
 import React from "react";
 import { getImageProps } from "next/image";
-import { GroupTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.types";
+/** Couleurs de la carte : corps en dégradé `bg[0] → bg[1]`, texte `text`. */
+export type GroupMiniCardTheme = {
+    bg: readonly [string, string, ...string[]];
+    text: string;
+};
 
 /**
- * Mini-carte statique aux couleurs d'un groupe parlementaire : bandeau avec
- * le code du groupe, motif hexagonal « RF » en filigrane, photo (ou
- * silhouette), nom et ligne secondaire.
+ * Mini-carte statique aux couleurs d'un groupe : bandeau avec le code du
+ * groupe, motif hexagonal en filigrane, photo (ou silhouette), nom et ligne
+ * secondaire.
  *
- * Volontairement sans effet 3D/holo (contrairement à `DeputyCard`) : elle est
- * affichée par dizaines sur le mur de l'accueil et dans le panneau de détail
- * de l'hémicycle. Les couleurs viennent du registre des groupes
- * (`theme/parliament-groups`) : corps en dégradé `bg[0] → bg[1]`, texte
- * `theme.text`.
+ * Volontairement sans effet 3D/holo : elle est faite pour être affichée par
+ * dizaines (mur de cartes, panneau de détail). Les couleurs sont fournies par
+ * l'appelant (`theme`).
  */
 export type GroupMiniCardLibProps = {
-    theme: GroupTheme;
+    theme: GroupMiniCardTheme;
     /** Texte du bandeau (code du groupe). */
     chip: string;
     name: string;

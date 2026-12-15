@@ -290,7 +290,7 @@ const eslintConfig = defineConfig([
   // Elle ne dépend que d'elle-même et de paquets npm : elle sera extraite en
   // paquet (lana-ui).
   {
-    files: ["app/(ui)/component-library/{_core,atoms,molecules,organisms,template,external}/**/*.{ts,tsx}"],
+    files: ["app/(ui)/component-library/{_core,_demo,atoms,molecules,organisms,template,external}/**/*.{ts,tsx}"],
     ignores: ["app/(ui)/**/page.tsx", ...TESTS],
     rules: {
       "no-restricted-imports": ["error", { patterns: [...LIB_IMPORTS, NO_OUTSIDE_LIB] }],
@@ -301,9 +301,8 @@ const eslintConfig = defineConfig([
     files: [
       "app/(ui)/component-library/template/sections/block-section/**/*.{ts,tsx}",
       "app/(ui)/component-library/molecules/chart/**/*.{ts,tsx}",
-      "app/(ui)/component-library/molecules/group-mini-card/**/*.{ts,tsx}",
+      // Démo d'un composant métier (DeputyCard) : quittera le catalogue de la lib.
       "app/(ui)/component-library/molecules/deputy/**/*.{ts,tsx}",
-      "app/(ui)/component-library/molecules/{filter-bar,table}/*.constants.tsx",
     ],
     ignores: ["app/(ui)/**/page.tsx", ...TESTS],
     rules: {

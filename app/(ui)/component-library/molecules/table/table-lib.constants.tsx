@@ -5,48 +5,14 @@ import type {ColumnDef} from "@/app/(ui)/component-library/molecules/table/table
 import {TableLib} from "@/app/(ui)/component-library/molecules/table/table-lib";
 import {TablePaginationLib} from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import {FilterBarLib} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
-import {ACTEURS_FILTER_FIELDS, ACTEURS_SORT_OPTIONS} from "@/app/domains/acteurs/filters/acteurs.filters";
+import {DEMO_PEOPLE_FILTER_FIELDS, DEMO_PEOPLE_SORT_OPTIONS, DemoPerson, makeDemoPeople} from "@/app/(ui)/component-library/_demo/people.fixtures";
 import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import {applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
 import {TableExportActions} from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
-import {exportRows} from "@/app/(ui)/utils/export-rows";
-import {CsvColumn} from "@/app/_shared/export/csv";
+import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows";
+import {CsvColumn} from "@/app/(ui)/component-library/_core/export/csv";
 
-type MockActeur = {
-    id: string;
-    prenom: string;
-    nom: string;
-    profession_categorie: string;
-    date_naissance: string;
-};
-
-function makeMockActeurs(count: number): MockActeur[] {
-    const prenoms = ["Alice", "Mehdi", "Claire", "Sofiane", "Lina", "Thomas", "Nina", "Hugo"];
-    const noms = ["Durand", "Martin", "Bernard", "Petit", "Robert", "Richard", "Moreau", "Fournier"];
-    const profs = ["Avocat", "Médecin", "Ingénieur", "Professeur", "Journaliste", "Comptable"];
-
-    const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-
-    return Array.from({length: count}).map((_, i) => {
-        const prenom = prenoms[i % prenoms.length] ?? "";
-        const nom = noms[(i * 3) % noms.length] ?? "";
-        const profession_categorie = profs[(i * 7) % profs.length] ?? "";
-
-        const year = 1970 + (i % 30);
-        const month = 1 + (i % 12);
-        const day = 1 + (i % 28);
-
-        return {
-            id: String(1000 + i),
-            prenom,
-            nom,
-            profession_categorie,
-            date_naissance: `${year}-${pad2(month)}-${pad2(day)}`,
-        };
-    });
-}
-
-const columns: ColumnDef<MockActeur>[] = [
+const columns: ColumnDef<DemoPerson>[] = [
     {
         id: "prenom",
         header: "Prénom",
@@ -60,7 +26,7 @@ const columns: ColumnDef<MockActeur>[] = [
     {
         id: "profession",
         header: "Profession",
-        cell: (a) => a.profession_categorie,
+        cell: (a) => a.profession,
     },
     {
         id: "naissance",
@@ -74,31 +40,31 @@ const CODE_NO_PAGINATION = `import { TableLib } from "@/app/(ui)/component-libra
 const columns = [
   { id: "prenom", header: "Prénom", cell: (a) => a.prenom },
   { id: "nom", header: "Nom", cell: (a) => a.nom },
-  { id: "profession", header: "Profession", cell: (a) => a.profession_categorie },
+  { id: "profession", header: "Profession", cell: (a) => a.profession },
   { id: "naissance", header: "Naissance", cell: (a) => a.date_naissance },
 ];
 
 <TableLib
-  rows={acteurs}
+  rows={people}
   columns={columns}
   getRowKeyAction={(a) => a.id}
 />
 `;
 
 const CODE_LOCAL_PAGINATION = `import { useMemo, useState } from "react";
-import { TableLib } from "@/app/component-library/molecules/table/table-lib";
-import { TablePaginationLib } from "@/app/component-library/molecules/table/table-pagination-lib";
+import { TableLib } from "@/app/(ui)/component-library/molecules/table/table-lib";
+import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 
-function Example({ acteurs }) {
+function Example({ people }) {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-  const pageCount = Math.max(1, Math.ceil(acteurs.length / pageSize));
+  const pageCount = Math.max(1, Math.ceil(people.length / pageSize));
 
   const pageRows = useMemo(() => {
     const start = (page - 1) * pageSize;
-    return acteurs.slice(start, start + pageSize);
-  }, [acteurs, page, pageSize]);
+    return people.slice(start, start + pageSize);
+  }, [people, page, pageSize]);
 
   return (
     <>
@@ -107,7 +73,7 @@ function Example({ acteurs }) {
       <TablePaginationLib
         page={page}
         pageCount={pageCount}
-        total={acteurs.length}
+        total={people.length}
         onPrev={() => setPage((p) => Math.max(1, p - 1))}
         onNext={() => setPage((p) => Math.min(pageCount, p + 1))}
         onFirstAction={() => setPage(1)}
@@ -119,20 +85,20 @@ function Example({ acteurs }) {
 `;
 
 function TableNoPaginationExample() {
-    const acteurs = useMemo(() => makeMockActeurs(12), []);
+    const people = useMemo(() => makeDemoPeople(12), []);
 
     return (
         <TableLib
-            rows={acteurs}
+            rows={people}
             columns={columns}
             getRowKeyAction={(a) => a.id}
-            emptyLabel="Aucun acteur"
+            emptyLabel="Aucune personne"
         />
     );
 }
 
 const CODE_STRIPED = `<TableLib
-  rows={acteurs}
+  rows={people}
   columns={columns}
   getRowKeyAction={(a) => a.id}
   striped
@@ -140,34 +106,34 @@ const CODE_STRIPED = `<TableLib
 `;
 
 function TableStripedExample() {
-    const acteurs = useMemo(() => makeMockActeurs(12), []);
+    const people = useMemo(() => makeDemoPeople(12), []);
 
     return (
         <TableLib
-            rows={acteurs}
+            rows={people}
             columns={columns}
             getRowKeyAction={(a) => a.id}
-            emptyLabel="Aucun acteur"
+            emptyLabel="Aucune personne"
             striped
         />
     );
 }
 
 const CODE_HIGHLIGHT = `<TableLib
-  rows={acteurs}
+  rows={people}
   columns={columns}
   getRowKeyAction={(a) => a.id}
   striped
-  highlightedRowKey="1003" // ex. le député d'où l'on vient
+  highlightedRowKey="1003" // ex. la ligne d'où l'on vient
 />
 `;
 
 function TableHighlightExample() {
-    const acteurs = useMemo(() => makeMockActeurs(6), []);
+    const people = useMemo(() => makeDemoPeople(6), []);
 
     return (
         <TableLib
-            rows={acteurs}
+            rows={people}
             columns={columns}
             getRowKeyAction={(a) => a.id}
             striped
@@ -177,15 +143,15 @@ function TableHighlightExample() {
 }
 
 function TableWithLocalPaginationExample() {
-    const acteurs = useMemo(() => makeMockActeurs(67), []);
+    const people = useMemo(() => makeDemoPeople(67), []);
     const [page, setPage] = useState(1);
     const pageSize = 10;
-    const pageCount = Math.max(1, Math.ceil(acteurs.length / pageSize));
+    const pageCount = Math.max(1, Math.ceil(people.length / pageSize));
 
     const pageRows = useMemo(() => {
         const start = (page - 1) * pageSize;
-        return acteurs.slice(start, start + pageSize);
-    }, [acteurs, page, pageSize]);
+        return people.slice(start, start + pageSize);
+    }, [people, page, pageSize]);
 
     return (
         <div style={{display: "flex", flexDirection: "column", gap: 10}}>
@@ -193,13 +159,13 @@ function TableWithLocalPaginationExample() {
                 rows={pageRows}
                 columns={columns}
                 getRowKeyAction={(a) => a.id}
-                emptyLabel="Aucun acteur"
+                emptyLabel="Aucune personne"
             />
 
             <TablePaginationLib
                 page={page}
                 pageCount={pageCount}
-                total={acteurs.length}
+                total={people.length}
                 onPrevAction={() => setPage((p) => Math.max(1, p - 1))}
                 onNextAction={() => setPage((p) => Math.min(pageCount, p + 1))}
                 onFirstAction={() => setPage(1)}
@@ -210,7 +176,7 @@ function TableWithLocalPaginationExample() {
 }
 
 function TableWithFilterNoPaginationExample() {
-    const all = useMemo(() => makeMockActeurs(60), []);
+    const all = useMemo(() => makeDemoPeople(60), []);
     const [query, setQuery] = useState<FilterBarQuery>({orderBy: [], where: {}});
 
     const filtered = useMemo(() => applyFilterBarQueryClient(all, query), [all, query]);
@@ -218,8 +184,8 @@ function TableWithFilterNoPaginationExample() {
     return (
         <div style={{display: "flex", flexDirection: "column", gap: 16}}>
             <FilterBarLib
-                sortOptions={ACTEURS_SORT_OPTIONS}
-                filterFields={ACTEURS_FILTER_FIELDS}
+                sortOptions={DEMO_PEOPLE_SORT_OPTIONS}
+                filterFields={DEMO_PEOPLE_FILTER_FIELDS}
                 applyMode="manual"
                 onQueryChange={setQuery}
             />
@@ -228,14 +194,14 @@ function TableWithFilterNoPaginationExample() {
                 rows={filtered}
                 columns={columns}
                 getRowKeyAction={(a) => a.id}
-                emptyLabel="Aucun acteur"
+                emptyLabel="Aucune personne"
             />
         </div>
     );
 }
 
 function TableWithFilterAndLocalPaginationExample() {
-    const all = useMemo(() => makeMockActeurs(200), []);
+    const all = useMemo(() => makeDemoPeople(200), []);
     const [query, setQuery] = useState<FilterBarQuery>({orderBy: [], where: {}});
     const [page, setPage] = useState(1);
     const pageSize = 10;
@@ -257,13 +223,13 @@ function TableWithFilterAndLocalPaginationExample() {
     return (
         <div style={{display: "flex", flexDirection: "column", gap: 16}}>
             <FilterBarLib
-                sortOptions={ACTEURS_SORT_OPTIONS}
-                filterFields={ACTEURS_FILTER_FIELDS}
+                sortOptions={DEMO_PEOPLE_SORT_OPTIONS}
+                filterFields={DEMO_PEOPLE_FILTER_FIELDS}
                 applyMode="auto"
                 onQueryChange={handleQueryChange}
             />
 
-            <TableLib rows={pageRows} columns={columns} getRowKeyAction={(a) => a.id} emptyLabel="Aucun acteur"/>
+            <TableLib rows={pageRows} columns={columns} getRowKeyAction={(a) => a.id} emptyLabel="Aucune personne"/>
 
             <TablePaginationLib
                 page={page}
@@ -278,7 +244,7 @@ function TableWithFilterAndLocalPaginationExample() {
 
 
 function TableWithFilterExportAndLocalPaginationExample() {
-    const all = useMemo(() => makeMockActeurs(200), []);
+    const all = useMemo(() => makeDemoPeople(200), []);
 
     const [query, setQuery] = useState<FilterBarQuery>({
         orderBy: [],
@@ -305,29 +271,29 @@ function TableWithFilterExportAndLocalPaginationExample() {
         return filtered.slice(start, start + pageSize);
     }, [filtered, page, pageSize]);
 
-    const ACTEURS_CSV_COLUMNS: CsvColumn<MockActeur>[] = [
+    const PEOPLE_CSV_COLUMNS: CsvColumn<DemoPerson>[] = [
         {header: "id", value: (a) => a.id},
         {header: "prenom", value: (a) => a.prenom},
         {header: "nom", value: (a) => a.nom},
-        {header: "profession_categorie", value: (a) => a.profession_categorie},
+        {header: "profession", value: (a) => a.profession},
         {header: "date_naissance", value: (a) => a.date_naissance},
     ];
 
     return (
         <div style={{display: "flex", flexDirection: "column", gap: 16}}>
             <FilterBarLib
-                sortOptions={ACTEURS_SORT_OPTIONS}
-                filterFields={ACTEURS_FILTER_FIELDS}
+                sortOptions={DEMO_PEOPLE_SORT_OPTIONS}
+                filterFields={DEMO_PEOPLE_FILTER_FIELDS}
                 applyMode="auto"
                 onQueryChange={handleQueryChange}
             />
 
             <TableExportActions
-                title="Acteurs"
+                title="Personnes"
                 hint={`Export : ${filtered.length} résultat(s) filtré(s)`}
                 onExportAction={(format) => exportRows(filtered, format, {
-                        filenameBase: "acteurs_export",
-                        csvColumns: ACTEURS_CSV_COLUMNS,
+                        filenameBase: "personnes_export",
+                        csvColumns: PEOPLE_CSV_COLUMNS,
                         delimiter: ";",
                         includeBom: true,
                         addDateSuffix: true,
@@ -339,7 +305,7 @@ function TableWithFilterExportAndLocalPaginationExample() {
                 rows={pageRows}
                 columns={columns}
                 getRowKeyAction={(a) => a.id}
-                emptyLabel="Aucun acteur"
+                emptyLabel="Aucune personne"
             />
 
             <TablePaginationLib

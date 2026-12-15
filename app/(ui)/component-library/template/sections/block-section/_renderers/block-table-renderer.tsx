@@ -4,7 +4,7 @@ import React, {useMemo, useState} from "react";
 import {TableLib} from "@/app/(ui)/component-library/molecules/table/table-lib";
 import {FilterBarLib} from "../../../../molecules/filter-bar/filter-bar-lib";
 import {TableExportActions} from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
-import {exportRows} from "@/app/(ui)/utils/export-rows";
+import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows";
 import {TableConfig} from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
 import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import {AnyRow, applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
