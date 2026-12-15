@@ -38,4 +38,6 @@ export interface DeputeScoreDTO {
     effectif: number | null;
     /** Ses thèmes, du plus lourd au plus léger ; vide sans score sur la législature. */
     composantes: DeputeScoreComposanteDTO[];
+    /** A présidé l'Assemblée pendant la législature : il n'a pas de score, faute de pouvoir le comparer aux autres. */
+    presideAssemblee: boolean;
 }

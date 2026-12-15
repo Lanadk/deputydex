@@ -22,7 +22,7 @@ import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parli
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
-import { LECTURE_SCORE_DEPUTE, legendeScoreDepute, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
@@ -58,6 +58,7 @@ export default function DeputePageClient({ uid }: { uid: string }) {
     const global = scoreGlobalAffiche(scoreBareme, score, (scores) => scores.deputes.get(uid));
     const perso = scoreBareme.personnalise;
     const erreurScore = scoreData.error ? scoreData.retry : perso && scoreBareme.bareme.error ? scoreBareme.bareme.retry : null;
+    const horsScorePresidence = score?.presideAssemblee === true && score.score == null;
     const [detailsOuvert, setDetailsOuvert] = useState(false);
     const detailsId = useId();
 
@@ -78,6 +79,8 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                     comingSoon={{ blur: 3, zones: ["badges"] }}
                     score={erreurScore ? (
                         <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={erreurScore} />
+                    ) : horsScorePresidence ? (
+                        <ScoreCardLib bare title="Score" score={null} verdict={VERDICT_PRESIDENCE} caption={LEGENDE_PRESIDENCE} />
                     ) : (
                         <ScoreCardLib
                             bare
@@ -97,7 +100,7 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                     )}
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle="Classement par thème"
-                    scoreDetails={detailsOuvert ? (score ? (
+                    scoreDetails={detailsOuvert && !horsScorePresidence ? (score ? (
                         <ScoreBreakdownCardLib
                             bare
                             compact

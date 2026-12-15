@@ -14,7 +14,7 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
     deputesGateway: {
         getDeputeIdentity: jest.fn(),
         getDeputeLegislatures: jest.fn(),
-        getDeputeScore: () => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [] }),
+        getDeputeScore: jest.fn(() => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [], presideAssemblee: false })),
     },
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
@@ -32,6 +32,7 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
 const getDeputeIdentity = deputesGateway.getDeputeIdentity as jest.Mock;
 const getDeputeLegislatures = deputesGateway.getDeputeLegislatures as jest.Mock;
+const getDeputeScore = deputesGateway.getDeputeScore as jest.Mock;
 
 const renderPage = () => render(<NotificationProvider><DeputePageClient uid="PA1" /></NotificationProvider>);
 
@@ -68,5 +69,31 @@ describe("DeputePageClient — erreurs de chargement (#122)", () => {
 
         expect(await screen.findByText("Les législatures où ce député a siégé n'ont pas pu être vérifiées.")).toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: "Marie Dupont" })).toBeInTheDocument();
+    });
+});
+
+describe("DeputePageClient — score", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        getDeputeIdentity.mockResolvedValue({ nom: "Marie Dupont" });
+        getDeputeLegislatures.mockResolvedValue([17]);
+    });
+
+    it("sans score faute de données : « Pas assez de données » et le lien vers le classement", async () => {
+        renderPage();
+
+        expect(await screen.findByText("Pas assez de données")).toBeInTheDocument();
+        expect(screen.getByText("Voir le classement")).toBeInTheDocument();
+    });
+
+    it("présidence de l'Assemblée : message dédié, sans classement ni détail", async () => {
+        getDeputeScore.mockResolvedValueOnce({ score: null, rang: null, effectif: null, composantes: [], presideAssemblee: true });
+
+        renderPage();
+
+        expect(await screen.findByText("Pas de score")).toBeInTheDocument();
+        expect(screen.getByText(/^Préside l'Assemblée/)).toBeInTheDocument();
+        expect(screen.queryByText("Voir le classement")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Voir le détail du score" })).not.toBeInTheDocument();
     });
 });

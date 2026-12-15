@@ -15,16 +15,19 @@ export async function getDeputeScoreUseCase(
     uid: string,
     legislature: number
 ): Promise<Result<DeputeScoreDTO, "DB_ERROR">> {
-    const [score, themes] = await Promise.all([
+    const [score, themes, preside] = await Promise.all([
         fromRepository(() => repository.getScore(uid, legislature)),
         fromRepository(() => repository.getScoreThemes(uid, legislature)),
+        fromRepository(() => repository.aPresideAssemblee(uid, legislature)),
     ]);
     if (isErr(score)) return score;
     if (isErr(themes)) return themes;
+    if (isErr(preside)) return preside;
     return ok({
         score: score.data?.score ?? null,
         rang: score.data?.rang ?? null,
         effectif: score.data?.effectif ?? null,
         composantes: sortComposantesParPoids(themes.data.map(mapEntityToDeputeScoreComposanteDTO)),
+        presideAssemblee: preside.data,
     });
 }
