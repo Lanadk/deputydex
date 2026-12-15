@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { initiales } from '@/app/_shared/utils/string';
+import { initiales } from '@/app/(ui)/component-library/_core/utils/format';
 
 export interface AvatarLibProps {
     src?: string;

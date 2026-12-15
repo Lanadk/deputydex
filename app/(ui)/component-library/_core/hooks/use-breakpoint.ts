@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@/app/(ui)/_shared/hook/use-media-query";
+import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-media-query";
 
 /**
  * Seuils de Tailwind, en rem comme Tailwind : une media query compare au rem du navigateur,

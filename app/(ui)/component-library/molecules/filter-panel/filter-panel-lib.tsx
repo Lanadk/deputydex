@@ -3,8 +3,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { MEDIA_QUERIES } from "@/app/(ui)/_shared/hook/use-breakpoint";
-import { useMediaQuery } from "@/app/(ui)/_shared/hook/use-media-query";
+import { MEDIA_QUERIES } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
+import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-media-query";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 

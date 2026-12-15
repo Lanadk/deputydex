@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 
 jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
     legislaturesGateway: { getCurrent: jest.fn(), getAll: jest.fn() },

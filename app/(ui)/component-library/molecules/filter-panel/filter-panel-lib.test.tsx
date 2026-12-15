@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 
 function renderPanel(props: Partial<React.ComponentProps<typeof FilterPanelLib>> = {}) {
     return render(

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
+import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 
 interface FilterBarDebugProps {
     query: FilterBarQuery;

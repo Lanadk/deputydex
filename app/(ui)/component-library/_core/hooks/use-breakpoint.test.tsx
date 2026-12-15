@@ -1,9 +1,9 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { act, renderHook } from "@testing-library/react";
-import { useBreakpoint } from "@/app/(ui)/_shared/hook/use-breakpoint";
-import { useMediaQuery } from "@/app/(ui)/_shared/hook/use-media-query";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { useBreakpoint } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
+import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-media-query";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 
 describe("useBreakpoint", () => {
     it.each([

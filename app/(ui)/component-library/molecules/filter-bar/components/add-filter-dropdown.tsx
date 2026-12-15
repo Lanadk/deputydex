@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import type { FilterField } from "@/app/_shared/filtering/filter-bar.types";
+import type { FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 
 export function AddFieldDropdownLib({
                                      fields,

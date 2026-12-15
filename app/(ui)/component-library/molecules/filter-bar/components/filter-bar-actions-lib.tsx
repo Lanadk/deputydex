@@ -3,7 +3,7 @@
 import React from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { ApplyMode } from "../../../../../_shared/filtering/filter-bar.types";
+import { ApplyMode } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 
 interface FilterBarActionsProps {
     applyMode: ApplyMode;

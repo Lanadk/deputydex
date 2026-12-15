@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 import { InstallPrompt } from "@/app/(ui)/components/pwa/install-prompt";
 import { INSTALL_PROMPT_DELAY_MS, INSTALL_PROMPT_STORAGE_KEY } from "@/app/(ui)/components/pwa/install-prompt.rules";
 

@@ -3,7 +3,7 @@
 import React from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import {ExportFormat} from "@/app/_shared/export/export.types";
+import {ExportFormat} from "@/app/(ui)/component-library/_core/export/export.types";
 
 
 type TableActionsProps = {

@@ -11,7 +11,7 @@ import {
     FilterBarQuery,
     FilterField,
     SortOption
-} from "@/app/_shared/filtering/filter-bar.types";
+} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import { FilterBarActionsLib } from "./components/filter-bar-actions-lib";
 
 export interface FilterBarProps {

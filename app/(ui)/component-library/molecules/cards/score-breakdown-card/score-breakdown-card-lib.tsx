@@ -1,7 +1,7 @@
 import React from "react";
 import { couleurScore, styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
 import { ScoreBreakdownItem } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import { formatNombreFr } from "@/app/_shared/utils/number";
+import { DEFAULT_LOCALE, formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
 
 type ScoreBreakdownCardLibProps = {
     title?: string;
@@ -16,15 +16,15 @@ type ScoreBreakdownCardLibProps = {
      */
     compact?: boolean;
     className?: string;
+    /** Locale des nombres affichés. */
+    locale?: string;
 };
 
-const formatPoints = (v: number) => formatNombreFr(v, { max: 1 });
-
 /** Sous le sous-score : le rang s'il est donné, sinon les points apportés au score. */
-function sousLigne(item: ScoreBreakdownItem): string {
+function sousLigne(item: ScoreBreakdownItem, locale: string): string {
     if (item.score == null) return "non compté";
     if (item.rang) return item.rang;
-    return `+${formatPoints((item.poids * item.score) / 100)} pts`;
+    return `+${formatNombre((item.poids * item.score) / 100, { max: 1, locale })} pts`;
 }
 
 /**
@@ -33,7 +33,7 @@ function sousLigne(item: ScoreBreakdownItem): string {
  * classement ou, à défaut, les points qu'elle apporte au score (poids ×
  * sous-score).
  */
-export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "" }) =>
+export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "", locale = DEFAULT_LOCALE }) =>
     compact ? (
         <ScoreBreakdownCompact title={title} items={items} footer={footer} bare={bare} className={className} />
     ) : (
@@ -61,7 +61,7 @@ export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ ti
 
                     <span className="text-sm font-semibold tabular-nums text-right whitespace-nowrap">
                         {item.score == null ? "—" : `${item.score}/100`}
-                        <span className="block text-xs font-normal text-subtitle-accent">{sousLigne(item)}</span>
+                        <span className="block text-xs font-normal text-subtitle-accent">{sousLigne(item, locale)}</span>
                     </span>
                 </li>
             ))}
