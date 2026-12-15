@@ -20,6 +20,9 @@ import { formatValeurScore } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { THEME_GLOBAL, type DeputeClassementLigneDTO, type ScoreClassementDTO } from "@/app/domains/deputes/dto/score-classement.dto";
+import { nomTriDepute, ordonnerClassement, parseOrdreClassement, reclasserClassement, type OrdreClassement } from "@/app/domains/deputes/score-classement";
+import { useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
+import { ScoreBaremePanel } from "@/app/(ui)/components/score/score-bareme-panel";
 import type { GroupeClassementLigneDTO } from "@/app/domains/groupes/dto/groupe-classement.dto";
 import {
     filtrerClassement,
@@ -30,6 +33,11 @@ import {
 } from "./classement-filtre";
 
 const ID_ONGLETS = "classement";
+
+const OPTIONS_ORDRE: { value: OrdreClassement; label: string }[] = [
+    { value: "meilleurs", label: "Plus haut score d'abord" },
+    { value: "moins-bons", label: "Plus faible score d'abord" },
+];
 
 const ONGLETS: { id: VueClassement; label: string }[] = [
     { id: "deputes", label: "Députés" },
@@ -44,12 +52,18 @@ type ClassementVueProps<L extends LigneClassement> = {
     fetcher: (() => Promise<ScoreClassementDTO<L>>) | null;
     theme: string;
     onThemeChange: (theme: string) => void;
+    ordre: OrdreClassement;
+    onOrdreChange: (ordre: OrdreClassement) => void;
     focus: string | null;
     getCle: (ligne: L) => string;
     libelle: (ligne: L) => string;
     colonneEntite: ColumnDef<L>[];
     nomEntites: string;
     placeholderRecherche: string;
+    /** Remplace les scores du classement global (barème choisi) ; absent : scores des vues. */
+    ajuster?: ((classement: ScoreClassementDTO<L>) => ScoreClassementDTO<L>) | null;
+    /** Scores du barème choisi en cours de calcul : le tableau attend. */
+    enAttente?: boolean;
 };
 
 function ScoreCell({ score }: { score: number | null }) {
@@ -67,21 +81,28 @@ function ClassementVue<L extends LigneClassement>({
     fetcher,
     theme,
     onThemeChange,
+    ordre,
+    onOrdreChange,
     focus,
     getCle,
     libelle,
     colonneEntite,
     nomEntites,
     placeholderRecherche,
+    ajuster = null,
+    enAttente = false,
 }: ClassementVueProps<L>) {
-    const { data, error, loading, retry } = useAsyncData(fetcher, cle);
+    const { data: brut, error, loading, retry } = useAsyncData(fetcher, cle);
+    const personnalise = ajuster !== null && brut?.theme === THEME_GLOBAL;
+    const data = useMemo(() => (brut && personnalise && ajuster ? ajuster(brut) : brut), [brut, personnalise, ajuster]);
     const [recherche, setRecherche] = useState("");
+    // null : page de la ligne `focus` à l'arrivée ; toute action de l'utilisateur fixe la page.
     const [page, setPage] = useState<number | null>(null);
     const defile = useRef(false);
 
     const filtrees = useMemo(
-        () => filtrerClassement(data?.lignes ?? [], recherche, libelle),
-        [data, recherche, libelle],
+        () => filtrerClassement(ordonnerClassement(data?.lignes ?? [], ordre), recherche, libelle),
+        [data, ordre, recherche, libelle],
     );
     const pageCount = Math.max(1, Math.ceil(filtrees.length / TAILLE_PAGE_CLASSEMENT));
     const pageFocus = focus === null ? null : pageDeLigne(filtrees, focus, getCle, TAILLE_PAGE_CLASSEMENT);
@@ -98,7 +119,7 @@ function ClassementVue<L extends LigneClassement>({
         const base: ColumnDef<L>[] = [
             { id: "rang", header: "Rang", align: "center", cell: (l) => <RangCell rang={l.rang} /> },
             ...colonneEntite,
-            { id: "score", header: "Score", align: "center", cell: (l) => <ScoreCell score={l.score} /> },
+            { id: "score", header: personnalise ? "Votre score" : "Score", align: "center", cell: (l) => <ScoreCell score={l.score} /> },
         ];
         const unite = data?.unite ?? null;
         if (unite === null) return base;
@@ -111,7 +132,7 @@ function ClassementVue<L extends LigneClassement>({
                 cell: (l) => <span className="tabular-nums">{formatValeurScore(l.valeur, unite) ?? "—"}</span>,
             },
         ];
-    }, [colonneEntite, data?.unite]);
+    }, [colonneEntite, data?.unite, personnalise]);
 
     if (error) return <ErrorStateLib message="Impossible de charger le classement." onRetry={retry} />;
 
@@ -123,14 +144,23 @@ function ClassementVue<L extends LigneClassement>({
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
                 <SelectLib
                     label="Classer selon"
                     options={options}
                     value={theme}
                     onChange={(value) => {
-                        setPage(null);
+                        setPage(1);
                         onThemeChange(value);
+                    }}
+                />
+                <SelectLib
+                    label="Ordre"
+                    options={OPTIONS_ORDRE}
+                    value={ordre}
+                    onChange={(value) => {
+                        setPage(1);
+                        onOrdreChange(parseOrdreClassement(value));
                     }}
                 />
                 <InputLib
@@ -138,7 +168,7 @@ function ClassementVue<L extends LigneClassement>({
                     placeholder={placeholderRecherche}
                     value={recherche}
                     onChange={(value) => {
-                        setPage(null);
+                        setPage(1);
                         setRecherche(value);
                     }}
                 />
@@ -146,7 +176,11 @@ function ClassementVue<L extends LigneClassement>({
 
             {data && (
                 <p className="text-sm text-subtitle-accent">
-                    {themeChoisi ? themeChoisi.description : "Score global : la part des autres qu'il fait mieux que, tous thèmes pondérés."}
+                    {themeChoisi
+                        ? themeChoisi.description
+                        : personnalise
+                            ? "Score global selon votre barème : le pourcentage de députés devancés, avec vos poids de thèmes."
+                            : "Score global : le pourcentage de députés devancés, tous thèmes pondérés."}
                     {" "}
                     {data.effectif} {nomEntites} classés.
                 </p>
@@ -156,7 +190,7 @@ function ClassementVue<L extends LigneClassement>({
                 rows={lignesPage}
                 columns={columns}
                 getRowKeyAction={getCle}
-                loading={loading}
+                loading={loading || (enAttente && brut?.theme === THEME_GLOBAL)}
                 emptyLabel="Aucun résultat"
                 striped
                 highlightedRowKey={focus}
@@ -169,6 +203,8 @@ function ClassementVue<L extends LigneClassement>({
                     total={filtrees.length}
                     onPrevAction={() => setPage(Math.max(1, pageCourante - 1))}
                     onNextAction={() => setPage(Math.min(pageCount, pageCourante + 1))}
+                    onFirstAction={() => setPage(1)}
+                    onLastAction={() => setPage(pageCount)}
                 />
             )}
         </div>
@@ -217,13 +253,43 @@ export default function ClassementPageClient() {
 
     const [vue, setVue] = useState<VueClassement>(() => parseVueClassement(searchParams.get("vue")));
     const [theme, setTheme] = useState(() => searchParams.get("theme") ?? THEME_GLOBAL);
+    const [ordre, setOrdre] = useState<OrdreClassement>(() => parseOrdreClassement(searchParams.get("ordre")));
     const focus = searchParams.get("focus");
+    const scoreBareme = useScoreBareme(legislatureNum, { toujours: true });
+    const { scores } = scoreBareme;
+    const enAttente = scoreBareme.personnalise && scores === null && !scoreBareme.bareme.error;
 
-    const majUrl = (prochaineVue: VueClassement, prochainTheme: string) => {
+    const ajusterDeputes = useMemo(() => {
+        if (scores === null) return null;
+        return (c: ScoreClassementDTO<DeputeClassementLigneDTO>) => reclasserClassement(
+            c,
+            c.lignes.map((l) => {
+                const s = scores.deputes.get(l.uid);
+                return { ...l, score: s?.score ?? null, rang: s?.rang ?? null };
+            }),
+            nomTriDepute
+        );
+    }, [scores]);
+
+    const ajusterGroupes = useMemo(() => {
+        if (scores === null) return null;
+        return (c: ScoreClassementDTO<GroupeClassementLigneDTO>) => reclasserClassement(
+            c,
+            c.lignes.map((l) => {
+                const s = scores.groupes.get(l.code);
+                return { ...l, score: s?.score ?? null, rang: s?.rang ?? null, nbDeputes: s?.nbDeputes ?? null };
+            }),
+            (l) => l.label
+        );
+    }, [scores]);
+
+    const majUrl = (prochaineVue: VueClassement, prochainTheme: string, prochainOrdre: OrdreClassement = ordre) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set("vue", prochaineVue);
         if (prochainTheme === THEME_GLOBAL) params.delete("theme");
         else params.set("theme", prochainTheme);
+        if (prochainOrdre === "meilleurs") params.delete("ordre");
+        else params.set("ordre", prochainOrdre);
         window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
     };
 
@@ -236,17 +302,23 @@ export default function ClassementPageClient() {
         setTheme(prochain);
         majUrl(vue, prochain);
     };
+    const changerOrdre = (prochain: OrdreClassement) => {
+        setOrdre(prochain);
+        majUrl(vue, theme, prochain);
+    };
 
     return (
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title="Classement"
-                    subtitle="Les députés et les groupes classés par score d'activité sur la législature, au global ou thème par thème. Le score sur 100 est la part des autres qu'il fait mieux que."
+                    subtitle="Les députés et les groupes classés par score d'activité sur la législature, au global ou thème par thème. Le score sur 100 est le pourcentage de députés devancés."
                 />
             </div>
 
             <div className="flex flex-col gap-6">
+                {theme === THEME_GLOBAL && <ScoreBaremePanel score={scoreBareme} />}
+
                 <TabsLib
                     tabs={ONGLETS}
                     activeId={vue}
@@ -259,29 +331,39 @@ export default function ClassementPageClient() {
                 <div {...tabPanelProps(ID_ONGLETS, vue)}>
                     {vue === "deputes" ? (
                         <ClassementVue
+                            key="deputes"
                             cle={`deputes|${legislatureNum}|${theme}`}
                             fetcher={legislatureNum === null ? null : () => deputesGateway.getDeputesClassement(legislatureNum, theme)}
                             theme={theme}
                             onThemeChange={changerTheme}
+                            ordre={ordre}
+                            onOrdreChange={changerOrdre}
                             focus={focus}
                             getCle={cleDepute}
                             libelle={libelleDepute}
                             colonneEntite={COLONNES_DEPUTES}
                             nomEntites="députés"
                             placeholderRecherche="Nom du député"
+                            ajuster={ajusterDeputes}
+                            enAttente={enAttente}
                         />
                     ) : (
                         <ClassementVue
+                            key="groupes"
                             cle={`groupes|${legislatureNum}|${theme}`}
                             fetcher={legislatureNum === null ? null : () => groupesGateway.getGroupesClassement(legislatureNum, theme)}
                             theme={theme}
                             onThemeChange={changerTheme}
+                            ordre={ordre}
+                            onOrdreChange={changerOrdre}
                             focus={focus}
                             getCle={cleGroupe}
                             libelle={libelleGroupe}
                             colonneEntite={COLONNES_GROUPES}
                             nomEntites="groupes"
                             placeholderRecherche="Sigle ou nom du groupe"
+                            ajuster={ajusterGroupes}
+                            enAttente={enAttente}
                         />
                     )}
                 </div>

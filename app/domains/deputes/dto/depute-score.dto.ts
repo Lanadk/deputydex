@@ -10,9 +10,9 @@ export interface DeputeScoreComposanteDTO {
     /** Poids dans le score global, en % (la somme des poids vaut 100). */
     poids: number;
     /**
-     * Score du thème sur 100 : part des députés de la législature qu'il fait
-     * strictement mieux que. null = sous le seuil ou sans donnée (thème
-     * ignoré, poids redistribué).
+     * Score du thème sur 100 : pourcentage de députés de la législature qu'il
+     * devance (un ex æquo n'est pas devancé). null = sous le seuil ou sans
+     * donnée (thème ignoré, poids redistribué).
      */
     score: number | null;
     /** Rang parmi les députés classés sur ce thème (1 = le premier) ; null avec un score null. */
@@ -30,7 +30,7 @@ export interface DeputeScoreComposanteDTO {
  * un jugement.
  */
 export interface DeputeScoreDTO {
-    /** Part des députés de la législature qu'il fait strictement mieux que ; null = pas assez de données. */
+    /** Pourcentage de députés de la législature qu'il devance (un ex æquo n'est pas devancé) ; null = pas assez de données. */
     score: number | null;
     /** Rang parmi les députés classés (1 = le premier). */
     rang: number | null;

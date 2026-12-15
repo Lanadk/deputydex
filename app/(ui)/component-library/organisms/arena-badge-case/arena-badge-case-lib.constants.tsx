@@ -47,7 +47,7 @@ export const ARENA_BADGE_CASE_FULL_CODE = `<ArenaBadgeCaseLib
     badges={badges}
     badgeSize={80}
     showLabels
-    score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés" />}
+    score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Devance 64 % des députés" />}
     details={<ScoreBreakdownCardLib bare title="Détail du score" items={composantes} />}
 />`;
 
@@ -132,7 +132,7 @@ function DemoScoreDetails() {
                     title="Score"
                     score={68}
                     verdict="Actif"
-                    caption="Mieux que 68 % des députés de la législature"
+                    caption="Devance 68 % des députés de la législature"
                     onToggleDetails={() => setOuvert((o) => !o)}
                     detailsOpen={ouvert}
                     detailsId={detailsId}
@@ -141,7 +141,7 @@ function DemoScoreDetails() {
             highlights={DEMO_KPIS}
             scoreDetailsId={detailsId}
             scoreDetailsTitle="Classement par thème"
-            scoreDetails={ouvert ? <ScoreBreakdownCardLib bare compact items={DEMO_CLASSEMENTS} footer="Sur 100 : la part des députés qu'il fait mieux que." /> : undefined}
+            scoreDetails={ouvert ? <ScoreBreakdownCardLib bare compact items={DEMO_CLASSEMENTS} footer="Sur 100 : le pourcentage de députés qu'il devance." /> : undefined}
         />
     );
 }
@@ -166,7 +166,7 @@ export const getArenaBadgeCaseSections = () => [
                 frame={{ roofColor: "var(--chart-1)", emblem: "inline", studs: false, roof: <h1 className="m-0 text-2xl font-extrabold" style={{ color: "var(--arena-roof-title)" }}>Jeanne Dupont</h1> }}
                 badges={DEMO_BADGES}
                 badgeSize={44}
-                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés de la législature" />}
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Devance 64 % des députés de la législature" />}
                 highlights={DEMO_KPIS}
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
@@ -186,7 +186,7 @@ export const getArenaBadgeCaseSections = () => [
                 badges={DEMO_BADGES}
                 badgeSize={80}
                 showLabels
-                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés de la législature" />}
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Devance 64 % des députés de la législature" />}
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
         ),
@@ -201,7 +201,7 @@ export const getArenaBadgeCaseSections = () => [
                 badges={DEMO_BADGES}
                 badgeSize={80}
                 showLabels
-                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des groupes de la législature" />}
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Devance 64 % des groupes de la législature" />}
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
         ),
@@ -216,7 +216,7 @@ export const getArenaBadgeCaseSections = () => [
                 badgeSize={80}
                 showLabels
                 comingSoon={{ blur: 3 }}
-                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Mieux que 64 % des députés de la législature" />}
+                score={<ScoreCardLib bare title="Score" score={60} verdict="Actif" caption="Devance 64 % des députés de la législature" />}
                 details={<ScoreBreakdownCardLib bare title="Détail du score" items={DEMO_COMPOSANTES} />}
             />
         ),

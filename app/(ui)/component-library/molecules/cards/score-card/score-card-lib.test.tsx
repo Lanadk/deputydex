@@ -6,13 +6,13 @@ import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/ca
 
 describe("ScoreCardLib", () => {
     it("affiche le score, son échelle, le verdict, la légende et le badge", () => {
-        render(<ScoreCardLib title="Score" score={59} verdict="Dans la moyenne" caption="Mieux que 64 % des députés" badge="Aperçu" />);
+        render(<ScoreCardLib title="Score" score={59} verdict="Dans la moyenne" caption="Devance 64 % des députés" badge="Aperçu" />);
 
         expect(screen.getByRole("heading", { name: "Score" })).toBeInTheDocument();
         expect(screen.getByText("59")).toBeInTheDocument();
         expect(screen.getByText("sur 100")).toBeInTheDocument();
         expect(screen.getByText("Dans la moyenne")).toBeInTheDocument();
-        expect(screen.getByText("Mieux que 64 % des députés")).toBeInTheDocument();
+        expect(screen.getByText("Devance 64 % des députés")).toBeInTheDocument();
         expect(screen.getByText("Aperçu")).toBeInTheDocument();
     });
 

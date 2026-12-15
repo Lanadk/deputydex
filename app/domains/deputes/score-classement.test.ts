@@ -1,4 +1,4 @@
-import { assembleClassement, isThemeIdValide, sortClassement, sortThemesClassement } from "@/app/domains/deputes/score-classement";
+import { assembleClassement, isThemeIdValide, nomTriDepute, ordonnerClassement, parseOrdreClassement, reclasserClassement, sortClassement, sortThemesClassement } from "@/app/domains/deputes/score-classement";
 import { ScoreThemeRefEntity } from "@/app/domains/deputes/entities/score-classement.entity";
 
 type Ligne = { nom: string; rang: number | null; score: number | null };
@@ -68,5 +68,53 @@ describe("isThemeIdValide", () => {
 
     it.each(["", "Votes", "a-b", "a b", "x".repeat(41)])("refuse %j", (theme) => {
         expect(isThemeIdValide(theme)).toBe(false);
+    });
+});
+
+describe("reclasserClassement", () => {
+    it("recompte les classés et retrie les lignes remplacées", () => {
+        const classement = { theme: "global", unite: null, effectif: 2, themes: [], lignes: [
+            { nom: "A", prenom: "x", rang: 1, score: 100 },
+            { nom: "B", prenom: "y", rang: 2, score: 0 },
+        ] };
+        const lignes = [
+            { nom: "A", prenom: "x", rang: null, score: null },
+            { nom: "B", prenom: "y", rang: 1, score: 100 },
+        ];
+        const result = reclasserClassement(classement, lignes, nomTriDepute);
+        expect(result.effectif).toBe(1);
+        expect(result.lignes.map((l) => l.nom)).toEqual(["B", "A"]);
+        expect(classement.lignes[0]?.nom).toBe("A");
+    });
+});
+
+describe("nomTriDepute", () => {
+    it("nom puis prénom, null vide", () => {
+        expect(nomTriDepute({ nom: "Durand", prenom: null })).toBe("Durand ");
+    });
+});
+
+describe("ordonnerClassement", () => {
+    const lignes = [ligne("A", 1, 90), ligne("B", 2, 80), ligne("C", 2, 80), ligne("D", 4, 50), ligne("E", null, null)];
+
+    it("garde l'ordre du classement pour les meilleurs", () => {
+        expect(ordonnerClassement(lignes, "meilleurs").map((l) => l.nom)).toEqual(["A", "B", "C", "D", "E"]);
+    });
+
+    it("part du dernier rang, ex æquo par nom, non classés à la fin", () => {
+        expect(ordonnerClassement(lignes, "moins-bons").map((l) => l.nom)).toEqual(["D", "B", "C", "A", "E"]);
+    });
+
+    it("ne modifie pas la liste reçue", () => {
+        ordonnerClassement(lignes, "moins-bons");
+        expect(lignes.map((l) => l.nom)).toEqual(["A", "B", "C", "D", "E"]);
+    });
+});
+
+describe("parseOrdreClassement", () => {
+    it("reconnaît moins-bons et retombe sur meilleurs sinon", () => {
+        expect(parseOrdreClassement("moins-bons")).toBe("moins-bons");
+        expect(parseOrdreClassement("autre")).toBe("meilleurs");
+        expect(parseOrdreClassement(null)).toBe("meilleurs");
     });
 });

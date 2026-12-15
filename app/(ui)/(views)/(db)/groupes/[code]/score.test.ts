@@ -3,7 +3,8 @@ import { badgesGroupeApercu } from "@/app/(ui)/(views)/(db)/groupes/[code]/badge
 
 describe("score du groupe", () => {
     it("légende : le score du député médian, seulement s'il est connu", () => {
-        expect(legendeScoreGroupe(55)).toBe("Député médian : mieux que 55 % des députés");
+        expect(legendeScoreGroupe(55)).toBe("Député médian : devance 55 % des députés");
+        expect(legendeScoreGroupe(55, true)).toBe("Député médian : devance 55 % des députés, selon votre barème");
         expect(legendeScoreGroupe(null)).toBeUndefined();
     });
 

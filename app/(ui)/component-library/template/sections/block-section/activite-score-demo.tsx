@@ -56,7 +56,7 @@ const DATA: Record<string, BlockDataWrapper> = {
             title: "Score",
             score: 60,
             verdict: "Actif",
-            caption: "Mieux que 64 % des députés de la législature",
+            caption: "Devance 64 % des députés de la législature",
             badge: "Aperçu",
             badges: [
                 { label: "Assidu en séance", description: "Présent à plus de 70 % des séances avec vote." },

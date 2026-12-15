@@ -338,6 +338,21 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...UI_SYNTAX],
     },
   },
+  // Un organism n'assemble que des molecules et des atoms (app/3.COMPONENT-LIBRARY_client_side.md) :
+  // un contrôle écrit à la main est une molecule qui manque à la lib.
+  {
+    files: ["app/(ui)/component-library/organisms/**/*-lib.tsx"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": ["error",
+        ...UI_SYNTAX,
+        {
+          selector: "JSXOpeningElement[name.name=/^(button|input|select|textarea|label|fieldset|details|summary|dialog)$/]",
+          message: rule("LIB-06", "Un organism n'assemble que des molecules et des atoms : pas de contrôle écrit à la main (bouton, champ, curseur, radio, dépliant). Utilisez l'atom ou la molecule de la lib (ButtonLib, RangeStepperLib, RadioCardsLib, AccordionLib…), ou créez la molecule qui manque, avec sa démo."),
+        },
+      ],
+    },
+  },
   // Une section se déclare par defineSection (docs/adr/0001-moteur-de-sections-type.md) :
   // la donnée de chaque bloc est vérifiée à la compilation, sans cast.
   {

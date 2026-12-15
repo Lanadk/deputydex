@@ -42,7 +42,7 @@ const SCORE_CARD_USAGE = `<ScoreCardLib
     title="Score"
     score={59}
     verdict="Dans la moyenne"
-    caption="Mieux que 64 % des députés de la législature"
+    caption="Devance 64 % des députés de la législature"
     classement={{ label: "212e sur 650", href: "/classement?vue=deputes" }}
     badge="Aperçu"
 />`
@@ -61,7 +61,7 @@ const SCORE_CARD_DETAILS_USAGE = `<ScoreCardLib
     title="Score"
     score={68}
     verdict="Actif"
-    caption="Mieux que 68 % des députés de la législature"
+    caption="Devance 68 % des députés de la législature"
     badge="Aperçu"
     comingSoon={{ blur: 3 }}                    // corps flouté ; titre, badge et bouton restent nets
     onToggleDetails={() => setOuvert((o) => !o)} // bouton rond en haut à droite
@@ -86,7 +86,7 @@ const SCORE_BREAKDOWN_CARD_COMPACT_USAGE = `<ScoreBreakdownCardLib
         { label: "Votes solennels", description: "…", poids: 20, score: 81, valeur: "94 %", rang: "110e sur 577" },
         { label: "Rapports", poids: 10, score: null },
     ]}
-    footer="Sur 100 : la part des députés qu'il fait mieux que."
+    footer="Sur 100 : le pourcentage de députés qu'il devance."
 />`
 
 function DemoScoreCardDetails() {
@@ -97,7 +97,7 @@ function DemoScoreCardDetails() {
                 title="Score"
                 score={68}
                 verdict="Actif"
-                caption="Mieux que 68 % des députés de la législature"
+                caption="Devance 68 % des députés de la législature"
                 badge="Aperçu"
                 comingSoon={{blur: 3}}
                 onToggleDetails={() => setOuvert((o) => !o)}
@@ -193,7 +193,7 @@ export const getCardsSections = () => [
                     title="Score"
                     score={59}
                     verdict="Dans la moyenne"
-                    caption="Mieux que 64 % des députés de la législature"
+                    caption="Devance 64 % des députés de la législature"
                     classement={{label: "212e sur 650", href: "/classement?vue=deputes"}}
                     badge="Aperçu"
                 />
@@ -234,7 +234,7 @@ export const getCardsSections = () => [
                         {label: "Travail en commission", poids: 15, score: 73, valeur: "78 %", rang: "157e sur 577"},
                         {label: "Rapports", poids: 10, score: null},
                     ]}
-                    footer="Sur 100 : la part des députés qu'il fait mieux que."
+                    footer="Sur 100 : le pourcentage de députés qu'il devance."
                 />
             </div>
         )

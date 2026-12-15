@@ -27,6 +27,7 @@ import {SectionBlockLoader} from "@/app/(ui)/component-library/template/sections
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import {composantesDuBareme, scoreGlobalAffiche, useScoreBareme} from "@/app/(ui)/components/score/use-score-bareme";
 
 /**
  * Fiche du groupe en carte d'arène (bord à bord en mobile), comme la fiche
@@ -84,6 +85,10 @@ export default function GroupePageClient({code}: { code: string }) {
         `${code}|${legislatureNum}`
     );
     const score = scoreData.data;
+    const scoreBareme = useScoreBareme(legislatureNum);
+    const global = scoreGlobalAffiche(scoreBareme, score, (scores) => scores.groupes.get(code));
+    const perso = scoreBareme.personnalise;
+    const erreurScore = scoreData.error ? scoreData.retry : perso && scoreBareme.bareme.error ? scoreBareme.bareme.retry : null;
     const [detailsOuvert, setDetailsOuvert] = useState(false);
     const detailsId = useId();
 
@@ -102,17 +107,18 @@ export default function GroupePageClient({code}: { code: string }) {
                     badges={badgesGroupeApercu()}
                     badgeSize={44}
                     comingSoon={{ blur: 3, zones: ["badges"] }}
-                    score={scoreData.error ? (
-                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={scoreData.retry}/>
+                    score={erreurScore ? (
+                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={erreurScore}/>
                     ) : (
                         <ScoreCardLib
                             bare
                             title="Score"
-                            score={score?.score ?? null}
-                            verdict={score ? verdictScore(score.score) : undefined}
-                            caption={score ? legendeScoreGroupe(score.score) : undefined}
+                            badge={perso ? "Votre barème" : undefined}
+                            score={global?.score ?? null}
+                            verdict={global ? verdictScore(global.score) : undefined}
+                            caption={global ? legendeScoreGroupe(global.score, perso) : undefined}
                             classement={{
-                                label: score ? libelleRangGroupe(formatRang(score.rang, score.effectif)) : null,
+                                label: global ? libelleRangGroupe(formatRang(global.rang, global.effectif)) : null,
                                 href: `/classement?vue=groupes&focus=${encodeURIComponent(code)}`,
                             }}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
@@ -126,7 +132,7 @@ export default function GroupePageClient({code}: { code: string }) {
                         <ScoreBreakdownCardLib
                             bare
                             compact
-                            items={composantesToBreakdownItems(score.composantes)}
+                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
                             footer={LECTURE_SCORE_GROUPE}
                         />
                     ) : <SpinnerLib/>) : undefined}

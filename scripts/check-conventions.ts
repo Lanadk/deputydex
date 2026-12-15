@@ -59,11 +59,12 @@ const read = (p: string) => fs.readFileSync(p, "utf8");
 
 // ── Component library ────────────────────────────────────────────────────────
 
-/** Chaque composant d'atoms/molecules/organisms a sa démo et son entrée au catalogue. */
+/** Chaque composant d'atoms/molecules/organisms a sa démo, son entrée au catalogue et son aperçu. */
 export function checkComponentLibrary(): Violation[] {
     const out: Violation[] = [];
     const index = read(path.join(LIB, "page.tsx"));
     const indexed = new Set([...index.matchAll(/['"]\/component-library\/([\w/-]+)['"]/g)].map((m) => m[1] ?? ""));
+    const previews = read(path.join(LIB, "_catalogue", "component-previews.tsx"));
 
     for (const level of ["atoms", "molecules", "organisms"]) {
         const levelDir = path.join(LIB, level);
@@ -88,6 +89,14 @@ export function checkComponentLibrary(): Violation[] {
                 rule: "LIB-04",
                 file: rel(path.join(LIB, "page.tsx")),
                 message: `l'entrée '/component-library/${entry}' ne mène à aucune page de démo.`,
+                doc: DOC.lib,
+            });
+        }
+        if (!previews.includes(`'/component-library/${entry}'`)) {
+            out.push({
+                rule: "LIB-07",
+                file: rel(path.join(LIB, "_catalogue", "component-previews.tsx")),
+                message: `l'entrée '/component-library/${entry}' n'a pas d'aperçu au survol dans COMPONENT_PREVIEWS.`,
                 doc: DOC.lib,
             });
         }

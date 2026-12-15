@@ -22,10 +22,11 @@ import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parli
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
-import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
+import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 
 /**
  * Fiche du député en carte d'arène (bord à bord en mobile) : identité sur le
@@ -53,6 +54,10 @@ export default function DeputePageClient({ uid }: { uid: string }) {
         `${uid}|${legislatureNum}`
     );
     const score = scoreData.data;
+    const scoreBareme = useScoreBareme(legislatureNum);
+    const global = scoreGlobalAffiche(scoreBareme, score, (scores) => scores.deputes.get(uid));
+    const perso = scoreBareme.personnalise;
+    const erreurScore = scoreData.error ? scoreData.retry : perso && scoreBareme.bareme.error ? scoreBareme.bareme.retry : null;
     const horsScorePresidence = score?.presideAssemblee === true && score.score == null;
     const [detailsOuvert, setDetailsOuvert] = useState(false);
     const detailsId = useId();
@@ -72,19 +77,20 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                     badges={badgesDeputeApercu()}
                     badgeSize={44}
                     comingSoon={{ blur: 3, zones: ["badges"] }}
-                    score={scoreData.error ? (
-                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={scoreData.retry} />
+                    score={erreurScore ? (
+                        <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={erreurScore} />
                     ) : horsScorePresidence ? (
                         <ScoreCardLib bare title="Score" score={null} verdict={VERDICT_PRESIDENCE} caption={LEGENDE_PRESIDENCE} />
                     ) : (
                         <ScoreCardLib
                             bare
                             title="Score"
-                            score={score?.score ?? null}
-                            verdict={score ? verdictScore(score.score) : undefined}
-                            caption={score?.score != null ? `Mieux que ${score.score} % des députés de la législature` : undefined}
+                            badge={perso ? "Votre barème" : undefined}
+                            score={global?.score ?? null}
+                            verdict={global ? verdictScore(global.score) : undefined}
+                            caption={global ? legendeScoreDepute(global.score, perso) : undefined}
                             classement={{
-                                label: score ? formatRang(score.rang, score.effectif) : null,
+                                label: global ? formatRang(global.rang, global.effectif) : null,
                                 href: `/classement?vue=deputes&focus=${encodeURIComponent(uid)}`,
                             }}
                             onToggleDetails={() => setDetailsOuvert((o) => !o)}
@@ -98,7 +104,7 @@ export default function DeputePageClient({ uid }: { uid: string }) {
                         <ScoreBreakdownCardLib
                             bare
                             compact
-                            items={composantesToBreakdownItems(score.composantes)}
+                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
                             footer={LECTURE_SCORE_DEPUTE}
                         />
                     ) : <SpinnerLib />) : undefined}

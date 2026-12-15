@@ -17,6 +17,7 @@ const components: Record<string, ComponentTheme[]> = {
             theme: 'Actions',
             items: [
                 { name: 'Button', description: 'Bouton et ses variantes', path: '/component-library/atoms/button' },
+                { name: 'BareButton', description: "Bouton sans habillage autour d'un contenu", path: '/component-library/atoms/bare-button' },
             ],
         },
         {
@@ -40,6 +41,9 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'FilterGroup', description: 'Groupe de contrôles de filtre', path: '/component-library/molecules/filter-group' },
                 { name: 'FilterPanel', description: 'Filtres en panneau « Filtrer (n) » sur téléphone', path: '/component-library/molecules/filter-panel' },
                 { name: 'FilterBar', description: 'Barre de filtres complète', path: '/component-library/molecules/filter-bar' },
+                { name: 'RadioCards', description: 'Choix unique présenté en cartes', path: '/component-library/molecules/radio-cards' },
+                { name: 'RangeStepper', description: 'Curseur avec boutons − / + pour un pas précis', path: '/component-library/molecules/range-stepper' },
+                { name: 'TargetTotal', description: 'Total à atteindre, validation bloquée sinon', path: '/component-library/molecules/target-total' },
             ],
         },
         {
@@ -77,6 +81,8 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'Callout', description: 'Encadré Remarque / Info / Attention', path: '/component-library/molecules/callout' },
                 { name: 'ComingSoon', description: 'Aperçu flouté « Disponible bientôt »', path: '/component-library/molecules/coming-soon' },
                 { name: 'InfoTip', description: "Icône « i » et bulle d'information", path: '/component-library/molecules/info-tip' },
+                { name: 'HeadingInfo', description: "Titre de bloc et sa bulle d'information", path: '/component-library/molecules/heading-info' },
+                { name: 'StatusBanner', description: 'Bandeau du réglage appliqué, avec action', path: '/component-library/molecules/status-banner' },
                 { name: 'Tooltip', description: "Bulle d'aide au survol et au focus clavier", path: '/component-library/molecules/tooltip' },
                 { name: 'Notification', description: 'Notification temporaire (toast)', path: '/component-library/molecules/notification' },
                 { name: 'InstallPrompt', description: "Suggestion d'installer l'application", path: '/component-library/molecules/install-prompt' },
@@ -104,6 +110,12 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'ArenaBadgeTooltip', description: "Badge d'arène avec bulle au survol", path: '/component-library/organisms/arena-badge-tooltip' },
                 { name: 'ArenaBadgeCase', description: "Étui à badges, cadre aux couleurs de la palette 1", path: '/component-library/organisms/arena-badge-case' },
+            ],
+        },
+        {
+            theme: 'Score',
+            items: [
+                { name: 'ScoreWeights', description: "Barème d'un score : scénarios et poids réglables", path: '/component-library/organisms/score-weights' },
             ],
         },
     ],

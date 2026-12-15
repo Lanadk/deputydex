@@ -8,9 +8,14 @@ import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/
  * badges sont à part : voir badges.ts.
  */
 
-/** Légende de la carte : la lecture du score par le député médian (le rang est dans le lien vers le classement). */
-export function legendeScoreGroupe(score: number | null): string | undefined {
-    return score != null ? `Député médian : mieux que ${score} % des députés` : undefined;
+/**
+ * Légende de la carte : la lecture du score par le député médian (le rang est
+ * dans le lien vers le classement) ; `baremeChoisi` le rappelle quand il suit
+ * le barème de l'utilisateur.
+ */
+export function legendeScoreGroupe(score: number | null, baremeChoisi = false): string | undefined {
+    if (score == null) return undefined;
+    return `Député médian : devance ${score} % des députés${baremeChoisi ? ", selon votre barème" : ""}`;
 }
 
 /** Rang du groupe pour le lien vers le classement (ex. « 4e sur 11 groupes ») ; null sans rang. */

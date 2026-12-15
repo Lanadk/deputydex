@@ -3,7 +3,7 @@ import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { DeputesClassementDTO, THEME_GLOBAL } from "@/app/domains/deputes/dto/score-classement.dto";
 import { IDeputesClassementRepository } from "@/app/domains/deputes/repositories/IDeputesClassementRepository";
 import { mapEntityToDeputeClassementLigneDTO } from "@/app/domains/deputes/mappers/depute-classement.mapper";
-import { assembleClassement } from "@/app/domains/deputes/score-classement";
+import { assembleClassement, nomTriDepute } from "@/app/domains/deputes/score-classement";
 
 /**
  * Classement des députés d'une législature sur le score global
@@ -27,6 +27,6 @@ export async function getDeputesClassementUseCase(
         theme,
         themes.data,
         lignes.data.map(mapEntityToDeputeClassementLigneDTO),
-        (l) => `${l.nom ?? ""} ${l.prenom ?? ""}`
+        nomTriDepute
     );
 }

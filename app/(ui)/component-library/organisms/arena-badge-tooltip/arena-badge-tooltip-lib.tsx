@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
 import { ARENA_BADGE_STYLES } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
 import { ArenaBadgeLabeledLib } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib";
@@ -46,10 +47,10 @@ export function ArenaBadgeTooltipLib({
 
     return (
         <TooltipLib content={content} placement={placement} delay={100}>
-            {/* Bouton natif : atteint au clavier (Tab), la bulle s'ouvre au focus. */}
-            <button type="button" className="arena-badge-tooltip-lib">
+            {/* Bouton : atteint au clavier (Tab), la bulle s'ouvre au focus. */}
+            <BareButtonLib className="arena-badge-tooltip-lib">
                 {hideLabel ? <ArenaBadgeLib {...badge} /> : <ArenaBadgeLabeledLib {...badge} />}
-            </button>
+            </BareButtonLib>
         </TooltipLib>
     );
 }
