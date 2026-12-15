@@ -53,7 +53,7 @@ type ScoreCardLibProps = {
     title: string;
     /** Lecture du score en quelques mots (ex. « Actif »). */
     verdict?: string;
-    /** Phrase sous le verdict (ex. « Mieux que 64 % des députés »). */
+    /** Phrase sous le verdict (ex. « Devance 64 % des députés »). */
     caption?: string;
     /** Badge en tête de carte (ex. « Aperçu »). */
     badge?: string;
