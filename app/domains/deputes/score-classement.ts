@@ -25,6 +25,39 @@ export function sortClassement<T extends LigneClassee>(lignes: readonly T[], nom
     });
 }
 
+/** Sens de lecture d'un classement : du plus haut score au plus bas, ou l'inverse. */
+export type OrdreClassement = "meilleurs" | "moins-bons";
+
+export function parseOrdreClassement(value: string | null): OrdreClassement {
+    return value === "moins-bons" ? "moins-bons" : "meilleurs";
+}
+
+/**
+ * Classement (trié par `sortClassement`) lu dans l'ordre demandé. « moins-bons » :
+ * les classés du dernier rang au premier (ex æquo toujours par nom), les non
+ * classés restent à la fin. Ne modifie pas la liste reçue.
+ */
+export function ordonnerClassement<T extends LigneClassee>(lignes: readonly T[], ordre: OrdreClassement): T[] {
+    if (ordre === "meilleurs") return [...lignes];
+    const classees = lignes.filter((l) => l.rang != null);
+    const nonClassees = lignes.filter((l) => l.rang == null);
+    return [...classees.sort((a, b) => (b.rang ?? 0) - (a.rang ?? 0)), ...nonClassees];
+}
+
+/** Nom de tri d'un député dans le classement : nom puis prénom. */
+export function nomTriDepute(ligne: { nom: string | null; prenom: string | null }): string {
+    return `${ligne.nom ?? ""} ${ligne.prenom ?? ""}`;
+}
+
+/** Le même classement avec des scores et rangs remplacés (ex. barème choisi) : effectif recompté, lignes retriées. */
+export function reclasserClassement<T extends LigneClassee>(
+    classement: ScoreClassementDTO<T>,
+    lignes: readonly T[],
+    nom: (ligne: T) => string
+): ScoreClassementDTO<T> {
+    return { ...classement, effectif: lignes.filter((l) => l.rang != null).length, lignes: sortClassement(lignes, nom) };
+}
+
 /** Thèmes proposés : du plus lourd au plus léger, puis par libellé. */
 export function sortThemesClassement(themes: readonly ScoreThemeRefEntity[]): ScoreThemeOptionDTO[] {
     return [...themes]

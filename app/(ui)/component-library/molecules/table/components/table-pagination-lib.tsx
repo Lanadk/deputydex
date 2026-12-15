@@ -12,6 +12,10 @@ type Props = {
 
     onPrevAction: () => void;
     onNextAction: () => void;
+    /** Affiche « Première » quand fourni. */
+    onFirstAction?: () => void;
+    /** Affiche « Dernière » quand fourni. */
+    onLastAction?: () => void;
 };
 
 export function TablePaginationLib({
@@ -21,16 +25,30 @@ export function TablePaginationLib({
                                        loading,
                                        onPrevAction,
                                        onNextAction,
+                                       onFirstAction,
+                                       onLastAction,
                                    }: Props) {
+    const auDebut = page <= 1 || !!loading;
+    const aLaFin = page >= pageCount || !!loading;
     return (
         <div className="table-pagination">
+            {onFirstAction && (
+                <ButtonLib
+                    text="Première"
+                    size="small"
+                    variant="secondary"
+                    onClick={onFirstAction}
+                    type="button"
+                    disabled={auDebut}
+                />
+            )}
             <ButtonLib
                 text="Précédent"
                 size="small"
                 variant="secondary"
                 onClick={onPrevAction}
                 type="button"
-                disabled={page <= 1 || !!loading}
+                disabled={auDebut}
             />
 
             <SpanLib className="table-pagination__info">
@@ -45,8 +63,19 @@ export function TablePaginationLib({
                 variant="secondary"
                 onClick={onNextAction}
                 type="button"
-                disabled={page >= pageCount || !!loading}
+                disabled={aLaFin}
             />
+
+            {onLastAction && (
+                <ButtonLib
+                    text="Dernière"
+                    size="small"
+                    variant="secondary"
+                    onClick={onLastAction}
+                    type="button"
+                    disabled={aLaFin}
+                />
+            )}
         </div>
     );
 }

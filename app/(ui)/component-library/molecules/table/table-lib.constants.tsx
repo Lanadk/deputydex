@@ -110,6 +110,8 @@ function Example({ acteurs }) {
         total={acteurs.length}
         onPrev={() => setPage((p) => Math.max(1, p - 1))}
         onNext={() => setPage((p) => Math.min(pageCount, p + 1))}
+        onFirstAction={() => setPage(1)}
+        onLastAction={() => setPage(pageCount)}
       />
     </>
   );
@@ -200,6 +202,8 @@ function TableWithLocalPaginationExample() {
                 total={acteurs.length}
                 onPrevAction={() => setPage((p) => Math.max(1, p - 1))}
                 onNextAction={() => setPage((p) => Math.min(pageCount, p + 1))}
+                onFirstAction={() => setPage(1)}
+                onLastAction={() => setPage(pageCount)}
             />
         </div>
     );
