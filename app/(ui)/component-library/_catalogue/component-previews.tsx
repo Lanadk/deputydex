@@ -11,6 +11,7 @@ import { getCheckboxSections } from "@/app/(ui)/component-library/molecules/chec
 import { getToggleSwitchSections } from "@/app/(ui)/component-library/molecules/toggle-switch/toggle-switch-lib.constants";
 import { getFilterGroupSections } from "@/app/(ui)/component-library/molecules/filter-group/filter-group-lib.constants";
 import { getFilterBarSections } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.constants";
+import { getFilterPanelSections } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib.constants";
 import { getTableSections } from "@/app/(ui)/component-library/molecules/table/table-lib.constants";
 import { getChartSection } from "@/app/(ui)/component-library/molecules/chart/chart.constants";
 import { getActivityCalendarSections } from "@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar.constants-lib";
@@ -44,6 +45,13 @@ import { getArenaBadgeSections } from "@/app/(ui)/component-library/atoms/arena-
 import { getArenaBadgeLabeledSections } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
 import { getArenaBadgeTooltipSections } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib.constants";
 import { getArenaBadgeCaseSections } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
+import { getScoreWeightsSections } from "@/app/(ui)/component-library/organisms/score-weights/score-weights-lib.constants";
+import { getBareButtonSections } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib.constants";
+import { getHeadingInfoSections } from "@/app/(ui)/component-library/molecules/heading-info/heading-info-lib.constants";
+import { getStatusBannerSections } from "@/app/(ui)/component-library/molecules/status-banner/status-banner-lib.constants";
+import { getRadioCardsSections } from "@/app/(ui)/component-library/molecules/radio-cards/radio-cards-lib.constants";
+import { getRangeStepperSections } from "@/app/(ui)/component-library/molecules/range-stepper/range-stepper-lib.constants";
+import { getTargetTotalSections } from "@/app/(ui)/component-library/molecules/target-total/target-total-lib.constants";
 import { getArenaFrameSections } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib.constants";
 import { getBaseLayoutSections } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib.constants";
 import { getPageContentSections } from "@/app/(ui)/component-library/template/page-content/page-content-lib.constants";
@@ -64,6 +72,7 @@ const noop = () => {};
 export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Atoms
     '/component-library/atoms/button': { width: 440, render: () => getButtonSections("", noop)[0]?.component },
+    '/component-library/atoms/bare-button': { width: 440, render: () => getBareButtonSections()[1]?.component },
     '/component-library/atoms/span': { width: 440, render: () => getSpanSections(0, noop)[2]?.component },
     '/component-library/atoms/badge': { width: 440, render: () => getBadgeSections()[3]?.component },
     '/component-library/atoms/badge-avatar': { width: 520, render: () => getAvatarSections()[0]?.component },
@@ -74,7 +83,11 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/checkbox': { width: 440, render: () => getCheckboxSections(true, noop, true, noop, [], noop)[3]?.component },
     '/component-library/molecules/toggle-switch': { width: 440, render: () => getToggleSwitchSections(true, noop, false, noop, true, noop, false, noop, true, noop)[0]?.component },
     '/component-library/molecules/filter-group': { width: 600, render: () => getFilterGroupSections()[1]?.component },
+    '/component-library/molecules/filter-panel': { width: 1000, render: () => getFilterPanelSections()[0]?.component },
     '/component-library/molecules/filter-bar': { width: 1000, render: () => getFilterBarSections()[0]?.component },
+    '/component-library/molecules/radio-cards': { width: 760, render: () => getRadioCardsSections()[0]?.component },
+    '/component-library/molecules/range-stepper': { width: 440, render: () => getRangeStepperSections()[0]?.component },
+    '/component-library/molecules/target-total': { width: 600, render: () => getTargetTotalSections()[0]?.component },
     '/component-library/molecules/table': { width: 1000, render: () => getTableSections()[1]?.component },
     '/component-library/molecules/chart': { width: 700, render: () => getChartSection()[0]?.component },
     '/component-library/molecules/formula': { width: 600, render: () => getFormulaSections()[0]?.component },
@@ -92,6 +105,8 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/timeline': { width: 1000, render: () => getTimelineSections()[0]?.component },
     '/component-library/molecules/org-chart': { width: 700, render: () => getOrgChartSections()[0]?.component },
     '/component-library/molecules/info-tip': { width: 560, render: () => getInfoTipSections()[1]?.component },
+    '/component-library/molecules/heading-info': { width: 560, render: () => getHeadingInfoSections()[0]?.component },
+    '/component-library/molecules/status-banner': { width: 600, render: () => getStatusBannerSections()[1]?.component },
     '/component-library/molecules/tooltip': { width: 440, render: () => getTooltipSections()[0]?.component },
     '/component-library/molecules/proportion-bar': { width: 700, render: () => getProportionBarSections()[0]?.component },
     '/component-library/molecules/page-state': { width: 700, render: () => getPageStateSections()[0]?.component },
@@ -108,6 +123,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Organisms
     '/component-library/organisms/arena-badge-tooltip': { width: 1000, render: () => getArenaBadgeTooltipSections()[2]?.component },
     '/component-library/organisms/arena-badge-case': { width: 900, render: () => getArenaBadgeCaseSections()[0]?.component },
+    '/component-library/organisms/score-weights': { width: 760, render: () => getScoreWeightsSections()[0]?.component },
     // Templates
     '/component-library/template/base-layout': { width: 700, render: () => getBaseLayoutSections()[0]?.component },
     '/component-library/template/page-content': { width: 600, render: () => getPageContentSections()[0]?.component },

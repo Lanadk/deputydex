@@ -1278,6 +1278,205 @@
         .score-card__details-btn { transition: none; }
     }
 
+    /* HeadingInfoLib : titre de bloc en petites capitales et bulle « i ». */
+    .heading-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .heading-info__titre {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    /* StatusBannerLib : quel réglage s'applique. Bord coloré (accent) pour un
+       choix de l'utilisateur. */
+    .status-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-main);
+        border-left: 4px solid var(--border-main);
+        border-radius: 8px;
+        background: var(--surface-3);
+    }
+    .status-banner--choisi { border-left-color: var(--accent); }
+    .status-banner__etiquette { font-size: 14px; font-weight: 700; }
+    .status-banner--choisi .status-banner__etiquette { color: var(--accent); }
+    .status-banner__texte { font-size: 13px; line-height: 1.4; color: var(--subtitle-accent); }
+
+    /* RadioCardsLib : grille de cartes, sur deux colonnes de petites cartes sur téléphone. */
+    .radio-cards { min-width: 0; }
+    .radio-cards__legende {
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--subtitle-accent);
+    }
+    .radio-cards__liste {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+        gap: 8px;
+    }
+    @media (max-width: 639px) {
+        .radio-cards__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .radio-cards__carte { gap: 2px; padding: 8px; }
+        .radio-cards__nom { font-size: 13px; line-height: 1.25; }
+        .radio-cards__texte { font-size: 11px; line-height: 1.3; }
+    }
+    .radio-cards__carte {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-main);
+        border-radius: 8px;
+        background: var(--surface-2);
+        cursor: pointer;
+        transition: border-color .15s, background-color .15s;
+    }
+    .radio-cards__carte:hover { border-color: var(--accent); }
+    .radio-cards__carte:has(:checked) {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+    }
+    .radio-cards__carte:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .radio-cards__radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .radio-cards__nom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .radio-cards__badge {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--surface-3);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--subtitle-accent);
+    }
+    .radio-cards__texte { font-size: 12px; line-height: 1.4; color: var(--subtitle-accent); }
+    @media (prefers-reduced-motion: reduce) {
+        .radio-cards__carte { transition: none; }
+    }
+
+    /* RangeStepperLib : curseur à piste remplie jusqu'au pouce
+       (--curseur-part), pouce de 24 px pour le doigt, boutons − / + ronds. */
+    .range-stepper { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .range-stepper__tete {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .range-stepper__nom { font-size: 13px; font-weight: 600; }
+    .range-stepper__valeur {
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: var(--accent);
+    }
+    .range-stepper__valeur--retrait { font-weight: 400; color: var(--subtitle-accent); }
+    .range-stepper__texte { font-size: 12px; line-height: 1.35; color: var(--subtitle-accent); }
+    .range-stepper__reglage { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .btn-lib.range-stepper__pas {
+        flex-shrink: 0;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 999px;
+    }
+    .range-stepper__curseur {
+        flex: 1;
+        min-width: 0;
+        height: 28px;
+        background: transparent;
+        appearance: none;
+        cursor: pointer;
+    }
+    .range-stepper__curseur:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .range-stepper__curseur::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--accent) var(--curseur-part, 0%), var(--surface-3) var(--curseur-part, 0%));
+    }
+    .range-stepper__curseur::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-3); }
+    .range-stepper__curseur::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+    .range-stepper__curseur::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: -9px;
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        background: var(--surface-2);
+        appearance: none;
+    }
+    .range-stepper__curseur::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        background: var(--surface-2);
+    }
+
+    /* TargetTotalLib : total d'un réglage, en alerte tant qu'il n'est pas juste. */
+    .target-total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--surface-1);
+        font-size: 13px;
+    }
+    .target-total__valeur { font-weight: 700; }
+    .target-total--ecart {
+        border-left: 3px solid var(--ui-warning);
+        color: var(--ui-warning);
+        font-weight: 600;
+    }
+    .target-total__texte { display: block; margin-top: 2px; font-size: 12px; }
+    .target-total__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ScoreWeightsLib : barème du score, assemblage des molécules ci-dessus. */
+    .score-weights {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+    }
+    .score-weights__themes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+        gap: 12px 24px;
+    }
+    .score-weights__total { margin-top: 14px; }
+    .score-weights__note { margin-top: 10px; font-size: 12px; line-height: 1.4; color: var(--subtitle-accent); }
+
     /* Sections (sous-thèmes) d'un onglet de TabLayout : écart porté par le
        conteneur, indépendant des marges des sections. */
     .tab-panel__sections {
@@ -2534,17 +2733,21 @@
     }
 
     /* ArenaBadgeTooltipLib : bouton natif autour du badge, sans style de bouton. */
-    .arena-badge-tooltip-lib {
+    /* BareButtonLib : bouton sans habillage, seul l'anneau de focus clavier se voit. */
+    .bare-button-lib {
         @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
         color: inherit;
         font: inherit;
         outline: none;
-        cursor: default;
     }
 
-    .arena-badge-tooltip-lib:focus-visible {
+    .bare-button-lib:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 4px;
+    }
+
+    .arena-badge-tooltip-lib {
+        cursor: default;
     }
 
     .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg {
@@ -4051,6 +4254,7 @@
        ------------------------------------------------------- */
     .table-pagination {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
         padding: 10px 0;
@@ -4058,6 +4262,13 @@
 
     .table-pagination__info {
         color: var(--subtitle-accent);
+    }
+
+    @media (max-width: 639px) {
+        .table-pagination__info {
+            order: -1;
+            flex-basis: 100%;
+        }
     }
 
     /* -------------------------------------------------------
