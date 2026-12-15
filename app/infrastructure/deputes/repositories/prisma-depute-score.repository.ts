@@ -40,4 +40,23 @@ export const prismaDeputeScoreRepository: IDeputeScoreRepository = {
             throw new Error("Failed to fetch depute score themes", { cause: error });
         }
     },
+
+    // Même règle que mv_deputes_score_valeurs (deputydex-data), qui l'exclut du score.
+    async aPresideAssemblee(uid: string, legislature: number): Promise<boolean> {
+        try {
+            const rows = await prisma.$queryRaw<{ preside: boolean }[]>`
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM mandats m
+                    WHERE m.acteur_uid = ${uid}
+                      AND m.legislature = ${legislature}
+                      AND m.type_organe = 'BUREAU'
+                      AND m.code_qualite = 'Président'
+                ) AS preside
+            `;
+            return rows[0]?.preside ?? false;
+        } catch (error) {
+            throw new Error("Failed to fetch depute presidence", { cause: error });
+        }
+    },
 };
