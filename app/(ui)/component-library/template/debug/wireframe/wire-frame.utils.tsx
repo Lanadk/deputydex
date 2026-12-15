@@ -20,7 +20,7 @@ export const WireBox = ({
         style={{ borderStyle: "dashed" }}
     >
         {children ?? (
-            <span className={`text-xs font-mono ${textColor}`} style={{ color: "var(--subtitle-accent)" }}>
+            <span className={`text-xs font-mono ${textColor}`} style={{ color: "var(--lana-subtitle-accent)" }}>
                 {label}
             </span>
         )}
@@ -28,7 +28,7 @@ export const WireBox = ({
 );
 
 export const WireLabel = ({ children }: { children: React.ReactNode }) => (
-    <span className="text-xs font-mono px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--surface-3)", color: "var(--accent)" }}>
+    <span className="text-xs font-mono px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--lana-surface-3)", color: "var(--lana-accent)" }}>
         {children}
     </span>
 );

@@ -14,9 +14,9 @@ const LEVEL_LABELS: Record<DifficultyLevel, string> = {
 const BAR_HEIGHTS = [6, 10, 14, 18, 22];
 
 function colorForLevel(level: DifficultyLevel): string {
-    if (level <= 2) return "var(--accent)";
-    if (level === 3) return "var(--accent-warm)";
-    return "var(--accent-danger)";
+    if (level <= 2) return "var(--lana-accent)";
+    if (level === 3) return "var(--lana-accent-warm)";
+    return "var(--lana-accent-danger)";
 }
 
 export interface DifficultyGaugeLibProps {
@@ -57,7 +57,7 @@ export const DifficultyGaugeLib: React.FC<DifficultyGaugeLibProps> = ({
                             style={{
                                 height: height * scale,
                                 width: barWidth,
-                                backgroundColor: filled ? color : "var(--border-main)",
+                                backgroundColor: filled ? color : "var(--lana-border-main)",
                                 opacity: filled ? 1 : 0.4,
                             }}
                         />

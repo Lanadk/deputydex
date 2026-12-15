@@ -14,7 +14,7 @@ export type TimelinePeriod = {
 export type TimelineLane = {
     id: string;
     label: string;
-    /** Couleur des périodes du couloir (ex. `var(--chart-1)`). */
+    /** Couleur des périodes du couloir (ex. `var(--lana-chart-1)`). */
     color: string;
     periods: TimelinePeriod[];
 };

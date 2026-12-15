@@ -11,7 +11,7 @@ export const SpinnerLib: React.FC<SpinnerLibProps> = ({ size = 32, className = "
         style={{
             width: size,
             height: size,
-            borderTopColor: "var(--accent)",
+            borderTopColor: "var(--lana-accent)",
         }}
     />
 );

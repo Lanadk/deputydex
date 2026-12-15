@@ -59,7 +59,7 @@ export const KpiBarCardLib: React.FC<KpiBarCardLibProps> = ({
                                     className="h-full rounded-full"
                                     style={{
                                         width: `${percentage}%`,
-                                        backgroundColor: item.color ?? "var(--accent)",
+                                        backgroundColor: item.color ?? "var(--lana-accent)",
                                     }}
                                 />
                             </div>

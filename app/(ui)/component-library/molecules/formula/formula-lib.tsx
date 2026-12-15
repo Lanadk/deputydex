@@ -95,21 +95,21 @@ export const FormulaLib: React.FC<FormulaLibProps> = ({ label, result, numerator
     return (
         <figure
             className={`m-0 flex flex-col gap-3 ${framed ? "rounded-lg border border-main px-4 py-3" : ""} ${className}`}
-            style={framed ? { backgroundColor: "var(--surface-2)" } : undefined}
+            style={framed ? { backgroundColor: "var(--lana-surface-2)" } : undefined}
         >
             {label && (
-                <figcaption className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--subtitle-accent)" }}>
+                <figcaption className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--lana-subtitle-accent)" }}>
                     {label}
                 </figcaption>
             )}
 
-            <div role="math" aria-label={ariaLabel} className="flex flex-wrap items-center gap-2 overflow-x-auto font-serif text-base" style={{ color: "var(--foreground)" }}>
+            <div role="math" aria-label={ariaLabel} className="flex flex-wrap items-center gap-2 overflow-x-auto font-serif text-base" style={{ color: "var(--lana-foreground)" }}>
                 <span className="italic">{parseFormula(result)}</span>
                 <span>=</span>
                 {denominator ? (
                     <span className="inline-flex flex-col items-center text-center">
                         <span className="px-1 pb-0.5">{parseFormula(numerator)}</span>
-                        <span className="w-full border-t" style={{ borderColor: "var(--foreground)" }} />
+                        <span className="w-full border-t" style={{ borderColor: "var(--lana-foreground)" }} />
                         <span className="px-1 pt-0.5">{parseFormula(denominator)}</span>
                     </span>
                 ) : (
@@ -122,14 +122,14 @@ export const FormulaLib: React.FC<FormulaLibProps> = ({ label, result, numerator
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
                     {legend.map((item) => (
                         <React.Fragment key={item.symbol}>
-                            <dt className="font-serif italic" style={{ color: "var(--foreground)" }}>{parseFormula(item.symbol)}</dt>
-                            <dd style={{ color: "var(--subtitle-accent)" }}>{item.description}</dd>
+                            <dt className="font-serif italic" style={{ color: "var(--lana-foreground)" }}>{parseFormula(item.symbol)}</dt>
+                            <dd style={{ color: "var(--lana-subtitle-accent)" }}>{item.description}</dd>
                         </React.Fragment>
                     ))}
                 </dl>
             )}
 
-            {note && <p className="text-xs leading-relaxed" style={{ color: "var(--subtitle-accent)" }}>{note}</p>}
+            {note && <p className="text-xs leading-relaxed" style={{ color: "var(--lana-subtitle-accent)" }}>{note}</p>}
         </figure>
     );
 };

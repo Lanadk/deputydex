@@ -144,7 +144,7 @@ export function PeopleWithServerPaginationExample() {
                     Précédent
                 </button>
 
-                <div style={{ color: "var(--subtitle-accent)" }}>
+                <div style={{ color: "var(--lana-subtitle-accent)" }}>
                     Page {page} / {pageCount} — {total} résultat(s) {loading ? "· chargement…" : ""}
                 </div>
 

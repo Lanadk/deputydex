@@ -1,6 +1,6 @@
-export const axisTextColor = "var(--foreground)";
-export const axisLineColor = "var(--border-main)";
-export const gridColor = "var(--border-main)";
+export const axisTextColor = "var(--lana-foreground)";
+export const axisLineColor = "var(--lana-border-main)";
+export const gridColor = "var(--lana-border-main)";
 
 export const cartesianChartSx = {
     "& .MuiChartsAxis-root .MuiChartsAxis-line": {

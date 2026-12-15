@@ -28,7 +28,7 @@ export type ScatterSeriesLib = {
     id: string;
     label: string;
     data: ScatterPoint[];
-    /** Couleur imposée (ex. `var(--ui-danger)`) ; sinon `colorByLabel`, puis la palette. */
+    /** Couleur imposée (ex. `var(--lana-ui-danger)`) ; sinon `colorByLabel`, puis la palette. */
     color?: string;
 };
 

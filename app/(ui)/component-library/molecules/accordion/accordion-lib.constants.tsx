@@ -24,7 +24,7 @@ const CODE_FORMULE = `<AccordionLib
 />
 `;
 
-const texte = (t: string) => <p className="text-sm" style={{ color: "var(--foreground)" }}>{t}</p>;
+const texte = (t: string) => <p className="text-sm" style={{ color: "var(--lana-foreground)" }}>{t}</p>;
 
 export const getAccordionSections = () => [
     {

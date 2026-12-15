@@ -20,7 +20,7 @@ export type RadarSeriesLib = {
     label: string;
     /** Une valeur par axe, dans l'ordre de `axes`. */
     data: number[];
-    /** Couleur imposée (ex. `var(--chart-3)`) ; sinon `colorByLabel`, puis la palette. */
+    /** Couleur imposée (ex. `var(--lana-chart-3)`) ; sinon `colorByLabel`, puis la palette. */
     color?: string;
 };
 

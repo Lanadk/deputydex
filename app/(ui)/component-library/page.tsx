@@ -142,7 +142,7 @@ function ComponentGrid() {
                         <h2
                             id={`theme-${group.theme}`}
                             className="mb-4 text-sm font-semibold uppercase tracking-wide"
-                            style={{ color: 'var(--subtitle-accent)' }}
+                            style={{ color: 'var(--lana-subtitle-accent)' }}
                         >
                             {group.theme}
                         </h2>

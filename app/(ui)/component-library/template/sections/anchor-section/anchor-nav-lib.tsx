@@ -70,7 +70,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
         <nav aria-label={`Navigation — ${label}`}>
             <p
                 className="text-xs font-bold uppercase tracking-widest mb-3 px-2"
-                style={{ color: "var(--subtitle-accent)" }}
+                style={{ color: "var(--lana-subtitle-accent)" }}
             >
                 {label}
             </p>
@@ -93,7 +93,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
                                 <span
                                     className="w-0.5 h-4 rounded-full shrink-0 transition-transform duration-200"
                                     style={{
-                                        backgroundColor: isActive ? "var(--accent)" : "transparent",
+                                        backgroundColor: isActive ? "var(--lana-accent)" : "transparent",
                                         opacity: isActive ? 1 : 0,
                                     }}
                                 />

@@ -19,7 +19,7 @@ describe("TimelineLib — calculs", () => {
 describe("TimelineLib — rendu", () => {
     const lanes = [
         {
-            id: "g", label: "Gouvernements", color: "var(--chart-2)",
+            id: "g", label: "Gouvernements", color: "var(--lana-chart-2)",
             periods: [
                 { id: "a", label: "Équipe A", detail: "Responsable : X", start: "2022-05-17", end: "2024-01-08" },
                 { id: "b", label: "Équipe B", start: "2024-01-09", end: null, href: "/b" },
@@ -41,7 +41,7 @@ describe("TimelineLib — rendu", () => {
             <TimelineLib
                 start="2022-01-01"
                 end="2026-01-01"
-                lanes={[{ id: "g", label: "Gouvernements", color: "var(--chart-2)", periods: [{ id: "c", label: "Équipe courte", start: "2025-09-09", end: "2025-10-09" }] }]}
+                lanes={[{ id: "g", label: "Gouvernements", color: "var(--lana-chart-2)", periods: [{ id: "c", label: "Équipe courte", start: "2025-09-09", end: "2025-10-09" }] }]}
             />
         );
 

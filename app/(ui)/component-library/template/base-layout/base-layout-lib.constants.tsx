@@ -6,7 +6,7 @@ import { WireBox, WireLabel } from "@/app/(ui)/component-library/template/debug/
  * l'écran (`min-h-screen`), il déborderait du cadre de la démo.
  */
 const WireframeBaseLayout = () => (
-    <div className="w-full border border-main rounded-lg p-2" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+    <div className="w-full border border-main rounded-lg p-2" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
         <div className="mb-2"><WireLabel>BaseLayout · min-h-screen, fond de page</WireLabel></div>
         <div className="mx-auto max-w-2xl border border-main rounded p-4 flex flex-col gap-3" style={{ borderStyle: "dashed" }}>
             <WireLabel>max-w-screen-2xl · marges responsives (px-4 → px-8)</WireLabel>
@@ -25,13 +25,13 @@ const WireframeBleedOnMobile = () => (
     <div className="grid w-full grid-cols-[1fr_2fr] gap-4">
         <div className="flex flex-col gap-2">
             <WireLabel>Mobile · bord à bord</WireLabel>
-            <div className="border border-main rounded flex flex-col" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+            <div className="border border-main rounded flex flex-col" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
                 <WireBox label="Carte, pleine largeur" height="h-28" />
             </div>
         </div>
         <div className="flex flex-col gap-2">
             <WireLabel>Desktop · marges habituelles</WireLabel>
-            <div className="border border-main rounded p-4" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+            <div className="border border-main rounded p-4" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
                 <WireBox label="Carte" height="h-20" />
             </div>
         </div>

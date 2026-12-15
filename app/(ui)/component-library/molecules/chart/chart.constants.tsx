@@ -11,22 +11,22 @@ import type { ChartColorByLabel } from "@/app/(ui)/component-library/molecules/c
 
 /** Couleur fixe par catégorie : une région garde sa couleur d'un graphique à l'autre, quel que soit l'ordre des données. */
 const REGION_COLORS: Record<string, string> = {
-    Nord: "var(--chart-1)",
-    Sud: "var(--chart-2)",
-    Est: "var(--chart-3)",
-    Ouest: "var(--chart-4)",
-    Centre: "var(--chart-5)",
-    Outre: "var(--chart-6)",
+    Nord: "var(--lana-chart-1)",
+    Sud: "var(--lana-chart-2)",
+    Est: "var(--lana-chart-3)",
+    Ouest: "var(--lana-chart-4)",
+    Centre: "var(--lana-chart-5)",
+    Outre: "var(--lana-chart-6)",
 };
 
 const regionColor: ChartColorByLabel = (label) => REGION_COLORS[label];
 
 const CODE_REGION_COLOR = `// Couleur fixe par libellé ; un libellé inconnu prend la palette (--chart-1…8).
 const REGION_COLORS: Record<string, string> = {
-  Nord: "var(--chart-1)",
-  Sud: "var(--chart-2)",
-  Est: "var(--chart-3)",
-  Ouest: "var(--chart-4)",
+  Nord: "var(--lana-chart-1)",
+  Sud: "var(--lana-chart-2)",
+  Est: "var(--lana-chart-3)",
+  Ouest: "var(--lana-chart-4)",
 };
 const regionColor: ChartColorByLabel = (label) => REGION_COLORS[label];`;
 
@@ -140,7 +140,7 @@ const CODE_DONUT_CHART_COLOR_BY_LABEL = `const storesByRegion = [
   { id: "sud", label: "Sud", value: 91 },
   { id: "est", label: "Est", value: 71 },
   // Une couleur explicite l'emporte sur colorByLabel.
-  { id: "ouest", label: "Ouest", value: 69, color: "var(--chart-8)" },
+  { id: "ouest", label: "Ouest", value: 69, color: "var(--lana-chart-8)" },
 ];
 
 <DonutChartLib
@@ -166,7 +166,7 @@ const CODE_LINE_CHART_DEFAULT = `const trendData = [
 const CODE_LINE_CHART_COLOR = `<LineChartLib
   title="Évolution de la région Est"
   subtitle="Série simple, couleur imposée"
-  color="var(--chart-3)"
+  color="var(--lana-chart-3)"
   data={trendData}
 />`;
 
@@ -215,7 +215,7 @@ const CODE_DASHED_LINE_CHART_DEFAULT = `<DashedLineChartLib
 const CODE_DASHED_LINE_CHART_COLOR = `<DashedLineChartLib
   title="Ventes estimées de la région Sud"
   subtitle="Couleur imposée"
-  color="var(--chart-2)"
+  color="var(--lana-chart-2)"
   data={trendData}
 />`;
 
@@ -260,9 +260,9 @@ const CODE_STACKED_CHART = `const satisfactionByRegion = [
   subtitle="Satisfaits / Neutres / Insatisfaits"
   data={satisfactionByRegion}
   series={[
-    { dataKey: "satisfied", label: "Satisfaits", color: "var(--ui-success)" },
-    { dataKey: "neutral", label: "Neutres", color: "var(--ui-warning)" },
-    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--ui-danger)" },
+    { dataKey: "satisfied", label: "Satisfaits", color: "var(--lana-ui-success)" },
+    { dataKey: "neutral", label: "Neutres", color: "var(--lana-ui-warning)" },
+    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--lana-ui-danger)" },
   ]}
 />`;
 
@@ -305,7 +305,7 @@ const CODE_SCATTER_CHART_SEUILS = `// Une rangée par catégorie : y = rang + pe
   markerSize={4}
   referenceLines={[{ x: 50, label: "½" }, { x: 200 / 3, label: "2/3" }]}
   series={[
-    { id: "sous", label: "Sous le seuil", color: "var(--ui-danger)",
+    { id: "sous", label: "Sous le seuil", color: "var(--lana-ui-danger)",
       data: [{ id: "s-1", x: 48, y: 0.1, label: "Magasin A · 48 %" }] },
     // ...
   ]}
@@ -329,13 +329,13 @@ const deuxAxesScatterSeries = [
     {
         id: "sans",
         label: "Au-dessus des 2/3 sur les deux axes",
-        color: "var(--ui-success)",
+        color: "var(--lana-ui-success)",
         data: [{ id: "d-1", x: 95, y: 78, label: "Magasin A" }, { id: "d-2", x: 88, y: 70, label: "Magasin B" }],
     },
     {
         id: "simule",
         label: "Sous les 2/3 en ordonnée seulement",
-        color: "var(--ui-danger)",
+        color: "var(--lana-ui-danger)",
         data: [
             { id: "d-3", x: 92, y: 31, label: "Magasin C" },
             { id: "d-4", x: 80, y: 18, label: "Magasin D" },
@@ -345,8 +345,8 @@ const deuxAxesScatterSeries = [
 ];
 
 const deuxAxesParRegion = [
-    { id: "nord", label: "Nord", color: "var(--chart-1)", data: [{ id: "d-1", x: 95, y: 78, label: "Magasin A" }, { id: "d-3", x: 92, y: 31, label: "Magasin C" }] },
-    { id: "sud", label: "Sud", color: "var(--chart-2)", data: [{ id: "d-2", x: 88, y: 70, label: "Magasin B" }, { id: "d-4", x: 80, y: 18, label: "Magasin D" }, { id: "d-5", x: 70, y: 45, label: "Magasin E" }] },
+    { id: "nord", label: "Nord", color: "var(--lana-chart-1)", data: [{ id: "d-1", x: 95, y: 78, label: "Magasin A" }, { id: "d-3", x: 92, y: 31, label: "Magasin C" }] },
+    { id: "sud", label: "Sud", color: "var(--lana-chart-2)", data: [{ id: "d-2", x: 88, y: 70, label: "Magasin B" }, { id: "d-4", x: 80, y: 18, label: "Magasin D" }, { id: "d-5", x: 70, y: 45, label: "Magasin E" }] },
 ];
 
 const CODE_SCATTER_CHART_COLOR_BY_LABEL = `const storeSeries = [
@@ -465,7 +465,7 @@ const storesByRegion = [
     { id: "nord", label: "Nord", value: 122 },
     { id: "sud", label: "Sud", value: 91 },
     { id: "est", label: "Est", value: 71 },
-    { id: "ouest", label: "Ouest", value: 69, color: "var(--chart-8)" },
+    { id: "ouest", label: "Ouest", value: 69, color: "var(--lana-chart-8)" },
 ];
 
 const trendData = [
@@ -503,9 +503,9 @@ const satisfactionByRegion = [
 ];
 
 const satisfactionSeries = [
-    { dataKey: "satisfied", label: "Satisfaits", color: "var(--ui-success)" },
-    { dataKey: "neutral", label: "Neutres", color: "var(--ui-warning)" },
-    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--ui-danger)" },
+    { dataKey: "satisfied", label: "Satisfaits", color: "var(--lana-ui-success)" },
+    { dataKey: "neutral", label: "Neutres", color: "var(--lana-ui-warning)" },
+    { dataKey: "unsatisfied", label: "Insatisfaits", color: "var(--lana-ui-danger)" },
 ];
 
 /** Nuage « en bandes » : une rangée par catégorie (y entier + petit décalage), couleur d'état, info-bulle nommée. */
@@ -513,7 +513,7 @@ const seuilsScatterSeries = [
     {
         id: "sous",
         label: "Sous le seuil",
-        color: "var(--ui-danger)",
+        color: "var(--lana-ui-danger)",
         data: [
             { id: "s-1", x: 48, y: 0.1, label: "Magasin A · 48 %" },
             { id: "s-2", x: 61, y: 0.9, label: "Magasin B · 61 %" },
@@ -522,7 +522,7 @@ const seuilsScatterSeries = [
     {
         id: "juste",
         label: "Juste au-dessus",
-        color: "var(--ui-warning)",
+        color: "var(--lana-ui-warning)",
         data: [
             { id: "j-1", x: 67, y: -0.2, label: "Magasin C · 67 %" },
             { id: "j-2", x: 70, y: 1.15, label: "Magasin D · 70 %" },
@@ -531,7 +531,7 @@ const seuilsScatterSeries = [
     {
         id: "large",
         label: "Marge confortable",
-        color: "var(--ui-success)",
+        color: "var(--lana-ui-success)",
         data: [
             { id: "l-1", x: 82, y: 0.2, label: "Magasin E · 82 %" },
             { id: "l-2", x: 95, y: -0.1, label: "Magasin F · 95 %" },
@@ -709,7 +709,7 @@ export const getChartSection = () => [
             <LineChartLib
                 title="Évolution de la région Est"
                 subtitle="Série simple, couleur imposée"
-                color="var(--chart-3)"
+                color="var(--lana-chart-3)"
                 data={trendData}
             />
         ),
@@ -772,7 +772,7 @@ export const getChartSection = () => [
             <DashedLineChartLib
                 title="Ventes estimées de la région Sud"
                 subtitle="Couleur imposée"
-                color="var(--chart-2)"
+                color="var(--lana-chart-2)"
                 data={trendData}
             />
         ),

@@ -28,7 +28,7 @@ const TabsDemo = () => (
 
 const WireframeTabLayout = () => (
     <div className="w-full border border-main rounded-lg overflow-hidden" style={{ borderStyle: "dashed" }}>
-        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
             <WireLabel>header (custom) ou PageHeaderLib — toujours visible</WireLabel>
         </div>
         <div className="px-4 pt-3 flex gap-4 border-b border-main" style={{ borderStyle: "dashed" }}>
@@ -37,8 +37,8 @@ const WireframeTabLayout = () => (
                     key={s}
                     className="pb-2 text-xs font-semibold"
                     style={{
-                        color: i === 0 ? "var(--accent)" : "var(--subtitle-accent)",
-                        boxShadow: i === 0 ? "inset 0 -2px 0 var(--accent)" : undefined,
+                        color: i === 0 ? "var(--lana-accent)" : "var(--lana-subtitle-accent)",
+                        boxShadow: i === 0 ? "inset 0 -2px 0 var(--lana-accent)" : undefined,
                     }}
                 >
                     {s}

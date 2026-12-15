@@ -4,9 +4,9 @@ import { Info, MessageSquareText, TriangleAlert } from "lucide-react";
 export type CalloutVariant = "note" | "info" | "warning";
 
 const VARIANTS: Record<CalloutVariant, { label: string; color: string; Icon: typeof Info }> = {
-    note: { label: "Remarque", color: "var(--subtitle-accent)", Icon: MessageSquareText },
-    info: { label: "Info", color: "var(--ui-info)", Icon: Info },
-    warning: { label: "Attention", color: "var(--ui-warning)", Icon: TriangleAlert },
+    note: { label: "Remarque", color: "var(--lana-subtitle-accent)", Icon: MessageSquareText },
+    info: { label: "Info", color: "var(--lana-ui-info)", Icon: Info },
+    warning: { label: "Attention", color: "var(--lana-ui-warning)", Icon: TriangleAlert },
 };
 
 export interface CalloutLibProps {
@@ -34,10 +34,10 @@ export const CalloutLib: React.FC<CalloutLibProps> = ({ variant = "info", title,
             aria-label={title ?? label}
             className={`callout-lib flex gap-3 rounded-lg border border-l-4 px-4 py-3 text-sm leading-relaxed ${className}`}
             style={{
-                borderColor: "var(--border-main)",
+                borderColor: "var(--lana-border-main)",
                 borderLeftColor: color,
-                backgroundColor: `color-mix(in srgb, ${color} 8%, var(--surface-2))`,
-                color: "var(--foreground)",
+                backgroundColor: `color-mix(in srgb, ${color} 8%, var(--lana-surface-2))`,
+                color: "var(--lana-foreground)",
             }}
         >
             {/* Boîte de la hauteur d'UNE ligne de texte (1.625em = leading-relaxed, posé

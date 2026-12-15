@@ -115,7 +115,7 @@ export function CatalogCard({ name, description, path, preview }: CatalogCardPro
                 className="lib-catalog-card block border border-main bg-card rounded-lg p-6"
             >
                 <h3>{name}</h3>
-                <p className="mt-1 text-sm" style={{ color: "var(--subtitle-accent)" }}>
+                <p className="mt-1 text-sm" style={{ color: "var(--lana-subtitle-accent)" }}>
                     {description}
                 </p>
             </Link>

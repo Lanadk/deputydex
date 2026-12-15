@@ -53,11 +53,11 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
                 {/* Icône dans un carré accent */}
                 <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                    style={{ backgroundColor: "var(--surface-3)" }}
+                    style={{ backgroundColor: "var(--lana-surface-3)" }}
                 >
                     <Icon
                         className="w-4 h-4"
-                        style={{ color: "var(--accent)" }}
+                        style={{ color: "var(--lana-accent)" }}
                     />
                 </div>
 
@@ -65,14 +65,14 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
                     <h3
                         id={`section-title-${id}`}
                         className="font-bold leading-snug"
-                        style={{ color: "var(--foreground)" }}
+                        style={{ color: "var(--lana-foreground)" }}
                     >
                         {title}
                     </h3>
                     {description && (
                         <p
                             className="text-sm mt-0.5 leading-relaxed"
-                            style={{ color: "var(--subtitle-accent)" }}
+                            style={{ color: "var(--lana-subtitle-accent)" }}
                         >
                             {description}
                         </p>

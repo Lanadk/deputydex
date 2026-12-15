@@ -7,7 +7,7 @@ import type { Props as ActivityCalendarProps } from "react-activity-calendar";
 
 // Des var() plutôt que des valeurs lues par getComputedStyle : le navigateur les résout
 // dans le thème actif, et les cases changent de couleur en même temps que le reste de la page.
-const CALENDAR_LEVELS = [0, 1, 2, 3, 4].map((niveau) => `var(--activity-calendar-${niveau})`);
+const CALENDAR_LEVELS = [0, 1, 2, 3, 4].map((niveau) => `var(--lana-activity-calendar-${niveau})`);
 const CALENDAR_THEME: ThemeInput = { light: CALENDAR_LEVELS, dark: CALENDAR_LEVELS };
 const BLOCK_MARGIN = 4;
 const MIN_BLOCK_SIZE = 8;

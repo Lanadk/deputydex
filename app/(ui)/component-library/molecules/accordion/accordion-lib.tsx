@@ -55,7 +55,7 @@ export function AccordionLib({ items, multiple = true, defaultOpenIds = [], clas
     };
 
     return (
-        <div className={`flex flex-col divide-y rounded-lg border border-main bg-surface-2 ${className}`} style={{ borderColor: "var(--border-main)" }}>
+        <div className={`flex flex-col divide-y rounded-lg border border-main bg-surface-2 ${className}`} style={{ borderColor: "var(--lana-border-main)" }}>
             {items.map((item, i) => {
                 const expanded = open.has(item.id);
                 const headerId = `${prefix}-header-${item.id}`;
@@ -71,14 +71,14 @@ export function AccordionLib({ items, multiple = true, defaultOpenIds = [], clas
                                 onClick={() => toggle(item.id)}
                                 onKeyDown={(e) => onKeyDown(e, i)}
                                 className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-surface-3 focus-visible:outline-2"
-                                style={{ color: "var(--foreground)" }}
+                                style={{ color: "var(--lana-foreground)" }}
                             >
                                 <span className="flex-1">{item.title}</span>
-                                {item.hint && <span className="text-xs" style={{ color: "var(--subtitle-accent)" }}>{item.hint}</span>}
+                                {item.hint && <span className="text-xs" style={{ color: "var(--lana-subtitle-accent)" }}>{item.hint}</span>}
                                 <ChevronDown
                                     aria-hidden="true"
                                     className={`h-4 w-4 shrink-0 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-                                    style={{ color: "var(--subtitle-accent)" }}
+                                    style={{ color: "var(--lana-subtitle-accent)" }}
                                 />
                             </button>
                         </h4>

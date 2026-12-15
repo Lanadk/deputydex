@@ -32,9 +32,9 @@ export const PageHeaderLib: React.FC<PageHeaderProps> = ({
                 {Icon && (
                     <div
                         className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                        style={{ backgroundColor: "var(--surface-3)" }}
+                        style={{ backgroundColor: "var(--lana-surface-3)" }}
                     >
-                        <Icon className="h-4 w-4" style={{ color: "var(--accent)" }} />
+                        <Icon className="h-4 w-4" style={{ color: "var(--lana-accent)" }} />
                     </div>
                 )}
                 <div className="min-w-0">

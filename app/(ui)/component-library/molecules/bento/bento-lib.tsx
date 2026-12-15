@@ -58,7 +58,7 @@ export type BentoTileLibProps = {
      */
     variant?: "glass" | "solid" | "accent";
     /**
-     * Couleur de la tuile (une variable CSS du design system, ex. `var(--chart-3)`) :
+     * Couleur de la tuile (une variable CSS du design system, ex. `var(--lana-chart-3)`) :
      * halo dans le coin, bordure et ombre teintées au survol. Exposée aux enfants
      * en `--bento-tile-color` (icône, chiffre…).
      */

@@ -4,7 +4,7 @@ export type ProportionSegment = {
     id: string;
     label: string;
     value: number;
-    /** Couleur du segment (ex. `var(--chart-1)`). */
+    /** Couleur du segment (ex. `var(--lana-chart-1)`). */
     color: string;
 };
 
