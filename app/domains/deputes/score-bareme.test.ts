@@ -6,7 +6,7 @@ const themes = [
     { id: "b", label: "B", description: "", poids: 40 },
 ];
 
-const bareme = (deputes: ScoreBaremeDTO["deputes"], groupes: ScoreBaremeDTO["groupes"] = []): ScoreBaremeDTO => ({ themes, deputes, groupes });
+const bareme = (deputes: ScoreBaremeDTO["deputes"], groupes: ScoreBaremeDTO["groupes"] = []): ScoreBaremeDTO => ({ themes, scenarios: [], deputes, groupes });
 
 describe("poidsParDefaut", () => {
     it("poids des thèmes par id", () => {

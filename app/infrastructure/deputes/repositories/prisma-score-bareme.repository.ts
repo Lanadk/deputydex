@@ -2,11 +2,24 @@ import "server-only";
 
 import { prisma } from "@/app/infrastructure/db/prisma/prisma";
 import { IScoreBaremeRepository } from "@/app/domains/deputes/repositories/IScoreBaremeRepository";
-import { GroupeScoreReferenceEntity, ScorePercentileEntity } from "@/app/domains/deputes/entities/score-bareme.entity";
+import { GroupeScoreReferenceEntity, ScorePercentileEntity, ScoreScenarioRefEntity } from "@/app/domains/deputes/entities/score-bareme.entity";
 import { fetchScoreThemesRef } from "@/app/infrastructure/deputes/repositories/prisma-score-themes-ref.repository";
 
 export const prismaScoreBaremeRepository: IScoreBaremeRepository = {
     getThemes: fetchScoreThemesRef,
+
+    async getScenarios(): Promise<ScoreScenarioRefEntity[]> {
+        try {
+            return await prisma.$queryRaw<ScoreScenarioRefEntity[]>`
+                SELECT s.scenario, s.libelle, s.description, s.ordre, s.par_defaut,
+                       p.theme, p.poids::float8 AS poids
+                FROM ref_score_scenarios s
+                LEFT JOIN ref_score_scenario_poids p ON p.scenario = s.scenario
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch score scenarios", { cause: error });
+        }
+    },
 
     async getPercentiles(legislature: number): Promise<ScorePercentileEntity[]> {
         try {

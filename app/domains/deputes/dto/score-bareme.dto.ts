@@ -8,6 +8,17 @@ export interface ScoreBaremeThemeDTO {
     poids: number;
 }
 
+/** Un scénario de barème proposé à l'utilisateur. */
+export interface ScoreBaremeScenarioDTO {
+    id: string;
+    label: string;
+    description: string;
+    /** Le barème par défaut (ses poids sont ceux des thèmes). */
+    parDefaut: boolean;
+    /** Poids en %, pour chaque thème de `ScoreBaremeDTO.themes` (0 : non compté) ; la somme vaut 100. */
+    poids: Record<string, number>;
+}
+
 /** Percentiles d'un député, dans l'ordre de `ScoreBaremeDTO.themes`. */
 export interface ScoreBaremeDeputeDTO {
     uid: string;
@@ -25,6 +36,8 @@ export interface ScoreBaremeDeputeDTO {
 export interface ScoreBaremeDTO {
     /** Du plus lourd au plus léger. */
     themes: ScoreBaremeThemeDTO[];
+    /** Dans l'ordre d'affichage ; le barème par défaut en fait partie. */
+    scenarios: ScoreBaremeScenarioDTO[];
     deputes: ScoreBaremeDeputeDTO[];
     /** Groupes qui comptent dans le classement des groupes. */
     groupes: { uid: string; code: string }[];
