@@ -4,6 +4,7 @@ import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { DeputesClassementDTO } from "@/app/domains/deputes/dto/score-classement.dto";
+import { ScoreBaremeDTO } from "@/app/domains/deputes/dto/score-bareme.dto";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
 import { DeputeAmendementStatsDTO } from "@/app/domains/deputes/dto/depute-amendement-stats.dto";
 import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
@@ -55,6 +56,9 @@ export const deputesGateway: IDeputesGateway = {
 
     getDeputesClassement: (legislature, theme) =>
         getJson<DeputesClassementDTO>(`/api/deputes/classement/${legislature}/${theme}`, { errorMessage: "Failed to get deputes classement" }),
+
+    getScoreBareme: (legislature) =>
+        getJson<ScoreBaremeDTO>(`/api/deputes/score-bareme/${legislature}`, { errorMessage: "Failed to get score bareme" }),
 
     getDeputeRecentVotes: (uid, legislature) =>
         getJson<DeputeRecentVoteDTO[]>(`/api/deputes/${uid}/recent-votes/${legislature}`, { errorMessage: "Failed to get depute recent votes" }),

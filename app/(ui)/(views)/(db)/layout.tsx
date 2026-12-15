@@ -1,4 +1,5 @@
 import { LegislatureSelector } from "@/app/(ui)/components/legislature-selector/legislature-selector";
+import { ScoreBaremeProvider } from "@/app/(ui)/providers/score-bareme-provider";
 
 /*
  * Pas de `loading.tsx` dans ce segment, volontairement (#121) : son fallback
@@ -10,9 +11,9 @@ import { LegislatureSelector } from "@/app/(ui)/components/legislature-selector/
 
 export default function DBLayout({ children }: { children: React.ReactNode }) {
     return (
-        <>
+        <ScoreBaremeProvider>
             <LegislatureSelector />
             {children}
-        </>
+        </ScoreBaremeProvider>
     );
 }

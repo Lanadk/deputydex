@@ -3,6 +3,7 @@ import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { DeputesClassementDTO } from "@/app/domains/deputes/dto/score-classement.dto";
+import { ScoreBaremeDTO } from "@/app/domains/deputes/dto/score-bareme.dto";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
 import { DeputeAmendementStatsDTO } from "@/app/domains/deputes/dto/depute-amendement-stats.dto";
 import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
@@ -30,6 +31,8 @@ export interface IDeputesGateway {
     getDeputeScore(uid: string, legislature: number): Promise<DeputeScoreDTO>;
     /** Classement des députés sur le score global (`THEME_GLOBAL`) ou un thème. */
     getDeputesClassement(legislature: number, theme: string): Promise<DeputesClassementDTO>;
+    /** Percentiles par thème de tous les députés, pour recalculer le score avec un barème choisi. */
+    getScoreBareme(legislature: number): Promise<ScoreBaremeDTO>;
     getDeputeRecentVotes(uid: string, legislature: number): Promise<DeputeRecentVoteDTO[]>;
     getDeputeAmendementStats(uid: string, legislature: number): Promise<DeputeAmendementStatsDTO>;
     getDeputesAgeExtremes(legislature: number): Promise<DeputesAgeExtremesDTO>;
