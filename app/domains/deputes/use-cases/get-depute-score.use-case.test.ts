@@ -11,6 +11,7 @@ function makeRepository(overrides: Partial<IDeputeScoreRepository> = {}): IDeput
     return {
         getScore: jest.fn().mockResolvedValue(null),
         getScoreThemes: jest.fn().mockResolvedValue([]),
+        aPresideAssemblee: jest.fn().mockResolvedValue(false),
         ...overrides,
     };
 }
@@ -37,7 +38,16 @@ describe("getDeputeScoreUseCase", () => {
 
     it("score vide quand le député n'a pas de ligne sur la législature", async () => {
         const result = await getDeputeScoreUseCase(makeRepository(), "PA1", 17);
-        expect(result).toEqual({ success: true, data: { score: null, rang: null, effectif: null, composantes: [] } });
+        expect(result).toEqual({ success: true, data: { score: null, rang: null, effectif: null, composantes: [], presideAssemblee: false } });
+    });
+
+    it("signale la présidence de l'Assemblée, qui n'a pas de score", async () => {
+        const repository = makeRepository({ aPresideAssemblee: jest.fn().mockResolvedValue(true) });
+
+        const result = await getDeputeScoreUseCase(repository, "PA1", 17);
+
+        expect(repository.aPresideAssemblee).toHaveBeenCalledWith("PA1", 17);
+        expect(result).toEqual({ success: true, data: { score: null, rang: null, effectif: null, composantes: [], presideAssemblee: true } });
     });
 
     it("DB_ERROR quand le repository échoue", async () => {

@@ -7,4 +7,10 @@ export interface IDeputeScoreRepository {
 
     /** Ses thèmes, classés ou non ; vide s'il n'a pas de ligne sur cette législature. */
     getScoreThemes(uid: string, legislature: number): Promise<ScoreThemeEntity[]>;
+
+    /**
+     * A présidé l'Assemblée pendant la législature (mandat Président du
+     * Bureau) : deputydex-data ne lui calcule pas de score.
+     */
+    aPresideAssemblee(uid: string, legislature: number): Promise<boolean>;
 }

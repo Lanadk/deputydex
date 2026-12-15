@@ -16,6 +16,14 @@ export function verdictScore(score: number | null): string {
     return "Très peu actif";
 }
 
+/**
+ * Carte du score de qui a présidé l'Assemblée sur la législature : il dirige
+ * les séances au lieu d'y prendre part, ses chiffres ne se comparent pas.
+ */
+export const VERDICT_PRESIDENCE = "Pas de score";
+export const LEGENDE_PRESIDENCE =
+    "Préside l'Assemblée : dirige les séances, son activité ne se compare pas à celle des autres députés.";
+
 /** Sous le détail du score du député : comment lire les chiffres. */
 export const LECTURE_SCORE_DEPUTE =
     "Sur 100 : la part des députés de la législature qu'il fait mieux que. Un thème sans donnée n'est pas compté.";
