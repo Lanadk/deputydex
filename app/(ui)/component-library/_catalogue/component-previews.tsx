@@ -48,7 +48,6 @@ import { getTargetTotalSections } from "@/app/(ui)/component-library/molecules/t
 import { getBaseLayoutSections } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib.constants";
 import { getPageContentSections } from "@/app/(ui)/component-library/template/page-content/page-content-lib.constants";
 import { getPageHeaderSections } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib.constants";
-import { getBlockSectionLibSections } from "@/app/(ui)/component-library/template/sections/block-section/block-section-lib.constants";
 import { getAnchorSectionLibSections } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-lib.constants";
 import { getTabSectionLibSections } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-lib.constants";
 
@@ -112,7 +111,6 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/template/base-layout': { width: 700, render: () => getBaseLayoutSections()[0]?.component },
     '/component-library/template/page-content': { width: 600, render: () => getPageContentSections()[0]?.component },
     '/component-library/template/headers/page-header': { width: 700, render: () => getPageHeaderSections()[0]?.component },
-    '/component-library/template/sections/block-section': { width: 1000, render: () => getBlockSectionLibSections()[2]?.component },
     '/component-library/template/sections/anchor-section': { width: 1000, render: () => getAnchorSectionLibSections()[0]?.component },
     '/component-library/template/sections/tab-section': { width: 1000, render: () => getTabSectionLibSections()[0]?.component },
 };

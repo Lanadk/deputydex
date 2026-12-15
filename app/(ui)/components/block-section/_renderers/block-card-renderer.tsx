@@ -3,7 +3,7 @@ import {
     CardConfig,
     CardDataWrapper, DeputeCardData, DeputeCardPairData, GroupCardData, GroupCardPairData, KpiBarCardData,
     KpiCardData, ScoreBreakdownCardData, ScoreCardData, SummaryListCardData
-} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+} from "@/app/(ui)/components/block-section/card-config.types";
 import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";

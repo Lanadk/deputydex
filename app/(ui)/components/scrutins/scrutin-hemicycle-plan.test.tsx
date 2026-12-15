@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { ScrutinHemicyclePlan } from "./scrutin-hemicycle-plan";
-import { HemicycleLegendItem, HemicycleSeatData } from "@/app/(ui)/component-library/template/sections/block-section/hemicycle-config.types";
+import { HemicycleLegendItem, HemicycleSeatData } from "@/app/(ui)/components/block-section/hemicycle-config.types";
 
 const SEATS: HemicycleSeatData[] = [
     { id: "PA1", key: "pour", color: "#2563eb", label: "Alice Martin", sublabel: "SOC · Pour", href: "/deputes/PA1", image: "/tribun/17/photos/PA1.jpg" },

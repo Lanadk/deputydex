@@ -296,16 +296,6 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { patterns: [...LIB_IMPORTS, NO_OUTSIDE_LIB] }],
     },
   },
-  // Pas encore découplés de DeputyDex : LIB-08 ne s'y applique pas encore.
-  {
-    files: [
-      "app/(ui)/component-library/template/sections/block-section/**/*.{ts,tsx}",
-    ],
-    ignores: ["app/(ui)/**/page.tsx", ...TESTS],
-    rules: {
-      "no-restricted-imports": ["error", { patterns: LIB_IMPORTS }],
-    },
-  },
   // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :
   // la donnée se charge dans config.ts (fetch, loadItems).
   {

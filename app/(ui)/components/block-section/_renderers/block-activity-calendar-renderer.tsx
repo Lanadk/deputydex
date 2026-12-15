@@ -5,13 +5,13 @@ import {
     ActivityCalendarConfig,
     ActivityCalendarDataWrapper,
     ActivityCalendarDetailItem,
-} from "@/app/(ui)/component-library/template/sections/block-section/activity-calendar-config.types";
+} from "@/app/(ui)/components/block-section/activity-calendar-config.types";
 import { ActivityCalendarLib } from "@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib";
 import { SummaryListCardLib } from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { assertNever } from "@/app/_shared/utils/assert-never";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { SectionActions } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import { SectionActions } from "@/app/(ui)/components/block-section/page-section.types";
 
 type BlockActivityCalendarRendererProps = {
     config: ActivityCalendarConfig;

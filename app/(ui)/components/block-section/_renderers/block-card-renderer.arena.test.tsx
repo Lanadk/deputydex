@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { BlockCardRenderer } from "@/app/(ui)/component-library/template/sections/block-section/_renderers/block-card-renderer";
+import { BlockCardRenderer } from "@/app/(ui)/components/block-section/_renderers/block-card-renderer";
 
 describe("BlockCardRenderer — carte d'arène", () => {
     it("transmet le ton de la carte (toit bleu clair « centre » de la fiche groupe)", () => {

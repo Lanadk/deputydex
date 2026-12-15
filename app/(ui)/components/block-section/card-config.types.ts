@@ -1,5 +1,6 @@
 import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {CustomProps, VariantProps} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+import type {KpiBarCardItem} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
+import type {SummaryListItem} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
 import {ArenaBadgeVariant} from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import type {ArenaComingSoon, ArenaTone} from "@/app/(ui)/components/arena/arena-badge-case-lib";
 
@@ -15,23 +16,6 @@ export type KpiBarCardData = {
     footer?: string;
     showFooterDivider?: boolean;
 };
-
-export type KpiBarCardItem = {
-    label: string;
-    value: number;
-    displayValue?: string;
-    color?: string;
-};
-
-/** Liens optionnels d'une ligne : `href` sur le libellé, `secondaryLink` affiché en dessous. */
-type SummaryListItemLinks = {
-    href?: string;
-    secondaryLink?: { label: string; href: string };
-};
-
-export type SummaryListItem =
-    | ({ label: string; badge: VariantProps | CustomProps } & SummaryListItemLinks)
-    | ({ label: string; value: string | number } & SummaryListItemLinks);
 
 export type SummaryListCardData = {
     title?: string;

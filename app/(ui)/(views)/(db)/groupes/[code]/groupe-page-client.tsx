@@ -23,7 +23,7 @@ import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges"
 import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import {SectionBlockLoader} from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
+import {SectionBlockLoader} from "@/app/(ui)/components/block-section/_loader/section-block-loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";

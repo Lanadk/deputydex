@@ -1,7 +1,7 @@
-import {defineSection} from "@/app/(ui)/component-library/template/sections/block-section/define-section";
-import {CardConfig} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import {ChartConfig} from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
-import {TableConfig} from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
+import {defineSection} from "@/app/(ui)/components/block-section/define-section";
+import {CardConfig} from "@/app/(ui)/components/block-section/card-config.types";
+import {ChartConfig} from "@/app/(ui)/components/block-section/chart-config.types";
+import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
 
 type Row = { nom: string };
 

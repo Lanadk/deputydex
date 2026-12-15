@@ -1,4 +1,9 @@
-import {KpiBarCardItem} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+export type KpiBarCardItem = {
+    label: string;
+    value: number;
+    displayValue?: string;
+    color?: string;
+};
 
 type KpiBarCardLibProps = {
     title?: string;

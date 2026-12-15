@@ -117,7 +117,6 @@ const components: Record<string, ComponentTheme[]> = {
         {
             theme: 'Sections',
             items: [
-                { name: 'BlockSection', description: 'Sections de page pilotées par config', path: '/component-library/template/sections/block-section' },
                 { name: 'AnchorSection', description: 'Navigation par ancres et ses layouts', path: '/component-library/template/sections/anchor-section' },
                 { name: 'TabSection', description: 'Une section par onglet et son layout', path: '/component-library/template/sections/tab-section' },
             ],

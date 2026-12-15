@@ -1,4 +1,4 @@
-import {PageSection, SectionActions} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import { PageSection, SectionActions } from "@/app/(ui)/components/block-section/page-section.types";
 import {
     BlockBientot,
     BlockFormulas,
@@ -6,7 +6,7 @@ import {
     ColSpan,
     ParagraphItem,
     SectionBlock,
-} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+} from "@/app/(ui)/components/block-section/block-section-renderer";
 import {
     ArenaBadgeCaseCardData,
     CardConfig,
@@ -19,7 +19,7 @@ import {
     ScoreBreakdownCardData,
     ScoreCardData,
     SummaryListCardData,
-} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+} from "@/app/(ui)/components/block-section/card-config.types";
 import {
     ChartConfig,
     ChartMarker,
@@ -29,24 +29,24 @@ import {
     ScatterSeries,
     SeriesConfig,
     SimpleDatum,
-} from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
+} from "@/app/(ui)/components/block-section/chart-config.types";
 import {
     ActivityCalendarConfig,
     ActivityCalendarDataWrapper,
     ActivityCalendarDetailItem,
-} from "@/app/(ui)/component-library/template/sections/block-section/activity-calendar-config.types";
+} from "@/app/(ui)/components/block-section/activity-calendar-config.types";
 import {
     EntityChartConfig,
     EntityChartDataWrapper,
-} from "@/app/(ui)/component-library/template/sections/block-section/entity-chart-config.types";
+} from "@/app/(ui)/components/block-section/entity-chart-config.types";
 import {
     HemicycleConfig,
     HemicycleDataWrapper,
-} from "@/app/(ui)/component-library/template/sections/block-section/hemicycle-config.types";
-import {TableConfig} from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
+} from "@/app/(ui)/components/block-section/hemicycle-config.types";
+import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
 import {
     ExpandableCardListConfig,
-} from "@/app/(ui)/component-library/template/sections/block-section/expandable-card-list-config.types";
+} from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
 import {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import type {StackedBarDatum} from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
 

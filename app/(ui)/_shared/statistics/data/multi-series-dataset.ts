@@ -1,4 +1,4 @@
-import { MultiDatum, SeriesConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
+import { MultiDatum, SeriesConfig } from "@/app/(ui)/components/block-section/chart-config.types";
 
 /**
  * Pivote une liste de séries "longues" (une entrée par série, chacune avec

@@ -7,7 +7,7 @@ jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-cal
     ActivityCalendarLib: () => null,
 }));
 
-import { BlockSectionRenderer } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import { BlockSectionRenderer } from "@/app/(ui)/components/block-section/block-section-renderer";
 
 describe("Bloc de section `bientot`", () => {
     const data = { "score": { data: { title: "Score", score: 60, verdict: "Actif" } } } as never;
