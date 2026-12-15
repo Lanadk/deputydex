@@ -4,13 +4,13 @@ import React from "react";
 import { BentoGridLib, BentoTileLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
 
 export const BENTO_CODE = `<BentoGridLib columns={4}>
-    <BentoTileLib colSpan={2} rowSpan={2} href="/scrutins">Grande tuile</BentoTileLib>
+    <BentoTileLib colSpan={2} rowSpan={2} href="/catalogue">Grande tuile</BentoTileLib>
     <BentoTileLib colSpan={2}>Tuile large</BentoTileLib>
     <BentoTileLib variant="solid">Opaque</BentoTileLib>
     <BentoTileLib loading />
     <BentoTileLib colSpan={2}>Tuile large</BentoTileLib>
     <BentoTileLib>Petite</BentoTileLib>
-    <BentoTileLib href="/scrutins" variant="accent">Appel à l'action</BentoTileLib>
+    <BentoTileLib href="/catalogue" variant="accent">Appel à l'action</BentoTileLib>
 </BentoGridLib>
 `;
 

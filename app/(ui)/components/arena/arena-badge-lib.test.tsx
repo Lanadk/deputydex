@@ -1,8 +1,8 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaBadgeLib } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
-import { ARENA_BADGE_STYLES, ARENA_BADGE_VARIANTS } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
+import { ArenaBadgeLib } from "@/app/(ui)/components/arena/arena-badge-lib";
+import { ARENA_BADGE_STYLES, ARENA_BADGE_VARIANTS } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 
 describe("ArenaBadgeLib", () => {
     it("names the badge after its variant by default", () => {

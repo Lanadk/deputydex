@@ -4,7 +4,7 @@ import React from "react";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 
 export interface FilterGroupLibProps {
-    /** Libellé affiché au-dessus du groupe (ex: "Législature", "Groupe", "Domaine") */
+    /** Libellé affiché au-dessus du groupe (ex: "Édition", "Catégorie", "Domaine") */
     label: string;
     /** Contrôles du groupe (boutons, select, input...) */
     children: React.ReactNode;

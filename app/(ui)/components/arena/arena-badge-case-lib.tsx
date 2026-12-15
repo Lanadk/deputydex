@@ -4,16 +4,16 @@ import React from "react";
 import {
     ArenaBadgeTooltipLib,
     ArenaBadgeTooltipLibProps,
-} from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
+} from "@/app/(ui)/components/arena/arena-badge-tooltip-lib";
 import {
     ArenaFrameLib,
     ArenaFrameLibProps,
     ArenaFrameZoneLib,
     ArenaTone,
-} from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
+} from "@/app/(ui)/components/arena/arena-frame-lib";
 import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
 
-export type { ArenaTone } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
+export type { ArenaTone } from "@/app/(ui)/components/arena/arena-frame-lib";
 
 /** Un badge de l'étui : variant, nom, règle, obtenu ou non (et quand). */
 export type ArenaBadgeCaseItem = Omit<ArenaBadgeTooltipLibProps, "size" | "hideLabel" | "placement"> & {

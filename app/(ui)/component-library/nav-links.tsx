@@ -13,7 +13,6 @@ function NavLinksContent() {
         if (typeParam) return typeParam;
         if (pathname.includes('/atoms')) return 'Atoms';
         if (pathname.includes('/molecules')) return 'Molecules';
-        if (pathname.includes('/organisms')) return 'Organisms';
         if (pathname.includes('/template')) return 'Templates';
         return 'Atoms';
     }
@@ -33,12 +32,6 @@ function NavLinksContent() {
                 className={`nav-link ${type === 'Molecules' ? 'nav-link-active' : ''}`}
             >
                 Molecules
-            </Link>
-            <Link
-                href="/component-library?type=Organisms"
-                className={`nav-link ${type === 'Organisms' ? 'nav-link-active' : ''}`}
-            >
-                Organisms
             </Link>
             <Link
                 href="/component-library?type=Templates"

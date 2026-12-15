@@ -4,15 +4,15 @@ import React from "react";
 import { InfoTipLib } from "@/app/(ui)/component-library/molecules/info-tip/info-tip-lib";
 
 const CODE_ICONE = `<p>
-  Questure <InfoTipLib subject="Questure">Les questeurs gèrent le budget de l'Assemblée.</InfoTipLib>
+  Trésorerie <InfoTipLib subject="Trésorerie">La trésorerie gère le budget de l'association.</InfoTipLib>
 </p>`;
 
 const CODE_LABEL = `<InfoTipLib label="Définition : ministre délégué" subject="Ministre délégué">
   Membre du Gouvernement chargé d'une partie des attributions d'un ministre.
 </InfoTipLib>`;
 
-const CODE_RICHE = `<InfoTipLib subject="Questure" align="end">
-  <span className="block">Les questeurs gèrent le budget de l'Assemblée.</span>
+const CODE_RICHE = `<InfoTipLib subject="Trésorerie" align="end">
+  <span className="block">La trésorerie gère le budget de l'association.</span>
   <span className="mt-1 block text-xs text-subtitle-accent">Source : Règlement, art. 15</span>
 </InfoTipLib>`;
 
@@ -22,7 +22,7 @@ export const getInfoTipSections = () => [
         code: CODE_ICONE,
         component: (
             <p className="text-sm">
-                Questure <InfoTipLib subject="Questure">Les questeurs gèrent le budget et les services administratifs de l&apos;Assemblée.</InfoTipLib>
+                Trésorerie <InfoTipLib subject="Trésorerie">La trésorerie gère le budget et les services administratifs de l&apos;association.</InfoTipLib>
             </p>
         ),
     },
@@ -40,9 +40,9 @@ export const getInfoTipSections = () => [
         code: CODE_RICHE,
         component: (
             <div className="flex justify-end">
-                <InfoTipLib subject="Questure" align="end">
-                    <span className="block">Les questeurs gèrent le budget et les services administratifs de l&apos;Assemblée.</span>
-                    <span className="mt-1 block text-xs text-subtitle-accent">Source : Règlement de l&apos;Assemblée nationale, art. 15</span>
+                <InfoTipLib subject="Trésorerie" align="end">
+                    <span className="block">La trésorerie gère le budget et les services administratifs de l&apos;association.</span>
+                    <span className="mt-1 block text-xs text-subtitle-accent">Source : statuts de l&apos;association, art. 15</span>
                 </InfoTipLib>
             </div>
         ),

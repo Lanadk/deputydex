@@ -1,7 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaBadgeTooltipLib } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib";
+import { ArenaBadgeTooltipLib } from "@/app/(ui)/components/arena/arena-badge-tooltip-lib";
 
 describe("ArenaBadgeTooltipLib", () => {
     beforeEach(() => jest.useFakeTimers());

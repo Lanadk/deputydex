@@ -6,7 +6,7 @@ import { DeviceFrameLib } from "@/app/(ui)/component-library/molecules/device-fr
 
 const CODE_IPHONE = `<InstallPromptLib
   icon={<Image src="/icons/icon-192.png" alt="" width={52} height={52} />}
-  title="Installer DéputéDex"
+  title="Installer Mon application"
   description="Ouvrez-le depuis votre écran d'accueil, en plein écran, comme une application."
   steps={[
     <>Touchez <Share className="install-prompt-lib__ui-icon" /><strong>Partager</strong></>,
@@ -20,7 +20,7 @@ const CODE_IPHONE = `<InstallPromptLib
 
 const CODE_ANDROID = `<InstallPromptLib
   icon={<Image src="/icons/icon-192.png" alt="" width={52} height={52} />}
-  title="Installer DéputéDex"
+  title="Installer Mon application"
   description="Ouvrez-le depuis votre écran d'accueil, en plein écran, comme une application."
   action={{ label: "Installer l'application", onClick: install }}
   onDismiss={dismiss}
@@ -42,9 +42,9 @@ const IPHONE_STEPS: React.ReactNode[] = [
 const OnPhone = ({ children }: { children: React.ReactNode }) => (
     <DeviceFrameLib device="phone" style={{ "--device-width": "340px" } as React.CSSProperties}>
         <div className="relative flex h-full min-h-[600px] flex-col gap-3 p-4">
-            <p className="text-lg font-bold">Députés</p>
+            <p className="text-lg font-bold">Articles</p>
             {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="rounded-lg border border-main bg-surface-2 p-3 text-sm">Député {i}</div>
+                <div key={i} className="rounded-lg border border-main bg-surface-2 p-3 text-sm">Article {i}</div>
             ))}
             <div className="absolute inset-x-0 bottom-0 px-2 pb-3">{children}</div>
         </div>
@@ -57,7 +57,7 @@ export const getInstallPromptSections = () => [
         code: CODE_IPHONE,
         component: (
             <OnPhone>
-                <InstallPromptLib icon={icon} title="Installer DéputéDex" description={description} steps={IPHONE_STEPS} pointsDown onDismiss={noop} />
+                <InstallPromptLib icon={icon} title="Installer Mon application" description={description} steps={IPHONE_STEPS} pointsDown onDismiss={noop} />
             </OnPhone>
         ),
     },
@@ -68,7 +68,7 @@ export const getInstallPromptSections = () => [
             <OnPhone>
                 <InstallPromptLib
                     icon={icon}
-                    title="Installer DéputéDex"
+                    title="Installer Mon application"
                     description={description}
                     action={{ label: "Installer l'application", onClick: noop }}
                     onDismiss={noop}

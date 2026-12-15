@@ -300,8 +300,6 @@ const eslintConfig = defineConfig([
   {
     files: [
       "app/(ui)/component-library/template/sections/block-section/**/*.{ts,tsx}",
-      // Démo d'un composant métier (DeputyCard) : quittera le catalogue de la lib.
-      "app/(ui)/component-library/molecules/deputy/**/*.{ts,tsx}",
     ],
     ignores: ["app/(ui)/**/page.tsx", ...TESTS],
     rules: {

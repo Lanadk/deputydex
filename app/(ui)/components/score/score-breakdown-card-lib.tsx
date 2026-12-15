@@ -1,5 +1,5 @@
 import React from "react";
-import { couleurScore, styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { couleurScore, styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import { ScoreBreakdownItem } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
 import { DEFAULT_LOCALE, formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
 

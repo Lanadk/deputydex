@@ -7,7 +7,7 @@ const CODE_WARNING = `<CalloutLib variant="warning" title="Des estimations, pas 
 `;
 
 const CODE_INFO = `<CalloutLib variant="info">
-  <p>Données mises à jour chaque nuit depuis l'open data de l'Assemblée.</p>
+  <p>Données mises à jour chaque nuit depuis la source ouverte.</p>
 </CalloutLib>
 `;
 
@@ -31,7 +31,7 @@ export const getCalloutSections = () => [
     {
         title: "Info — information utile",
         code: CODE_INFO,
-        component: <CalloutLib variant="info">{p("Données mises à jour chaque nuit depuis l'open data de l'Assemblée.")}</CalloutLib>,
+        component: <CalloutLib variant="info">{p("Données mises à jour chaque nuit depuis la source ouverte.")}</CalloutLib>,
     },
     {
         title: "Remarque — précision secondaire",

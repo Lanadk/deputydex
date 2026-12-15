@@ -8,7 +8,7 @@ import { InfoTipLib } from "@/app/(ui)/component-library/molecules/info-tip/info
 
 export type OrgChartBadge = {
     label: string;
-    /** Couleurs de la pastille (ex. thème d'un groupe politique). */
+    /** Couleurs de la pastille (ex. couleur d'une équipe). */
     background: string;
     color: string;
     /** Intitulé complet, en info-bulle et pour les lecteurs d'écran. */
@@ -16,7 +16,7 @@ export type OrgChartBadge = {
 };
 
 export type OrgChartInfo = {
-    /** Ce que la bulle explique (ex. « Questure »), pour le nom accessible du bouton. */
+    /** Ce que la bulle explique (ex. « Trésorerie »), pour le nom accessible du bouton. */
     subject: string;
     content: React.ReactNode;
 };
@@ -25,7 +25,7 @@ export type OrgChartNode = {
     id: string;
     title: string;
     subtitle?: string | null;
-    /** Lien vers une fiche (ex. celle du député). */
+    /** Lien vers une fiche (ex. celle d'une personne). */
     href?: string | null;
     /** Mention secondaire (ex. « jusqu'au 01/03/2026 »). */
     note?: string | null;

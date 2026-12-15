@@ -29,7 +29,7 @@ interface TabLayoutProps {
  * défilement (comparer : AnchorLayout, toutes les sections et une nav latérale).
  *
  * Usage :
- *   <TabLayout header={<DeputeHeader … />} sections={SECTIONS}>
+ *   <TabLayout header={<ProfileHeader … />} sections={SECTIONS}>
  *     {SECTIONS.map((s) => (
  *       <TabPanelLib key={s.id} id={s.id}>…</TabPanelLib>
  *     ))}

@@ -22,7 +22,7 @@ describe("formatJour", () => {
 
 describe("initiales", () => {
     it("prend le premier et le dernier mot", () => {
-        expect(initiales("Yaël Braun-Pivet")).toBe("YB");
+        expect(initiales("Zoé Martin-Dubois")).toBe("ZM");
     });
 
     it("prend deux lettres d'un nom en un seul mot", () => {

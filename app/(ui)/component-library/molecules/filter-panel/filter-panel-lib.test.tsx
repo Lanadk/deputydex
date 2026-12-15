@@ -74,10 +74,10 @@ describe("FilterPanelLib", () => {
 
         it("se ferme avec le bouton de résultats", async () => {
             mockMatchMedia(390);
-            renderPanel({ resultLabel: "Voir 12 scrutin(s)" });
+            renderPanel({ resultLabel: "Voir 12 résultat(s)" });
             await userEvent.click(trigger());
 
-            await userEvent.click(screen.getByRole("button", { name: "Voir 12 scrutin(s)" }));
+            await userEvent.click(screen.getByRole("button", { name: "Voir 12 résultat(s)" }));
 
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         });

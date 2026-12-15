@@ -13,7 +13,7 @@ type FilterPanelLibProps = {
     children: React.ReactNode;
     /** Nombre de filtres qui s'écartent de leur valeur par défaut, affiché sur le bouton. */
     activeCount: number;
-    /** Texte du bouton qui ferme le panneau, ex. « Voir les 1 284 scrutins ». */
+    /** Texte du bouton qui ferme le panneau, ex. « Voir les 1 284 résultats ». */
     resultLabel?: string;
     /** Remet les filtres à leur valeur par défaut ; bouton affiché seulement s'il y a des filtres actifs. */
     onReset?: () => void;

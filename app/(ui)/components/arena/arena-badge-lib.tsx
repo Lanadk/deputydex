@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import {
     ARENA_BADGE_STYLES,
     ArenaBadgeVariant,
-} from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
+} from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 
 export type ArenaBadgeLibProps = {
     /** Type de badge : forme, relief et couleurs */

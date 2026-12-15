@@ -5,57 +5,57 @@ import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avata
 export const AVATAR_CODE_SIZES = `<div className="flex gap-6 items-center">
     <AvatarLib
         src="/nico.svg"
-        name="Emmanuel Macron"
+        name="Alice Martin"
         size="small"
     />
     <AvatarLib
         src="/nico.svg"
-        name="Marine Le Pen"
+        name="Bruno Petit"
         size="medium"
     />
     <AvatarLib
         src="/nico.svg"
-        name="Jean Lassalle"
+        name="Chloé Durand"
         size="large"
     />
 </div>`;
 
 export const AVATAR_CODE_PICTURE = `<div className="flex gap-8">
-  <AvatarLib name="Gabriel Attal" size="picture" />
+  <AvatarLib name="David Leroy" size="picture" />
   <AvatarLib 
     src="https://hostname.domain/monimage"
-    name="Yaël Braun-Pivet" 
+    name="Emma Moreau" 
     size="picture" 
   />
 </div>`;
 
 export const AVATAR_CODE_WITH_IMAGE = `<AvatarLib
   src="https://hostname.domain/monimage"
-  name="Député Example"
+  name="Jeanne Exemple"
   size="medium"
 />`;
 
 export const AVATAR_CODE_WITHOUT_IMAGE = `<div className="flex gap-4">
-  <AvatarLib name="François Hollande" size="medium" />
-  <AvatarLib name="Édouard Philippe" size="medium" />
-  <AvatarLib name="Yaël Braun-Pivet" size="medium" />
+  <AvatarLib name="Farid Simon" size="medium" />
+  <AvatarLib name="Gaëlle Laurent" size="medium" />
+  <AvatarLib name="Emma Moreau" size="medium" />
 </div>`;
 
 export const AVATAR_CODE_BROKEN_IMAGE = `<AvatarLib
   src=""
-  name="Jean Castex"
+  name="Hugo Michel"
   size="medium"
 />`;
 
 export const AVATAR_CODE_USE_CASE = `<div className="space-y-3">
   <div className="flex items-center gap-3">
-    <AvatarLib name="Gabriel Attal" size="medium" />
+    <AvatarLib name="David Leroy" size="medium" />
     <div>
-      <p className="font-semibold">Gabriel Attal</p>
-      <p className="text-sm opacity-70">Renaissance • Hauts-de-Seine</p>
+      <p className="font-semibold">David Leroy</p>
+      <p className="text-sm opacity-70">Design • Lyon</p>
     </div>
   </div>
-  {/* Répéter pour autres députés */}
+  {/* Répéter pour les autres personnes */}
 </div>`;
 
 export const getAvatarSections = () => [
@@ -66,17 +66,17 @@ export const getAvatarSections = () => [
             <div className="flex gap-6 items-center">
                 <AvatarLib
                     src="/nico.svg"
-                    name="Emmanuel Macron"
+                    name="Alice Martin"
                     size="small"
                 />
                 <AvatarLib
                     src="/nico.svg"
-                    name="Marine Le Pen"
+                    name="Bruno Petit"
                     size="medium"
                 />
                 <AvatarLib
                     src="/nico.svg"
-                    name="Jean Lassalle"
+                    name="Chloé Durand"
                     size="large"
                 />
             </div>
@@ -89,7 +89,7 @@ export const getAvatarSections = () => [
             <div className="flex gap-8 items-start">
                 <AvatarLib
                     src="/nico.svg"
-                    name="Gabriel Attal"
+                    name="David Leroy"
                     size="picture"
                 />
             </div>
@@ -101,7 +101,7 @@ export const getAvatarSections = () => [
         component: (
             <AvatarLib
                 src="/nico.svg"
-                name="Député Example"
+                name="Jeanne Exemple"
                 size="medium"
             />
         )
@@ -112,15 +112,15 @@ export const getAvatarSections = () => [
         component: (
             <div className="flex gap-4">
                 <AvatarLib
-                    name="François Hollande"
+                    name="Farid Simon"
                     size="medium"
                 />
                 <AvatarLib
-                    name="Édouard Philippe"
+                    name="Gaëlle Laurent"
                     size="medium"
                 />
                 <AvatarLib
-                    name="Yaël Braun-Pivet"
+                    name="Emma Moreau"
                     size="medium"
                 />
             </div>
@@ -131,47 +131,47 @@ export const getAvatarSections = () => [
         code: AVATAR_CODE_BROKEN_IMAGE,
         component: (
             <AvatarLib
-                name="Jean Castex"
+                name="Hugo Michel"
                 size="medium"
             />
         )
     },
     {
-        title: "Cas d'usage (liste députés)",
+        title: "Cas d'usage (liste de personnes)",
         code: AVATAR_CODE_USE_CASE,
         component: (
             <div className="space-y-3">
                 <div className="flex items-center gap-3">
                     <AvatarLib
                         src="/nico.svg"
-                        name="Gabriel Attal"
+                        name="David Leroy"
                         size="medium"
                     />
                     <div>
-                        <p className="font-semibold">Gabriel Attal</p>
-                        <p className="text-sm opacity-70">Renaissance • Hauts-de-Seine</p>
+                        <p className="font-semibold">David Leroy</p>
+                        <p className="text-sm opacity-70">Design • Lyon</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <AvatarLib
                         src="/nico.svg"
-                        name="Mathilde Panot"
+                        name="Inès Garcia"
                         size="medium"
                     />
                     <div>
-                        <p className="font-semibold">Mathilde Panot</p>
-                        <p className="text-sm opacity-70">LFI • Val-de-Marne</p>
+                        <p className="font-semibold">Inès Garcia</p>
+                        <p className="text-sm opacity-70">Produit • Lille</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <AvatarLib
                         src="/nico.svg"
-                        name="Éric Ciotti"
+                        name="Julien Roux"
                         size="medium"
                     />
                     <div>
-                        <p className="font-semibold">Éric Ciotti</p>
-                        <p className="text-sm opacity-70">LR • Alpes-Maritimes</p>
+                        <p className="font-semibold">Julien Roux</p>
+                        <p className="text-sm opacity-70">Marketing • Nice</p>
                     </div>
                 </div>
             </div>

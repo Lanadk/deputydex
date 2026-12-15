@@ -4,9 +4,9 @@ import {
     CardDataWrapper, DeputeCardData, DeputeCardPairData, GroupCardData, GroupCardPairData, KpiBarCardData,
     KpiCardData, ScoreBreakdownCardData, ScoreCardData, SummaryListCardData
 } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
-import {ArenaBadgeCaseLib} from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
-import {ScoreCardLib} from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
-import {ScoreBreakdownCardLib} from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-lib";
+import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
+import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {assertNever} from "@/app/_shared/utils/assert-never";
 import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import {KpiBarCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";

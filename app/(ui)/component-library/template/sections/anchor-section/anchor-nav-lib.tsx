@@ -33,7 +33,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
         );
 
         // Les sections peuvent arriver APRÈS le montage de la nav (ex: les
-        // Chiffres clés n'affichent leurs sections qu'une fois la législature
+        // sections qui ne s'affichent qu'une fois leurs données
         // chargée, un spinner avant) ou être remplacées par un re-rendu : on
         // (ré)attache l'observateur à chaque changement du DOM plutôt qu'une
         // seule fois, sinon la nav ne suit jamais le défilement.

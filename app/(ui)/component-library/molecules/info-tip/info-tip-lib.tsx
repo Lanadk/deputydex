@@ -10,7 +10,7 @@ export type InfoTipLibProps = {
     label?: React.ReactNode;
     /** Nom accessible du bouton ; par défaut « Plus d'informations », ou « Définition : … » si `subject` est donné. */
     ariaLabel?: string;
-    /** Ce que la bulle explique (ex. « Questure »), pour le nom accessible du bouton. */
+    /** Ce que la bulle explique (ex. « Trésorerie »), pour le nom accessible du bouton. */
     subject?: string;
     /** Côté d'ancrage de la bulle : `start` (déborde à droite) ou `end` (déborde à gauche). */
     align?: "start" | "end";

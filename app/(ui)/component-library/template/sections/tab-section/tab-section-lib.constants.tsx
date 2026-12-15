@@ -58,7 +58,7 @@ const WireframeTabLayout = () => (
 );
 
 const CODE_TAB_LAYOUT = `
-<TabLayout header={<DeputeHeader identity={identity} />} sections={SECTIONS} tabsLabel="Fiche du député">
+<TabLayout header={<ProfileHeader identity={identity} />} sections={SECTIONS} tabsLabel="Fiche du profil">
     {SECTIONS.map((section) => (
         <TabPanelLib key={section.id} id={section.id}>
             <SectionBlockLoader section={section} params={params} />
@@ -80,7 +80,7 @@ export const getTabSectionLibSections = () => [
         description:
             "Header pleine largeur toujours visible, barre d'onglets, puis une section à la fois sur toute la largeur. " +
             "Pour une page trop longue en défilement (à comparer à AnchorLayout). Mêmes sections (PageSection) que les " +
-            "autres templates. Utilisé par la fiche député.",
+            "autres templates. Utile pour une fiche détaillée.",
         code: CODE_TAB_LAYOUT,
         component: <WireframeTabLayout />,
     },

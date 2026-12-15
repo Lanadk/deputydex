@@ -1,6 +1,6 @@
 import React from "react";
-import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
-import { ARENA_BADGE_STYLES } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
+import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/components/arena/arena-badge-lib";
+import { ARENA_BADGE_STYLES } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 
 export type ArenaBadgeLabeledLibProps = ArenaBadgeLibProps;
 

@@ -12,7 +12,7 @@ describe("FormulaLib", () => {
                 numerator="Σ_{d,j} P_{d,j}"
                 denominator="Σ_{d,j} A_{d,j}"
                 factor="× 100"
-                legend={[{ symbol: "A_{d,j}", description: "1 si le député d est attendu le jour j" }]}
+                legend={[{ symbol: "A_{d,j}", description: "1 si la personne d est attendue le jour j" }]}
                 note="Arrondi à 1 décimale."
             />
         );
@@ -20,7 +20,7 @@ describe("FormulaLib", () => {
         expect(screen.getByText("Taux de présence")).toBeInTheDocument();
         expect(screen.getByRole("math")).toHaveAttribute("aria-label", "τ égale Σ indice d,j P indice d,j divisé par Σ indice d,j A indice d,j × 100");
         expect(container.querySelectorAll("sub").length).toBe(5);
-        expect(screen.getByText("1 si le député d est attendu le jour j")).toBeInTheDocument();
+        expect(screen.getByText("1 si la personne d est attendue le jour j")).toBeInTheDocument();
         expect(screen.getByText("Arrondi à 1 décimale.")).toBeInTheDocument();
     });
 

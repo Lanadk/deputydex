@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaFrameLib, ArenaFrameZoneLib } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib";
+import { ArenaFrameLib, ArenaFrameZoneLib } from "@/app/(ui)/components/arena/arena-frame-lib";
 
 describe("ArenaFrameLib", () => {
     it("titled region, any content in its zones, title on the roof", () => {

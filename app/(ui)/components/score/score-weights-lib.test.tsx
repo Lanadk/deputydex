@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import {
     memesParts, memesPoids, partsPoids, PoidsScore, scenarioActif, ScenarioScore, ScoreWeightsLib, ThemeScore, totalPoids,
-} from "@/app/(ui)/component-library/organisms/score-weights/score-weights-lib";
+} from "@/app/(ui)/components/score/score-weights-lib";
 
 const IDS = ["a", "b", "c"];
 const INFO = "Imposer un barème figé serait un choix politique.";

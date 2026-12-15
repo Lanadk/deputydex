@@ -15,8 +15,8 @@ const RESULTAT_OPTIONS = [
 
 const TYPE_OPTIONS = [
     { value: "tous", label: "Tous les types" },
-    { value: "SPO", label: "Scrutin public ordinaire" },
-    { value: "SPS", label: "Scrutin public solennel" },
+    { value: "SPO", label: "Commande standard" },
+    { value: "SPS", label: "Commande express" },
 ];
 
 const CODE_GRID = `<div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-3 items-end">

@@ -139,7 +139,7 @@ import { STATISTICS_SECTIONS } from "./sections.config";
 export default function StatisticsLayout({ children }: { children: React.ReactNode }) {
     return (
         <AnchorLayout
-            title="Statistiques parlementaires"
+            title="Statistiques"
             subtitle="Découvrez les données clés..."
             sections={STATISTICS_SECTIONS}
         >
@@ -195,7 +195,7 @@ export const getAnchorSectionLibSections = () => [
     },
     {
         title: "AnchorLayoutFixHeader — Variante avec header custom et barre fixe",
-        description: "Comme AnchorLayout, avec un header personnalisable et une barre (fixedBar) au-dessus du contenu. Utilisé par la page Députédex.",
+        description: "Comme AnchorLayout, avec un header personnalisable et une barre (fixedBar) au-dessus du contenu. Utile pour une page à en-tête riche.",
         code: CODE_ANCHOR_LAYOUT_FIX_HEADER,
         component: <WireframeAnchorLayoutFixHeader />,
     },

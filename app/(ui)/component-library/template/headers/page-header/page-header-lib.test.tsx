@@ -5,14 +5,14 @@ import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/pag
 
 describe("PageHeaderLib", () => {
     it("affiche le sous-titre entier, sans bouton, par défaut", () => {
-        render(<PageHeaderLib title="Scrutins" subtitle="Les votes de l'Assemblée."/>);
-        expect(screen.getByText("Les votes de l'Assemblée.")).not.toHaveClass("line-clamp-2");
+        render(<PageHeaderLib title="Messages" subtitle="Les commandes de la boutique."/>);
+        expect(screen.getByText("Les commandes de la boutique.")).not.toHaveClass("line-clamp-2");
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
     it("coupe le sous-titre repliable et le déplie avec « En savoir plus »", async () => {
-        render(<PageHeaderLib collapsible title="Scrutins" subtitle="Les votes de l'Assemblée."/>);
-        const subtitle = screen.getByText("Les votes de l'Assemblée.");
+        render(<PageHeaderLib collapsible title="Messages" subtitle="Les commandes de la boutique."/>);
+        const subtitle = screen.getByText("Les commandes de la boutique.");
         const toggle = screen.getByRole("button", { name: "En savoir plus" });
         expect(subtitle).toHaveClass("line-clamp-2");
         expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -25,11 +25,11 @@ describe("PageHeaderLib", () => {
     });
 
     it("révèle le contenu complémentaire seulement une fois déplié", async () => {
-        render(<PageHeaderLib collapsible collapsibleMore={<p>Un groupe compte au moins quinze députés.</p>} title="Groupes" subtitle="Les groupes."/>);
-        expect(screen.queryByText("Un groupe compte au moins quinze députés.")).not.toBeInTheDocument();
+        render(<PageHeaderLib collapsible collapsibleMore={<p>Une équipe compte au moins quinze personnes.</p>} title="Équipes" subtitle="Les équipes."/>);
+        expect(screen.queryByText("Une équipe compte au moins quinze personnes.")).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", { name: "En savoir plus" }));
 
-        expect(screen.getByText("Un groupe compte au moins quinze députés.")).toBeInTheDocument();
+        expect(screen.getByText("Une équipe compte au moins quinze personnes.")).toBeInTheDocument();
     });
 });

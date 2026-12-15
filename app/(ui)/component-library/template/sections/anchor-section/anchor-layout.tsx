@@ -30,7 +30,7 @@ interface AnchorLayoutProps {
  *     {children}
  *   </AnchorLayoutLib>
  *
- *   <AnchorLayoutLib title="Député" subtitle="..." sections={DEPUTE_SECTIONS}>
+ *   <AnchorLayoutLib title="Profil" subtitle="..." sections={PROFIL_SECTIONS}>
  *     {children}
  *   </AnchorLayoutLib>
  */

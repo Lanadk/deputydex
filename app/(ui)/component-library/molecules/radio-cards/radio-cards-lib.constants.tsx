@@ -5,8 +5,8 @@ import { RadioCardOption, RadioCardsLib } from "@/app/(ui)/component-library/mol
 
 const OPTIONS: RadioCardOption[] = [
     { id: "equilibre", label: "Équilibré", description: "Le vote d'abord, puis la commission, puis chaque forme d'initiative.", badge: "par défaut" },
-    { id: "presence", label: "Présence et votes", description: "Être là quand l'Assemblée décide, en séance comme en commission." },
-    { id: "loi", label: "Faire la loi", description: "Écrire et améliorer les textes : amendements, rapports." },
+    { id: "presence", label: "Présence et votes", description: "Être là quand l'équipe décide, en réunion comme en atelier." },
+    { id: "loi", label: "Faire la loi", description: "Écrire et améliorer les textes : propositions, rapports." },
     { id: "controle", label: "Contrôler le Gouvernement", description: "Questionner et débattre : questions et prises de parole." },
 ];
 

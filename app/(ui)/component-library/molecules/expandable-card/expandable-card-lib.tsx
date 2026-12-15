@@ -8,7 +8,7 @@ export type ExpandableCardStat = {
     value: number | string;
 };
 
-/** Couleur d'un statut : "success" pour une issue favorable (ex. amendement adopté). */
+/** Couleur d'un statut : "success" pour une issue favorable (ex. proposition acceptée). */
 export type ExpandableCardItemTone = "success" | "neutral";
 
 export type ExpandableCardItem = {

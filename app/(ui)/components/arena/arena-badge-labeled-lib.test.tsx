@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaBadgeLabeledLib } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib";
+import { ArenaBadgeLabeledLib } from "@/app/(ui)/components/arena/arena-badge-labeled-lib";
 
 describe("ArenaBadgeLabeledLib", () => {
     it("badge and its name below, read once (the badge's accessible name)", () => {

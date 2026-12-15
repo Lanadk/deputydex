@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { ArenaBadgeCaseLib, ArenaBadgeCaseItem } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib";
+import { ArenaBadgeCaseLib, ArenaBadgeCaseItem } from "@/app/(ui)/components/arena/arena-badge-case-lib";
 
 const BADGES: ArenaBadgeCaseItem[] = [
     { id: "tribun", variant: "micro", label: "Tribun", description: "Parle beaucoup.", earnedOn: "2 avril 2025" },

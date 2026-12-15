@@ -2,9 +2,9 @@
 
 import React from "react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
-import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib";
-import { ARENA_BADGE_STYLES } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.variants";
-import { ArenaBadgeLabeledLib } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib";
+import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/components/arena/arena-badge-lib";
+import { ARENA_BADGE_STYLES } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
+import { ArenaBadgeLabeledLib } from "@/app/(ui)/components/arena/arena-badge-labeled-lib";
 import { TooltipLib, TooltipPlacement } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 
 export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {

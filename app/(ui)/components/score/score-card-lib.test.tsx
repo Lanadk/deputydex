@@ -1,8 +1,8 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { couleurScore, palierScore, ScoreCardLib } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
-import { ScoreBreakdownCardLib } from "@/app/(ui)/component-library/molecules/cards/score-breakdown-card/score-breakdown-card-lib";
+import { couleurScore, palierScore, ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
+import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 
 describe("ScoreCardLib", () => {
     it("affiche le score, son échelle, le verdict, la légende et le badge", () => {

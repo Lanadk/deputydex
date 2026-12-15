@@ -21,7 +21,7 @@ export function formatJour(iso: string, locale: string = DEFAULT_LOCALE): string
 
 /**
  * Initiales d'une personne, pour remplacer une photo absente : première lettre du
- * premier et du dernier mot (« Laurence Gardet » → "LG", « Yaël Braun-Pivet » → "YB"),
+ * premier et du dernier mot (« Paul Bernard » → "PB", « Zoé Martin-Dubois » → "ZM"),
  * les deux premières lettres d'un nom en un seul mot.
  */
 export function initiales(nomComplet: string, locale: string = DEFAULT_LOCALE): string {

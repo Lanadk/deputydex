@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react";
-import { Home, Settings, Vote } from "lucide-react";
+import { Home, Mail, Settings } from "lucide-react";
 import { TooltipLib } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 
 export const TOOLTIP_CODE = `<TooltipLib content="Accueil" placement="right">
@@ -16,7 +16,7 @@ export const TOOLTIP_PLACEMENT_CODE = `<TooltipLib content="Au-dessus">…</Tool
 `;
 
 export const TOOLTIP_DISABLED_CODE = `// Menu déplié : le libellé est visible, pas besoin de bulle.
-<TooltipLib content="Scrutins" disabled={isOpen} placement="right">…</TooltipLib>
+<TooltipLib content="Messages" disabled={isOpen} placement="right">…</TooltipLib>
 `;
 
 const bouton = "inline-flex items-center justify-center rounded-lg border border-main bg-surface-2 px-3 py-2 text-sm";
@@ -30,8 +30,8 @@ export const getTooltipSections = () => [
                 <TooltipLib content="Accueil" placement="right">
                     <a href="#" aria-label="Accueil" className={bouton}><Home size={18} aria-hidden="true" /></a>
                 </TooltipLib>
-                <TooltipLib content="Scrutins" placement="right">
-                    <a href="#" aria-label="Scrutins" className={bouton}><Vote size={18} aria-hidden="true" /></a>
+                <TooltipLib content="Messages" placement="right">
+                    <a href="#" aria-label="Messages" className={bouton}><Mail size={18} aria-hidden="true" /></a>
                 </TooltipLib>
                 <TooltipLib content="Réglages" placement="right">
                     <button type="button" aria-label="Réglages" className={bouton}><Settings size={18} aria-hidden="true" /></button>
@@ -55,8 +55,8 @@ export const getTooltipSections = () => [
         title: "disabled : pas de bulle (ici, comme dans un menu déplié)",
         code: TOOLTIP_DISABLED_CODE,
         component: (
-            <TooltipLib content="Scrutins" disabled placement="right">
-                <a href="#" className={bouton}><Vote size={18} aria-hidden="true" /> <span className="ml-2">Scrutins</span></a>
+            <TooltipLib content="Messages" disabled placement="right">
+                <a href="#" className={bouton}><Mail size={18} aria-hidden="true" /> <span className="ml-2">Messages</span></a>
             </TooltipLib>
         ),
     },

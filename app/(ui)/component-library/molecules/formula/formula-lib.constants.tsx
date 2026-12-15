@@ -8,9 +8,9 @@ const CODE_FRACTION = `<FormulaLib
   denominator="Σ_{d,j} 𝟙[A_{d,j}]"
   factor="× 100"
   legend={[
-    { symbol: "d, j", description: "un député, un jour" },
-    { symbol: "A_{d,j}", description: "le député d est attendu le jour j" },
-    { symbol: "P_{d,j}", description: "le député d est présent le jour j" },
+    { symbol: "d, j", description: "une personne, un jour" },
+    { symbol: "A_{d,j}", description: "la personne d est attendue le jour j" },
+    { symbol: "P_{d,j}", description: "la personne d est présente le jour j" },
   ]}
 />
 `;
@@ -18,8 +18,8 @@ const CODE_FRACTION = `<FormulaLib
 const CODE_SIMPLE = `<FormulaLib
   result="N_{j}"
   numerator="Σ_{d} 𝟙[P_{d,j}]"
-  legend={[{ symbol: "N_{j}", description: "nombre de députés présents le jour j" }]}
-  note="Un député compte une fois, quel que soit le nombre de ses votes ce jour-là."
+  legend={[{ symbol: "N_{j}", description: "nombre de personnes présentes le jour j" }]}
+  note="Une personne compte une fois, quel que soit le nombre de ses passages ce jour-là."
 />
 `;
 
@@ -35,9 +35,9 @@ export const getFormulaSections = () => [
                 denominator="Σ_{d,j} 𝟙[A_{d,j}]"
                 factor="× 100"
                 legend={[
-                    { symbol: "d, j", description: "un député, un jour" },
-                    { symbol: "A_{d,j}", description: "le député d est attendu le jour j" },
-                    { symbol: "P_{d,j}", description: "le député d est présent le jour j" },
+                    { symbol: "d, j", description: "une personne, un jour" },
+                    { symbol: "A_{d,j}", description: "la personne d est attendue le jour j" },
+                    { symbol: "P_{d,j}", description: "la personne d est présente le jour j" },
                 ]}
             />
         ),
@@ -49,8 +49,8 @@ export const getFormulaSections = () => [
             <FormulaLib
                 result="N_{j}"
                 numerator="Σ_{d} 𝟙[P_{d,j}]"
-                legend={[{ symbol: "N_{j}", description: "nombre de députés présents le jour j" }]}
-                note="Un député compte une fois, quel que soit le nombre de ses votes ce jour-là."
+                legend={[{ symbol: "N_{j}", description: "nombre de personnes présentes le jour j" }]}
+                note="Une personne compte une fois, quel que soit le nombre de ses passages ce jour-là."
             />
         ),
     },
