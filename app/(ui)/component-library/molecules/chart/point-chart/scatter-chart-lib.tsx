@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import type { ScatterValueType } from "@mui/x-charts/models";
@@ -13,7 +14,6 @@ import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/t
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 import { ChartLegendLib, buildLegendItems, toggleLegendSelection } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import { TabsLib } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
-import { DEFAULT_LOCALE } from "@/app/(ui)/component-library/_core/utils/format";
 
 export type ScatterPoint = {
     id: string | number;
@@ -50,6 +50,7 @@ type ScatterChartLibProps = {
     height?: number;
     loading?: boolean;
     emptyLabel?: string;
+    className?: string;
     showLegend?: boolean;
     /** Couleur propre au libellé de chaque série (sinon la palette). */
     colorByLabel?: ChartColorByLabel;
@@ -86,7 +87,8 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     yLabel,
                                                                     height = 360,
                                                                     loading = false,
-                                                                    emptyLabel = "Aucune donnée",
+                                                                    emptyLabel,
+                                                                    className,
                                                                     showLegend = true,
                                                                     colorByLabel,
                                                                     markerSize,
@@ -99,8 +101,11 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     ySuffix,
                                                                     yTicks,
                                                                     colorings = [],
-                                                                    locale = DEFAULT_LOCALE,
+                                                                    locale,
                                                                 }) => {
+    const labels = useLanaLabels().chart;
+    const contextLocale = useLanaLocale();
+    locale ??= contextLocale;
     const idPrefix = useId();
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
     const choix = colorings.length >= 2;
@@ -135,6 +140,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             // Légende HTML sous le dessin : celle de MUI s'ajoute à `height` et poussait le titre de l'axe horizontal hors du cadre.
             legend={showLegend && (
@@ -150,7 +156,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                     tabs={colorings.map(({ id, label }) => ({ id, label }))}
                     activeId={coloring.id}
                     onChange={setColoringId}
-                    ariaLabel="Couleur des points"
+                    ariaLabel={labels.pointColor}
                     idPrefix={idPrefix}
                     variant="segmented"
                 />

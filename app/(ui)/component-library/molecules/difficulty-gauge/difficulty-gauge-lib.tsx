@@ -1,14 +1,10 @@
+"use client";
+
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
-
-const LEVEL_LABELS: Record<DifficultyLevel, string> = {
-    1: "Facile",
-    2: "Accessible",
-    3: "Modéré",
-    4: "Avancé",
-    5: "Expert",
-};
 
 // Hauteurs croissantes en px, façon égaliseur — évite le cliché des étoiles.
 const BAR_HEIGHTS = [6, 10, 14, 18, 22];
@@ -28,6 +24,7 @@ export interface DifficultyGaugeLibProps {
     showLabel?: boolean;
     /** Taille de la jauge */
     size?: "small" | "medium";
+    className?: string;
 }
 
 export const DifficultyGaugeLib: React.FC<DifficultyGaugeLibProps> = ({
@@ -35,17 +32,19 @@ export const DifficultyGaugeLib: React.FC<DifficultyGaugeLibProps> = ({
                                                                             label,
                                                                             showLabel = true,
                                                                             size = "medium",
+                                                                            className,
                                                                         }) => {
+    const l = useLanaLabels().difficulty;
     const color = colorForLevel(level);
-    const displayLabel = label ?? LEVEL_LABELS[level];
+    const displayLabel = label ?? l.levels[level - 1];
     const scale = size === "small" ? 0.7 : 1;
     const barWidth = size === "small" ? 3 : 4;
 
     return (
         <div
-            className="difficulty-gauge"
+            className={cn("difficulty-gauge", className)}
             role="img"
-            aria-label={`Difficulté : ${displayLabel} (${level}/5)`}
+            aria-label={l.ariaLabel(displayLabel ?? "", level)}
         >
             <div className="difficulty-gauge__bars">
                 {BAR_HEIGHTS.map((height, i) => {

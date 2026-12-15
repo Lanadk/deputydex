@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
@@ -33,6 +34,7 @@ type DashedLineChartLibProps = {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
     /** Couleur de la courbe, avec une seule série (sinon la palette). */
     color?: string;
     /** Couleur propre au libellé de chaque série, avec plusieurs séries. */
@@ -46,11 +48,13 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                                                                           subtitle,
                                                                           loading = false,
                                                                           height = 320,
-                                                                          emptyLabel = "Aucune donnée",
+                                                                          emptyLabel,
+                                                                          className,
                                                                           color,
                                                                           colorByLabel,
                                                                           series,
                                                                       }) => {
+    const labels = useLanaLabels().common;
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
 
@@ -66,7 +70,7 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
         : [
             {
                 data: (data as DashedLineDatum[]).map((d) => d.value),
-                label: title ?? "Valeur",
+                label: title ?? labels.value,
                 ...(color ? { color } : {}),
             },
         ];
@@ -78,6 +82,7 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <LineChart

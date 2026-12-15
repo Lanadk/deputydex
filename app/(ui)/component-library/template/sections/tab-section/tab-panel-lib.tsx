@@ -8,6 +8,7 @@ import { AnchorSectionProvider } from "@/app/(ui)/component-library/template/sec
 import { AnchorNavLib } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-nav-lib";
 
 interface TabPanelLibProps {
+    className?: string;
     /** Id de l'onglet (celui passé à TabLayout / TabBarLib). */
     id: string;
     /**
@@ -26,12 +27,12 @@ interface TabPanelLibProps {
  * ouvert. Les autres restent montés, masqués (`hidden`) : une section `lazy`
  * se charge à la première ouverture de son onglet, puis n'est plus rechargée.
  */
-export function TabPanelLib({ id, sections = [], navLabel, children }: TabPanelLibProps) {
+export function TabPanelLib({ className, id, sections = [], navLabel, children }: TabPanelLibProps) {
     const { activeId } = useTabSection();
     // Les sections de l'onglet sont espacées par le conteneur (gap), pas par leurs marges.
     const contenu = <div className="tab-panel__sections">{children}</div>;
     return (
-        <div role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabId(id)} hidden={activeId !== id}>
+        <div role="tabpanel" id={tabPanelId(id)} aria-labelledby={tabId(id)} hidden={activeId !== id} className={className}>
             {sections.length > 0 ? (
                 <AnchorSectionProvider initialId={sections[0]?.id}>
                     <div className="flex gap-8 items-start">

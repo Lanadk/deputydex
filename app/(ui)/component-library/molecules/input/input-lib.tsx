@@ -1,6 +1,8 @@
 import React from 'react';
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export interface InputLibProps {
+    className?: string;
   /** Label optionnel affiché au-dessus de l'input */
   label?: string;
   /** Placeholder de l'input */
@@ -15,7 +17,7 @@ export interface InputLibProps {
   required?: boolean;
 }
 
-export const InputLib: React.FC<InputLibProps> = ({
+export const InputLib: React.FC<InputLibProps> = ({ className,
                                                     label,
                                                     placeholder = '',
                                                     value,
@@ -24,7 +26,7 @@ export const InputLib: React.FC<InputLibProps> = ({
                                                     required = false
                                                   }) => {
   return (
-      <div className={`input-wrapper`}>
+      <div className={cn("input-wrapper", className)}>
         {label && (
             <label className="input-label">
               {label}

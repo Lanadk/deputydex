@@ -1,4 +1,8 @@
+"use client";
+
 import React from "react";
+import { LANA_LABELS_FR, type LanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-labels";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export interface FormulaLegendItem {
     /** Symbole tel qu'il apparaît dans la formule (même mini-syntaxe : `J_{d}`). */
@@ -77,9 +81,9 @@ export function parseFormula(expression: string): React.ReactNode[] {
 }
 
 /** Texte brut d'une expression (lecteurs d'écran, `aria-label`). */
-export function formulaToText(expression: string): string {
+export function formulaToText(expression: string, labels: LanaLabels["formula"] = LANA_LABELS_FR.formula): string {
     const toText = (tokens: FormulaToken[]): string =>
-        tokens.map((t) => (t.kind === "text" ? t.value : ` ${t.kind === "sub" ? "indice" : "exposant"} ${toText(t.children)}`)).join("");
+        tokens.map((t) => (t.kind === "text" ? t.value : ` ${t.kind === "sub" ? labels.subscript : labels.superscript} ${toText(t.children)}`)).join("");
     return toText(tokenizeFormula(expression));
 }
 
@@ -90,7 +94,9 @@ export function formulaToText(expression: string): string {
  * le calcul EXACT d'une statistique plutôt qu'une phrase approximative.
  */
 export const FormulaLib: React.FC<FormulaLibProps> = ({ label, result, numerator, denominator, factor, legend, note, framed = true, className = "" }) => {
-    const ariaLabel = `${formulaToText(result)} égale ${formulaToText(numerator)}${denominator ? ` divisé par ${formulaToText(denominator)}` : ""}${factor ? ` ${factor}` : ""}`;
+    const l = useLanaLabels().formula;
+    const text = (expression: string) => formulaToText(expression, l);
+    const ariaLabel = `${text(result)} ${l.equals} ${text(numerator)}${denominator ? ` ${l.over} ${text(denominator)}` : ""}${factor ? ` ${factor}` : ""}`;
 
     return (
         <figure

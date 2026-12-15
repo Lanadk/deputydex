@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
@@ -34,6 +35,7 @@ type LineChartLibProps = {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
     /** Couleur de la courbe, avec une seule série (sinon la palette). */
     color?: string;
     /** Couleur propre au libellé de chaque série, avec plusieurs séries. */
@@ -53,12 +55,14 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                                                               subtitle,
                                                               loading = false,
                                                               height = 320,
-                                                              emptyLabel = "Aucune donnée",
+                                                              emptyLabel,
+                                                              className,
                                                               color,
                                                               colorByLabel,
                                                               series,
                                                               markers = [],
                                                           }) => {
+    const labels = useLanaLabels().common;
     const empty = data.length === 0;
     const libellesAxe = new Set(data.map((d) => d.label));
     const reperes = markers.filter((m) => libellesAxe.has(m.at));
@@ -76,7 +80,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
         : [
             {
                 data: (data as LineChartDatum[]).map((d) => d.value),
-                label: title ?? "Valeur",
+                label: title ?? labels.value,
                 ...(color ? { color } : {}),
             },
         ];
@@ -88,6 +92,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <LineChart

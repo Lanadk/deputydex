@@ -22,6 +22,7 @@ type DonutChartLibProps = {
     height?: number;
     loading?: boolean;
     emptyLabel?: string;
+    className?: string;
     showLegend?: boolean;
     innerRadius?: number;
     outerRadius?: number;
@@ -35,7 +36,8 @@ export const DonutChartLib: React.FC<DonutChartLibProps> = ({
                                                                 subtitle,
                                                                 height = 320,
                                                                 loading = false,
-                                                                emptyLabel = "Aucune donnée",
+                                                                emptyLabel,
+                                                                className,
                                                                 showLegend = true,
                                                                 innerRadius = 60,
                                                                 outerRadius = 100,
@@ -51,6 +53,7 @@ export const DonutChartLib: React.FC<DonutChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             legend={showLegend && <ChartLegendLib items={buildLegendItems(seriesWithColors, defaultChartColors)} />}
         >

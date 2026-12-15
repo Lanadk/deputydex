@@ -2,6 +2,8 @@
 
 import React from "react";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 interface ChartContainerLibProps {
     title?: string;
@@ -20,6 +22,7 @@ interface ChartContainerLibProps {
     legend?: React.ReactNode;
     /** Réglages du graphique (ex. choix des couleurs), sous le titre. */
     toolbar?: React.ReactNode;
+    className?: string;
 }
 
 export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
@@ -27,14 +30,16 @@ export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
                                                                         subtitle,
                                                                         loading = false,
                                                                         empty = false,
-                                                                        emptyLabel = "Aucune donnée",
+                                                                        emptyLabel,
                                                                         height = 320,
                                                                         children,
                                                                         legend,
                                                                         toolbar,
+                                                                        className,
                                                                     }) => {
+    const labels = useLanaLabels().common;
     return (
-        <div className="chart-lib">
+        <div className={cn("chart-lib", className)}>
             {(title || subtitle) && (
                 <div className="chart-lib__header">
                     {title && <h3 className="chart-lib__title">{title}</h3>}
@@ -46,9 +51,9 @@ export const ChartContainerLib: React.FC<ChartContainerLibProps> = ({
 
             <div className="chart-lib__body" style={{ height }}>
                 {loading ? (
-                    <SpanLib>Chargement ...</SpanLib>
+                    <SpanLib>{labels.loading}</SpanLib>
                 ) : empty ? (
-                    <SpanLib>{emptyLabel}</SpanLib>
+                    <SpanLib>{emptyLabel ?? labels.noData}</SpanLib>
                 ) : (
                     children
                 )}

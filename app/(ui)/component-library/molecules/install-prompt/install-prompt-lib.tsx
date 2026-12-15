@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { ArrowDown, X } from "lucide-react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 
@@ -34,10 +37,12 @@ export const InstallPromptLib: React.FC<InstallPromptLibProps> = ({
     action,
     pointsDown = false,
     onDismiss,
-    dismissLabel = "Plus tard",
+    dismissLabel,
     className = "",
 }) => {
     const titleId = React.useId();
+    const defaultDismiss = useLanaLabels().installPrompt.dismiss;
+    dismissLabel ??= defaultDismiss;
 
     return (
         <section role="region" aria-labelledby={titleId} className={`install-prompt-lib ${className}`}>

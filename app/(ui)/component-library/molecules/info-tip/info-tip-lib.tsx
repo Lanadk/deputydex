@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Info } from "lucide-react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type InfoTipLibProps = {
     /** Contenu de la bulle (définition, explication…). */
@@ -47,7 +48,8 @@ export function InfoTipLib({ children, label, ariaLabel, subject, align = "start
         };
     }, [open]);
 
-    const name = ariaLabel ?? (subject ? `Définition : ${subject}` : "Plus d'informations");
+    const l = useLanaLabels().infoTip;
+    const name = ariaLabel ?? (subject ? l.ariaLabel(subject) : l.moreInfo);
 
     return (
         <span ref={rootRef} className={`info-tip-lib${className ? ` ${className}` : ""}`}>

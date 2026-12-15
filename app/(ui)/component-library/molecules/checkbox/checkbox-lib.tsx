@@ -1,6 +1,8 @@
 import React from 'react';
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export interface CheckboxLibProps {
+    className?: string;
     /** État de la case */
     isChecked: boolean;
     /** Callback lors du clic */
@@ -11,7 +13,7 @@ export interface CheckboxLibProps {
     disabled?: boolean;
 }
 
-export const CheckboxLib: React.FC<CheckboxLibProps> = ({
+export const CheckboxLib: React.FC<CheckboxLibProps> = ({ className,
                                                               isChecked,
                                                               onToggle,
                                                               label,
@@ -23,7 +25,7 @@ export const CheckboxLib: React.FC<CheckboxLibProps> = ({
             role="checkbox"
             aria-checked={isChecked}
             disabled={disabled}
-            className={`checkbox-lib ${isChecked ? 'checkbox-lib--checked' : ''}`}
+            className={cn("checkbox-lib", isChecked && "checkbox-lib--checked", className)}
             onClick={onToggle}
         >
             <span className="checkbox-lib__box">

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import {BarChart} from "@mui/x-charts/BarChart";
 import {ChartContainerLib} from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
@@ -34,6 +35,7 @@ interface BarChartLibProps {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
     /**
      * Couleur propre à un libellé. Une seule série : chaque barre prend la
      * couleur de son libellé (et la légende disparaît). Plusieurs séries :
@@ -60,10 +62,12 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
                                                             subtitle,
                                                             loading = false,
                                                             height = 320,
-                                                            emptyLabel = "Aucune donnée",
+                                                            emptyLabel,
+                                                            className,
                                                             colorByLabel,
                                                             series,
                                                         }) => {
+    const labels = useLanaLabels().common;
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
     const colorPerBar = !isMultiSeries && colorByLabel !== undefined;
@@ -106,7 +110,7 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
         : [
             {
                 dataKey: "value",
-                label: title ?? "Valeur",
+                label: title ?? labels.value,
             },
         ];
 
@@ -117,6 +121,7 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <BarChart

@@ -21,6 +21,7 @@ interface PieChartLibProps {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
     showLegend?: boolean;
     /** Couleur propre au libellé de chaque part (sinon la palette). */
     colorByLabel?: ChartColorByLabel;
@@ -32,7 +33,8 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
                                                             subtitle,
                                                             loading = false,
                                                             height = 320,
-                                                            emptyLabel = "Aucune donnée",
+                                                            emptyLabel,
+                                                            className,
                                                             showLegend = true,
                                                             colorByLabel,
                                                         }) => {
@@ -46,6 +48,7 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             legend={showLegend && <ChartLegendLib items={buildLegendItems(seriesWithColors, defaultChartColors)} />}
         >

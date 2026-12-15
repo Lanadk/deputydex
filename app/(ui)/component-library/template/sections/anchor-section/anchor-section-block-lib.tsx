@@ -1,10 +1,12 @@
 import React from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { LucideIcon } from "lucide-react";
 import {IconType} from "react-icons";
 
 type GridCols = 1 | 2 | 3 | 4;
 
 interface AnchorSectionBlockProps {
+    className?: string;
     /** Doit correspondre à l'id dans STATISTICS_SECTIONS → ancre de navigation */
     id: string;
     /** Titre de la section */
@@ -32,7 +34,7 @@ export const GRID_COLS_CLASS: Record<GridCols, string> = {
  * Fournit : ancre HTML, header (icône + titre + description), grille responsive.
  * Les enfants sont des composants chart/table/card autonomes.
  */
-export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
+export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({ className,
                                                                                   id,
                                                                                   title,
                                                                                   description,
@@ -44,7 +46,7 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
         <section
             id={id}
             aria-labelledby={`section-title-${id}`}
-            className="scroll-mt-[var(--sticky-offset,2rem)]"
+            className={cn("scroll-mt-[var(--sticky-offset,2rem)]", className)}
         >
             {/* ── Header de section ── */}
             <div

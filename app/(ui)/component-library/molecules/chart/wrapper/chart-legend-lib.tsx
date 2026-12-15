@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type ChartLegendItem = {
     /** Identifiant de la série, requis pour une légende cliquable (sinon le libellé). */
@@ -30,6 +31,7 @@ interface ChartLegendLibProps {
  * voir `.chart-legend-lib` dans globals.css.
  */
 export const ChartLegendLib: React.FC<ChartLegendLibProps> = ({ items, selected = [], onToggle, onReset }) => {
+    const labels = useLanaLabels().chart;
     if (items.length === 0) return null;
 
     if (!onToggle) {
@@ -47,7 +49,7 @@ export const ChartLegendLib: React.FC<ChartLegendLibProps> = ({ items, selected 
 
     const filtre = selected.length > 0;
     return (
-        <div className="chart-legend-lib" role="group" aria-label="Séries affichées : cliquer pour n'afficher que certaines">
+        <div className="chart-legend-lib" role="group" aria-label={labels.legendGroup}>
             {items.map((item, i) => {
                 const id = item.id ?? item.label;
                 const choisi = selected.includes(id);
@@ -66,7 +68,7 @@ export const ChartLegendLib: React.FC<ChartLegendLibProps> = ({ items, selected 
             })}
             {filtre && onReset && (
                 <button type="button" className="chart-legend-lib__reset" onClick={onReset}>
-                    Tout afficher
+                    {labels.showAll}
                 </button>
             )}
         </div>

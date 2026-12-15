@@ -13,6 +13,7 @@ import {
     SortOption
 } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import { FilterBarActionsLib } from "./components/filter-bar-actions-lib";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export interface FilterBarProps {
     sortOptions?: SortOption[];
@@ -24,6 +25,7 @@ export interface FilterBarProps {
     resetLabel?: string;
     defaultQuery?: FilterBarQuery;
     onDraftChange?: (query: FilterBarQuery) => void;
+    className?: string;
 }
 
 export const FilterBarLib: React.FC<FilterBarProps> = (props) => {
@@ -46,11 +48,12 @@ export const FilterBarLib: React.FC<FilterBarProps> = (props) => {
     } = useFilterBar(props);
 
     const showActions = props.showActions ?? (applyMode === "manual");
+    const l = useLanaLabels().filterBar;
 
     return (
-        <div className="filter-bar">
+        <div className={`filter-bar ${props.className ?? ""}`}>
             {sortOptions.length > 0 && (
-                <FilterBarSectionLib title="Tri">
+                <FilterBarSectionLib title={l.sortTitle}>
                     <div className="fb-sort">
                         {sortOptions.map((option: SortOption) => (
                             <ButtonLib
@@ -67,7 +70,7 @@ export const FilterBarLib: React.FC<FilterBarProps> = (props) => {
             )}
 
             {filterFields.length > 0 && (
-                <FilterBarSectionLib title="Filtres">
+                <FilterBarSectionLib title={l.filtersTitle}>
                     <FilterFieldsTableLib
                         fields={visibleFieldDefs}
                         activeFieldFilters={activeFieldFilters}

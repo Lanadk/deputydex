@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { RadarChart } from "@mui/x-charts/RadarChart";
 import { useDrawingArea, useRadiusAxes, useRotationAxis } from "@mui/x-charts/hooks";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
@@ -8,7 +9,6 @@ import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/m
 import { axisTextColor, gridColor } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import { defaultChartColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
-import { DEFAULT_LOCALE } from "@/app/(ui)/component-library/_core/utils/format";
 import {
     initialRadarSelection,
     toggleRadarSelection,
@@ -33,6 +33,7 @@ type RadarChartLibProps = {
     height?: number;
     loading?: boolean;
     emptyLabel?: string;
+    className?: string;
     /** Couleur propre à un libellé de série ou d'axe (sinon la palette). */
     colorByLabel?: ChartColorByLabel;
     /** Valeur au bord du radar (le centre vaut 0). Défaut : 100. */
@@ -127,17 +128,22 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                                                                 subtitle,
                                                                 height = 420,
                                                                 loading = false,
-                                                                emptyLabel = "Aucune donnée",
+                                                                emptyLabel,
+                                                                className,
                                                                 colorByLabel,
                                                                 max = 100,
                                                                 valueSuffix,
                                                                 selectable = false,
                                                                 defaultSelected,
                                                                 maxSelected = 3,
-                                                                selectLabel = "Afficher",
+                                                                selectLabel,
                                                                 coloredAxes = false,
-                                                                locale = DEFAULT_LOCALE,
+                                                                locale,
                                                             }) => {
+    const labels = useLanaLabels().chart;
+    const contextLocale = useLanaLocale();
+    locale ??= contextLocale;
+    selectLabel ??= labels.radarSelect;
     const colored = useMemo(
         () => withLabelColors(series, colorByLabel, defaultChartColors),
         [series, colorByLabel],
@@ -196,6 +202,7 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             legend={legend}
         >

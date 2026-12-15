@@ -30,6 +30,7 @@ type StackedBarChartLibProps = {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
 };
 
 export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
@@ -39,7 +40,8 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                                                                           subtitle,
                                                                           loading = false,
                                                                           height = 320,
-                                                                          emptyLabel = "Aucune donnée",
+                                                                          emptyLabel,
+                                                                          className,
                                                                       }) => {
     const empty = data.length === 0 || series.length === 0;
 
@@ -50,6 +52,7 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <BarChart

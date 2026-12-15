@@ -1,6 +1,8 @@
 import React from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export type PageStateLibProps = {
+    className?: string;
     /** Code affiché en grand au-dessus du titre (ex. "404"). Optionnel. */
     code?: string;
     /** Titre de l'état (ex. « Page introuvable »). */
@@ -16,9 +18,9 @@ export type PageStateLibProps = {
  * actions, centrés. Sans dépendance au routage Next : les liens passés en
  * `children` sont de simples `<a href>`.
  */
-export function PageStateLib({ code, title, description, children }: PageStateLibProps) {
+export function PageStateLib({ className, code, title, description, children }: PageStateLibProps) {
     return (
-        <section className="page-state-lib" aria-labelledby="page-state-title">
+        <section className={cn("page-state-lib", className)} aria-labelledby="page-state-title">
             {code && <p className="page-state-lib__code" aria-hidden="true">{code}</p>}
             <h1 id="page-state-title" className="page-state-lib__title">{title}</h1>
             {description && <p className="page-state-lib__description">{description}</p>}

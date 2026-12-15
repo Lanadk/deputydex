@@ -1,25 +1,33 @@
 import type { FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import { LANA_LABELS_FR, type LanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-labels";
 
-export const OPERATORS: Record<
-    FilterField["type"],
-    { value: string; label: string }[]
-> = {
+type OperatorLabelKey = keyof LanaLabels["filterBar"]["operators"];
+
+/** Opérateurs proposés par type de champ : valeur envoyée au filtre, clé du libellé. */
+const OPERATOR_KEYS: Record<FilterField["type"], { value: string; key: OperatorLabelKey }[]> = {
     string: [
-        { value: "contains", label: "contient" },
-        { value: "startsWith", label: "commence par" },
-        { value: "endsWith", label: "finit par" },
-        { value: "equals", label: "égal à" },
+        { value: "contains", key: "contains" },
+        { value: "startsWith", key: "startsWith" },
+        { value: "endsWith", key: "endsWith" },
+        { value: "equals", key: "equals" },
     ],
     date: [
-        { value: "equals", label: "égal à" },
-        { value: "gte", label: "après le" },
-        { value: "lte", label: "avant le" },
+        { value: "equals", key: "equals" },
+        { value: "gte", key: "after" },
+        { value: "lte", key: "before" },
     ],
     number: [
-        { value: "equals", label: "égal à" },
-        { value: "gte", label: "supérieur à" },
-        { value: "lte", label: "inférieur à" },
+        { value: "equals", key: "equals" },
+        { value: "gte", key: "greaterThan" },
+        { value: "lte", key: "lessThan" },
     ],
-    enum: [{ value: "equals", label: "égal à" }],
-    select: [{ value: "equals", label: "égal à" }],
+    enum: [{ value: "equals", key: "equals" }],
+    select: [{ value: "equals", key: "equals" }],
 };
+
+export function operatorsFor(
+    type: FilterField["type"],
+    labels: LanaLabels["filterBar"]["operators"] = LANA_LABELS_FR.filterBar.operators,
+): { value: string; label: string }[] {
+    return OPERATOR_KEYS[type].map(({ value, key }) => ({ value, label: labels[key] }));
+}
