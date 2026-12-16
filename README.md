@@ -101,10 +101,8 @@ de code, licence des contributions).
 
 ## 📜 Licence
 
-Le code source de ce dépôt (dont la librairie de composants
-`app/(ui)/component-library/`, à l'exception du dossier
-`app/(ui)/component-library/external/` régi par les licences de ses sources
-d'origine) est disponible sous [GNU AGPL-3.0](./LICENSE) — code source
+Le code source de ce dépôt (hors dépendances npm, dont la bibliothèque de
+composants `lana-ui`, régies par leurs propres licences) est disponible sous [GNU AGPL-3.0](./LICENSE) — code source
 disponible, forkable et réutilisable, avec obligation de republier le code
 de toute version modifiée déployée publiquement.
 
