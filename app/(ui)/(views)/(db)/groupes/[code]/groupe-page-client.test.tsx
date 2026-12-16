@@ -27,7 +27,7 @@ jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
 }));
 
 import GroupePageClient from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const getGroupeInfos = groupesGateway.getGroupeInfos as jest.Mock;

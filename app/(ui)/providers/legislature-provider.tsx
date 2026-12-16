@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, useEffect } from "react";
-import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { useNotifications } from "lana-ui";
 import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 

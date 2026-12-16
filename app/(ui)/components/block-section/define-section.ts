@@ -47,8 +47,8 @@ import {TableConfig} from "@/app/(ui)/components/block-section/table-config.type
 import {
     ExpandableCardListConfig,
 } from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
-import {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import type {StackedBarDatum} from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
+import {FormulaLibProps} from "lana-ui";
+import type {StackedBarDatum} from "lana-ui/charts";
 
 /** Échoue à la compilation si `T` n'a pas une clé pour chaque `K`. */
 type WithKeys<T extends Record<K, unknown>, K extends PropertyKey> = T;

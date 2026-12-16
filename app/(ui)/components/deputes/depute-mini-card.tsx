@@ -10,8 +10,7 @@ import {GroupTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.types";
  * âge, dans le même style que les autres cartes plates de la librairie
  * (`KpiCardLib` : `border border-main rounded-lg bg-surface-2`). Un peu de
  * dynamisme au survol/clic (léger soulèvement + ombre, tassement au clic)
- * pour signaler que c'est cliquable — même esprit que les tuiles de
- * `component-library/page.tsx` (`hover:shadow-lg transition-shadow`).
+ * pour signaler que c'est cliquable (`hover:shadow-lg transition-shadow`).
  */
 export type DeputeMiniCardProps = {
     uid: string;

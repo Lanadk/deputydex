@@ -5,13 +5,13 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {PanelLeftOpen, PanelLeftClose, Menu} from "lucide-react";
 import {useSidebar} from "@/app/(ui)/providers/sidebar-provider";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
-import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
+import {ButtonLib} from "lana-ui";
+import {SpanLib} from "lana-ui";
+import {TooltipLib} from "lana-ui";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
-import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
-import {useMediaQuery} from "@/app/(ui)/component-library/_core/hooks/use-media-query";
-import {MEDIA_QUERIES} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
+import {ThemeSwitcherLib} from "lana-ui";
+import {useMediaQuery} from "lana-ui";
+import {MEDIA_QUERIES} from "lana-ui";
 
 
 export default function AppSidebar() {

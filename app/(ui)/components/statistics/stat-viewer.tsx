@@ -15,11 +15,11 @@ import {
 } from "@/app/(ui)/_shared/statistics/data/display-type-compatibility";
 import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
 import { toExportRows } from "@/app/(ui)/_shared/statistics/data/export-stat-data";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { TableExportActions } from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { exportRows } from "@/app/(ui)/component-library/_core/export/export-rows";
+import { ButtonLib } from "lana-ui";
+import { SelectLib } from "lana-ui";
+import { TableExportActions } from "lana-ui";
+import { SpanLib } from "lana-ui";
+import { exportRows } from "lana-ui";
 import { ExportFormat } from "@/app/_shared/export/export.types";
 
 interface StatViewerProps {

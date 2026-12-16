@@ -12,9 +12,9 @@ import {
     LazyLineChartLib as LineChartLib,
     LazyPieChartLib as PieChartLib,
     LazyScatterChartLib as ScatterChartLib,
-} from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
-import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
+} from "lana-ui/charts";
+import { ChartContainerLib } from "lana-ui/charts";
+import { KpiCardLib } from "lana-ui";
 import { ChartColorVariant, chartColorByLabel, getSingleSeriesGroupColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 

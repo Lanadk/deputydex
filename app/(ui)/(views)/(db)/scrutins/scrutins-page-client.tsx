@@ -3,19 +3,19 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { ColumnDef, TableLib } from "@/app/(ui)/component-library/molecules/table/table-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+import { BaseLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { InputLib } from "lana-ui";
+import { SelectLib } from "lana-ui";
+import { ColumnDef, TableLib } from "lana-ui";
+import { TablePaginationLib } from "lana-ui";
+import { BadgeLib } from "lana-ui";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
+import { FilterPanelLib } from "lana-ui";
 import { ALL, countActiveFilters, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 
 const PORTEE_OPTIONS = [

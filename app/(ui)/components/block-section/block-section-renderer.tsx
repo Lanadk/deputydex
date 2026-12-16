@@ -36,10 +36,10 @@ import {
     BlockHemicycleRenderer
 } from "@/app/(ui)/components/block-section/_renderers/block-hemicycle-renderer";
 
-import {FormulaLib, FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import {CalloutVariant} from "@/app/(ui)/component-library/molecules/callout/callout-lib";
-import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import {FormulaLib, FormulaLibProps} from "lana-ui";
+import {AccordionLib} from "lana-ui";
+import {CalloutVariant} from "lana-ui";
+import {ComingSoonLib} from "lana-ui";
 
 export type ColSpan = 1 | 2 | 3 | 4;
 export type ParagraphItem =

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { OrgChartBadge, OrgChartInfo, OrgChartLayout, OrgChartLib, OrgChartNode } from "@/app/(ui)/component-library/molecules/org-chart/org-chart-lib";
+import { OrgChartBadge, OrgChartInfo, OrgChartLayout, OrgChartLib, OrgChartNode } from "lana-ui";
 import { getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
+import { TabsLib, tabPanelProps } from "lana-ui";
 import { formatJourFr } from "@/app/_shared/utils/date";
 import {
     AssembleeOrganisationDTO,
@@ -176,7 +176,7 @@ function ongletsPeriodes(
 export function LegislatureOrganigramme({ organisation }: { organisation: LegislatureOrganisationDTO }) {
     const [institution, setInstitution] = useState<Institution>("assemblee");
     // Affichage choisi conservé d'un onglet à l'autre (institution, gouvernement, session).
-    const [layout, setLayout] = useState<OrgChartLayout>("arbre");
+    const [layout, setLayout] = useState<OrgChartLayout>("tree");
     const affichage = { layout, onLayoutChange: setLayout, showLayoutToggle: true, showExpandControls: true };
     const gouvernements = organisation.gouvernements;
     const [gouvernementId, setGouvernementId] = useState(gouvernements[0]?.id ?? "");

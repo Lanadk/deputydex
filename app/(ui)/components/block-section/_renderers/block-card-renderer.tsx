@@ -8,9 +8,9 @@ import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-li
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {assertNever} from "@/app/_shared/utils/assert-never";
-import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import {KpiBarCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
-import {SummaryListCardLib} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
+import {KpiCardLib} from "lana-ui";
+import {KpiBarCardLib} from "lana-ui";
+import {SummaryListCardLib} from "lana-ui";
 import {GroupCard} from "@/app/(ui)/components/groups/group-card";
 import {DeputeMiniCard} from "@/app/(ui)/components/deputes/depute-mini-card";
 import {getCanonicalGroupTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";

@@ -1,7 +1,7 @@
 import React from "react";
 import { couleurScore, styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import { ScoreBreakdownItem } from "@/app/(ui)/components/block-section/card-config.types";
-import { DEFAULT_LOCALE, formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
+import { formatNumber } from "lana-ui";
 
 type ScoreBreakdownCardLibProps = {
     title?: string;
@@ -24,7 +24,7 @@ type ScoreBreakdownCardLibProps = {
 function sousLigne(item: ScoreBreakdownItem, locale: string): string {
     if (item.score == null) return "non compté";
     if (item.rang) return item.rang;
-    return `+${formatNombre((item.poids * item.score) / 100, { max: 1, locale })} pts`;
+    return `+${formatNumber((item.poids * item.score) / 100, { max: 1, locale })} pts`;
 }
 
 /**
@@ -33,7 +33,7 @@ function sousLigne(item: ScoreBreakdownItem, locale: string): string {
  * classement ou, à défaut, les points qu'elle apporte au score (poids ×
  * sous-score).
  */
-export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "", locale = DEFAULT_LOCALE }) =>
+export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "", locale = "fr-FR" }) =>
     compact ? (
         <ScoreBreakdownCompact title={title} items={items} footer={footer} bare={bare} className={className} />
     ) : (

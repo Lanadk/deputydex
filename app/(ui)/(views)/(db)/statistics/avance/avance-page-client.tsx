@@ -2,10 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { BaseLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { ButtonLib } from "lana-ui";
+import { SpanLib } from "lana-ui";
 import { ComparatorProvider, useComparator } from "@/app/(ui)/providers/comparator-provider";
 import { STATS_CATALOG } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import { findStatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog.helpers";

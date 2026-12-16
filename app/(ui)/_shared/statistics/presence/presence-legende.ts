@@ -1,4 +1,4 @@
-import { FormulaLegendItem } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLegendItem } from "lana-ui";
 
 /**
  * Légende commune des formules de présence (mv_deputes_presence_jour de

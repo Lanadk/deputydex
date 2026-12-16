@@ -1,4 +1,4 @@
-import { ExpandableCardItem, ExpandableCardLibProps } from "@/app/(ui)/component-library/molecules/expandable-card/expandable-card-lib";
+import { ExpandableCardItem, ExpandableCardLibProps } from "lana-ui";
 
 export type ExpandableCardListSortOption<TRow> = {
     value: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
+import { cn } from "lana-ui";
 
 
 export const CardHoloOverlay: React.FC = ({ }) => {

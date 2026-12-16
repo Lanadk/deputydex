@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { ErrorStateLib } from "lana-ui";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";

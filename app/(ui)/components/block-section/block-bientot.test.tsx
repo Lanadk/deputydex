@@ -3,7 +3,8 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 // react-activity-calendar (importé par le renderer de section) est publié en ESM seul.
-jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib", () => ({
+jest.mock("lana-ui", () => ({
+  ...jest.requireActual("lana-ui"),
     ActivityCalendarLib: () => null,
 }));
 
@@ -23,7 +24,7 @@ describe("Bloc de section `bientot`", () => {
         );
 
         expect(screen.getByRole("status")).toHaveTextContent("Disponible bientôt");
-        expect(screen.getByText("Actif").closest(".coming-soon__apercu")).not.toBeNull();
+        expect(screen.getByText("Actif").closest(".coming-soon__preview")).not.toBeNull();
         expect(container.firstElementChild).toHaveClass("xl:row-span-2");
     });
 
@@ -52,9 +53,9 @@ describe("Bloc de section `bientot`", () => {
         const { container } = renderArene({ blur: 3 });
 
         expect(screen.getAllByRole("status")).toHaveLength(3);
-        expect(screen.getByText("Actif").closest(".coming-soon__apercu")).not.toBeNull();
-        expect(screen.getByText("Présence").closest(".coming-soon__apercu")).not.toBeNull();
-        expect(container.querySelector('[aria-label="Tribun"]')!.closest(".coming-soon__apercu")).not.toBeNull();
+        expect(screen.getByText("Actif").closest(".coming-soon__preview")).not.toBeNull();
+        expect(screen.getByText("Présence").closest(".coming-soon__preview")).not.toBeNull();
+        expect(container.querySelector('[aria-label="Tribun"]')!.closest(".coming-soon__preview")).not.toBeNull();
         container.querySelectorAll(".coming-soon").forEach((voile) =>
             expect((voile as HTMLElement).style.getPropertyValue("--coming-soon-blur")).toBe("3px"));
     });
@@ -63,7 +64,7 @@ describe("Bloc de section `bientot`", () => {
         renderArene({ zones: ["score", "details"] });
 
         expect(screen.getAllByRole("status")).toHaveLength(2);
-        expect(screen.getByRole("button", { name: "Tribun" }).closest(".coming-soon__apercu")).toBeNull();
+        expect(screen.getByRole("button", { name: "Tribun" }).closest(".coming-soon__preview")).toBeNull();
     });
 
     it("carte d'arène sans `comingSoon` : rien n'est flouté", () => {
@@ -82,6 +83,6 @@ describe("Bloc de section `bientot`", () => {
         );
 
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
-        expect(screen.getByText("Actif").closest(".coming-soon__apercu")).toBeNull();
+        expect(screen.getByText("Actif").closest(".coming-soon__preview")).toBeNull();
     });
 });

@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { BaseLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { PageContentLib } from "lana-ui";
+import { ButtonLib } from "lana-ui";
 import {datasetsGateway} from "@/app/(ui)/gateways/datasets/datasets.gateway";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 

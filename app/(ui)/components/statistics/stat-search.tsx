@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
+import { InputLib } from "lana-ui";
 import { StatDomainModule } from "@/app/(ui)/_shared/statistics/catalog/stats-domain.types";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 import { searchStats } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog.helpers";
@@ -30,7 +30,7 @@ const SCOPE_LABEL: Record<StatDefinition["scope"], string> = {
  * reste la seule source de vérité pour la sélection effective.
  *
  * Composant propre à la feature Statistics (types StatDefinition non
- * génériques) — volontairement hors component-library, même principe que
+ * génériques) — volontairement hors lana-ui, même principe que
  * `StatPicker`.
  */
 export const StatSearch: React.FC<StatSearchProps> = ({ catalog, restrictToIds, selectedStatIds, onSelect, placeholder }) => {

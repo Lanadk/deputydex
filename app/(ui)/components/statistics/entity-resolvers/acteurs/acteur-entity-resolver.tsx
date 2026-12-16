@@ -5,9 +5,9 @@ import {EntityResolverProps} from "@/app/(ui)/components/statistics/entity-resol
 import {ActeurDTO} from "@/app/domains/acteurs/dto/acteur.dto";
 import {LegislatureChoiceButtons} from "@/app/(ui)/components/statistics/entity-resolvers/legislature-choice-buttons";
 import {acteursGateway} from "@/app/(ui)/gateways/acteurs/acteurs.gateway";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {InputLib} from "@/app/(ui)/component-library/molecules/input/input-lib";
-import {FilterGroupLib} from "@/app/(ui)/component-library/molecules/filter-group/filter-group-lib";
+import {ButtonLib} from "lana-ui";
+import {InputLib} from "lana-ui";
+import {FilterGroupLib} from "lana-ui";
 
 
 /**

@@ -8,12 +8,12 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import DeputyCard from "@/app/(ui)/components/deputy/deputy-card";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputy/deputy-filter";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { AnchorLayoutFixHeader } from "@/app/(ui)/component-library/template/sections/anchor-section-header-fix/anchor-layout-fix-header";
+import { SpinnerLib } from "lana-ui";
+import { SpanLib } from "lana-ui";
+import { AnchorLayoutFixHeader } from "lana-ui";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { ErrorStateLib } from "lana-ui";
 
 const ROW_ESTIMATE_SIZE = 320;
 

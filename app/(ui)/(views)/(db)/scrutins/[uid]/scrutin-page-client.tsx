@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
-import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
+import { AnchorLayout } from "lana-ui";
+import { PageContentLib } from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
 import { ScrutinHeader } from "@/app/(ui)/components/scrutins/scrutin-header";
 import { ScrutinHeaderSkeleton } from "@/app/(ui)/components/scrutins/scrutin-header-skeleton";
@@ -10,7 +10,7 @@ import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
 import { SCRUTIN_SECTIONS } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/config";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { ErrorStateLib } from "lana-ui";
 
 // Un scrutin appartient à une seule législature : la page ne dépend pas du
 // sélecteur de législature global, seulement de l'uid du scrutin.

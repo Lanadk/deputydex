@@ -15,7 +15,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
 
 import HemicyclePageClient from "@/app/(ui)/(views)/(db)/hemicycle/hemicycle-page-client";
 import { LegislatureProvider } from "@/app/(ui)/providers/legislature-provider";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";

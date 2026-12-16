@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { FilterGroupLib } from "@/app/(ui)/component-library/molecules/filter-group/filter-group-lib";
+import { ButtonLib } from "lana-ui";
+import { FilterGroupLib } from "lana-ui";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
 import { PerimetreLegislature, TOUTES_LEGISLATURES } from "@/app/_shared/statistics/perimetre-legislature";
 

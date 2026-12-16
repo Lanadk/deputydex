@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ExpandableCardLib } from "@/app/(ui)/component-library/molecules/expandable-card/expandable-card-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { CheckboxLib } from "@/app/(ui)/component-library/molecules/checkbox/checkbox-lib";
+import { ExpandableCardLib } from "lana-ui";
+import { TablePaginationLib } from "lana-ui";
+import { InputLib } from "lana-ui";
+import { SelectLib } from "lana-ui";
+import { CheckboxLib } from "lana-ui";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 import { ExpandableCardListConfig } from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
 

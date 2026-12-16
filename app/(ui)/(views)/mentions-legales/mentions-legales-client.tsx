@@ -2,10 +2,10 @@
 
 import React from "react";
 import { Copyright, UserRound, Server, ShieldCheck, Database, Lock, Scale } from "lucide-react";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
-import { AnchorSectionBlockLib } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
-import { AnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import { PageHeaderLib } from "lana-ui";
+import { AnchorLayout } from "lana-ui";
+import { AnchorSectionBlockLib } from "lana-ui";
+import { AnchorSection } from "lana-ui";
 
 const CURRENT_YEAR = new Date().getFullYear();
 

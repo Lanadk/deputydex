@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import { ComingSoonLib } from "lana-ui";
 
 /** Couleur du toit : `arene` rouge (défaut), `centre` bleu clair (façon centre de soins). */
 export type ArenaTone = "arene" | "centre";

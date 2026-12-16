@@ -2,18 +2,18 @@
 
 import React, {useMemo} from "react";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
-import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import {ErrorStateLib} from "lana-ui";
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import {GroupCard} from "@/app/(ui)/components/groups/group-card";
-import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
+import {PageHeaderLib} from "lana-ui";
 import type {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
-import {applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
+import {applyFilterBarQueryClient} from "lana-ui";
 import {GroupIntro, GroupIntroText} from "@/app/(ui)/components/groups/group-intro";
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import {BaseLayout} from "lana-ui";
 
 const GROUPES_ORDER: FilterBarQuery = {orderBy: [{groupeCountMembers: "desc"}], where: {}};
 

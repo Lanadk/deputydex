@@ -1,4 +1,4 @@
-import {Armchair, BarChart3, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy} from "lucide-react";
+import {Armchair, BarChart3, Gauge, House, Layers, Grid3x3,MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy} from "lucide-react";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 
 /** Libellé du site, aussi celui du menu par défaut (aucune page active). */
@@ -20,15 +20,9 @@ export const NAVITEMS = [
     {label: "Contribuer", href: "/contribute", icon: GitPullRequest, section: "info"},
     {label: "Mentions légales", href: "/mentions-legales", icon: Scale, section: "legal-notice"},
     //{label: "Donations", href: "/donations", icon: HandHelping, section: "info"}, // TODO(#256) : page à remplir avant de l'afficher
-    // Visible uniquement en dev : la route elle-même est bloquée en prod
-    // par un notFound() côté serveur dans component-library/layout.tsx.
-    ...(process.env.NODE_ENV !== "production"
-        ? [{label: "Lib component", href: "/component-library", icon: Component, section: "component-library"}]
-        : []),
-    // Outil de perf : visible seulement avec NEXT_PUBLIC_DEV_PERF=true (la page
-    // répond 404 sans), à côté de la component-library (même groupe d'outils de dev).
+    // Outil de perf : visible seulement avec NEXT_PUBLIC_DEV_PERF=true (la page répond 404 sans).
     ...(DEV_PERF_ENABLED
-        ? [{label: "Performances", href: "/dev/perf", icon: Gauge, section: "component-library"}]
+        ? [{label: "Performances", href: "/dev/perf", icon: Gauge, section: "dev"}]
         : []),
 ];
 

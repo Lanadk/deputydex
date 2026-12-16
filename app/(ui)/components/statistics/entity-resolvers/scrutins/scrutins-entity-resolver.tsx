@@ -3,8 +3,8 @@
 import React from "react";
 import { EntityResolverProps } from "@/app/(ui)/components/statistics/entity-resolvers/entity-resolver.types";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { FilterGroupLib } from "@/app/(ui)/component-library/molecules/filter-group/filter-group-lib";
+import { ButtonLib } from "lana-ui";
+import { FilterGroupLib } from "lana-ui";
 
 /**
  * Même principe que VotesEntityResolver : "scrutins" n'a pas de notion

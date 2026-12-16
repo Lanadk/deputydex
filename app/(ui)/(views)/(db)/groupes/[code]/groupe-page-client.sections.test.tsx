@@ -35,7 +35,8 @@ jest.mock("@/app/(ui)/components/block-section/block-section-renderer", () => ({
     BlockSectionRenderer: ({ block, dataMap, loading }: { block: { dataId: string }; dataMap: Record<string, string>; loading: boolean }) =>
         <p>{loading ? `Chargement de ${block.dataId}` : dataMap[block.dataId]}</p>,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib", () => ({
+jest.mock("lana-ui", () => ({
+  ...jest.requireActual("lana-ui"),
     TabPanelLib: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
@@ -43,7 +44,7 @@ jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({
 }));
 
 import GroupePageClient from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 
 // jsdom ne charge pas le CSS : `toBeVisible` ne voit pas la classe Tailwind `hidden`, on la cherche donc dans les parents.
 const isShown = (element: HTMLElement) => element.closest(".hidden") === null;

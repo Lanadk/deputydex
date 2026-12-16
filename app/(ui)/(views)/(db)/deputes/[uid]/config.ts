@@ -12,7 +12,7 @@ import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { activityCalendar, card, chart, dossierList, table } from "@/app/(ui)/(views)/(db)/deputes/[uid]/registry";
 import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
+import { TabDefinition } from "lana-ui";
 import { defineSection } from "@/app/(ui)/components/block-section/define-section";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";

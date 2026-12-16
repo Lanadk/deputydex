@@ -6,7 +6,8 @@ import { ActivityCalendarDetailItem } from "@/app/(ui)/components/block-section/
 
 // Le calendrier SVG (react-activity-calendar) ne se dessine pas dans jsdom : un bouton par jour suffit
 // pour cliquer sur un jour comme le ferait l'utilisateur.
-jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib", () => ({
+jest.mock("lana-ui", () => ({
+  ...jest.requireActual("lana-ui"),
     ActivityCalendarLib: ({ data, renderBlock }: {
         data: { date: string; count: number }[];
         renderBlock: (block: React.ReactElement, activity: { date: string }) => React.ReactElement;

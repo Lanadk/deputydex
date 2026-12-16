@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronRight, ListOrdered } from "lucide-react";
-import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import { ComingSoonLib } from "lana-ui";
 import { ScoreCardBadge } from "@/app/(ui)/components/block-section/card-config.types";
 
 /**

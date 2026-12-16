@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
+import { SpanLib } from "lana-ui";
+import { BadgeLib } from "lana-ui";
+import { ButtonLib } from "lana-ui";
+import { InputLib } from "lana-ui";
+import { FilterPanelLib } from "lana-ui";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import {
     getCanonicalGroupCode,

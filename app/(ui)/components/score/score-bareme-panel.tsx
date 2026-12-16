@@ -2,8 +2,8 @@
 
 import React from "react";
 import { ScoreWeightsLib } from "@/app/(ui)/components/score/score-weights-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
+import { ErrorStateLib } from "lana-ui";
+import { SpinnerLib } from "lana-ui";
 import type { ScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 import { SEUIL_POIDS_CLASSES } from "@/app/domains/deputes/score-personnalise";
 

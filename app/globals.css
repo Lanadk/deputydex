@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "./(ui)/component-library/_core/styles/lana-ui.css";
+@import "lana-ui/styles.css";
+@source "../node_modules/lana-ui/dist";
 
 @plugin "tailwindcss-animate";
 

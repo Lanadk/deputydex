@@ -1,7 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/_shared/test/match-media.mock";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/groupes" }));
 

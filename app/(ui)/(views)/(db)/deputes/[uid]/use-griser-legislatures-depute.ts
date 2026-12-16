@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { useNotifications } from "lana-ui";
 
 /**
  * Un député n'a pas forcément siégé sous toutes les législatures (élu en 17e

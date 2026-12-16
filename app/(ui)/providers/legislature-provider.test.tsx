@@ -7,7 +7,7 @@ jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({
 }));
 
 import { LegislatureProvider, useLegislature } from "@/app/(ui)/providers/legislature-provider";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 
 const getCurrent = legislaturesGateway.getCurrent as jest.Mock;

@@ -1,4 +1,4 @@
-import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLibProps } from "lana-ui";
 
 /**
  * Formule de la participation aux votes de la section « Comportement au vote »

@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avatar-picture-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { BaseLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { PageContentLib } from "lana-ui";
+import { AvatarLib } from "lana-ui";
+import { ButtonLib } from "lana-ui";
 import { Mail, Globe } from "lucide-react";
 import { FaGithub, FaGitlab, FaLinkedin } from "react-icons/fa";
-import type { IconLibType } from "@/app/(ui)/component-library/types/icons.types";
+import type { IconLibType } from "lana-ui";
 
 type SocialLink = {
     icon: IconLibType;

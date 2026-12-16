@@ -5,8 +5,8 @@ import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {EntityResolverProps} from "@/app/(ui)/components/statistics/entity-resolvers/entity-resolver.types";
 import {LegislatureChoiceButtons} from "@/app/(ui)/components/statistics/entity-resolvers/legislature-choice-buttons";
 import {estToutesLegislatures, PerimetreLegislature} from "@/app/_shared/statistics/perimetre-legislature";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {FilterGroupLib} from "@/app/(ui)/component-library/molecules/filter-group/filter-group-lib";
+import {ButtonLib} from "lana-ui";
+import {FilterGroupLib} from "lana-ui";
 
 export const GroupeEntityResolver: React.FC<EntityResolverProps> = ({ value, scope, onChange, lockedScope, otherContext, allowAllLegislatures }) => {
     const [groupes, setGroupes] = useState<{ code: string; label: string }[]>([]);

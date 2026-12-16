@@ -7,7 +7,7 @@ import { GroupCardData } from "@/app/(ui)/components/block-section/card-config.t
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
-import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import type { RadarSeriesLib } from "lana-ui/charts";
 import { RadarData } from "@/app/(ui)/components/block-section/chart-config.types";
 import {
     card,

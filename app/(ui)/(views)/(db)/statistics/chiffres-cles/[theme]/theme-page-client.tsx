@@ -3,16 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
+import { BaseLayout } from "lana-ui";
+import { AnchorLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { PageContentLib } from "lana-ui";
+import { SpanLib } from "lana-ui";
+import { SpinnerLib } from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
-import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
+import { CalloutLib } from "lana-ui";
 
 /**
  * Rendu d'UN thème "Chiffres clés". Reçoit `slug` (sérialisable), pas le

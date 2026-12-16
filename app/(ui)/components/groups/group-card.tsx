@@ -2,8 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import React from "react";
 import {GroupTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.types";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
-import {CardBody, CardContainer, CardItem} from "@/app/(ui)/component-library/external/3d-card/3d-card";
+import {BadgeLib} from "lana-ui";
+import {CardBody, CardContainer, CardItem} from "lana-ui";
 import {CardHoloOverlay} from "@/app/(ui)/components/holo-effect/card-holo-overlay";
 
 export type GroupCardProps = {

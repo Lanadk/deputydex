@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import {PageContentLib} from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+import {BaseLayout} from "lana-ui";
+import {PageHeaderLib} from "lana-ui";
+import {PageContentLib} from "lana-ui";
+import {ButtonLib} from "lana-ui";
+import {BadgeLib} from "lana-ui";
 import {
     DifficultyGaugeLib,
     type DifficultyLevel
-} from "@/app/(ui)/component-library/molecules/difficulty-gauge/difficulty-gauge-lib";
+} from "lana-ui";
 import {
     Bug,
     Lightbulb,
@@ -184,9 +184,9 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
     },
     {
         icon: Component,
-        name: "Component Library (Atomic Design)",
-        description: "Design system interne : des composants techniques génériques, assemblés en pages via des " +
-            "templates.",
+        name: "lana-ui (Atomic Design)",
+        description: "Design system externe : des composants techniques génériques, publiés en package npm " +
+            "et assemblés en pages via des templates.",
         difficulty: 3,
         href: `${FRONT_REPO_URL}/blob/main/app/3.COMPONENT-LIBRARY_client_side.md`,
     },

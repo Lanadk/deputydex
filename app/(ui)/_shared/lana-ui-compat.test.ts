@@ -1,9 +1,9 @@
 import type * as App from "@/app/_shared/filtering/filter-bar.types";
-import type * as Lib from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import type * as Lib from "lana-ui";
 import type { ExportFormat as AppExportFormat } from "@/app/_shared/export/export.types";
-import type { ExportFormat as LibExportFormat } from "@/app/(ui)/component-library/_core/export/export.types";
+import type { ExportFormat as LibExportFormat } from "lana-ui";
 import type { CsvColumn as AppCsvColumn } from "@/app/_shared/export/csv";
-import type { CsvColumn as LibCsvColumn } from "@/app/(ui)/component-library/_core/export/csv";
+import type { CsvColumn as LibCsvColumn } from "lana-ui";
 
 // La lib a ses propres types de filtre et d'export ; le serveur garde les siens
 // (le domaine ne dépend pas de l'UI). Ce test casse `tsc` si les deux divergent.

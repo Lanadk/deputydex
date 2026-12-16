@@ -3,13 +3,13 @@
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
-import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
-import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
+import {BaseLayout} from "lana-ui";
+import {TabSectionProvider} from "lana-ui";
+import {TabBarLib} from "lana-ui";
+import {TabPanelLib} from "lana-ui";
 import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
-import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
+import {KpiCardLib} from "lana-ui";
 import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
 import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header";
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
@@ -22,11 +22,11 @@ import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapte
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
 import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
+import {SpinnerLib} from "lana-ui";
 import {SectionBlockLoader} from "@/app/(ui)/components/block-section/_loader/section-block-loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
-import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import {ErrorStateLib} from "lana-ui";
+import {useNotifications} from "lana-ui";
 import {composantesDuBareme, scoreGlobalAffiche, useScoreBareme} from "@/app/(ui)/components/score/use-score-bareme";
 
 /**

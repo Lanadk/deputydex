@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { BarChartLib, BarChartSeriesConfig } from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
+import { BarChartLib, BarChartSeriesConfig } from "lana-ui/charts";
 import { ClientPerfRecord } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DurationStats, summarizeComponentRenders, summarizeRendersByType } from "@/app/_shared/dev-perf/dev-perf.aggregate";
 import { RENDER_FRAME_MS, RENDER_LONG_TASK_MS, renderDurationColor } from "@/app/(ui)/_shared/adapter/duration.adapter";

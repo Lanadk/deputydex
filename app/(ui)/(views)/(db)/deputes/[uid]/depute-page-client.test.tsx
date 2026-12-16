@@ -27,7 +27,7 @@ jest.mock("@/app/(ui)/components/deputy/fiche/depute-arena-roof", () => ({
 }));
 
 import DeputePageClient from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-page-client";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
 const getDeputeIdentity = deputesGateway.getDeputeIdentity as jest.Mock;

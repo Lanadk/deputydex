@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { PageStateLib } from "@/app/(ui)/component-library/molecules/page-state/page-state-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { PageStateLib } from "lana-ui";
+import { ButtonLib } from "lana-ui";
 
 /**
  * Erreur levée pendant le rendu d'une page : remplace la page, le layout

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
-import { CardBody, CardContainer, CardItem } from "@/app/(ui)/component-library/external/3d-card/3d-card";
+import { CardBody, CardContainer, CardItem } from "lana-ui";
 import {getCanonicalGroupCode, getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {CardHoloOverlay} from "@/app/(ui)/components/holo-effect/card-holo-overlay";
 

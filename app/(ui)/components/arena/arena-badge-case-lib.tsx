@@ -11,7 +11,7 @@ import {
     ArenaFrameZoneLib,
     ArenaTone,
 } from "@/app/(ui)/components/arena/arena-frame-lib";
-import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import { ComingSoonLib } from "lana-ui";
 
 export type { ArenaTone } from "@/app/(ui)/components/arena/arena-frame-lib";
 

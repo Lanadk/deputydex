@@ -1,14 +1,14 @@
 "use client";
 
 import React, {useMemo, useState} from "react";
-import {TableLib} from "@/app/(ui)/component-library/molecules/table/table-lib";
-import {FilterBarLib} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
-import {TableExportActions} from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
-import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows";
+import {TableLib} from "lana-ui";
+import {FilterBarLib} from "lana-ui";
+import {TableExportActions} from "lana-ui";
+import {exportRows} from "lana-ui";
 import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
-import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
-import {AnyRow, applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
-import {TablePaginationLib} from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
+import {FilterBarQuery} from "lana-ui";
+import {AnyRow, applyFilterBarQueryClient} from "lana-ui";
+import {TablePaginationLib} from "lana-ui";
 
 interface BlockTableRendererProps {
     config: TableConfig;

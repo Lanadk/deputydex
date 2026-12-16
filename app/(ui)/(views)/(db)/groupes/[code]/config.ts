@@ -2,7 +2,7 @@ import {Calculator, CalendarDays, Gauge, Users, Vote} from "lucide-react";
 import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
 import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
+import {TabDefinition} from "lana-ui";
 import {defineSection} from "@/app/(ui)/components/block-section/define-section";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";

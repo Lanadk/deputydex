@@ -2,9 +2,9 @@
 
 import React from "react";
 import {ArrowUpRight, BarChart3, Sparkles} from "lucide-react";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import {BentoGridLib, BentoTileLib} from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import {BaseLayout} from "lana-ui";
+import {PageHeaderLib} from "lana-ui";
+import {BentoGridLib, BentoTileLib} from "lana-ui";
 import {STATS_CATALOG} from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import {KEY_FIGURE_CATEGORIES, themesDisponibles} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import {KeyFigureCategoryTile} from "@/app/(ui)/components/statistics/key-figure-tiles";

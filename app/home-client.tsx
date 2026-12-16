@@ -19,7 +19,7 @@ import { HomeArene } from "@/app/(ui)/components/home/home-arene";
 import { HOME_DERNIERS_VOTES } from "@/app/(ui)/components/home/home-mois.helpers";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { resumeLegislaturesCouvertes } from "@/app/(ui)/components/home/home-legislatures";
-import { ScrollProgressLib } from "@/app/(ui)/component-library/molecules/scroll-progress/scroll-progress-lib";
+import { ScrollProgressLib } from "lana-ui";
 import type { HomeData } from "@/app/home-data";
 
 /** Logo Députédex, dans les deux versions ; le CSS du thème affiche la bonne. */

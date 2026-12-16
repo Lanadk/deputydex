@@ -2,9 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { BentoGridLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import { BaseLayout } from "lana-ui";
+import { PageHeaderLib } from "lana-ui";
+import { BentoGridLib } from "lana-ui";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { KEY_FIGURE_CATEGORIES, ordreTuilesThemes, themesDeCategorie } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import {
