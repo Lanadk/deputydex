@@ -13,9 +13,18 @@ const config: Config = {
                 jsx: 'react-jsx',
             },
         }],
+        // lana-ui n'est publié qu'en ESM : Jest (CommonJS) doit le transpiler.
+        '^.+\\.jsx?$': ['ts-jest', {
+            tsconfig: {allowJs: true, jsx: 'react-jsx'},
+        }],
     },
+    transformIgnorePatterns: ['/node_modules/(?!(lana-ui|react-activity-calendar)/)'],
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/$1',
+        // lana-ui n'exporte que la condition « import », que la résolution CommonJS de Jest ignore.
+        '^lana-ui$': '<rootDir>/node_modules/lana-ui/dist/index.js',
+        '^lana-ui/charts$': '<rootDir>/node_modules/lana-ui/dist/charts.js',
+        '^react-syntax-highlighter(/.*)?$': '<rootDir>/__mocks__/react-syntax-highlighter.tsx',
         '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
         '^server-only$': '<rootDir>/__mocks__/server-only.ts',
         '^next/cache$': '<rootDir>/__mocks__/next-cache.ts',

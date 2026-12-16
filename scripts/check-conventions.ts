@@ -2,9 +2,9 @@
  * Contrôle de conformité aux conventions du projet (job CI `lint`).
  *
  * Complète ESLint pour ce qu'une règle de lint ne voit pas, faute de regarder
- * plusieurs fichiers à la fois : structure des dossiers, catalogue de la
- * component library, tokens CSS par thème. Chaque règle renvoie au document de
- * app/ qui la définit ; la liste complète est dans app/9.CONFORMITE.md.
+ * plusieurs fichiers à la fois : structure des dossiers, tokens CSS par thème.
+ * Chaque règle renvoie au document de app/ qui la définit ; la liste complète
+ * est dans app/9.CONFORMITE.md.
  *
  * Usage : npm run check:conventions   (code de sortie 1 si une règle échoue)
  */
@@ -18,7 +18,6 @@ import path from "node:path";
 const RULE_THEMES = {
     ARCH: "Architecture",
     NOM: "Nommage",
-    LIB: "Component library",
     THEME: "Thèmes",
     PERF: "Performance et pages",
 } as const;
@@ -28,11 +27,9 @@ type Violation = { rule: RuleId; file: string; message: string; doc: string };
 
 const ROOT = process.cwd(); // lancé depuis la racine du repo (npm run)
 const APP = path.join(ROOT, "app");
-const LIB = path.join(APP, "(ui)", "component-library");
 
 const DOC = {
     archi: "app/1.CLEAN-ARCHI_server_side.md",
-    lib: "app/3.COMPONENT-LIBRARY_client_side.md",
     naming: "app/8.NAMING-CONVENTIONS.md",
     notFound: "commentaire de app/(ui)/(views)/(db)/layout.tsx",
     theme: "app/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
@@ -56,53 +53,6 @@ const rel = (p: string) => path.relative(ROOT, p).split(path.sep).join("/");
 const dirs = (p: string) => fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 const files = (p: string) => fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
 const read = (p: string) => fs.readFileSync(p, "utf8");
-
-// ── Component library ────────────────────────────────────────────────────────
-
-/** Chaque composant d'atoms/molecules/organisms a sa démo, son entrée au catalogue et son aperçu. */
-export function checkComponentLibrary(): Violation[] {
-    const out: Violation[] = [];
-    const index = read(path.join(LIB, "page.tsx"));
-    const indexed = new Set([...index.matchAll(/['"]\/component-library\/([\w/-]+)['"]/g)].map((m) => m[1] ?? ""));
-    const previews = read(path.join(LIB, "_catalogue", "component-previews.tsx"));
-
-    for (const level of ["atoms", "molecules", "organisms"]) {
-        const levelDir = path.join(LIB, level);
-        if (!fs.existsSync(levelDir)) continue;
-        for (const name of dirs(levelDir)) {
-            if (name.startsWith("_")) continue;
-            const dir = path.join(levelDir, name);
-            const entries = files(dir);
-            const fail = (rule: RuleId, message: string) => out.push({ rule, file: rel(dir), message, doc: DOC.lib });
-            if (!entries.includes("page.tsx")) fail("LIB-01", "page.tsx de démo manquant.");
-            if (!entries.some((f) => /constants.*\.tsx?$/.test(f) && !isTest(f))) {
-                fail("LIB-02", "fichier *.constants.tsx manquant (données de la démo).");
-            }
-            if (!indexed.has(`${level}/${name}`)) {
-                fail("LIB-03", `pas d'entrée dans component-library/page.tsx (path: '/component-library/${level}/${name}').`);
-            }
-        }
-    }
-    for (const entry of indexed) {
-        if (!fs.existsSync(path.join(LIB, entry, "page.tsx"))) {
-            out.push({
-                rule: "LIB-04",
-                file: rel(path.join(LIB, "page.tsx")),
-                message: `l'entrée '/component-library/${entry}' ne mène à aucune page de démo.`,
-                doc: DOC.lib,
-            });
-        }
-        if (!previews.includes(`'/component-library/${entry}'`)) {
-            out.push({
-                rule: "LIB-07",
-                file: rel(path.join(LIB, "_catalogue", "component-previews.tsx")),
-                message: `l'entrée '/component-library/${entry}' n'a pas d'aperçu au survol dans COMPONENT_PREVIEWS.`,
-                doc: DOC.lib,
-            });
-        }
-    }
-    return out;
-}
 
 // ── Domaines ─────────────────────────────────────────────────────────────────
 
@@ -255,7 +205,6 @@ export function checkNoLoadingInDb(): Violation[] {
 // ── Exécution ────────────────────────────────────────────────────────────────
 
 const CHECKS = [
-    checkComponentLibrary,
     checkDomainLayout,
     checkPorts,
     checkUseCases,

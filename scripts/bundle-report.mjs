@@ -79,8 +79,8 @@ function topPackages(files) {
     return [...totals.entries()].sort((a, b) => b[1].gzip - a[1].gzip).slice(0, TOP);
 }
 
-/** Pages de démo de la component-library et outil de perf local : regroupées à part. */
-const isDemo = (route) => route.startsWith("/component-library") || route.startsWith("/dev/");
+/** Outil de perf local : regroupé à part. */
+const isDemo = (route) => route.startsWith("/dev/");
 
 const pages = [...routes.entries()].filter(([route]) => isPage(route)).sort((a, b) => sum(b[1].initial, "gzip") - sum(a[1].initial, "gzip"));
 const allInitial = new Set(pages.flatMap(([, r]) => [...r.initial]));
@@ -105,7 +105,7 @@ out.push(`Commun à toutes les pages : ${ko(sum(shared, "gzip"))} compressés ($
 out.push(...tableHead, ...userPages.map(tableRow));
 
 if (demoPages.length > 0) {
-    out.push("", `<details><summary>Pages de démo (component-library, /dev) : ${demoPages.length} pages</summary>`, "");
+    out.push("", `<details><summary>Pages de démo (/dev) : ${demoPages.length} pages</summary>`, "");
     out.push(...tableHead, ...demoPages.map(tableRow), "", "</details>");
 }
 

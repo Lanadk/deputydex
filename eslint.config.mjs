@@ -57,17 +57,6 @@ const NO_UNWRAP = {
 // bloc qui la redéfinit reprend ces motifs, valables partout.
 const EVERYWHERE_IMPORTS = [NO_UNWRAP];
 const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYWHERE_IMPORTS];
-const LIB_IMPORTS = [
-  ...UI_IMPORTS,
-  {
-    regex: "^next/(navigation|link|router)$",
-    message: rule("LIB-05", "La component library ne dépend pas du routage Next : utilisez `<a href>` et des callbacks, la page fait la navigation."),
-  },
-];
-const NO_OUTSIDE_LIB = {
-  regex: "^@/app/(?!\\(ui\\)/component-library/)",
-  message: rule("LIB-08", "La component library ne dépend que d'elle-même et de paquets npm : déplacez le code générique dans la lib, ou passez la valeur métier en props."),
-};
 
 // Syntaxe interdite (no-restricted-syntax). Une seule config de cette règle
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
@@ -284,18 +273,6 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { patterns: UI_IMPORTS }],
     },
   },
-  // La component library ne dépend pas du routage Next (`<a href>` et callbacks,
-  // pas `useRouter`). Le catalogue (/component-library et les page.tsx de démo)
-  // n'est pas concerné.
-  // Elle ne dépend que d'elle-même et de paquets npm : elle sera extraite en
-  // paquet (lana-ui).
-  {
-    files: ["app/(ui)/component-library/{_core,_demo,atoms,molecules,organisms,template,external}/**/*.{ts,tsx}"],
-    ignores: ["app/(ui)/**/page.tsx", ...TESTS],
-    rules: {
-      "no-restricted-imports": ["error", { patterns: [...LIB_IMPORTS, NO_OUTSIDE_LIB] }],
-    },
-  },
   // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :
   // la donnée se charge dans config.ts (fetch, loadItems).
   {
@@ -313,23 +290,23 @@ const eslintConfig = defineConfig([
       }],
     },
   },
-  // Graphiques à la demande (app/4.CONFIG-DRIVEN_client_side.md) : hors du
-  // dossier des graphiques, on importe `lazy-charts` ; un graphique importé
-  // directement remet @mui/x-charts dans le JS initial de la page. Les types
-  // restent importables en `import type`. L'outil de perf, local, n'est pas concerné.
+  // Graphiques à la demande (app/4.CONFIG-DRIVEN_client_side.md) : on importe
+  // les versions Lazy… de `lana-ui/charts` ; un graphique importé directement
+  // remet @mui/x-charts dans le JS initial de la page. Les types restent
+  // importables en `import type`. L'outil de perf, local, n'est pas concerné.
   {
     files: ["app/(ui)/**/*.{ts,tsx}"],
-    ignores: [
-      "app/(ui)/component-library/molecules/chart/**",
-      "app/(ui)/components/dev-perf/**",
-      ...TESTS,
-    ],
+    ignores: ["app/(ui)/components/dev-perf/**", ...TESTS],
     rules: {
       "@typescript-eslint/no-restricted-imports": ["error", {
-        patterns: [{
-          group: ["**/component-library/molecules/chart/*-chart/*-lib"],
+        paths: [{
+          name: "lana-ui/charts",
+          importNames: [
+            "BarChartLib", "StackedBarChartLib", "LineChartLib", "DashedLineChartLib",
+            "PieChartLib", "DonutChartLib", "RadarChartLib", "ScatterChartLib",
+          ],
           allowTypeImports: true,
-          message: rule("PERF-01", "Importez la version Lazy… de molecules/chart/lazy-charts (ou `import type` pour un type seul) : un import direct charge @mui/x-charts dans le JS initial de la page."),
+          message: rule("PERF-01", "Importez la version Lazy… (ou `import type` pour un type seul) : un import direct charge @mui/x-charts dans le JS initial de la page."),
         }],
       }],
     },
@@ -341,21 +318,6 @@ const eslintConfig = defineConfig([
     ignores: ["app/(ui)/theme/**", ...TESTS],
     rules: {
       "no-restricted-syntax": ["error", ...UI_SYNTAX],
-    },
-  },
-  // Un organism n'assemble que des molecules et des atoms (app/3.COMPONENT-LIBRARY_client_side.md) :
-  // un contrôle écrit à la main est une molecule qui manque à la lib.
-  {
-    files: ["app/(ui)/component-library/organisms/**/*-lib.tsx"],
-    ignores: TESTS,
-    rules: {
-      "no-restricted-syntax": ["error",
-        ...UI_SYNTAX,
-        {
-          selector: "JSXOpeningElement[name.name=/^(button|input|select|textarea|label|fieldset|details|summary|dialog)$/]",
-          message: rule("LIB-06", "Un organism n'assemble que des molecules et des atoms : pas de contrôle écrit à la main (bouton, champ, curseur, radio, dépliant). Utilisez l'atom ou la molecule de la lib (ButtonLib, RangeStepperLib, RadioCardsLib, AccordionLib…), ou créez la molecule qui manque, avec sa démo."),
-        },
-      ],
     },
   },
   // Une section se déclare par defineSection (docs/adr/0001-moteur-de-sections-type.md) :
