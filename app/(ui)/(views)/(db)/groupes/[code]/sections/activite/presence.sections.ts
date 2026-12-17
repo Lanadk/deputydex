@@ -22,7 +22,7 @@ import {
     F_PRESENCE_GROUPE_SCRUTINS,
     F_PRESENCE_GROUPE_SEANCE,
 } from "@/app/(ui)/_shared/statistics/presence/presence-formules";
-import {F_GROUPE_COMPARAISON} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/presence.formules";
+import {F_GROUPE_COMPARAISON} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/activite/presence.formules";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 
 const CARDS = {

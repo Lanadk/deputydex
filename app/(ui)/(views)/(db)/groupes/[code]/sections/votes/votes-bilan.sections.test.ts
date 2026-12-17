@@ -2,7 +2,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
     groupesGateway: { getGroupeVotesBilan: jest.fn() },
 }));
 
-import { GROUPE_VOTES_BILAN_SECTION } from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/votes-bilan.sections";
+import { GROUPE_VOTES_BILAN_SECTION } from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/votes/votes-bilan.sections";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const getGroupeVotesBilan = groupesGateway.getGroupeVotesBilan as jest.Mock;

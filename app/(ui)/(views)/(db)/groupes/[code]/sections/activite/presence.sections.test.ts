@@ -2,7 +2,7 @@ jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
 
-import { GROUPE_PRESENCE_SECTION } from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/presence.sections";
+import { GROUPE_PRESENCE_SECTION } from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/activite/presence.sections";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
 

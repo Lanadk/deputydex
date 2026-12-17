@@ -14,7 +14,7 @@ import {
     F_GROUPE_SCRUTINS_PARTICIPES,
     F_GROUPE_VOTES_ABSENTS,
     F_GROUPE_VOTES_POSITION,
-} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/votes-bilan.formules";
+} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/votes/votes-bilan.formules";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 
 const CARDS = {
