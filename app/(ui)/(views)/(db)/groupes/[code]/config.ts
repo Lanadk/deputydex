@@ -79,24 +79,6 @@ export function buildCohesionDefinition(cohesion: GroupeCohesionDTO | undefined)
     ];
 }
 
-export const sampleData = [
-    {date: '2024-01-01', count: 0, level: 0},
-    {date: '2024-01-15', count: 5, level: 2},
-    {date: '2024-02-10', count: 8, level: 2},
-    {date: '2024-03-05', count: 12, level: 3},
-    {date: '2024-03-06', count: 10, level: 3},
-    {date: '2024-03-08', count: 5, level: 3},
-    {date: '2024-04-20', count: 16, level: 4},
-    {date: '2024-05-12', count: 3, level: 1},
-    {date: '2024-06-23', count: 2, level: 1},
-    {date: '2024-07-18', count: 9, level: 3},
-    {date: '2024-08-02', count: 16, level: 4},
-    {date: '2024-09-14', count: 7, level: 2},
-    {date: '2024-10-25', count: 14, level: 3},
-    {date: '2024-11-29', count: 11, level: 3},
-    {date: '2024-12-31', count: 0, level: 0},
-];
-
 /** Params passés aux sections par la page (`groupe-page-client.tsx`). */
 type GroupeParams = { code: string; legislature: number };
 
@@ -207,17 +189,6 @@ const SECTIONS: PageSection[] = [
                             label: d.label,
                             value: d.count,
                         })),
-                    },
-                },
-                'kpi-deputy-parity': {
-                    data: {
-                        title: 'Parité',
-                        maxValue: 100,
-                        items: parite ? [
-                            {label: 'Femmes', value: parite.femme, displayValue: formatValue(parite.femme, {suffix: '%'}), color: 'var(--chart-2)'},
-                            {label: 'Hommes', value: parite.homme, displayValue: formatValue(parite.homme, {suffix: '%'}), color: 'var(--chart-1)'},
-                        ] : [],
-                        footer: `${formatValue(parite?.femme, {suffix: '%'})} de femmes dans le groupe`,
                     },
                 },
                 'chart-deputy-parity': {
