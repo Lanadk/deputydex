@@ -1,4 +1,4 @@
-import { legendeScoreDepute, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { legendeScoreDepute, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 
 describe("score du député", () => {
     it("verdict par tranche de 20 points", () => {
