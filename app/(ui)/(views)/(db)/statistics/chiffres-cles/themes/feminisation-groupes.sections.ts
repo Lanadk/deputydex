@@ -129,7 +129,7 @@ export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
             const tableRows: GroupeFeminisationTableRow[] = dto.groupes.map((g, i) => ({ ...g, rank: i + 1 }));
 
             // `dto` (récit) n'a pas la forme d'un ChartDataWrapper/CardDataWrapper — même
-            // pattern que groupes/[code]/config.ts pour un dataMap hétérogène.
+            // pattern que groupes/[code]/sections/votes-cohesion.sections.ts pour un dataMap hétérogène.
             const extremes = [
                 dto.plusFeminise && toGroupCardData(dto.plusFeminise, cards, "Le plus féminisé"),
                 dto.moinsFeminise &&
