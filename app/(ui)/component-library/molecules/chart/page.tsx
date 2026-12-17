@@ -1,3 +1,5 @@
+"use client";
+
 import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import {PageContentLib} from "@/app/(ui)/component-library/template/page-content/page-content-lib";
 import {
