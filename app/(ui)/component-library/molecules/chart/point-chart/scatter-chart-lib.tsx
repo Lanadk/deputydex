@@ -1,19 +1,17 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import type { ScatterValueType } from "@mui/x-charts/models";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {
     axisTextColor,
     cartesianChartSx,
-} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 import { ChartLegendLib, buildLegendItems, toggleLegendSelection } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import { TabsLib } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 
@@ -30,14 +28,14 @@ export type ScatterSeriesLib = {
     id: string;
     label: string;
     data: ScatterPoint[];
-    /** Couleur imposée (ex. `var(--ui-danger)`) ; sinon la palette du variant. */
+    /** Couleur imposée (ex. `var(--lana-ui-danger)`) ; sinon `colorByLabel`, puis la palette. */
     color?: string;
 };
 
 /** Ligne de repère (un seuil) : verticale avec `x`, horizontale avec `y` ; libellé en haut ou à gauche. */
 export type ScatterReferenceLine = { x: number; label: string } | { y: number; label: string };
 
-/** Un jeu de couleurs proposé au lecteur : les mêmes points, répartis en d'autres séries (ex. par groupe politique). */
+/** Un jeu de couleurs proposé au lecteur : les mêmes points, répartis en d'autres séries (ex. par catégorie). */
 export type ScatterColoring = { id: string; label: string; series: ScatterSeriesLib[] };
 
 /** Graduation nommée de l'axe vertical (ex. une rangée par catégorie, nuage « en bandes »). */
@@ -52,8 +50,10 @@ type ScatterChartLibProps = {
     height?: number;
     loading?: boolean;
     emptyLabel?: string;
+    className?: string;
     showLegend?: boolean;
-    variant?: "default" | "parliament-group";
+    /** Couleur propre au libellé de chaque série (sinon la palette). */
+    colorByLabel?: ChartColorByLabel;
     /** Rayon des points, en px (défaut MUI : 4). */
     markerSize?: number;
     referenceLines?: ScatterReferenceLine[];
@@ -75,6 +75,8 @@ type ScatterChartLibProps = {
      * est affiché d'abord. Avec deux jeux ou plus, ils remplacent `series`.
      */
     colorings?: ScatterColoring[];
+    /** Locale du formatage des graduations. */
+    locale?: string;
 };
 
 export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
@@ -85,9 +87,10 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     yLabel,
                                                                     height = 360,
                                                                     loading = false,
-                                                                    emptyLabel = "Aucune donnée",
+                                                                    emptyLabel,
+                                                                    className,
                                                                     showLegend = true,
-                                                                    variant = "default",
+                                                                    colorByLabel,
                                                                     markerSize,
                                                                     referenceLines = [],
                                                                     xMin,
@@ -98,7 +101,11 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                                                                     ySuffix,
                                                                     yTicks,
                                                                     colorings = [],
+                                                                    locale,
                                                                 }) => {
+    const labels = useLanaLabels().chart;
+    const contextLocale = useLanaLocale();
+    locale ??= contextLocale;
     const idPrefix = useId();
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
     const choix = colorings.length >= 2;
@@ -111,11 +118,10 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const empty = affichees.length === 0 || affichees.every((s) => s.data.length === 0);
 
     // Couleur fixée avant tout filtrage : une série masquée ne décale pas celles des autres.
-    const seriesWithColors = (isParliamentGroupVariant(variant) ? mapSeriesToGroupColors(affichees) : affichees).map((s, i) => {
+    const seriesWithColors = withLabelColors(affichees, colorByLabel, defaultChartColors).map((s) => {
         const labels = new Map(s.data.filter((p) => p.label).map((p) => [p.id, p.label as string]));
         return {
             ...s,
-            color: s.color ?? defaultChartColors[i % defaultChartColors.length],
             ...(markerSize ? { markerSize } : {}),
             ...(labels.size > 0
                 ? { valueFormatter: (v: ScatterValueType | null) => (v ? (v.id != null ? labels.get(v.id) : undefined) ?? `(${v.x}, ${v.y})` : "") }
@@ -125,7 +131,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     // MUI plante sur une série sans point (« Unexpected numItems value: 0 ») : séries vides et masquées écartées.
     const seriesDessinees = seriesWithColors.filter((s) => s.data.length > 0 && (choisies.length === 0 || choisies.includes(s.id)));
     const nomsY = yTicks ? new Map(yTicks.map((t) => [t.value, t.label])) : null;
-    const graduation = (suffixe: string) => (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ${suffixe}`;
+    const graduation = (suffixe: string) => (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} ${suffixe}`;
 
     return (
         <ChartContainerLib
@@ -134,6 +140,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             // Légende HTML sous le dessin : celle de MUI s'ajoute à `height` et poussait le titre de l'axe horizontal hors du cadre.
             legend={showLegend && (
@@ -149,7 +156,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                     tabs={colorings.map(({ id, label }) => ({ id, label }))}
                     activeId={coloring.id}
                     onChange={setColoringId}
-                    ariaLabel="Couleur des points"
+                    ariaLabel={labels.pointColor}
                     idPrefix={idPrefix}
                     variant="segmented"
                 />
@@ -157,7 +164,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
         >
             <ScatterChart
                 height={height}
-                colors={variant === "default" ? defaultChartColors : undefined}
+                colors={defaultChartColors}
                 xAxis={[
                     {
                         label: xLabel,
@@ -168,7 +175,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         // un `label` est fourni, soit 45px pour DEUX lignes de
                         // texte (ticks + libellé d'unité) — trop juste combiné
                         // au conteneur à overflow: hidden, le libellé d'unité
-                        // (ex: "Amendements déposés") se faisait couper.
+                        // se faisait couper.
                         height: xLabel ? 56 : 36,
                         tickLabelStyle: {
                             fill: axisTextColor,

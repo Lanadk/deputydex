@@ -8,7 +8,7 @@ const CODE_NOT_FOUND = `<PageStateLib
   description="Cette page n'existe pas ou a été déplacée."
 >
   <a href="/" className="btn-lib btn-lib--primary btn-lib--medium">Accueil</a>
-  <a href="/deputydex" className="btn-lib btn-lib--secondary btn-lib--medium">Les députés</a>
+  <a href="/" className="btn-lib btn-lib--secondary btn-lib--medium">Accueil</a>
 </PageStateLib>
 `;
 
@@ -34,7 +34,7 @@ export const getPageStateSections = () => [
                 description="Cette page n'existe pas ou a été déplacée."
             >
                 <a href="#" className="btn-lib btn-lib--primary btn-lib--medium">Accueil</a>
-                <a href="#" className="btn-lib btn-lib--secondary btn-lib--medium">Les députés</a>
+                <a href="#" className="btn-lib btn-lib--secondary btn-lib--medium">Accueil</a>
             </PageStateLib>
         ),
     },

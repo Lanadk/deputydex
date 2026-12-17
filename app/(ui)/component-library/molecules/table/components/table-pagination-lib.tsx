@@ -3,6 +3,7 @@
 import React from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 type Props = {
     page: number;
@@ -16,6 +17,7 @@ type Props = {
     onFirstAction?: () => void;
     /** Affiche « Dernière » quand fourni. */
     onLastAction?: () => void;
+    className?: string;
 };
 
 export function TablePaginationLib({
@@ -27,14 +29,16 @@ export function TablePaginationLib({
                                        onNextAction,
                                        onFirstAction,
                                        onLastAction,
+                                       className = "",
                                    }: Props) {
+    const l = useLanaLabels().table;
     const auDebut = page <= 1 || !!loading;
     const aLaFin = page >= pageCount || !!loading;
     return (
-        <div className="table-pagination">
+        <div className={`table-pagination ${className}`}>
             {onFirstAction && (
                 <ButtonLib
-                    text="Première"
+                    text={l.first}
                     size="small"
                     variant="secondary"
                     onClick={onFirstAction}
@@ -43,7 +47,7 @@ export function TablePaginationLib({
                 />
             )}
             <ButtonLib
-                text="Précédent"
+                text={l.previous}
                 size="small"
                 variant="secondary"
                 onClick={onPrevAction}
@@ -52,13 +56,13 @@ export function TablePaginationLib({
             />
 
             <SpanLib className="table-pagination__info">
-                Page {page} / {pageCount}
-                {typeof total === "number" ? ` — ${total} résultat(s)` : ""}
-                {loading ? " — chargement..." : ""}
+                {l.pageInfo(page, pageCount)}
+                {typeof total === "number" ? l.totalInfo(total) : ""}
+                {loading ? l.loadingInfo : ""}
             </SpanLib>
 
             <ButtonLib
-                text="Suivant"
+                text={l.next}
                 size="small"
                 variant="secondary"
                 onClick={onNextAction}
@@ -68,7 +72,7 @@ export function TablePaginationLib({
 
             {onLastAction && (
                 <ButtonLib
-                    text="Dernière"
+                    text={l.last}
                     size="small"
                     variant="secondary"
                     onClick={onLastAction}

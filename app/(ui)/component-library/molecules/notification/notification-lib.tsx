@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type NotificationVariant = "error" | "warning" | "success" | "info";
 
@@ -55,6 +56,7 @@ export function NotificationLib({
         const timer = setTimeout(() => onDismiss(id), duration);
         return () => clearTimeout(timer);
     }, [id, duration, paused, onDismiss]);
+    const closeLabel = useLanaLabels().notification.close;
 
     return (
         <div
@@ -81,7 +83,7 @@ export function NotificationLib({
             <button
                 type="button"
                 className="notification-lib__close"
-                aria-label="Fermer la notification"
+                aria-label={closeLabel}
                 onClick={() => onDismiss(id)}
             >
                 ✕

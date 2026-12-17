@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Info } from "lucide-react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type InfoTipLibProps = {
     /** Contenu de la bulle (définition, explication…). */
@@ -10,7 +11,7 @@ export type InfoTipLibProps = {
     label?: React.ReactNode;
     /** Nom accessible du bouton ; par défaut « Plus d'informations », ou « Définition : … » si `subject` est donné. */
     ariaLabel?: string;
-    /** Ce que la bulle explique (ex. « Questure »), pour le nom accessible du bouton. */
+    /** Ce que la bulle explique (ex. « Trésorerie »), pour le nom accessible du bouton. */
     subject?: string;
     /** Côté d'ancrage de la bulle : `start` (déborde à droite) ou `end` (déborde à gauche). */
     align?: "start" | "end";
@@ -47,7 +48,8 @@ export function InfoTipLib({ children, label, ariaLabel, subject, align = "start
         };
     }, [open]);
 
-    const name = ariaLabel ?? (subject ? `Définition : ${subject}` : "Plus d'informations");
+    const l = useLanaLabels().infoTip;
+    const name = ariaLabel ?? (subject ? l.ariaLabel(subject) : l.moreInfo);
 
     return (
         <span ref={rootRef} className={`info-tip-lib${className ? ` ${className}` : ""}`}>

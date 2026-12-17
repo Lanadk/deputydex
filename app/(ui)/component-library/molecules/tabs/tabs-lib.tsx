@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export type TabLibItem = {
     id: string;
@@ -17,6 +18,7 @@ export type TabLibItem = {
 export type TabsLibVariant = "underline" | "segmented";
 
 interface TabsLibProps {
+    className?: string;
     tabs: TabLibItem[];
     activeId: string;
     onChange: (id: string) => void;
@@ -44,7 +46,7 @@ export function tabPanelProps(idPrefix: string, id: string) {
  * l'ordre de tabulation, flèches gauche/droite, Début/Fin pour changer
  * d'onglet. Le contenu est rendu par l'appelant, avec `tabPanelProps`.
  */
-export function TabsLib({ tabs, activeId, onChange, ariaLabel, idPrefix, variant = "underline", fullWidth = false }: TabsLibProps) {
+export function TabsLib({ className, tabs, activeId, onChange, ariaLabel, idPrefix, variant = "underline", fullWidth = false }: TabsLibProps) {
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
     const select = (index: number) => {
@@ -64,7 +66,7 @@ export function TabsLib({ tabs, activeId, onChange, ariaLabel, idPrefix, variant
     };
 
     return (
-        <div className={`tabs-lib tabs-lib--${variant}${fullWidth ? " tabs-lib--full" : ""}`} role="tablist" aria-label={ariaLabel}>
+        <div className={cn(`tabs-lib tabs-lib--${variant}`, fullWidth && "tabs-lib--full", className)} role="tablist" aria-label={ariaLabel}>
             {tabs.map((tab, i) => {
                 const active = tab.id === activeId;
                 return (

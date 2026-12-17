@@ -25,7 +25,6 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'Span', description: 'Texte inline avec icône', path: '/component-library/atoms/span' },
                 { name: 'Badge', description: 'Label, tag ou statut', path: '/component-library/atoms/badge' },
-                { name: 'ArenaBadge', description: "Badge d'arène : la médaille seule", path: '/component-library/atoms/arena-badge' },
                 { name: 'Avatar', description: 'Photo ronde ou initiales', path: '/component-library/atoms/badge-avatar' },
             ],
         },
@@ -63,14 +62,11 @@ const components: Record<string, ComponentTheme[]> = {
             theme: 'Cartes',
             items: [
                 { name: 'KpiCards', description: 'Cartes KPI, barre et liste résumée', path: '/component-library/molecules/cards' },
-                { name: 'DeputyCard', description: "Carte d'un député", path: '/component-library/molecules/deputy' },
-                { name: 'GroupMiniCard', description: "Carte aux couleurs d'un groupe", path: '/component-library/molecules/group-mini-card' },
                 { name: 'ExpandableCard', description: 'Carte dépliable', path: '/component-library/molecules/expandable-card' },
                 { name: 'Bento', description: 'Grille de tuiles de tailles variées', path: '/component-library/molecules/bento' },
                 { name: 'ScrollHint', description: 'Invitation animée à faire défiler', path: '/component-library/molecules/scroll-hint' },
                 { name: 'ScrollProgress', description: 'Barre de progression dans la page, un point par section', path: '/component-library/molecules/scroll-progress' },
                 { name: 'DeviceFrame', description: "Cadre de tablette ou de téléphone autour d'un contenu", path: '/component-library/molecules/device-frame' },
-                { name: 'ArenaBadgeLabeled', description: "Badge d'arène avec son nom dessous", path: '/component-library/molecules/arena-badge-labeled' },
             ],
         },
         {
@@ -104,28 +100,12 @@ const components: Record<string, ComponentTheme[]> = {
             ],
         },
     ],
-    Organisms: [
-        {
-            theme: 'Succès',
-            items: [
-                { name: 'ArenaBadgeTooltip', description: "Badge d'arène avec bulle au survol", path: '/component-library/organisms/arena-badge-tooltip' },
-                { name: 'ArenaBadgeCase', description: "Étui à badges, cadre aux couleurs de la palette 1", path: '/component-library/organisms/arena-badge-case' },
-            ],
-        },
-        {
-            theme: 'Score',
-            items: [
-                { name: 'ScoreWeights', description: "Barème d'un score : scénarios et poids réglables", path: '/component-library/organisms/score-weights' },
-            ],
-        },
-    ],
     Templates: [
         {
             theme: 'Mise en page',
             items: [
                 { name: 'BaseLayout', description: 'Conteneur commun des pages', path: '/component-library/template/base-layout' },
                 { name: 'PageContent', description: 'Empilement des sections', path: '/component-library/template/page-content' },
-                { name: 'ArenaFrame', description: "Cadre d'arène : toit coloré, médaillon et zones, contenu libre", path: '/component-library/template/arena-frame' },
             ],
         },
         {
@@ -137,7 +117,6 @@ const components: Record<string, ComponentTheme[]> = {
         {
             theme: 'Sections',
             items: [
-                { name: 'BlockSection', description: 'Sections de page pilotées par config', path: '/component-library/template/sections/block-section' },
                 { name: 'AnchorSection', description: 'Navigation par ancres et ses layouts', path: '/component-library/template/sections/anchor-section' },
                 { name: 'TabSection', description: 'Une section par onglet et son layout', path: '/component-library/template/sections/tab-section' },
             ],
@@ -163,7 +142,7 @@ function ComponentGrid() {
                         <h2
                             id={`theme-${group.theme}`}
                             className="mb-4 text-sm font-semibold uppercase tracking-wide"
-                            style={{ color: 'var(--subtitle-accent)' }}
+                            style={{ color: 'var(--lana-subtitle-accent)' }}
                         >
                             {group.theme}
                         </h2>

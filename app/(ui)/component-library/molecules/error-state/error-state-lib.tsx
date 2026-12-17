@@ -3,8 +3,10 @@
 import React from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { LANA_LABELS_FR } from "@/app/(ui)/component-library/_core/i18n/lana-labels";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
-export const DEFAULT_ERROR_MESSAGE = "Impossible de charger ces données pour le moment.";
+export const DEFAULT_ERROR_MESSAGE = LANA_LABELS_FR.errorState.message;
 
 export type ErrorStateLibProps = {
     /** Ce qui n'a pas pu être chargé (par défaut : message générique). */
@@ -22,11 +24,14 @@ export type ErrorStateLibProps = {
  * (« Aucun résultat ») ; pour une page entière, voir PageStateLib.
  */
 export function ErrorStateLib({
-    message = DEFAULT_ERROR_MESSAGE,
+    message,
     onRetry,
-    retryLabel = "Réessayer",
+    retryLabel,
     className = "",
 }: ErrorStateLibProps) {
+    const labels = useLanaLabels().errorState;
+    message ??= labels.message;
+    retryLabel ??= labels.retry;
     return (
         <div
             role="alert"

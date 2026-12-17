@@ -2,6 +2,8 @@
 
 import React from "react";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export type ColumnDef<T> = {
     id: string;
@@ -23,6 +25,7 @@ type TableLibProps<T> = {
     striped?: boolean;
     /** Clé (`getRowKeyAction`) de la ligne mise en évidence (ex. l'entité d'où l'on vient), marquée `aria-current`. */
     highlightedRowKey?: string | null;
+    className?: string;
 };
 
 /** Largeur plancher d'une colonne sans `width` : en dessous, le tableau défile au lieu d'écraser son contenu. */
@@ -45,12 +48,14 @@ export function TableLib<T>({
                                 columns,
                                 getRowKeyAction,
                                 loading = false,
-                                emptyLabel = "Aucun résultat",
+                                emptyLabel,
                                 striped = false,
                                 highlightedRowKey = null,
+                                className,
                             }: TableLibProps<T>) {
+    const labels = useLanaLabels();
     return (
-        <div className={striped ? "table-lib table-lib--striped" : "table-lib"}>
+        <div className={cn("table-lib", striped && "table-lib--striped", className)}>
             <div className="table-lib__wrap">
                 <table className="table-lib__table" style={{ minWidth: largeurMinTable(columns) }}>
                     <colgroup>
@@ -74,13 +79,13 @@ export function TableLib<T>({
                     {loading ? (
                         <tr className="table-lib__tr">
                             <td className="table-lib__td" colSpan={columns.length}>
-                                <SpanLib>Chargement…</SpanLib>
+                                <SpanLib>{labels.common.loading}</SpanLib>
                             </td>
                         </tr>
                     ) : rows.length === 0 ? (
                         <tr className="table-lib__tr">
                             <td className="table-lib__td" colSpan={columns.length}>
-                                <SpanLib>{emptyLabel}</SpanLib>
+                                <SpanLib>{emptyLabel ?? labels.table.empty}</SpanLib>
                             </td>
                         </tr>
                     ) : (

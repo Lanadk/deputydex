@@ -19,7 +19,7 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/config", () => ({ DEPUTE_ONGLETS: [], DEPUTE_SECTIONS: [] }));
-jest.mock("@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader", () => ({
+jest.mock("@/app/(ui)/components/block-section/_loader/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
 jest.mock("@/app/(ui)/components/deputy/fiche/depute-arena-roof", () => ({

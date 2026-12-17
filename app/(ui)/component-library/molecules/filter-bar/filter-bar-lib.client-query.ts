@@ -1,5 +1,5 @@
-import type { FilterBarQuery } from "@/app/_shared/filtering/filter-bar.types";
-import { whereConditions } from "@/app/_shared/filtering/filter-bar-where";
+import type { FilterBarQuery } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import { whereConditions } from "@/app/(ui)/component-library/_core/filtering/filter-bar-where";
 
 export type AnyRow = object;
 

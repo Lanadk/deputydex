@@ -14,7 +14,7 @@
   "rtl": false,
   "aliases": {
     "components": "@/app/(ui)/component-library",
-    "utils": "@/app/(ui)/lib/cn",
+    "utils": "@/app/(ui)/component-library/_core/utils/cn",
     "ui": "@/app/(ui)/component-library/external",
     "lib": "@/app/(ui)/lib",
     "hooks": "@/app/(ui)/_shared/hook"

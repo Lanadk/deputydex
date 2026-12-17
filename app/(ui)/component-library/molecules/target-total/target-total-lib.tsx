@@ -2,6 +2,8 @@
 
 import React, { useId } from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
 
 export interface TargetTotalLibProps {
     /** Total actuel du réglage. */
@@ -23,9 +25,6 @@ export interface TargetTotalLibProps {
     className?: string;
 }
 
-const formatNombre = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-const formatPourcent = (n: number) => `${formatNombre(n)} %`;
-const formatPoints = (n: number) => `${formatNombre(n)} point${n >= 2 ? "s" : ""}`;
 
 /**
  * TargetTotalLib
@@ -37,25 +36,32 @@ const formatPoints = (n: number) => `${formatNombre(n)} point${n >= 2 ? "s" : ""
 export function TargetTotalLib({
     total,
     target = 100,
-    formatTotal = formatPourcent,
-    formatGap = formatPoints,
+    formatTotal,
+    formatGap,
     hint,
     dirty,
     applyLabel,
     onApply,
     onCancel,
-    cancelLabel = "Annuler",
+    cancelLabel,
     className = "",
 }: TargetTotalLibProps) {
     const id = useId();
+    const labels = useLanaLabels();
+    const locale = useLanaLocale();
+    const l = labels.targetTotal;
+    const nombre = (n: number) => formatNombre(n, { max: 1, locale });
+    formatTotal ??= (n) => `${nombre(n)} %`;
+    formatGap ??= (n) => l.points(nombre(n), n);
+    cancelLabel ??= labels.common.cancel;
     const ecart = Math.round((total - target) * 10) / 10;
 
     return (
         <div className={`target-total ${ecart === 0 ? "" : "target-total--ecart"} ${className}`}>
             <p id={id} aria-live="polite">
-                <span className="target-total__valeur">Total : {formatTotal(total)}</span>
-                {ecart > 0 && <span> · {formatGap(ecart)} de trop</span>}
-                {ecart < 0 && <span> · il manque {formatGap(-ecart)}</span>}
+                <span className="target-total__valeur">{l.total(formatTotal(total))}</span>
+                {ecart > 0 && <span>{l.excess(formatGap(ecart))}</span>}
+                {ecart < 0 && <span>{l.missing(formatGap(-ecart))}</span>}
                 {ecart !== 0 && <span className="target-total__texte">{hint}</span>}
             </p>
             {dirty && (

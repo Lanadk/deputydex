@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 type Props = {
     children: React.ReactNode;
@@ -12,6 +13,7 @@ type Props = {
 export function PageHeaderCollapsibleSubtitle({ children, more }: Props) {
     const [expanded, setExpanded] = useState(false);
     const id = useId();
+    const labels = useLanaLabels().pageHeader;
 
     return (
         <>
@@ -28,7 +30,7 @@ export function PageHeaderCollapsibleSubtitle({ children, more }: Props) {
                 aria-controls={id}
                 onClick={() => setExpanded((value) => !value)}
             >
-                {expanded ? "Réduire" : "En savoir plus"}
+                {expanded ? labels.readLess : labels.readMore}
             </button>
         </>
     );

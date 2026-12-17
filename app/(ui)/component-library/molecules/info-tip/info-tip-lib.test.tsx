@@ -6,11 +6,11 @@ import { InfoTipLib } from "./info-tip-lib";
 function renderTip() {
     render(
         <div>
-            <InfoTipLib subject="Questure">Les questeurs gèrent le budget.</InfoTipLib>
+            <InfoTipLib subject="Trésorerie">La trésorerie gère le budget.</InfoTipLib>
             <button type="button">Ailleurs</button>
         </div>
     );
-    return screen.getByRole("button", { name: "Définition : Questure" });
+    return screen.getByRole("button", { name: "Définition : Trésorerie" });
 }
 
 describe("InfoTipLib", () => {
@@ -18,7 +18,7 @@ describe("InfoTipLib", () => {
         const button = renderTip();
 
         expect(button).toHaveAttribute("aria-expanded", "false");
-        expect(screen.queryByText("Les questeurs gèrent le budget.")).not.toBeInTheDocument();
+        expect(screen.queryByText("La trésorerie gère le budget.")).not.toBeInTheDocument();
     });
 
     it("opens the bubble on click and closes it on a second click", () => {
@@ -26,7 +26,7 @@ describe("InfoTipLib", () => {
 
         fireEvent.click(button);
         const bubble = screen.getByRole("note");
-        expect(bubble).toHaveTextContent("Les questeurs gèrent le budget.");
+        expect(bubble).toHaveTextContent("La trésorerie gère le budget.");
         expect(button).toHaveAttribute("aria-expanded", "true");
         expect(button).toHaveAttribute("aria-controls", bubble.id);
 

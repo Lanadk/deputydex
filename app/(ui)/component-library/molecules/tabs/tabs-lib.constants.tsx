@@ -41,7 +41,7 @@ const CODE_BADGES = `<TabsLib
 />`;
 
 const CODE_SEGMENTED = `<TabsLib
-  tabs={[{ id: "assemblee", label: "Assemblée nationale" }, { id: "executif", label: "Exécutif" }]}
+  tabs={[{ id: "equipe", label: "Équipe" }, { id: "direction", label: "Direction" }]}
   activeId={active}
   onChange={setActive}
   ariaLabel="Institution présentée"
@@ -50,7 +50,7 @@ const CODE_SEGMENTED = `<TabsLib
 />`;
 
 const CODE_FULL_WIDTH = `<TabsLib
-  tabs={[{ id: "assemblee", label: "Assemblée nationale" }, { id: "executif", label: "Exécutif" }]}
+  tabs={[{ id: "equipe", label: "Équipe" }, { id: "direction", label: "Direction" }]}
   …
   variant="segmented"
   fullWidth
@@ -71,7 +71,7 @@ export const getTabsSections = () => [
     },
     {
         title: "Variante « segmented »",
-        description: "Sélecteur en pastilles, onglet actif rempli. Pour distinguer un niveau d'onglets d'un autre niveau souligné sur la même page (ex. institution / gouvernement sur la page Législatures). Même comportement clavier.",
+        description: "Sélecteur en pastilles, onglet actif rempli. Pour distinguer un niveau d'onglets d'un autre niveau souligné sur la même page (ex. équipe / direction sur une même page). Même comportement clavier.",
         code: CODE_SEGMENTED,
         component: <TabsDemo withBadges={false} variant="segmented" />,
     },

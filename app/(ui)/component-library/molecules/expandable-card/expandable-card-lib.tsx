@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 
 export type ExpandableCardStat = {
@@ -8,7 +10,7 @@ export type ExpandableCardStat = {
     value: number | string;
 };
 
-/** Couleur d'un statut : "success" pour une issue favorable (ex. amendement adopté). */
+/** Couleur d'un statut : "success" pour une issue favorable (ex. proposition acceptée). */
 export type ExpandableCardItemTone = "success" | "neutral";
 
 export type ExpandableCardItem = {
@@ -41,6 +43,7 @@ export type ExpandableCardLibProps = {
     emptyLabel?: string;
     /** Charge le détail au premier dépliage */
     loadItems: () => Promise<ExpandableCardItem[]>;
+    className?: string;
 };
 
 export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
@@ -50,9 +53,12 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
     badges = [],
     stats = [],
     itemsLabel,
-    emptyLabel = "Aucun élément à afficher.",
+    emptyLabel,
     loadItems,
+    className,
 }) => {
+    const labels = useLanaLabels();
+    emptyLabel ??= labels.expandableCard.empty;
     const [expanded, setExpanded] = useState(false);
     const [items, setItems] = useState<ExpandableCardItem[] | null>(null);
     const [failed, setFailed] = useState(false);
@@ -77,7 +83,7 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
     };
 
     return (
-        <article className="expandable-card-lib" aria-label={title}>
+        <article className={cn("expandable-card-lib", className)} aria-label={title}>
             <header className="expandable-card-lib__header">
                 {href ? (
                     <a className="expandable-card-lib__title" href={href} target="_blank" rel="noopener noreferrer">
@@ -110,12 +116,12 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
                 </button>
             </div>
 
-            {expanded && !items && !failed && <p className="expandable-card-lib__state">Chargement…</p>}
+            {expanded && !items && !failed && <p className="expandable-card-lib__state">{labels.common.loading}</p>}
 
             {expanded && failed && (
                 <p className="expandable-card-lib__state">
-                    Impossible de charger le détail.{" "}
-                    <button type="button" className="expandable-card-lib__retry" onClick={load}>Réessayer</button>
+                    {labels.expandableCard.loadError}{" "}
+                    <button type="button" className="expandable-card-lib__retry" onClick={load}>{labels.errorState.retry}</button>
                 </p>
             )}
 

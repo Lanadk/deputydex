@@ -13,7 +13,7 @@ const CODE_ICONE = `<HeadingInfoLib
 const CODE_SIMPLE = `<HeadingInfoLib
   title="Présence en commission"
   infoLabel="Comment est-elle mesurée ?"
-  info="Réunions où le député est noté présent, parmi celles où il est convoqué."
+  info="Réunions où la personne est notée présente, parmi celles où elle est convoquée."
 />
 `;
 
@@ -37,7 +37,7 @@ export const getHeadingInfoSections = () => [
             <HeadingInfoLib
                 title="Présence en commission"
                 infoLabel="Comment est-elle mesurée ?"
-                info="Réunions où le député est noté présent, parmi celles où il est convoqué."
+                info="Réunions où la personne est notée présente, parmi celles où elle est convoquée."
             />
         ),
     },

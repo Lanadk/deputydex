@@ -6,8 +6,8 @@ import { InstallPromptLib } from "@/app/(ui)/component-library/molecules/install
 
 describe("InstallPromptLib", () => {
     it("région nommée par son titre, sans interrompre les lecteurs d'écran", () => {
-        render(<InstallPromptLib icon={<span />} title="Installer Députédex" description="Texte" onDismiss={() => {}} />);
-        expect(screen.getByRole("region", { name: "Installer Députédex" })).toHaveTextContent("Texte");
+        render(<InstallPromptLib icon={<span />} title="Installer Mon application" description="Texte" onDismiss={() => {}} />);
+        expect(screen.getByRole("region", { name: "Installer Mon application" })).toHaveTextContent("Texte");
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 

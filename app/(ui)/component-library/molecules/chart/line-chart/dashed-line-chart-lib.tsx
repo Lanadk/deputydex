@@ -1,19 +1,15 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
-    type ChartColorVariant,
-    getSingleSeriesGroupColor,
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {
     axisTextColor,
     cartesianChartSx,
-} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type DashedLineDatum = {
     label: string;
@@ -28,9 +24,6 @@ export type DashedLineDatasetRow = {
 export type DashedLineSeriesConfig = {
     dataKey: string;
     label: string;
-};
-
-export type ColoredDashedLineSeriesConfig = DashedLineSeriesConfig & {
     color?: string;
 };
 
@@ -41,8 +34,11 @@ type DashedLineChartLibProps = {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
-    variant?: ChartColorVariant;
-    groupLabel?: string | null;
+    className?: string;
+    /** Couleur de la courbe, avec une seule série (sinon la palette). */
+    color?: string;
+    /** Couleur propre au libellé de chaque série, avec plusieurs séries. */
+    colorByLabel?: ChartColorByLabel;
     series?: DashedLineSeriesConfig[];
 };
 
@@ -52,31 +48,32 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                                                                           subtitle,
                                                                           loading = false,
                                                                           height = 320,
-                                                                          emptyLabel = "Aucune donnée",
-                                                                          variant = "default",
-                                                                          groupLabel,
+                                                                          emptyLabel,
+                                                                          className,
+                                                                          color,
+                                                                          colorByLabel,
                                                                           series,
                                                                       }) => {
+    const labels = useLanaLabels().common;
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
 
-    const singleSeriesColor = getSingleSeriesGroupColor(variant, groupLabel);
-
-    const multiSeries: ColoredDashedLineSeriesConfig[] = isMultiSeries
-        ? isParliamentGroupVariant(variant)
-            ? mapSeriesToGroupColors(series)
-            : series
-        : [];
-
-    const singleSeries = !isMultiSeries
-        ? [
+    const resolvedSeries = isMultiSeries
+        ? series.map((item) => {
+            const seriesColor = item.color ?? colorByLabel?.(item.label);
+            return {
+                dataKey: item.dataKey,
+                label: item.label,
+                ...(seriesColor ? { color: seriesColor } : {}),
+            };
+        })
+        : [
             {
                 data: (data as DashedLineDatum[]).map((d) => d.value),
-                label: title ?? "Valeur",
-                ...(singleSeriesColor ? { color: singleSeriesColor } : {}),
+                label: title ?? labels.value,
+                ...(color ? { color } : {}),
             },
-        ]
-        : [];
+        ];
 
     return (
         <ChartContainerLib
@@ -85,12 +82,13 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <LineChart
                 height={height}
                 dataset={isMultiSeries ? (data as DashedLineDatasetRow[]) : undefined}
-                colors={isParliamentGroupVariant(variant) ? undefined : defaultChartColors}
+                colors={defaultChartColors}
                 xAxis={[
                     {
                         scaleType: "point",
@@ -125,15 +123,7 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                         },
                     },
                 ]}
-                series={
-                    isMultiSeries
-                        ? multiSeries.map((item) => ({
-                            dataKey: item.dataKey,
-                            label: item.label,
-                            ...(item.color ? { color: item.color } : {}),
-                        }))
-                        : singleSeries
-                }
+                series={resolvedSeries}
                 sx={{
                     ...cartesianChartSx,
                     "& .MuiLineElement-root": {

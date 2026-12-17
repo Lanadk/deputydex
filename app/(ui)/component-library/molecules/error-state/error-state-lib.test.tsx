@@ -11,9 +11,9 @@ describe("ErrorStateLib", () => {
     });
 
     it("affiche le message fourni", () => {
-        render(<ErrorStateLib message="Impossible de charger les députés." />);
+        render(<ErrorStateLib message="Impossible de charger les articles." />);
 
-        expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger les députés.");
+        expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger les articles.");
     });
 
     it("propose « Réessayer » quand onRetry est fourni, et le relance au clic", () => {

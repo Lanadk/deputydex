@@ -22,11 +22,11 @@ const AnchorNavDemo = () => (
 
 const WireframeAnchorLayoutFixHeader = () => (
     <div className="w-full border border-main rounded-lg overflow-hidden" style={{ borderStyle: "dashed" }}>
-        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
             <WireLabel>header (custom) ou PageHeaderLib</WireLabel>
         </div>
         <div className="flex gap-0">
-            <div className="w-44 shrink-0 border-r border-main p-3" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+            <div className="w-44 shrink-0 border-r border-main p-3" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
                 <WireLabel>AnchorNavLib</WireLabel>
             </div>
             <div className="flex-1 p-4 flex flex-col gap-3">
@@ -42,29 +42,29 @@ const WireframeAnchorLayoutFixHeader = () => (
 const WireframeAnchorLayout = () => (
     <div className="w-full border border-main rounded-lg overflow-hidden" style={{ borderStyle: "dashed" }}>
         {/* PageHeader */}
-        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+        <div className="px-4 py-3 border-b border-main" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
             <div className="flex items-center gap-2">
                 <WireLabel>PageHeaderLib</WireLabel>
-                <div className="h-4 w-32 rounded" style={{ backgroundColor: "var(--surface-3)" }} />
+                <div className="h-4 w-32 rounded" style={{ backgroundColor: "var(--lana-surface-3)" }} />
             </div>
-            <div className="h-2 w-48 rounded mt-1.5" style={{ backgroundColor: "var(--surface-3)" }} />
+            <div className="h-2 w-48 rounded mt-1.5" style={{ backgroundColor: "var(--lana-surface-3)" }} />
         </div>
 
         {/* Layout body */}
         <div className="flex gap-0">
             {/* Aside nav */}
-            <div className="w-44 shrink-0 border-r border-main p-3 flex flex-col gap-2" style={{ borderStyle: "dashed", backgroundColor: "var(--surface-2)" }}>
+            <div className="w-44 shrink-0 border-r border-main p-3 flex flex-col gap-2" style={{ borderStyle: "dashed", backgroundColor: "var(--lana-surface-2)" }}>
                 <WireLabel>AnchorNavLib</WireLabel>
                 {["Section 1", "Section 2", "Section 3"].map((s, i) => (
                     <div
                         key={i}
                         className="flex items-center gap-2 px-2 py-1.5 rounded text-xs"
                         style={{
-                            backgroundColor: i === 0 ? "var(--surface-3)" : "transparent",
-                            color: i === 0 ? "var(--accent)" : "var(--subtitle-accent)",
+                            backgroundColor: i === 0 ? "var(--lana-surface-3)" : "transparent",
+                            color: i === 0 ? "var(--lana-accent)" : "var(--lana-subtitle-accent)",
                         }}
                     >
-                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: i === 0 ? "var(--accent)" : "var(--surface-3)" }} />
+                        <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: i === 0 ? "var(--lana-accent)" : "var(--lana-surface-3)" }} />
                         {s}
                     </div>
                 ))}
@@ -76,8 +76,8 @@ const WireframeAnchorLayout = () => (
                 {[1, 2].map((i) => (
                     <div key={i} className="border border-main rounded p-3 flex flex-col gap-2" style={{ borderStyle: "dashed" }}>
                         <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded" style={{ backgroundColor: "var(--surface-3)" }} />
-                            <div className="h-3 w-24 rounded" style={{ backgroundColor: "var(--surface-3)" }} />
+                            <div className="w-6 h-6 rounded" style={{ backgroundColor: "var(--lana-surface-3)" }} />
+                            <div className="h-3 w-24 rounded" style={{ backgroundColor: "var(--lana-surface-3)" }} />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <WireBox label="Block" height="h-10" />
@@ -95,15 +95,15 @@ const WireframeAnchorSectionBlock = () => (
         <div id="section-anchor" className="p-4 flex flex-col gap-3">
             {/* Header */}
             <div className="flex items-start gap-3 pb-3 border-b border-main" style={{ borderStyle: "dashed" }}>
-                <div className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style={{ backgroundColor: "var(--surface-3)" }}>
-                    <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: "var(--accent)" }} />
+                <div className="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style={{ backgroundColor: "var(--lana-surface-3)" }}>
+                    <div className="w-4 h-4 rounded-sm" style={{ backgroundColor: "var(--lana-accent)" }} />
                 </div>
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
                         <WireLabel>id=&quot;section-id&quot;</WireLabel>
-                        <div className="h-3 w-28 rounded" style={{ backgroundColor: "var(--surface-3)" }} />
+                        <div className="h-3 w-28 rounded" style={{ backgroundColor: "var(--lana-surface-3)" }} />
                     </div>
-                    <div className="h-2 w-40 rounded" style={{ backgroundColor: "var(--surface-3)" }} />
+                    <div className="h-2 w-40 rounded" style={{ backgroundColor: "var(--lana-surface-3)" }} />
                 </div>
             </div>
 
@@ -139,7 +139,7 @@ import { STATISTICS_SECTIONS } from "./sections.config";
 export default function StatisticsLayout({ children }: { children: React.ReactNode }) {
     return (
         <AnchorLayout
-            title="Statistiques parlementaires"
+            title="Statistiques"
             subtitle="Découvrez les données clés..."
             sections={STATISTICS_SECTIONS}
         >
@@ -195,7 +195,7 @@ export const getAnchorSectionLibSections = () => [
     },
     {
         title: "AnchorLayoutFixHeader — Variante avec header custom et barre fixe",
-        description: "Comme AnchorLayout, avec un header personnalisable et une barre (fixedBar) au-dessus du contenu. Utilisé par la page Députédex.",
+        description: "Comme AnchorLayout, avec un header personnalisable et une barre (fixedBar) au-dessus du contenu. Utile pour une page à en-tête riche.",
         code: CODE_ANCHOR_LAYOUT_FIX_HEADER,
         component: <WireframeAnchorLayoutFixHeader />,
     },

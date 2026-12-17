@@ -9,7 +9,7 @@ import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/pag
 import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { SectionBlockLoader } from "@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader";
+import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";

@@ -7,13 +7,13 @@ import { ancrageTooltip, recalageTooltip, TooltipLib } from "@/app/(ui)/componen
 const renderTip = (props: Partial<React.ComponentProps<typeof TooltipLib>> = {}) => {
     render(
         <div>
-            <TooltipLib content="Scrutins" placement="right" delay={0} {...props}>
-                <a href="#scrutins" aria-label="Scrutins">icône</a>
+            <TooltipLib content="Messages" placement="right" delay={0} {...props}>
+                <a href="#messages" aria-label="Messages">icône</a>
             </TooltipLib>
             <button type="button">Ailleurs</button>
         </div>
     );
-    return screen.getByRole("link", { name: "Scrutins" });
+    return screen.getByRole("link", { name: "Messages" });
 };
 
 describe("ancrageTooltip", () => {
@@ -56,7 +56,7 @@ describe("TooltipLib", () => {
 
         fireEvent.mouseEnter(lien);
         const bulle = screen.getByRole("tooltip");
-        expect(bulle).toHaveTextContent("Scrutins");
+        expect(bulle).toHaveTextContent("Messages");
         expect(bulle).toHaveClass("tooltip-lib--right");
         expect(lien).toHaveAttribute("aria-describedby", bulle.id);
 
@@ -82,7 +82,7 @@ describe("TooltipLib", () => {
         renderTip();
 
         await user.tab();
-        expect(screen.getByRole("tooltip")).toHaveTextContent("Scrutins");
+        expect(screen.getByRole("tooltip")).toHaveTextContent("Messages");
 
         await user.tab();
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
@@ -128,15 +128,15 @@ describe("TooltipLib", () => {
 
     it("désactivée pendant qu'elle est ouverte : ne réapparaît pas seule à la réactivation", () => {
         const { rerender } = render(
-            <TooltipLib content="Scrutins" delay={0}><a href="#">x</a></TooltipLib>
+            <TooltipLib content="Messages" delay={0}><a href="#">x</a></TooltipLib>
         );
         fireEvent.mouseEnter(screen.getByRole("link"));
         expect(screen.getByRole("tooltip")).toBeInTheDocument();
 
-        rerender(<TooltipLib content="Scrutins" delay={0} disabled><a href="#">x</a></TooltipLib>);
+        rerender(<TooltipLib content="Messages" delay={0} disabled><a href="#">x</a></TooltipLib>);
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 
-        rerender(<TooltipLib content="Scrutins" delay={0}><a href="#">x</a></TooltipLib>);
+        rerender(<TooltipLib content="Messages" delay={0}><a href="#">x</a></TooltipLib>);
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
 });

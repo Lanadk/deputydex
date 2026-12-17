@@ -11,7 +11,7 @@ const CODE_SETUP = `// Une fois, dans le layout racine
 
 // Dans un composant
 const { notify } = useNotifications();
-notify({ message: "Impossible de charger les législatures.", variant: "error",
+notify({ message: "Impossible de charger les catégories.", variant: "error",
          action: { label: "Réessayer", onClick: retry } });
 `;
 
@@ -28,7 +28,7 @@ function NotifyDemo() {
                 text="Erreur avec « Réessayer »"
                 size="small"
                 onClick={() => notify({
-                    message: "Impossible de charger les législatures.",
+                    message: "Impossible de charger les catégories.",
                     variant: "error",
                     action: { label: "Réessayer", onClick: noop },
                 })}
@@ -37,7 +37,7 @@ function NotifyDemo() {
                 text="Avertissement"
                 size="small"
                 variant="secondary"
-                onClick={() => notify({ message: "Les législatures disponibles n'ont pas pu être vérifiées.", variant: "warning" })}
+                onClick={() => notify({ message: "Les catégories disponibles n'ont pas pu être vérifiées.", variant: "warning" })}
             />
             <ButtonLib
                 text="Succès"
@@ -67,8 +67,8 @@ export const getNotificationSections = () => [
         code: CODE_VARIANTS,
         component: (
             <div className="flex max-w-sm flex-col gap-2">
-                {sample(1, "error", "Impossible de charger les législatures.", true)}
-                {sample(2, "warning", "Les législatures disponibles n'ont pas pu être vérifiées.")}
+                {sample(1, "error", "Impossible de charger les catégories.", true)}
+                {sample(2, "warning", "Les catégories disponibles n'ont pas pu être vérifiées.")}
                 {sample(3, "success", "Référence enregistrée.")}
                 {sample(4, "info", "Nouvelles données disponibles.")}
             </div>

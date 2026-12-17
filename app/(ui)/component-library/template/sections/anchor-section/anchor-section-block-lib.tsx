@@ -1,10 +1,12 @@
 import React from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { LucideIcon } from "lucide-react";
 import {IconType} from "react-icons";
 
 type GridCols = 1 | 2 | 3 | 4;
 
 interface AnchorSectionBlockProps {
+    className?: string;
     /** Doit correspondre à l'id dans STATISTICS_SECTIONS → ancre de navigation */
     id: string;
     /** Titre de la section */
@@ -32,7 +34,7 @@ export const GRID_COLS_CLASS: Record<GridCols, string> = {
  * Fournit : ancre HTML, header (icône + titre + description), grille responsive.
  * Les enfants sont des composants chart/table/card autonomes.
  */
-export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
+export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({ className,
                                                                                   id,
                                                                                   title,
                                                                                   description,
@@ -44,7 +46,7 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
         <section
             id={id}
             aria-labelledby={`section-title-${id}`}
-            className="scroll-mt-[var(--sticky-offset,2rem)]"
+            className={cn("scroll-mt-[var(--sticky-offset,2rem)]", className)}
         >
             {/* ── Header de section ── */}
             <div
@@ -53,11 +55,11 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
                 {/* Icône dans un carré accent */}
                 <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                    style={{ backgroundColor: "var(--surface-3)" }}
+                    style={{ backgroundColor: "var(--lana-surface-3)" }}
                 >
                     <Icon
                         className="w-4 h-4"
-                        style={{ color: "var(--accent)" }}
+                        style={{ color: "var(--lana-accent)" }}
                     />
                 </div>
 
@@ -65,14 +67,14 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({
                     <h3
                         id={`section-title-${id}`}
                         className="font-bold leading-snug"
-                        style={{ color: "var(--foreground)" }}
+                        style={{ color: "var(--lana-foreground)" }}
                     >
                         {title}
                     </h3>
                     {description && (
                         <p
                             className="text-sm mt-0.5 leading-relaxed"
-                            style={{ color: "var(--subtitle-accent)" }}
+                            style={{ color: "var(--lana-subtitle-accent)" }}
                         >
                             {description}
                         </p>

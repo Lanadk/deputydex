@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 import { useState } from "react";
 import { DeputyFilter, type SortDir } from "@/app/(ui)/components/deputy/deputy-filter";
 import type { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";

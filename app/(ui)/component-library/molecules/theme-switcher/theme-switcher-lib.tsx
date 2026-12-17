@@ -4,13 +4,14 @@ import { useTheme } from 'next-themes'
 import { useEffect, useId, useState, type CSSProperties } from 'react'
 import type { IconType } from "react-icons"
 import { FaAccessibleIcon, FaLightbulb, FaMoon } from "react-icons/fa"
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider"
 
 type Theme = "light" | "dark" | "accessible"
 
-const THEMES: { value: Theme; label: string; icon: IconType }[] = [
-    { value: "light", label: "Light", icon: FaLightbulb },
-    { value: "dark", label: "Dark", icon: FaMoon },
-    { value: "accessible", label: "Accessible", icon: FaAccessibleIcon },
+const THEMES: { value: Theme; icon: IconType }[] = [
+    { value: "light", icon: FaLightbulb },
+    { value: "dark", icon: FaMoon },
+    { value: "accessible", icon: FaAccessibleIcon },
 ]
 
 export interface ThemeSwitcherLibProps {
@@ -64,6 +65,7 @@ export function ThemeSwitcherLib({ orientation = "horizontal", className = "" }:
     const [mounted, setMounted] = useState(false)
     const { theme, setTheme } = useTheme()
     const name = useId()
+    const labels = useLanaLabels().themeSwitcher
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -76,7 +78,7 @@ export function ThemeSwitcherLib({ orientation = "horizontal", className = "" }:
     return (
         <div
             role="radiogroup"
-            aria-label="Thème"
+            aria-label={labels.ariaLabel}
             aria-orientation={orientation}
             className={`theme-switch ${orientation === "vertical" ? "theme-switch--vertical" : ""} ${className}`}
         >
@@ -89,7 +91,9 @@ export function ThemeSwitcherLib({ orientation = "horizontal", className = "" }:
                     style={{ "--theme-index": activeIndex } as CSSProperties}
                 />
             )}
-            {THEMES.map(({ value, label, icon: Icon }) => (
+            {THEMES.map(({ value, icon: Icon }) => {
+                const label = labels[value]
+                return (
                 <label key={value} title={label} className="theme-switch__option">
                     <input
                         type="radio"
@@ -102,7 +106,8 @@ export function ThemeSwitcherLib({ orientation = "horizontal", className = "" }:
                     <Icon className="w-4 h-4" aria-hidden="true" />
                     <span className="sr-only">{label}</span>
                 </label>
-            ))}
+                )
+            })}
         </div>
     )
 }

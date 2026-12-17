@@ -1,17 +1,19 @@
 "use client"
 
 import React from 'react';
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import Image from 'next/image';
-import { initiales } from '@/app/_shared/utils/string';
+import { initiales } from '@/app/(ui)/component-library/_core/utils/format';
 
 export interface AvatarLibProps {
+    className?: string;
     src?: string;
     name: string;
     size?: 'small' | 'medium' | 'large' | 'picture';
     alt?: string;
 }
 
-export const AvatarLib: React.FC<AvatarLibProps> = ({
+export const AvatarLib: React.FC<AvatarLibProps> = ({ className,
                                                         src,
                                                         name,
                                                         size = 'medium',
@@ -28,7 +30,7 @@ export const AvatarLib: React.FC<AvatarLibProps> = ({
     };
 
     return (
-        <div className={`avatar-lib avatar-lib--${size}`}>
+        <div className={cn(`avatar-lib avatar-lib--${size}`, className)}>
             {!src || imageError ? (
                 <div className="avatar-lib__initials">
                     {initials}

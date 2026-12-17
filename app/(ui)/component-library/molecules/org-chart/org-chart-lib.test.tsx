@@ -105,7 +105,7 @@ describe("OrgChartLib", () => {
         render(
             <OrgChartLib
                 root={{
-                    id: "r", title: "Yaël Braun-Pivet",
+                    id: "r", title: "Zoé Martin-Dubois",
                     avatar: { src: "/photo.jpg" },
                     badge: { label: "EPR", background: "#facc15", color: "#1a1a1a", title: "Groupe : Ensemble pour la République" },
                 }}

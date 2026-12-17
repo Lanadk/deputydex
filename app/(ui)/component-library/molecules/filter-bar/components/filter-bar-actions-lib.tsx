@@ -3,7 +3,8 @@
 import React from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { ApplyMode } from "../../../../../_shared/filtering/filter-bar.types";
+import { ApplyMode } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 interface FilterBarActionsProps {
     applyMode: ApplyMode;
@@ -21,9 +22,12 @@ export const FilterBarActionsLib: React.FC<FilterBarActionsProps> = ({
                                                                       hasPendingChanges,
                                                                       onApply,
                                                                       onReset,
-                                                                      applyLabel = "Appliquer",
-                                                                      resetLabel = "Réinitialiser",
+                                                                      applyLabel,
+                                                                      resetLabel,
                                                                   }) => {
+    const labels = useLanaLabels();
+    applyLabel ??= labels.common.apply;
+    resetLabel ??= labels.common.reset;
     return (
         <div className="fb-actions">
             <ButtonLib
@@ -45,7 +49,7 @@ export const FilterBarActionsLib: React.FC<FilterBarActionsProps> = ({
 
             {applyMode === "manual" && (
                 <SpanLib className="fb-actions__hint">
-                    {hasPendingChanges ? "Modifications non appliquées" : " "}
+                    {hasPendingChanges ? labels.filterBar.pendingChanges : " "}
                 </SpanLib>
             )}
         </div>

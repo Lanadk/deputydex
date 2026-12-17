@@ -1,6 +1,15 @@
 import React from "react";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
-import {SummaryListItem} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+import {BadgeLib, CustomProps, VariantProps} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+
+/** Liens optionnels d'une ligne : `href` sur le libellé, `secondaryLink` affiché en dessous. */
+type SummaryListItemLinks = {
+    href?: string;
+    secondaryLink?: { label: string; href: string };
+};
+
+export type SummaryListItem =
+    | ({ label: string; badge: VariantProps | CustomProps } & SummaryListItemLinks)
+    | ({ label: string; value: string | number } & SummaryListItemLinks);
 
 type SummaryListCardLibProps = {
     title?: string;

@@ -1,5 +1,5 @@
-import { ParagraphItem } from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
-import { MultiDatum, SeriesConfig } from "@/app/(ui)/component-library/template/sections/block-section/chart-config.types";
+import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
+import { MultiDatum, SeriesConfig } from "@/app/(ui)/components/block-section/chart-config.types";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 
 /**

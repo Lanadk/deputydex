@@ -212,6 +212,8 @@ export function checkThemeTokens(): Violation[] {
     for (const token of all) {
         if (THEMES.every((t) => tokens[t].has(token))) continue;
         if (THEME_INDEPENDENT_TOKENS.has(token) && tokens[":root"].has(token)) continue;
+        // --lana-* : renvoi vers un token des thèmes, résolu dans chacun d'eux.
+        if (token.startsWith("--lana-") && tokens[":root"].has(token)) continue;
         const missing = THEMES.filter((t) => !tokens[t].has(token));
         out.push({
             rule: "THEME-02",

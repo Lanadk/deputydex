@@ -3,8 +3,9 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { MEDIA_QUERIES } from "@/app/(ui)/_shared/hook/use-breakpoint";
-import { useMediaQuery } from "@/app/(ui)/_shared/hook/use-media-query";
+import { MEDIA_QUERIES } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
+import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-media-query";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -13,11 +14,12 @@ type FilterPanelLibProps = {
     children: React.ReactNode;
     /** Nombre de filtres qui s'écartent de leur valeur par défaut, affiché sur le bouton. */
     activeCount: number;
-    /** Texte du bouton qui ferme le panneau, ex. « Voir les 1 284 scrutins ». */
+    /** Texte du bouton qui ferme le panneau, ex. « Voir les 1 284 résultats ». */
     resultLabel?: string;
     /** Remet les filtres à leur valeur par défaut ; bouton affiché seulement s'il y a des filtres actifs. */
     onReset?: () => void;
     title?: string;
+    className?: string;
 };
 
 /**
@@ -30,10 +32,12 @@ type FilterPanelLibProps = {
 export function FilterPanelLib({
                                    children,
                                    activeCount,
-                                   resultLabel = "Voir les résultats",
+                                   resultLabel,
                                    onReset,
-                                   title = "Filtres",
+                                   title,
+                                   className = "",
                                }: FilterPanelLibProps) {
+    const labels = useLanaLabels();
     const [open, setOpen] = useState(false);
     const atLeastSm = useMediaQuery(MEDIA_QUERIES.sm);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -92,10 +96,10 @@ export function FilterPanelLib({
                 onClick={() => setOpen(true)}
             >
                 <SlidersHorizontal size={18} aria-hidden="true"/>
-                <span>Filtrer{activeCount > 0 ? ` (${activeCount})` : ""}</span>
+                <span>{labels.filterPanel.trigger(activeCount)}</span>
             </button>
 
-            <div className={open ? "filter-panel-lib filter-panel-lib--open" : "filter-panel-lib"}>
+            <div className={`filter-panel-lib${open ? " filter-panel-lib--open" : ""} ${className}`}>
                 <div className="filter-panel-lib__backdrop" aria-hidden="true" onClick={close}/>
                 <div
                     ref={sheetRef}
@@ -107,8 +111,8 @@ export function FilterPanelLib({
                     onKeyDown={handleKeyDown}
                 >
                     <div className="filter-panel-lib__head">
-                        <h2 id={titleId} className="filter-panel-lib__title">{title}</h2>
-                        <button type="button" className="filter-panel-lib__close" aria-label="Fermer" onClick={close}>
+                        <h2 id={titleId} className="filter-panel-lib__title">{title ?? labels.filterBar.filtersTitle}</h2>
+                        <button type="button" className="filter-panel-lib__close" aria-label={labels.common.close} onClick={close}>
                             <X size={20} aria-hidden="true"/>
                         </button>
                     </div>
@@ -117,9 +121,9 @@ export function FilterPanelLib({
 
                     <div className="filter-panel-lib__foot">
                         {onReset && activeCount > 0 && (
-                            <ButtonLib text="Réinitialiser" variant="secondary" onClick={onReset}/>
+                            <ButtonLib text={labels.common.reset} variant="secondary" onClick={onReset}/>
                         )}
-                        <ButtonLib text={resultLabel} onClick={close}/>
+                        <ButtonLib text={resultLabel ?? labels.filterPanel.seeResults} onClick={close}/>
                     </div>
                 </div>
             </div>

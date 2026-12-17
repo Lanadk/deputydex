@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import {useAnchorSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-provider";
 import {AnchorSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 
 interface AnchorNavLibProps {
+    className?: string;
     sections: AnchorSection[];
     /** Label affiché au-dessus de la liste (défaut : "Sections") */
     label?: string;
@@ -15,11 +17,13 @@ interface AnchorNavLibProps {
  * Nav latérale sticky générique avec IntersectionObserver.
  * Utilisable sur n'importe quelle page via AnchorLayoutLib.
  */
-export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
+export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
                                                               sections,
-                                                              label = "Sections",
+                                                              label,
                                                           }) => {
     const { activeId, setActiveId } = useAnchorSection();
+    const l = useLanaLabels().sections;
+    label ??= l.navLabel;
 
     useEffect(() => {
         const observed = new Map<string, Element>();
@@ -33,7 +37,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
         );
 
         // Les sections peuvent arriver APRÈS le montage de la nav (ex: les
-        // Chiffres clés n'affichent leurs sections qu'une fois la législature
+        // sections qui ne s'affichent qu'une fois leurs données
         // chargée, un spinner avant) ou être remplacées par un re-rendu : on
         // (ré)attache l'observateur à chaque changement du DOM plutôt qu'une
         // seule fois, sinon la nav ne suit jamais le défilement.
@@ -67,10 +71,10 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
     };
 
     return (
-        <nav aria-label={`Navigation — ${label}`}>
+        <nav aria-label={l.navAriaLabel(label)} className={className}>
             <p
                 className="text-xs font-bold uppercase tracking-widest mb-3 px-2"
-                style={{ color: "var(--subtitle-accent)" }}
+                style={{ color: "var(--lana-subtitle-accent)" }}
             >
                 {label}
             </p>
@@ -93,7 +97,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({
                                 <span
                                     className="w-0.5 h-4 rounded-full shrink-0 transition-transform duration-200"
                                     style={{
-                                        backgroundColor: isActive ? "var(--accent)" : "transparent",
+                                        backgroundColor: isActive ? "var(--lana-accent)" : "transparent",
                                         opacity: isActive ? 1 : 0,
                                     }}
                                 />

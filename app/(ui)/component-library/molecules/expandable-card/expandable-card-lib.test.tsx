@@ -11,8 +11,8 @@ const ITEMS: ExpandableCardItem[] = [
         status: "Adopté",
         tone: "success",
         date: "22/06/2026",
-        summary: "Par cet amendement d'appel.",
-        href: "https://www.assemblee-nationale.fr/dyn/17/amendements/AM5",
+        summary: "Par cette proposition.",
+        href: "https://example.com/propositions/5",
     },
 ];
 
@@ -20,14 +20,14 @@ function renderCard(loadItems = jest.fn().mockResolvedValue(ITEMS)) {
     render(
         <ExpandableCardLib
             title="Projet de loi de finances pour 2026"
-            href="https://www.assemblee-nationale.fr/dyn/17/dossiers/PLF_2026"
+            href="https://example.com/projets/budget-2026"
             subtitle="Projet de loi de finances de l'année"
             badges={["Rapporteur pour avis"]}
             stats={[
                 { label: "déposés", value: 179 },
                 { label: "adoptés", value: 22 },
             ]}
-            itemsLabel="Amendements déposés"
+            itemsLabel="Propositions déposées"
             loadItems={loadItems}
         />
     );
@@ -39,12 +39,12 @@ describe("ExpandableCardLib", () => {
         const loadItems = renderCard();
 
         expect(screen.getByRole("link", { name: "Projet de loi de finances pour 2026" }))
-            .toHaveAttribute("href", "https://www.assemblee-nationale.fr/dyn/17/dossiers/PLF_2026");
+            .toHaveAttribute("href", "https://example.com/projets/budget-2026");
         expect(screen.getByText("Projet de loi de finances de l'année")).toBeInTheDocument();
         expect(screen.getByText("Rapporteur pour avis")).toBeInTheDocument();
         expect(screen.getByText("179")).toBeInTheDocument();
         expect(screen.getByText("adoptés")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /amendements déposés/i })).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getByRole("button", { name: /propositions déposées/i })).toHaveAttribute("aria-expanded", "false");
         expect(screen.queryByText("n° 5 (Rect)")).not.toBeInTheDocument();
         expect(loadItems).not.toHaveBeenCalled();
     });
@@ -52,19 +52,19 @@ describe("ExpandableCardLib", () => {
     it("loads and lists the items when expanded", async () => {
         renderCard();
 
-        fireEvent.click(screen.getByRole("button", { name: /amendements déposés/i }));
+        fireEvent.click(screen.getByRole("button", { name: /propositions déposées/i }));
 
         const item = await screen.findByRole("link", { name: /n° 5 \(Rect\)/ });
-        expect(item).toHaveAttribute("href", "https://www.assemblee-nationale.fr/dyn/17/amendements/AM5");
+        expect(item).toHaveAttribute("href", "https://example.com/propositions/5");
         expect(screen.getByText("Article PREMIER")).toBeInTheDocument();
         expect(screen.getByText("Adopté")).toBeInTheDocument();
-        expect(screen.getByText("Par cet amendement d'appel.")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /amendements déposés/i })).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByText("Par cette proposition.")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /propositions déposées/i })).toHaveAttribute("aria-expanded", "true");
     });
 
     it("hides the items when collapsed again and does not refetch on re-expand", async () => {
         const loadItems = renderCard();
-        const toggle = screen.getByRole("button", { name: /amendements déposés/i });
+        const toggle = screen.getByRole("button", { name: /propositions déposées/i });
 
         fireEvent.click(toggle);
         await screen.findByText("n° 5 (Rect)");
@@ -79,7 +79,7 @@ describe("ExpandableCardLib", () => {
     it("shows a loading state until the items arrive, without fetching twice", async () => {
         let resolve: (items: ExpandableCardItem[]) => void = () => {};
         const loadItems = renderCard(jest.fn(() => new Promise<ExpandableCardItem[]>((r) => { resolve = r; })));
-        const toggle = screen.getByRole("button", { name: /amendements déposés/i });
+        const toggle = screen.getByRole("button", { name: /propositions déposées/i });
 
         fireEvent.click(toggle);
         expect(screen.getByText("Chargement…")).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("ExpandableCardLib", () => {
             .mockResolvedValueOnce(ITEMS);
         renderCard(loadItems);
 
-        fireEvent.click(screen.getByRole("button", { name: /amendements déposés/i }));
+        fireEvent.click(screen.getByRole("button", { name: /propositions déposées/i }));
         fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
 
         expect(await screen.findByText("n° 5 (Rect)")).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe("ExpandableCardLib", () => {
             { id: "B1", label: "n° 9", group: "Projet de loi n° 2247 · Nouvelle lecture AN" },
         ]));
 
-        fireEvent.click(screen.getByRole("button", { name: /amendements déposés/i }));
+        fireEvent.click(screen.getByRole("button", { name: /propositions déposées/i }));
 
         const first = await screen.findByRole("group", { name: "Projet de loi n° 1906 · 1ère lecture AN (2)" });
         expect(within(first).getAllByRole("listitem")).toHaveLength(2);
@@ -123,7 +123,7 @@ describe("ExpandableCardLib", () => {
     it("tells the reader when there is nothing to list", async () => {
         renderCard(jest.fn().mockResolvedValue([]));
 
-        fireEvent.click(screen.getByRole("button", { name: /amendements déposés/i }));
+        fireEvent.click(screen.getByRole("button", { name: /propositions déposées/i }));
 
         expect(await screen.findByText("Aucun élément à afficher.")).toBeInTheDocument();
     });

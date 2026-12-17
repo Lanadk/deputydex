@@ -30,7 +30,7 @@ export const getDeviceFrameSections = () => [
         code: DEVICE_FRAME_TABLET_CODE,
         component: (
             <DeviceFrameLib device="tablet">
-                <Ecran titre="Députédex" colonnes={2} />
+                <Ecran titre="Mon application" colonnes={2} />
             </DeviceFrameLib>
         ),
     },
@@ -39,7 +39,7 @@ export const getDeviceFrameSections = () => [
         code: DEVICE_FRAME_PHONE_CODE,
         component: (
             <DeviceFrameLib device="phone" time="18:30" style={{ "--device-width": "220px" } as React.CSSProperties}>
-                <Ecran titre="Députédex" colonnes={1} />
+                <Ecran titre="Mon application" colonnes={1} />
             </DeviceFrameLib>
         ),
     },

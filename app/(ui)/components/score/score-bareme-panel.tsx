@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ScoreWeightsLib } from "@/app/(ui)/component-library/organisms/score-weights/score-weights-lib";
+import { ScoreWeightsLib } from "@/app/(ui)/components/score/score-weights-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import type { ScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";

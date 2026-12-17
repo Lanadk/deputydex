@@ -1,6 +1,6 @@
 import {ScrutinResultDTO} from "@/app/domains/scrutins/dto/scrtins-result.dto";
 import {VotesResultDTO} from "@/app/domains/votes/dto/votes-result.dto";
-import {SummaryListItem} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+import {SummaryListItem} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
 
 type TResult = ScrutinResultDTO["position"] | VotesResultDTO["position"];
 

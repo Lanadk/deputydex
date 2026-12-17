@@ -1,7 +1,7 @@
 "use client";
 
 import React, {createContext, useState, useContext, useRef, useEffect} from "react";
-import {cn} from "@/app/(ui)/lib/cn";
+import {cn} from "@/app/(ui)/component-library/_core/utils/cn";
 
 const MouseEnterContext = createContext<
     [boolean, React.Dispatch<React.SetStateAction<boolean>>] | undefined

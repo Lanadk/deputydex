@@ -24,7 +24,7 @@ const CODE_FORMULE = `<AccordionLib
 />
 `;
 
-const texte = (t: string) => <p className="text-sm" style={{ color: "var(--foreground)" }}>{t}</p>;
+const texte = (t: string) => <p className="text-sm" style={{ color: "var(--lana-foreground)" }}>{t}</p>;
 
 export const getAccordionSections = () => [
     {
@@ -33,8 +33,8 @@ export const getAccordionSections = () => [
         component: (
             <AccordionLib
                 items={[
-                    { id: "methode", title: "Méthode", content: texte("Un jour est attendu quand une séance avec scrutin s'est tenue pendant le mandat.") },
-                    { id: "sources", title: "Sources", hint: "3 jeux de données", content: texte("Scrutins, comptes rendus des débats, réunions des commissions.") },
+                    { id: "methode", title: "Méthode", content: texte("Un jour est attendu quand une réunion d'équipe s'est tenue pendant le contrat.") },
+                    { id: "sources", title: "Sources", hint: "3 jeux de données", content: texte("Plannings, comptes rendus, feuilles de présence.") },
                 ]}
             />
         ),
@@ -57,8 +57,8 @@ export const getAccordionSections = () => [
                                 denominator="Σ_{d,j} 𝟙[A_{d,j}]"
                                 factor="× 100"
                                 legend={[
-                                    { symbol: "A_{d,j}", description: "le député d est attendu le jour j" },
-                                    { symbol: "P_{d,j}", description: "le député d est présent le jour j" },
+                                    { symbol: "A_{d,j}", description: "la personne d est attendue le jour j" },
+                                    { symbol: "P_{d,j}", description: "la personne d est présente le jour j" },
                                 ]}
                                 framed={false}
                             />

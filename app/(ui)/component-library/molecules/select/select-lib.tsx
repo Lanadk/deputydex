@@ -1,4 +1,8 @@
+"use client";
+
 import React from 'react';
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export interface SelectOption {
   value: string;
@@ -20,6 +24,7 @@ export interface SelectLibProps {
   disabled?: boolean;
   /** Required field */
   required?: boolean;
+  className?: string;
 }
 
 export const SelectLib: React.FC<SelectLibProps> = ({
@@ -27,12 +32,15 @@ export const SelectLib: React.FC<SelectLibProps> = ({
                                                       options,
                                                       value,
                                                       onChange,
-                                                      placeholder = 'Sélectionner une option',
+                                                      placeholder,
                                                       disabled = false,
-                                                      required = false
+                                                      required = false,
+                                                      className,
                                                     }) => {
+  const labels = useLanaLabels().select;
+  placeholder ??= labels.placeholder;
   return (
-      <div className={`select-wrapper`}>
+      <div className={cn("select-wrapper", className)}>
         {label && (
             <label className="select-label">
               {label}

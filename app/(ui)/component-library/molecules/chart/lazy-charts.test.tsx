@@ -14,7 +14,7 @@ describe("lazy-charts", () => {
         render(<LazyBarChartLib title="Effectifs" data={[]} />);
 
         expect(screen.getByRole("heading", { name: "Effectifs" })).toBeInTheDocument();
-        expect(screen.getByText("Chargement ...")).toBeInTheDocument();
+        expect(screen.getByText("Chargement…")).toBeInTheDocument();
 
         expect(await screen.findByText("Graphique Effectifs")).toBeInTheDocument();
     });

@@ -1,4 +1,4 @@
-import { ArenaBadgeCaseCardItem } from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+import { ArenaBadgeCaseCardItem } from "@/app/(ui)/components/block-section/card-config.types";
 
 // Badges du groupe : APERÇU. Badges, règles et dates fictifs, pour voir l'étui
 // sur la fiche ; les vrais succès seront calculés dans deputydex-data (une vue

@@ -1,5 +1,9 @@
+"use client";
+
 import React from "react";
-import { formatJourFr } from "@/app/_shared/utils/date";
+import { formatJour } from "@/app/(ui)/component-library/_core/utils/format";
+import type { LanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-labels";
+import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 /** Une période sur un couloir (dates AAAA-MM-JJ ; `end` null = en cours, jusqu'à la fin de la frise). */
 export type TimelinePeriod = {
@@ -14,7 +18,7 @@ export type TimelinePeriod = {
 export type TimelineLane = {
     id: string;
     label: string;
-    /** Couleur des périodes du couloir (ex. `var(--chart-1)`). */
+    /** Couleur des périodes du couloir (ex. `var(--lana-chart-1)`). */
     color: string;
     periods: TimelinePeriod[];
 };
@@ -31,6 +35,9 @@ export type TimelineLibProps = {
     lanes: TimelineLane[];
     events?: TimelineEvent[];
     ariaLabel?: string;
+    /** Locale des dates affichées (défaut : celle de `LanaUIProvider`). */
+    locale?: string;
+    className?: string;
 };
 
 const DAY_MS = 86_400_000;
@@ -68,8 +75,8 @@ export function eventMarkerRows(positions: number[], gap: number = MARKER_GAP_PC
     });
 }
 
-const describe = (p: TimelinePeriod) =>
-    `${p.label}${p.detail ? ` (${p.detail})` : ""}, ${p.end ? `du ${formatJourFr(p.start)} au ${formatJourFr(p.end)}` : `depuis le ${formatJourFr(p.start)}`}`;
+const describe = (p: TimelinePeriod, jour: (date: string) => string, l: LanaLabels["timeline"]) =>
+    `${p.label}${p.detail ? ` (${p.detail})` : ""}, ${p.end ? l.between(jour(p.start), jour(p.end)) : l.since(jour(p.start))}`;
 
 /**
  * Frise chronologique en couloirs parallèles, à l'échelle du temps : chaque
@@ -79,15 +86,18 @@ const describe = (p: TimelinePeriod) =>
  * couloirs, et repris (même numéro) dans la légende. Défile horizontalement
  * sur petit écran.
  */
-export function TimelineLib({ start, end, lanes, events = [], ariaLabel = "Frise chronologique" }: TimelineLibProps) {
+export function TimelineLib({ start, end, lanes, events = [], ariaLabel, locale, className = "" }: TimelineLibProps) {
+    const l = useLanaLabels().timeline;
+    const contextLocale = useLanaLocale();
     const pos = (date: string) => timelinePosition(date, start, end);
+    const jour = (date: string) => formatJour(date, locale ?? contextLocale);
     // Événements numérotés dans l'ordre chronologique : le même numéro sur la frise et dans la légende.
     const sortedEvents = [...events].sort((a, b) => a.date.localeCompare(b.date));
     const markerRows = eventMarkerRows(sortedEvents.map((e) => pos(e.date)));
     const rowCount = markerRows.length ? Math.max(...markerRows) + 1 : 0;
 
     return (
-        <figure className="timeline-lib" aria-label={ariaLabel}>
+        <figure className={`timeline-lib ${className}`} aria-label={ariaLabel ?? l.ariaLabel}>
             <div className="timeline-lib__scroll">
                 <div className="timeline-lib__canvas">
                     {sortedEvents.length > 0 && (
@@ -97,7 +107,7 @@ export function TimelineLib({ start, end, lanes, events = [], ariaLabel = "Frise
                                     key={e.date}
                                     className="timeline-lib__marker"
                                     style={{ left: `${pos(e.date)}%`, "--timeline-marker-row": markerRows[i] } as React.CSSProperties}
-                                    title={`${formatJourFr(e.date)} : ${e.label}`}
+                                    title={l.event(jour(e.date), e.label)}
                                 >
                                     {i + 1}
                                 </span>
@@ -123,10 +133,10 @@ export function TimelineLib({ start, end, lanes, events = [], ariaLabel = "Frise
                                         // gardé pour les lecteurs d'écran et dans l'info-bulle.
                                         const content = <span className={width < NARROW_PERIOD_PCT ? "sr-only" : "timeline-lib__period-label"}>{p.label}</span>;
                                         return (
-                                            <li key={p.id} className="timeline-lib__period" style={{ left: `${left}%`, width: `${width}%` }} title={describe(p)}>
+                                            <li key={p.id} className="timeline-lib__period" style={{ left: `${left}%`, width: `${width}%` }} title={describe(p, jour, l)}>
                                                 {p.href
-                                                    ? <a href={p.href} aria-label={describe(p)}>{content}</a>
-                                                    : <span aria-label={describe(p)}>{content}</span>}
+                                                    ? <a href={p.href} aria-label={describe(p, jour, l)}>{content}</a>
+                                                    : <span aria-label={describe(p, jour, l)}>{content}</span>}
                                             </li>
                                         );
                                     })}
@@ -141,7 +151,7 @@ export function TimelineLib({ start, end, lanes, events = [], ariaLabel = "Frise
                                     key={e.date}
                                     className="timeline-lib__event-line"
                                     style={{ left: `${pos(e.date)}%`, "--timeline-marker-row": markerRows[i] } as React.CSSProperties}
-                                    title={`${formatJourFr(e.date)} : ${e.label}`}
+                                    title={l.event(jour(e.date), e.label)}
                                 />
                             ))}
                         </div>
@@ -155,7 +165,7 @@ export function TimelineLib({ start, end, lanes, events = [], ariaLabel = "Frise
                         {sortedEvents.map((e, i) => (
                             <li key={e.date}>
                                 <span className="timeline-lib__marker timeline-lib__marker--legend" aria-hidden="true">{i + 1}</span>
-                                <span><time dateTime={e.date} className="timeline-lib__legend-date">{formatJourFr(e.date)}</time> {e.label}</span>
+                                <span><time dateTime={e.date} className="timeline-lib__legend-date">{jour(e.date)}</time> {e.label}</span>
                             </li>
                         ))}
                     </ol>

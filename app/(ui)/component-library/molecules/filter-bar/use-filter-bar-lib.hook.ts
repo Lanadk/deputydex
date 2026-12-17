@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ActiveFieldFilter, FilterBarQuery, FilterField } from "@/app/_shared/filtering/filter-bar.types";
+import type { ActiveFieldFilter, FilterBarQuery, FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import { buildQuery } from "./filter-bar-lib.query";
-import { whereConditions } from "@/app/_shared/filtering/filter-bar-where";
+import { whereConditions } from "@/app/(ui)/component-library/_core/filtering/filter-bar-where";
 import {FilterBarProps} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 
 

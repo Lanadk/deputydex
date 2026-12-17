@@ -1,15 +1,15 @@
 import {Calculator, CalendarDays, Gauge, Users, Vote} from "lucide-react";
 import {MdOutlineGroups2} from "react-icons/md";
 import {activityCalendar, card, chart, table} from "@/app/(ui)/(views)/(db)/groupes/[code]/registry";
-import {PageSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
 import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
-import {defineSection} from "@/app/(ui)/component-library/template/sections/block-section/define-section";
+import {defineSection} from "@/app/(ui)/components/block-section/define-section";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";
 import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
 import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
-import {ParagraphItem} from "@/app/(ui)/component-library/template/sections/block-section/block-section-renderer";
+import {ParagraphItem} from "@/app/(ui)/components/block-section/block-section-renderer";
 import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {statisticsGateway} from "@/app/(ui)/gateways/statistics/statistics.gateway";

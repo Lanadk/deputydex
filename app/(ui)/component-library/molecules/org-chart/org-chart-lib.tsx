@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avatar-picture-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { InfoTipLib } from "@/app/(ui)/component-library/molecules/info-tip/info-tip-lib";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type OrgChartBadge = {
     label: string;
-    /** Couleurs de la pastille (ex. thème d'un groupe politique). */
+    /** Couleurs de la pastille (ex. couleur d'une équipe). */
     background: string;
     color: string;
     /** Intitulé complet, en info-bulle et pour les lecteurs d'écran. */
@@ -16,7 +18,7 @@ export type OrgChartBadge = {
 };
 
 export type OrgChartInfo = {
-    /** Ce que la bulle explique (ex. « Questure »), pour le nom accessible du bouton. */
+    /** Ce que la bulle explique (ex. « Trésorerie »), pour le nom accessible du bouton. */
     subject: string;
     content: React.ReactNode;
 };
@@ -25,7 +27,7 @@ export type OrgChartNode = {
     id: string;
     title: string;
     subtitle?: string | null;
-    /** Lien vers une fiche (ex. celle du député). */
+    /** Lien vers une fiche (ex. celle d'une personne). */
     href?: string | null;
     /** Mention secondaire (ex. « jusqu'au 01/03/2026 »). */
     note?: string | null;
@@ -38,7 +40,7 @@ export type OrgChartNode = {
      */
     info?: OrgChartInfo | null;
     /**
-     * `group` : simple intitulé de regroupement (ex. « Ministres délégués »),
+     * `group` : simple intitulé de regroupement (ex. « Équipe technique »),
      * affiché comme un titre de section et non comme une carte. `subtitle` y
      * devient un compteur discret.
      */
@@ -54,6 +56,7 @@ export type OrgChartNode = {
 export type OrgChartLayout = "arbre" | "pyramide";
 
 export type OrgChartLibProps = {
+    className?: string;
     root: OrgChartNode;
     ariaLabel?: string;
     /** Affiche « Tout déplier / Tout replier » au-dessus de l'arbre. */
@@ -165,13 +168,14 @@ function Children({ id, nodes, defaultOpen }: { id: string; nodes: OrgChartNode[
 
 /** Bouton de repli d'une branche (les deux affichages). */
 function ToggleButton({ open, childrenId, title, onClick }: { open: boolean; childrenId: string; title: string; onClick: () => void }) {
+    const l = useLanaLabels().orgChart;
     return (
         <button
             type="button"
             className="org-chart-lib__toggle"
             aria-expanded={open}
             aria-controls={childrenId}
-            aria-label={`${open ? "Replier" : "Déplier"} « ${title} »`}
+            aria-label={open ? l.collapse(title) : l.expand(title)}
             onClick={onClick}
         >
             {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
@@ -217,10 +221,7 @@ function PyramidChildren({ id, nodes, defaultOpen }: { id: string; nodes: OrgCha
     );
 }
 
-const LAYOUTS: { id: OrgChartLayout; label: string }[] = [
-    { id: "arbre", label: "Arbre" },
-    { id: "pyramide", label: "Pyramide" },
-];
+const LAYOUTS: OrgChartLayout[] = ["arbre", "pyramide"];
 
 /**
  * Organigramme : un arbre hiérarchique en listes imbriquées (lisible par les
@@ -229,7 +230,7 @@ const LAYOUTS: { id: OrgChartLayout; label: string }[] = [
  * compacte) et `pyramide` (niveaux centrés les uns sous les autres). Chaque
  * branche se replie et se déplie (ouverte par défaut).
  */
-export function OrgChartLib({
+export function OrgChartLib({ className,
     root,
     ariaLabel,
     showExpandControls = false,
@@ -245,9 +246,10 @@ export function OrgChartLib({
     const layout = onLayoutChange ? layoutProp : layoutInterne;
     const changeLayout = onLayoutChange ?? setLayoutInterne;
     const showButtons = showExpandControls || showLayoutToggle;
+    const l = useLanaLabels().orgChart;
 
     return (
-        <div className={`org-chart-lib org-chart-lib--${layout}`} role="group" aria-label={ariaLabel ?? root.title}>
+        <div className={cn(`org-chart-lib org-chart-lib--${layout}`, className)} role="group" aria-label={ariaLabel ?? root.title}>
             {(showButtons || toolbar !== undefined) && (
                 <div className="org-chart-lib__controls">
                     {toolbar !== undefined && <div className="org-chart-lib__toolbar">{toolbar}</div>}
@@ -255,21 +257,21 @@ export function OrgChartLib({
                         <div className="org-chart-lib__buttons">
                             {showExpandControls && (
                                 <>
-                                    <ButtonLib text="Tout déplier" size="small" variant="tertiary" onClick={() => setState((s) => ({ open: true, version: s.version + 1 }))} />
-                                    <ButtonLib text="Tout replier" size="small" variant="tertiary" onClick={() => setState((s) => ({ open: false, version: s.version + 1 }))} />
+                                    <ButtonLib text={l.expandAll} size="small" variant="tertiary" onClick={() => setState((s) => ({ open: true, version: s.version + 1 }))} />
+                                    <ButtonLib text={l.collapseAll} size="small" variant="tertiary" onClick={() => setState((s) => ({ open: false, version: s.version + 1 }))} />
                                 </>
                             )}
                             {showLayoutToggle && (
-                                <div className="org-chart-lib__layout" role="group" aria-label="Affichage de l'organigramme">
-                                    {LAYOUTS.map((l) => (
+                                <div className="org-chart-lib__layout" role="group" aria-label={l.layoutGroup}>
+                                    {LAYOUTS.map((id) => (
                                         <button
-                                            key={l.id}
+                                            key={id}
                                             type="button"
-                                            className={`org-chart-lib__layout-btn${layout === l.id ? " org-chart-lib__layout-btn--active" : ""}`}
-                                            aria-pressed={layout === l.id}
-                                            onClick={() => changeLayout(l.id)}
+                                            className={`org-chart-lib__layout-btn${layout === id ? " org-chart-lib__layout-btn--active" : ""}`}
+                                            aria-pressed={layout === id}
+                                            onClick={() => changeLayout(id)}
                                         >
-                                            {l.label}
+                                            {l.layouts[id]}
                                         </button>
                                     ))}
                                 </div>

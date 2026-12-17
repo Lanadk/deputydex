@@ -19,7 +19,7 @@ import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib"
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { TableExportActions } from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { exportRows } from "@/app/(ui)/utils/export-rows";
+import { exportRows } from "@/app/(ui)/component-library/_core/export/export-rows";
 import { ExportFormat } from "@/app/_shared/export/export.types";
 
 interface StatViewerProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { ActiveFieldFilter, FilterField } from "@/app/_shared/filtering/filter-bar.types";
+import type { ActiveFieldFilter, FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import { FilterFieldRowLib } from "./filter-field-row-lib";
 
 export function FilterFieldsTableLib({

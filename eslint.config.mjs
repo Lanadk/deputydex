@@ -57,6 +57,17 @@ const NO_UNWRAP = {
 // bloc qui la redéfinit reprend ces motifs, valables partout.
 const EVERYWHERE_IMPORTS = [NO_UNWRAP];
 const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYWHERE_IMPORTS];
+const LIB_IMPORTS = [
+  ...UI_IMPORTS,
+  {
+    regex: "^next/(navigation|link|router)$",
+    message: rule("LIB-05", "La component library ne dépend pas du routage Next : utilisez `<a href>` et des callbacks, la page fait la navigation."),
+  },
+];
+const NO_OUTSIDE_LIB = {
+  regex: "^@/app/(?!\\(ui\\)/component-library/)",
+  message: rule("LIB-08", "La component library ne dépend que d'elle-même et de paquets npm : déplacez le code générique dans la lib, ou passez la valeur métier en props."),
+};
 
 // Syntaxe interdite (no-restricted-syntax). Une seule config de cette règle
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
@@ -276,19 +287,13 @@ const eslintConfig = defineConfig([
   // La component library ne dépend pas du routage Next (`<a href>` et callbacks,
   // pas `useRouter`). Le catalogue (/component-library et les page.tsx de démo)
   // n'est pas concerné.
+  // Elle ne dépend que d'elle-même et de paquets npm : elle sera extraite en
+  // paquet (lana-ui).
   {
-    files: ["app/(ui)/component-library/{atoms,molecules,organisms,template,external}/**/*.{ts,tsx}"],
+    files: ["app/(ui)/component-library/{_core,_demo,atoms,molecules,organisms,template,external}/**/*.{ts,tsx}"],
     ignores: ["app/(ui)/**/page.tsx", ...TESTS],
     rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          ...UI_IMPORTS,
-          {
-            regex: "^next/(navigation|link|router)$",
-            message: rule("LIB-05", "La component library ne dépend pas du routage Next : utilisez `<a href>` et des callbacks, la page fait la navigation."),
-          },
-        ],
-      }],
+      "no-restricted-imports": ["error", { patterns: [...LIB_IMPORTS, NO_OUTSIDE_LIB] }],
     },
   },
   // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :

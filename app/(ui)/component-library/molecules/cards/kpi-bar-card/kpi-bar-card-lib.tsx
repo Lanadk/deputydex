@@ -1,4 +1,9 @@
-import {KpiBarCardItem} from "@/app/(ui)/component-library/template/sections/block-section/card-config.types";
+export type KpiBarCardItem = {
+    label: string;
+    value: number;
+    displayValue?: string;
+    color?: string;
+};
 
 type KpiBarCardLibProps = {
     title?: string;
@@ -54,7 +59,7 @@ export const KpiBarCardLib: React.FC<KpiBarCardLibProps> = ({
                                     className="h-full rounded-full"
                                     style={{
                                         width: `${percentage}%`,
-                                        backgroundColor: item.color ?? "var(--accent)",
+                                        backgroundColor: item.color ?? "var(--lana-accent)",
                                     }}
                                 />
                             </div>

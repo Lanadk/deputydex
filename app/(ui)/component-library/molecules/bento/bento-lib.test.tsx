@@ -7,7 +7,7 @@ describe("BentoGridLib / BentoTileLib", () => {
     it("tuile : taille en classes, lien si href, simple bloc sinon", () => {
         render(
             <BentoGridLib columns={3}>
-                <BentoTileLib colSpan={2} rowSpan={2} href="/scrutins">Lien</BentoTileLib>
+                <BentoTileLib colSpan={2} rowSpan={2} href="/catalogue">Lien</BentoTileLib>
                 <BentoTileLib variant="accent">Bloc</BentoTileLib>
                 <BentoTileLib variant="solid">Opaque</BentoTileLib>
             </BentoGridLib>
@@ -15,7 +15,7 @@ describe("BentoGridLib / BentoTileLib", () => {
         expect(screen.getByText("Opaque")).toHaveClass("bento-tile--solid");
 
         const lien = screen.getByRole("link", { name: "Lien" });
-        expect(lien).toHaveAttribute("href", "/scrutins");
+        expect(lien).toHaveAttribute("href", "/catalogue");
         expect(lien).toHaveClass("bento-tile--c2", "bento-tile--r2", "bento-tile--glass", "bento-tile--link");
         expect(screen.getByText("Bloc")).toHaveClass("bento-tile--accent", "bento-tile--c1");
     });

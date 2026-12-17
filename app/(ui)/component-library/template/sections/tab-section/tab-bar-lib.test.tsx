@@ -13,13 +13,13 @@ const SECTIONS = [
     { id: "mandats", label: "Mandats", icon: BookOpen },
 ];
 
-beforeEach(() => window.history.replaceState(null, "", "/deputes/PA1"));
+beforeEach(() => window.history.replaceState(null, "", "/profils/P1"));
 
 /** Même assemblage que TabLayout (sans BaseLayout) : barre d'onglets, un panneau par section. */
 function Page() {
     return (
         <TabSectionProvider ids={SECTIONS.map((s) => s.id)}>
-            <TabBarLib sections={SECTIONS} label="Fiche du député" />
+            <TabBarLib sections={SECTIONS} label="Fiche du profil" />
             {SECTIONS.map((s) => (
                 <TabPanelLib key={s.id} id={s.id}>
                     <p>Contenu {s.label}</p>
@@ -36,7 +36,7 @@ describe("TabBarLib / TabPanelLib", () => {
     it("un onglet par section ; seule la première est affichée", () => {
         render(<Page />);
 
-        expect(screen.getByRole("tablist", { name: "Fiche du député" })).toBeInTheDocument();
+        expect(screen.getByRole("tablist", { name: "Fiche du profil" })).toBeInTheDocument();
         expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Présence", "Votes", "Mandats"]);
         expect(screen.getByRole("tab", { name: "Présence" })).toHaveAttribute("aria-selected", "true");
         visible("Contenu Présence");
@@ -105,13 +105,13 @@ describe("TabBarLib / TabPanelLib", () => {
     });
 
     it("lien direct : #section ouvre cet onglet ; un #inconnu laisse le premier", () => {
-        window.history.replaceState(null, "", "/deputes/PA1#mandats");
+        window.history.replaceState(null, "", "/profils/P1#mandats");
         const { unmount } = render(<Page />);
         visible("Contenu Mandats");
         cache("Contenu Présence");
         unmount();
 
-        window.history.replaceState(null, "", "/deputes/PA1#autre");
+        window.history.replaceState(null, "", "/profils/P1#autre");
         render(<Page />);
         visible("Contenu Présence");
     });

@@ -16,9 +16,9 @@ describe("bibliothèque — cartes", () => {
     it("summary list card avec badges : un badge par ligne", () => {
         const section = getCardsSections().find((s) => s.title === "Summary list card badge usage")!;
         render(<>{section.component}</>);
-        expect(screen.getAllByText("Pour")).toHaveLength(2);
-        expect(screen.getByText("Contre")).toBeInTheDocument();
-        expect(screen.getByText("Abstention")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Texte avec lien" })).toHaveAttribute("href", "https://www.assemblee-nationale.fr");
+        expect(screen.getAllByText("Fait")).toHaveLength(2);
+        expect(screen.getByText("Bloqué")).toBeInTheDocument();
+        expect(screen.getByText("En pause")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Texte avec lien" })).toHaveAttribute("href", "https://example.com");
     });
 });

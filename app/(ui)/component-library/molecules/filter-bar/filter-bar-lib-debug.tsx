@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
+import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 
 interface FilterBarDebugProps {
     query: FilterBarQuery;
@@ -42,7 +42,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
             <style>{`
                 .fb-debug {
                   border-radius: 10px;
-                  border: 1px solid var(--border-main);
+                  border: 1px solid var(--lana-border-main);
                   overflow: hidden;
                   font-family: system-ui, sans-serif;
                 }
@@ -52,8 +52,8 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   align-items: center;
                   justify-content: space-between;
                   padding: 10px 14px;
-                  background: var(--surface-2);
-                  border-bottom: 1px solid var(--border-main);
+                  background: var(--lana-surface-2);
+                  border-bottom: 1px solid var(--lana-border-main);
                 }
         
                 .fb-debug__title {
@@ -61,7 +61,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   font-weight: 700;
                   letter-spacing: 0.08em;
                   text-transform: uppercase;
-                  color: var(--subtitle-accent);
+                  color: var(--lana-subtitle-accent);
                 }
         
                 .fb-debug__pills {
@@ -77,13 +77,13 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                 }
         
                 .fb-debug__pill--order {
-                  background: var(--surface-3);
-                  color: var(--accent);
+                  background: var(--lana-surface-3);
+                  color: var(--lana-accent);
                 }
         
                 .fb-debug__pill--where {
-                  background: var(--surface-3);
-                  color: var(--foreground);
+                  background: var(--lana-surface-3);
+                  color: var(--lana-foreground);
                 }
         
                 .fb-debug__body {
@@ -91,17 +91,17 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   padding: 12px 14px;
                   font-size: 12px;
                   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-                  color: var(--foreground);
-                  background: var(--surface-1);
+                  color: var(--lana-foreground);
+                  background: var(--lana-surface-1);
                   line-height: 1.7;
-                  border-bottom: 1px solid var(--border-main);
+                  border-bottom: 1px solid var(--lana-border-main);
                   white-space: pre-wrap;
                   word-break: break-all;
                 }
         
                 .fb-debug__usage {
                   padding: 10px 14px;
-                  background: var(--surface-3);
+                  background: var(--lana-surface-3);
                 }
         
                 .fb-debug__usage-label {
@@ -110,7 +110,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   font-weight: 600;
                   letter-spacing: 0.08em;
                   text-transform: uppercase;
-                  color: var(--subtitle-accent);
+                  color: var(--lana-subtitle-accent);
                   margin-bottom: 6px;
                 }
         
@@ -118,7 +118,7 @@ export const FilterBarLibDebug: React.FC<FilterBarDebugProps> = ({query}) => {
                   margin: 0;
                   font-size: 12px;
                   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-                  color: var(--accent);
+                  color: var(--lana-accent);
                   line-height: 1.7;
                   white-space: pre-wrap;
                   word-break: break-all;

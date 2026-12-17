@@ -11,7 +11,7 @@ import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib
 import { TableLib, type ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { styleChiffreScore } from "@/app/(ui)/component-library/molecules/cards/score-card/score-card-lib";
+import { styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";

@@ -26,7 +26,7 @@ const SECTIONS = [
     { id: "s-deux", label: "Section deux", icon: Gauge },
 ];
 
-/** Sections rendues seulement après coup, comme les Chiffres clés (spinner tant que la législature charge). */
+/** Sections rendues seulement après coup, comme les Chiffres clés (spinner tant que les données chargent). */
 function Page() {
     const [ready, setReady] = useState(false);
     return (

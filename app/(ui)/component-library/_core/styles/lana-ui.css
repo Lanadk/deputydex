@@ -1,0 +1,3462 @@
+/* lana-ui — styles de la bibliothèque.
+   Les composants ne lisent que des variables --lana-* : chaque projet les relie à
+   ses propres couleurs en les redéfinissant hors couche (@layer). Sans thème, les
+   valeurs par défaut ci-dessous s'appliquent (clair, et sombre sous .dark). */
+
+@custom-variant dark (&:is(.dark *));
+
+/* Échelle des tailles de texte : utilitaires Tailwind (`text-caption`…) ou
+   `font-size: var(--text-caption)` dans une classe. `static` : les variables
+   existent même quand aucun utilitaire ne les emploie. */
+@theme static {
+    --text-caption: 12px;   /* plancher sur téléphone : légendes, axes, métadonnées, en-têtes de tableau */
+    --text-small: 13px;     /* cellules de tableau, texte secondaire */
+    --text-body: 14px;      /* texte courant des composants */
+    --text-lead: 16px;      /* intro, texte mis en avant */
+    --text-kpi: 20px;       /* valeur d'un KPI */
+}
+
+@utility bg-surface-1 {
+    background-color: var(--lana-surface-1);
+}
+
+@utility bg-surface-2 {
+    background-color: var(--lana-surface-2);
+}
+
+@utility bg-surface-3 {
+    background-color: var(--lana-surface-3);
+}
+
+@utility text-accent {
+    color: var(--lana-accent);
+}
+
+@utility text-accent-warm {
+    color: var(--lana-accent-warm);
+}
+
+@utility text-accent-danger {
+    color: var(--lana-accent-danger);
+}
+
+@utility text-title-accent {
+    color: var(--lana-title-accent);
+}
+
+@utility text-subtitle-accent {
+    color: var(--lana-subtitle-accent);
+}
+
+@utility text-card-muted {
+    color: var(--lana-card-text-muted);
+}
+
+@utility text-main {
+    color: var(--lana-foreground);
+}
+
+@utility text-highlight {
+    color: var(--lana-highlight);
+}
+
+@utility bg-main {
+    background-color: var(--lana-background);
+}
+
+@utility bg-card {
+    background-color: var(--lana-bg-card);
+}
+
+@utility bg-accent {
+    background-color: var(--lana-accent);
+}
+
+@utility bg-accent-warm {
+    background-color: var(--lana-accent-warm);
+}
+
+@utility bg-accent-danger {
+    background-color: var(--lana-accent-danger);
+}
+
+@utility border-main {
+    border-color: var(--lana-border-main);
+}
+
+@utility border-header {
+    border-color: var(--lana-border-header);
+}
+
+@utility border-accent {
+    border-color: var(--lana-accent);
+}
+
+@utility border-accent-warm {
+    border-color: var(--lana-accent-warm);
+}
+
+@utility border-accent-danger {
+    border-color: var(--lana-accent-danger);
+}
+
+@utility divide-main {
+    > :not(:last-child) {
+        border-color: var(--lana-border-main);
+    }
+}
+
+@utility ring-accent {
+    @variant focus-visible {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes notification-lib-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+@keyframes install-prompt-lib-bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(8px); }
+    }
+
+@keyframes lib-catalog-preview-in {
+        from { opacity: 0; scale: 0.94; }
+        to   { opacity: 1; scale: 1; }
+    }
+
+@keyframes lib-catalog-backdrop-in {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
+
+@keyframes tooltip-lib-in { from { opacity: 0; } }
+
+@keyframes scroll-hint-molette {
+        0% { opacity: 0; transform: translate(-50%, 0); }
+        25% { opacity: 1; }
+        80% { opacity: 0; transform: translate(-50%, 12px); }
+        100% { opacity: 0; transform: translate(-50%, 12px); }
+    }
+
+@keyframes scroll-hint-rebond {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(5px); }
+    }
+
+@keyframes bento-shimmer {
+        from { background-position: 150% 0; }
+        to { background-position: -50% 0; }
+    }
+
+@layer components {
+
+    /* -------------------------------------------------------
+       SideBar component
+       ------------------------------------------------------- */
+    .sidebar-link {
+        color: var(--lana-subtitle-accent);
+    }
+
+    .sidebar-link:hover {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-accent);
+    }
+
+    .sidebar-link--active {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-accent);
+    }
+
+    /* Barre d'onglets de TabLayout (TabBarLib) : mêmes couleurs que la nav
+       latérale d'AnchorLayout. Sur petit écran, elle défile horizontalement
+       (doigt, trackpad, Maj + molette) sans barre de défilement visible. Rien ne
+       dépasse en hauteur : le soulignement de l'onglet actif est une ombre
+       intérieure, pas une bordure décalée sur celle de la barre. */
+    .section-tabs {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        margin-bottom: 8px;
+        box-shadow: inset 0 -1px 0 var(--lana-border-main);
+        scrollbar-width: none;
+    }
+
+    .section-tabs::-webkit-scrollbar { display: none; }
+
+    .section-tabs__tab {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--lana-subtitle-accent);
+        transition: color .15s, box-shadow .15s;
+    }
+
+    .section-tabs__tab:hover { color: var(--lana-accent); }
+
+    .section-tabs__tab[aria-selected="true"] {
+        color: var(--lana-accent);
+        box-shadow: inset 0 -2px 0 var(--lana-accent);
+    }
+
+    /* ComingSoonLib : aperçu flouté d'un contenu à venir, mention au centre. */
+    .coming-soon {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .coming-soon__apercu {
+        filter: blur(var(--coming-soon-blur, 6px)); /* réglable : prop `blur` */
+        opacity: .7;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .coming-soon__voile {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        /* Teinte du fond sur lequel le contenu est posé : fond de page par défaut,
+           fond de carte quand il est dans une carte (--coming-soon-tint). */
+        background: color-mix(in srgb, var(--coming-soon-tint, var(--lana-background)) 25%, transparent);
+    }
+
+    .coming-soon__mention {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--lana-border-main);
+        background: var(--lana-surface-2);
+        box-shadow: 0 4px 14px rgb(0 0 0 / .15);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--lana-foreground);
+    }
+
+    /* HeadingInfoLib : titre de bloc en petites capitales et bulle « i ». */
+    .heading-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .heading-info__titre {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    /* StatusBannerLib : quel réglage s'applique. Bord coloré (accent) pour un
+       choix de l'utilisateur. */
+    .status-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-left: 4px solid var(--lana-border-main);
+        border-radius: 8px;
+        background: var(--lana-surface-3);
+    }
+    .status-banner--choisi { border-left-color: var(--lana-accent); }
+    .status-banner__etiquette { font-size: 14px; font-weight: 700; }
+    .status-banner--choisi .status-banner__etiquette { color: var(--lana-accent); }
+    .status-banner__texte { font-size: 13px; line-height: 1.4; color: var(--lana-subtitle-accent); }
+
+    /* RadioCardsLib : grille de cartes, sur deux colonnes de petites cartes sur téléphone. */
+    .radio-cards { min-width: 0; }
+    .radio-cards__legende {
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--lana-subtitle-accent);
+    }
+    .radio-cards__liste {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+        gap: 8px;
+    }
+    @media (max-width: 639px) {
+        .radio-cards__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .radio-cards__carte { gap: 2px; padding: 8px; }
+        .radio-cards__nom { font-size: 13px; line-height: 1.25; }
+        .radio-cards__texte { font-size: 11px; line-height: 1.3; }
+        }
+    .radio-cards__carte {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background: var(--lana-surface-2);
+        cursor: pointer;
+        transition: border-color .15s, background-color .15s;
+    }
+    .radio-cards__carte:hover { border-color: var(--lana-accent); }
+    .radio-cards__carte:has(:checked) {
+        border-color: var(--lana-accent);
+        box-shadow: inset 0 0 0 1px var(--lana-accent);
+        background: color-mix(in srgb, var(--lana-accent) 8%, var(--lana-surface-2));
+    }
+    .radio-cards__carte:has(:focus-visible) { outline: 2px solid var(--lana-accent); outline-offset: 2px; }
+    .radio-cards__radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .radio-cards__nom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .radio-cards__badge {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--lana-surface-3);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+    }
+    .radio-cards__texte { font-size: 12px; line-height: 1.4; color: var(--lana-subtitle-accent); }
+    @media (prefers-reduced-motion: reduce) {
+        .radio-cards__carte { transition: none; }
+        }
+
+    /* RangeStepperLib : curseur à piste remplie jusqu'au pouce
+       (--curseur-part), pouce de 24 px pour le doigt, boutons − / + ronds. */
+    .range-stepper { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .range-stepper__tete {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .range-stepper__nom { font-size: 13px; font-weight: 600; }
+    .range-stepper__valeur {
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: var(--lana-accent);
+    }
+    .range-stepper__valeur--retrait { font-weight: 400; color: var(--lana-subtitle-accent); }
+    .range-stepper__texte { font-size: 12px; line-height: 1.35; color: var(--lana-subtitle-accent); }
+    .range-stepper__reglage { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .btn-lib.range-stepper__pas {
+        flex-shrink: 0;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 999px;
+    }
+    .range-stepper__curseur {
+        flex: 1;
+        min-width: 0;
+        height: 28px;
+        background: transparent;
+        appearance: none;
+        cursor: pointer;
+    }
+    .range-stepper__curseur:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 2px; border-radius: 4px; }
+    .range-stepper__curseur::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--lana-accent) var(--curseur-part, 0%), var(--lana-surface-3) var(--curseur-part, 0%));
+    }
+    .range-stepper__curseur::-moz-range-track { height: 6px; border-radius: 999px; background: var(--lana-surface-3); }
+    .range-stepper__curseur::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--lana-accent); }
+    .range-stepper__curseur::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: -9px;
+        border: 2px solid var(--lana-accent);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+        appearance: none;
+    }
+    .range-stepper__curseur::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--lana-accent);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+    }
+
+    /* TargetTotalLib : total d'un réglage, en alerte tant qu'il n'est pas juste. */
+    .target-total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--lana-surface-1);
+        font-size: 13px;
+    }
+    .target-total__valeur { font-weight: 700; }
+    .target-total--ecart {
+        border-left: 3px solid var(--lana-ui-warning);
+        color: var(--lana-ui-warning);
+        font-weight: 600;
+    }
+    .target-total__texte { display: block; margin-top: 2px; font-size: 12px; }
+    .target-total__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Sections (sous-thèmes) d'un onglet de TabLayout : écart porté par le
+       conteneur, indépendant des marges des sections. */
+    .tab-panel__sections {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+
+    .section-tabs__tab:focus-visible {
+        outline: 3px solid var(--lana-accent);
+        outline-offset: -3px;
+        border-radius: 6px;
+    }
+
+    /* -------------------------------------------------------
+       ButtonLib
+       ------------------------------------------------------- */
+    .btn-lib {
+        @apply inline-flex items-center rounded-lg font-medium;
+    }
+
+    .btn-lib:disabled {
+        @apply cursor-not-allowed opacity-40;
+    }
+
+    .btn-lib--small {
+        @apply px-3 py-1.5 text-sm;
+    }
+
+    .btn-lib--medium {
+        @apply px-6 py-3 text-base;
+    }
+
+    .btn-lib--large {
+        @apply px-8 py-4 text-lg;
+    }
+
+    .btn-lib--primary {
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    .btn-lib--secondary {
+        background-color: var(--lana-btn-secondary-bg);
+        color: var(--lana-btn-secondary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    .btn-lib--tertiary {
+        background-color: var(--lana-btn-tertiary-bg);
+        color: var(--lana-btn-tertiary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    @media (hover: hover) {
+        .btn-lib--primary:not(:disabled):hover {
+            background-color: var(--lana-btn-primary-hover);
+        }
+
+        .btn-lib--secondary:not(:disabled):hover {
+            background-color: var(--lana-btn-secondary-hover);
+        }
+
+        .btn-lib--tertiary:not(:disabled):hover {
+            background-color: var(--lana-btn-tertiary-hover);
+        }
+        }
+
+    /* -------------------------------------------------------
+       PageStateLib (404, erreur… : état de page centré)
+       ------------------------------------------------------- */
+    .page-state-lib {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 60vh;
+        padding: 48px 24px;
+        text-align: center;
+    }
+
+    .page-state-lib__code {
+        font-size: 72px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--lana-accent);
+    }
+
+    .page-state-lib__title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--lana-title-accent);
+    }
+
+    .page-state-lib__description {
+        max-width: 520px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .page-state-lib__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 12px;
+    }
+    /*
+     * Ligne de base dessinée par une ombre intérieure (pas une bordure) et onglets
+     * sans marge négative : rien ne dépasse du conteneur, donc pas de défilement
+     * vertical parasite d'un pixel (overflow-x: auto active aussi l'axe vertical).
+     */
+    .tabs-lib {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        box-shadow: inset 0 -1px 0 var(--lana-border-main);
+    }
+
+    .tabs-lib__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 2px solid transparent;
+        font-size: 14px;
+        /* Interligne explicite : une rangée d'onglets mesure exactement 42 px
+           (10 + 20 + 10 + 2), hauteur réservée par .org-chart-lib__toolbar. */
+        line-height: 20px;
+        white-space: nowrap;
+        color: var(--lana-subtitle-accent);
+        transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .tabs-lib__tab:hover { color: var(--lana-foreground); }
+
+    /* Libellé et sa copie en gras dans la même cellule : largeur = celle du gras. */
+    .tabs-lib__label { display: inline-grid; }
+    .tabs-lib__label > * { grid-area: 1 / 1; }
+    .tabs-lib__label-gras { font-weight: 600; visibility: hidden; }
+
+    .tabs-lib__tab:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: -2px;
+        border-radius: 4px;
+    }
+
+    .tabs-lib__tab--active {
+        color: var(--lana-accent);
+        border-bottom-color: var(--lana-accent);
+        font-weight: 600;
+    }
+
+    .tabs-lib__badge {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 12px;
+        line-height: 18px; /* 18 + 2 = l'interligne de l'onglet : la pastille ne l'agrandit pas */
+        font-weight: 500;
+        background-color: var(--lana-surface-3);
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Variante « segmented » : sélecteur en pastilles, onglet actif rempli. */
+    .tabs-lib--segmented {
+        display: inline-flex;
+        align-self: flex-start;
+        max-width: 100%;
+        padding: 4px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        background-color: var(--lana-surface-3);
+        box-shadow: none;
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab {
+        padding: 8px 16px;
+        border-bottom: none;
+        border-radius: 7px;
+        font-weight: 500;
+        color: var(--lana-foreground);
+        transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab:hover {
+        background-color: color-mix(in srgb, var(--lana-foreground) 8%, transparent);
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab--active,
+    .tabs-lib--segmented .tabs-lib__tab--active:hover {
+        background-color: var(--lana-tab-segmented-active-bg);
+        color: var(--lana-tab-segmented-active-text);
+        font-weight: 600;
+    }
+
+    /* Pleine largeur : chaque onglet en part égale, libellé centré. */
+    .tabs-lib--full {
+        display: flex;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .tabs-lib--full .tabs-lib__tab {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tabs-lib__tab { transition: none; }
+        }
+
+    /* -------------------------------------------------------
+       TimelineLib — frise chronologique en couloirs
+       ------------------------------------------------------- */
+    .timeline-lib {
+        --timeline-label-width: 11rem;
+        margin: 0;
+    }
+
+    .timeline-lib__scroll { overflow-x: auto; }
+
+    /* Largeur minimale : sur petit écran, la frise défile dans son cadre au lieu de s'écraser. */
+    .timeline-lib__canvas { min-width: 720px; }
+
+    .timeline-lib__axis {
+        position: relative;
+        height: 1.5rem;
+        margin-left: var(--timeline-label-width);
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .timeline-lib__tick {
+        position: absolute;
+        bottom: 4px;
+        transform: translateX(-50%);
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .timeline-lib__body { position: relative; }
+
+    .timeline-lib__lane {
+        display: grid;
+        grid-template-columns: var(--timeline-label-width) minmax(0, 1fr);
+        align-items: center;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    /* Reste visible quand la frise défile horizontalement (petit écran). */
+    .timeline-lib__lane-label {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        padding: 8px 12px 8px 0;
+        font-size: 13px;
+        font-weight: 600;
+        background-color: var(--lana-background);
+    }
+    @media (max-width: 639px) {
+        .timeline-lib { --timeline-label-width: 7rem; }
+        .timeline-lib__lane-label { font-size: 12px; }
+        }
+
+    .timeline-lib__track {
+        position: relative;
+        height: 2.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .timeline-lib__period {
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        min-width: 3px;
+        overflow: hidden;
+        border-left: 3px solid var(--timeline-color);
+        border-radius: 4px;
+        background-color: color-mix(in srgb, var(--timeline-color) 22%, var(--lana-surface-2));
+    }
+
+    .timeline-lib__period > a,
+    .timeline-lib__period > span {
+        display: flex;
+        align-items: center;
+        height: 100%;
+        padding: 0 6px;
+        color: var(--lana-foreground);
+        text-decoration: none;
+    }
+
+    /* Période liée à une fiche : soulignée sans survol. */
+    .timeline-lib__period > a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    .timeline-lib__period > a:hover { text-decoration-thickness: 2px; }
+
+    .timeline-lib__period > a:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: -2px;
+    }
+
+    .timeline-lib__period-label {
+        overflow: hidden;
+        font-size: 12px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* Repères d'événements numérotés, au-dessus de l'axe ; deux repères trop proches
+       s'empilent sur deux rangées (--timeline-marker-row). */
+    .timeline-lib__markers {
+        position: relative;
+        height: calc(var(--timeline-marker-rows, 1) * 24px);
+        margin-left: var(--timeline-label-width);
+    }
+
+    .timeline-lib__marker {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background-color: var(--lana-ui-warning);
+        color: var(--lana-timeline-marker-text);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    /* z-index 3 : au-dessus des lignes d'événement (z-index 2), qui passent alors
+       derrière une bulle voisine plutôt que de la barrer. */
+    .timeline-lib__markers > .timeline-lib__marker {
+        position: absolute;
+        z-index: 3;
+        bottom: calc(var(--timeline-marker-row, 0) * 24px + 2px);
+        transform: translateX(-50%);
+        cursor: default;
+    }
+
+    /* Au-dessus des périodes (z-index 2) mais sous l'intitulé collant des couloirs (z-index 3). */
+    .timeline-lib__events {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--timeline-label-width);
+        right: 0;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    /* Traverse l'axe (1.5rem) et monte jusqu'au bas de la bulle de son repère,
+       quelle que soit sa rangée (même calcul que le `bottom` du repère). */
+    .timeline-lib__event-line {
+        position: absolute;
+        top: calc(-1.5rem - var(--timeline-marker-row, 0) * 24px - 2px);
+        bottom: 0;
+        width: 0;
+        border-left: 2px dashed var(--lana-ui-warning);
+        transform: translateX(-1px);
+        pointer-events: auto;
+    }
+
+    .timeline-lib__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+    }
+
+    .timeline-lib__legend > li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .timeline-lib__legend-date {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* -------------------------------------------------------
+       ProportionBarLib — répartition en une barre
+       ------------------------------------------------------- */
+    .proportion-bar-lib { margin: 0; }
+
+    .proportion-bar-lib__bar {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+        overflow: hidden;
+        border-radius: 999px;
+        background-color: var(--lana-surface-3);
+    }
+
+    .proportion-bar-lib__segment {
+        flex-basis: 0;
+        min-width: 4px;
+    }
+
+    .proportion-bar-lib__legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+        gap: 14px 24px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* Chiffres en tête, libellé dessous : toutes les entrées ont la même structure,
+       qu'un libellé tienne sur une ligne ou deux. */
+    .proportion-bar-lib__item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .proportion-bar-lib__figures {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .proportion-bar-lib__dot {
+        flex-shrink: 0;
+        align-self: center;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+    }
+
+    .proportion-bar-lib__value {
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .proportion-bar-lib__percent {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .proportion-bar-lib__label {
+        padding-left: 16px;
+        font-size: 13px;
+        line-height: 1.35;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* -------------------------------------------------------
+       InfoTipLib — icône « i » et bulle d'information
+       ------------------------------------------------------- */
+    .info-tip-lib {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        vertical-align: middle;
+    }
+
+    .info-tip-lib__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        color: var(--lana-subtitle-accent);
+        cursor: pointer;
+    }
+
+    .info-tip-lib__button:hover,
+    .info-tip-lib__button[aria-expanded="true"] {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-foreground);
+    }
+
+    .info-tip-lib__button:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    .info-tip-lib__bubble {
+        position: absolute;
+        top: calc(100% + 6px);
+        z-index: 30;
+        display: block;
+        width: max-content;
+        max-width: min(20rem, 80vw);
+        padding: 8px 10px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-2);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+        letter-spacing: normal;
+        text-align: left;
+        text-transform: none;
+        white-space: normal;
+        color: var(--lana-foreground);
+    }
+
+    .info-tip-lib__bubble--start { left: 0; }
+    .info-tip-lib__bubble--end { right: 0; }
+
+    /* -------------------------------------------------------
+       OrgChartLib — organigramme
+       ------------------------------------------------------- */
+    .org-chart-lib__controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    /* Ligne au-dessus des boutons (ex. onglets) : hauteur d'une rangée d'onglets
+       soulignés (42 px, cf. .tabs-lib__tab) même vide, pour que les boutons en
+       dessous ne bougent pas d'un pixel. Défile si trop longue. */
+    .org-chart-lib__toolbar {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+    }
+
+    .org-chart-lib__buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .org-chart-lib__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .org-chart-lib__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        margin-top: 10px;
+        border-radius: 6px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__toggle:hover { background-color: var(--lana-surface-3); color: var(--lana-foreground); }
+
+    .org-chart-lib__toggle:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+    }
+
+    /* Largeur fixe : les cartes d'une même colonne s'alignent, pastilles comprises. */
+    .org-chart-lib__card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(100%, 24rem);
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-2);
+    }
+
+    .org-chart-lib__text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    /* Pastille ancrée en haut à droite : même place sur toutes les cartes. */
+    .org-chart-lib__badge {
+        align-self: flex-start;
+        flex-shrink: 0;
+        margin-left: auto;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    /* Intitulé de regroupement : un titre de section, pas une carte. */
+    .org-chart-lib__row--group { align-items: center; }
+    .org-chart-lib__row--group .org-chart-lib__toggle { margin-top: 0; }
+
+    .org-chart-lib__group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 24px;
+    }
+
+    .org-chart-lib__group-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__group-count {
+        min-width: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background-color: var(--lana-surface-3);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__card--root { border-left: 4px solid var(--lana-accent); }
+
+    .org-chart-lib__title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    /* Un nom qui mène à une fiche se voit sans survol : couleur d'accent et souligné. */
+    a.org-chart-lib__title {
+        color: var(--lana-accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    a.org-chart-lib__title:hover { text-decoration-thickness: 2px; }
+
+    a.org-chart-lib__title:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    .org-chart-lib__subtitle,
+    .org-chart-lib__note {
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Intitulés de fonction très longs : deux lignes au plus (texte complet en info-bulle). */
+    .org-chart-lib__subtitle {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .org-chart-lib__note { font-style: italic; }
+
+    /* Sous-titre suivi de l'icône « i » de la définition. */
+    .org-chart-lib__subtitle-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .org-chart-lib__subtitle-row .info-tip-lib { margin-top: -2px; }
+
+    /* Arbre : chaque niveau est indenté et relié à son parent (ligne verticale + branche). */
+    .org-chart-lib__children {
+        margin: 0 0 0 14px;
+        padding: 10px 0 0 18px;
+        list-style: none;
+        border-left: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__item {
+        position: relative;
+        padding: 0 0 10px;
+    }
+
+    .org-chart-lib__item::before {
+        content: "";
+        position: absolute;
+        top: 18px;
+        left: -18px;
+        width: 14px;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__children--grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+        /* Toutes les lignes de la grille ont la hauteur de la plus haute carte. */
+        grid-auto-rows: 1fr;
+        gap: 8px;
+    }
+
+    .org-chart-lib__children--grid > .org-chart-lib__item { padding: 0; }
+    .org-chart-lib__children--grid > .org-chart-lib__item::before { display: none; }
+    .org-chart-lib__children--grid .org-chart-lib__card { width: 100%; height: 100%; }
+
+    /* Le bouton de repli décale la carte : la branche part du milieu du bouton. */
+    .org-chart-lib__item:has(> .org-chart-lib__row > .org-chart-lib__toggle)::before { top: 22px; }
+    .org-chart-lib__item:has(> .org-chart-lib__row--group)::before { top: 12px; }
+
+    /* Sélecteur d'affichage « Arbre / Pyramide », sur la ligne des boutons. */
+    .org-chart-lib__buttons { flex-wrap: wrap; align-items: center; }
+
+    .org-chart-lib__layout {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-3);
+    }
+
+    .org-chart-lib__layout-btn {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--lana-foreground);
+    }
+
+    .org-chart-lib__layout-btn:hover { background-color: color-mix(in srgb, var(--lana-foreground) 8%, transparent); }
+
+    .org-chart-lib__layout-btn:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    .org-chart-lib__layout-btn--active,
+    .org-chart-lib__layout-btn--active:hover {
+        background-color: var(--lana-tab-segmented-active-bg);
+        color: var(--lana-tab-segmented-active-text);
+        font-weight: 600;
+    }
+
+    /* Pyramide : chaque niveau centré sous le précédent, reliés par l'axe central. */
+    .org-chart-lib__pyr-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    .org-chart-lib__pyr-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        max-width: 100%;
+    }
+
+    .org-chart-lib--pyramide .org-chart-lib__toggle { margin-top: 0; }
+
+    /* Format unique en pyramide : même largeur et même hauteur minimale pour toutes
+       les cartes, quelle que soit la longueur du nom ou de la fonction. */
+    .org-chart-lib--pyramide .org-chart-lib__card {
+        width: 16rem;
+        max-width: 100%;
+        min-height: 4.5rem;
+    }
+
+    /* Noms très longs : deux lignes au plus, pour ne pas étirer la carte. */
+    .org-chart-lib--pyramide .org-chart-lib__title {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .org-chart-lib__pyr-stem {
+        display: block;
+        width: 1px;
+        height: 16px;
+        background-color: var(--lana-border-main);
+    }
+
+    .org-chart-lib__pyr-children {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    /* Grille à colonnes fixes : chaque carte d'une rangée a la même taille (la plus haute donne la hauteur). */
+    .org-chart-lib__pyr-children--row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, min(100%, 16rem));
+        grid-auto-rows: 1fr;
+        justify-content: center;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__pyr-children--row > .org-chart-lib__pyr-item { display: flex; justify-content: center; }
+    .org-chart-lib__pyr-children--row .org-chart-lib__card { height: 100%; }
+
+    /* Sous-arbres empilés : l'axe central continue de l'un à l'autre. */
+    .org-chart-lib__pyr-children--stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .org-chart-lib__pyr-children--stack > .org-chart-lib__pyr-item { width: 100%; }
+
+    .org-chart-lib__pyr-children--stack > .org-chart-lib__pyr-item + .org-chart-lib__pyr-item::before {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 24px;
+        margin: 0 auto;
+        background-color: var(--lana-border-main);
+    }
+
+    /* -------------------------------------------------------
+       NotificationLib — notifications temporaires
+       ------------------------------------------------------- */
+    .notification-lib {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: min(380px, calc(100vw - 32px));
+        pointer-events: none;
+    }
+
+    .notification-lib__toast {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 12px 12px 14px;
+        border: 1px solid var(--lana-border-main);
+        border-left-width: 4px;
+        border-radius: 8px;
+        background-color: var(--lana-surface-2);
+        color: var(--lana-foreground);
+        box-shadow: 0 8px 24px color-mix(in srgb, var(--lana-foreground) 18%, transparent);
+        font-size: 14px;
+        pointer-events: auto;
+        animation: notification-lib-in 200ms ease-out;
+    }
+
+    .notification-lib__toast--error { border-left-color: var(--lana-ui-danger); }
+    .notification-lib__toast--warning { border-left-color: var(--lana-ui-warning); }
+    .notification-lib__toast--success { border-left-color: var(--lana-ui-success); }
+    .notification-lib__toast--info { border-left-color: var(--lana-ui-info); }
+
+    .notification-lib__message { flex: 1; line-height: 1.4; }
+
+    .notification-lib__action {
+        font-weight: 600;
+        color: var(--lana-accent);
+        white-space: nowrap;
+    }
+
+    .notification-lib__close {
+        color: var(--lana-subtitle-accent);
+        line-height: 1;
+    }
+
+    .notification-lib__action:hover,
+    .notification-lib__close:hover { text-decoration: underline; }
+
+    .notification-lib__action:focus-visible,
+    .notification-lib__close:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .notification-lib__toast { animation: none; }
+        }
+
+    /* -------------------------------------------------------
+       InstallPromptLib : suggestion d'installer l'application
+       ------------------------------------------------------- */
+    .install-prompt-lib {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .install-prompt-lib__card {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        gap: 14px;
+        padding: 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 16px;
+        background-color: var(--lana-surface-2);
+        color: var(--lana-foreground);
+        box-shadow: 0 8px 32px color-mix(in srgb, var(--lana-foreground) 22%, transparent);
+        font-size: var(--text-lead);
+        line-height: 1.4;
+    }
+
+    .install-prompt-lib__header { display: flex; align-items: flex-start; gap: 12px; }
+
+    .install-prompt-lib__icon {
+        display: block;
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+    }
+
+    .install-prompt-lib__icon img { width: 100%; height: 100%; }
+
+    .install-prompt-lib__heading { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+    .install-prompt-lib__title { margin: 0; font-size: 17px; font-weight: 700; }
+    .install-prompt-lib__description { margin: 0; font-size: var(--text-body); color: var(--lana-subtitle-accent); }
+
+    /* Cible tactile de 44px : le bandeau vise d'abord le téléphone. */
+    .install-prompt-lib__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: -10px -10px 0 0;
+        flex-shrink: 0;
+        border-radius: 8px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .install-prompt-lib__steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 12px;
+        list-style: none;
+        border-radius: 12px;
+        background-color: var(--lana-surface-1);
+    }
+
+    .install-prompt-lib__step { display: flex; align-items: center; gap: 10px; }
+
+    .install-prompt-lib__step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        font-size: var(--text-small);
+        font-weight: 700;
+    }
+
+    /* Icône de l'interface du navigateur citée dans une étape (Partager, Ajouter…). */
+    .install-prompt-lib__ui-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin: 0 2px;
+        vertical-align: -3px;
+        color: var(--lana-accent);
+    }
+
+    .install-prompt-lib__action .btn-lib { width: 100%; justify-content: center; }
+
+    .install-prompt-lib__pointer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--lana-foreground) 22%, transparent);
+        animation: install-prompt-lib-bounce 1.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .install-prompt-lib__pointer { animation: none; }
+        }
+
+    .install-prompt-lib__close:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+    }
+
+    /* -------------------------------------------------------
+       Catalogue de la component-library : aperçu au survol
+       ------------------------------------------------------- */
+    .lib-catalog-card {
+        position: relative;
+        height: 100%;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .lib-catalog-card:hover,
+    .lib-catalog-card:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: var(--lana-card-shadow-hover);
+        border-color: var(--lana-accent);
+    }
+
+    /* Voile derrière l'aperçu. Comme l'aperçu, il laisse passer la souris :
+       la carte survolée reste « survolée » et l'aperçu ouvert. */
+    .lib-catalog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background-color: color-mix(in srgb, var(--lana-background) 45%, transparent);
+        backdrop-filter: blur(3px);
+        pointer-events: none;
+        animation: lib-catalog-backdrop-in 200ms ease-out both;
+    }
+
+    /* Aperçu centré dans l'écran ; largeur calculée par CatalogCard. */
+    .lib-catalog-preview {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 71;
+        translate: -50% -50%;
+        border: 1px solid var(--lana-border-main);
+        border-radius: var(--lana-card-radius-lg);
+        background-color: var(--lana-bg-card);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        pointer-events: none;
+        animation: lib-catalog-preview-in 200ms ease-out both;
+    }
+
+    .lib-catalog-preview__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--lana-border-main);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* SpanLib impose sa taille et sa couleur : l'en-tête garde les siennes. */
+    .lib-catalog-preview__header .span-lib { font-size: inherit; color: inherit; }
+    .lib-catalog-preview__header .lib-catalog-preview__name { color: var(--lana-accent); }
+
+    /* Largeur de rendu et réduction calculées par CatalogCard (PreviewStage). */
+    .lib-catalog-preview__viewport {
+        position: relative;
+        overflow: hidden;
+        transition: height 150ms ease-out;
+    }
+
+    .lib-catalog-preview__stage {
+        padding: 28px;
+        transform-origin: top left;
+    }
+
+    /* PageStateLib occupe 60vh sur une vraie page : inutile dans un aperçu. */
+    .lib-catalog-preview__stage .page-state-lib { min-height: 0; }
+
+    /* Fondu en bas quand le composant dépasse la fenêtre d'aperçu. */
+    .lib-catalog-preview__viewport--fade::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 40px;
+        background: linear-gradient(to bottom, transparent, var(--lana-bg-card));
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .lib-catalog-card,
+        .lib-catalog-backdrop,
+        .lib-catalog-preview,
+        .lib-catalog-preview__viewport { transition: none; animation: none; }
+        }
+    @media (hover: none) {
+        .lib-catalog-backdrop,
+        .lib-catalog-preview { display: none; }
+        }
+
+    /* -------------------------------------------------------
+       BadgeLib
+       ------------------------------------------------------- */
+    .badge-lib {
+        @apply inline-flex items-center px-3 py-1 text-xs rounded-full;
+    }
+
+    .badge-lib--primary {
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+    }
+
+    .badge-lib--secondary {
+        background-color: var(--lana-btn-secondary-bg);
+        color: var(--lana-btn-secondary-text);
+    }
+
+    .badge-lib--tertiary {
+        background-color: var(--lana-btn-tertiary-bg);
+        color: var(--lana-btn-tertiary-text);
+    }
+    /* BareButtonLib : bouton sans habillage, seul l'anneau de focus clavier se voit. */
+    .bare-button-lib {
+        @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
+        color: inherit;
+        font: inherit;
+        outline: none;
+    }
+
+    .bare-button-lib:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 4px;
+    }
+
+    /* -------------------------------------------------------
+       SpanLib
+       ------------------------------------------------------- */
+    .span-lib {
+        @apply inline-flex items-center gap-1 text-sm;
+        color: var(--lana-foreground);
+    }
+
+    .span-lib--clickable {
+        @apply cursor-pointer;
+        color: var(--lana-span-clickable);
+    }
+
+    .span-lib--clickable:hover {
+        color: var(--lana-accent);
+    }
+
+    /* -------------------------------------------------------
+       ToggleSwitchLib
+       ------------------------------------------------------- */
+    .toggle-switch-wrapper {
+        @apply flex items-center gap-3;
+    }
+
+    .toggle-switch {
+        @apply relative inline-block;
+        background-color: var(--lana-toggle-bg);
+        border-radius: 31px;
+        border: 1px solid var(--lana-toggle-border);
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .toggle-switch__label {
+        @apply text-sm;
+        color: var(--lana-foreground);
+        user-select: none;
+    }
+
+    .toggle-switch:focus-visible {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 2px;
+    }
+
+    .toggle-switch--active {
+        background-color: var(--lana-toggle-bg-active);
+    }
+
+    .toggle-switch__slider {
+        @apply absolute top-0.5 left-0.5;
+        background-color: var(--lana-toggle-slider-bg);
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+        box-shadow: 0 2px 4px var(--lana-border-main);
+    }
+
+    .toggle-switch--medium {
+        width: 51px;
+        height: 31px;
+    }
+
+    .toggle-switch--medium .toggle-switch__slider {
+        width: 27px;
+        height: 27px;
+    }
+
+    .toggle-switch--medium.toggle-switch--active .toggle-switch__slider {
+        transform: translateX(20px);
+    }
+
+    .toggle-switch--small {
+        width: 38px;
+        height: 22px;
+    }
+
+    .toggle-switch--small .toggle-switch__slider {
+        width: 18px;
+        height: 18px;
+    }
+
+    .toggle-switch--small.toggle-switch--active .toggle-switch__slider {
+        transform: translateX(16px);
+    }
+
+    /* -------------------------------------------------------
+       CheckboxLib
+       ------------------------------------------------------- */
+    .checkbox-lib {
+        @apply inline-flex items-center gap-2 text-sm text-left cursor-pointer bg-transparent border-0 p-0;
+        color: var(--lana-foreground);
+    }
+
+    .checkbox-lib:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .checkbox-lib__box {
+        @apply flex items-center justify-center shrink-0 rounded;
+        width: 18px;
+        height: 18px;
+        border: 1px solid var(--lana-border-main);
+        background-color: var(--lana-field-surface);
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .checkbox-lib--checked .checkbox-lib__box {
+        background-color: var(--lana-accent);
+        border-color: var(--lana-accent);
+        color: var(--lana-btn-primary-text);
+    }
+
+    .checkbox-lib__check {
+        width: 12px;
+        height: 12px;
+    }
+
+    .checkbox-lib:focus-visible {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 2px;
+    }
+
+    /* -------------------------------------------------------
+       TooltipLib — bulle d'aide (rendue dans body, position fixe)
+       left / top (posés par le composant) = point d'ancrage au bord
+       du déclencheur ; translate décale la bulle du bon côté.
+       ------------------------------------------------------- */
+    .tooltip-lib {
+        position: fixed;
+        z-index: 60; /* au-dessus de la sidebar (z-50) */
+        max-width: min(280px, calc(100vw - 16px)); /* jamais plus large que l'écran (mobile) */
+        padding: 6px 10px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 6px;
+        background-color: var(--lana-surface-1);
+        box-shadow: 0 4px 12px rgb(0 0 0 / .1);
+        color: var(--lana-foreground);
+        font-size: 12px;
+        line-height: 1.4;
+        pointer-events: none;
+        animation: tooltip-lib-in .12s ease-out;
+    }
+
+    .tooltip-lib--top { translate: -50% -100%; }
+    .tooltip-lib--bottom { translate: -50% 0; }
+    .tooltip-lib--right { translate: 0 -50%; }
+    .tooltip-lib--left { translate: -100% -50%; }
+    @media (prefers-reduced-motion: reduce) {
+        .tooltip-lib { animation: none; }
+        }
+    /* -------------------------------------------------------
+       InputLib
+       ------------------------------------------------------- */
+    .input-wrapper {
+        @apply flex flex-col gap-2;
+    }
+
+    .input-label {
+        color: var(--lana-foreground);
+    }
+
+    .input-required {
+        color: var(--lana-accent-danger);
+        margin-left: 2px;
+    }
+
+    .input-lib {
+        @apply px-4 py-2 rounded-lg border;
+        background-color: var(--lana-field-surface);
+        color: var(--lana-foreground);
+        border-color: var(--lana-border-main);
+    }
+
+    .input-lib::placeholder {
+        color: var(--lana-text-muted);
+        opacity: 0.9;
+    }
+
+    .input-lib:focus {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 0;
+        border-color: transparent;
+    }
+
+    .input-lib:hover {
+        border-color: var(--lana-accent);
+    }
+
+    .input-lib:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* -------------------------------------------------------
+       SelectLib
+       ------------------------------------------------------- */
+    .select-wrapper {
+        @apply flex flex-col gap-2;
+    }
+
+    .select-label {
+        color: var(--lana-foreground);
+    }
+
+    .select-required {
+        color: var(--lana-accent-danger);
+        margin-left: 2px;
+    }
+
+    .select-lib {
+        @apply px-4 py-2 rounded-lg border appearance-none;
+        background-color: var(--lana-field-surface) !important;
+        color: var(--lana-foreground);
+        border-color: var(--lana-border-main);
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+    }
+
+    .select-lib:focus {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 0;
+        border-color: transparent;
+    }
+
+    .select-lib:hover {
+        border-color: var(--lana-accent);
+    }
+
+    .select-lib:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* -------------------------------------------------------
+       AvatarLib
+       ------------------------------------------------------- */
+    .avatar-lib {
+        @apply relative inline-block overflow-hidden;
+        background: linear-gradient(135deg, var(--lana-accent) 0%, var(--lana-accent-warm) 100%);
+        flex-shrink: 0;
+    }
+
+    .avatar-lib--small,
+    .avatar-lib--medium,
+    .avatar-lib--large {
+        @apply rounded-full;
+    }
+
+    .avatar-lib--small {
+        width: 32px;
+        height: 32px;
+    }
+
+    .avatar-lib--medium {
+        width: 48px;
+        height: 48px;
+    }
+
+    .avatar-lib--large {
+        width: 64px;
+        height: 64px;
+    }
+
+    .avatar-lib--picture {
+        width: 160px;
+        height: 200px;
+        border-radius: 50% / 40%;
+    }
+
+    .avatar-lib__image {
+        @apply w-full h-full object-cover;
+    }
+
+    .avatar-lib__initials {
+        @apply w-full h-full flex items-center justify-center font-semibold;
+        color: var(--lana-btn-primary-text);
+        user-select: none;
+    }
+
+    .avatar-lib--small .avatar-lib__initials {
+        @apply text-xs;
+    }
+
+    .avatar-lib--medium .avatar-lib__initials {
+        @apply text-sm;
+    }
+
+    .avatar-lib--large .avatar-lib__initials {
+        @apply text-lg;
+    }
+
+    .avatar-lib--picture .avatar-lib__initials {
+        @apply text-4xl;
+    }
+
+    /* -------------------------------------------------------
+     Filter group (label générique au-dessus d'un groupe de contrôles —
+     boutons de choix, select... — utilisé hors FilterBarLib, ex: les
+     EntityResolver de Statistiques)
+     ------------------------------------------------------- */
+    .filter-group-lib {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group-lib__label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .filter-group-lib__content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* -------------------------------------------------------
+     Filter bar
+     ------------------------------------------------------- */
+    .filter-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .fb-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .fb-section__title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Sort */
+    .fb-sort {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    /* -------------------------------------------------------
+       Table
+       ------------------------------------------------------- */
+    .fb-fields {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .fb-field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 2fr 40px;
+        align-items: stretch;
+        border-bottom: 1px solid var(--lana-border-main);
+        background-color: var(--lana-surface-2);
+        transition: background-color 0.1s;
+    }
+
+    /* Important: évite overflow/glitch grid avec inputs/select */
+    .fb-field-row > * {
+        min-width: 0;
+    }
+
+    .fb-field-row:last-child {
+        border-bottom: none;
+    }
+
+    .fb-field-row:hover {
+        background-color: var(--lana-surface-1);
+    }
+    /* Label cell */
+    .fb-field-row__label {
+        display: flex;
+        width: 100%;
+        align-items: center;
+
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--lana-foreground);
+        min-height: 44px;
+
+        border-right: 1px solid var(--lana-border-main);
+    }
+
+    /* Operator cell */
+    .fb-field-row__operator {
+        display: flex;
+        align-items: stretch;
+        border-right: 1px solid var(--lana-border-main);
+    }
+
+    .fb-field-row__operator .select-wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* On enlève le “style input” classique car c'est une cellule de table */
+    .fb-field-row__operator .select-lib {
+        width: 100%;
+        height: 100%;
+        min-height: 44px;
+
+        border: none;
+        border-radius: 0;
+
+        background-color: transparent !important;
+        color: var(--lana-subtitle-accent);
+        font-size: 12px;
+    }
+
+    /* Value cell */
+    .fb-field-row__value {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .fb-field-row__value .input-wrapper,
+    .fb-field-row__value .select-wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    .fb-field-row__value .input-lib,
+    .fb-field-row__value .select-lib {
+        width: 100%;
+        height: 100%;
+        min-height: 44px;
+
+        border: none;
+        border-radius: 0;
+
+        background-color: transparent !important;
+        font-size: 13px;
+    }
+
+    /* Remove cell */
+    .fb-field-row__remove {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-left: 1px solid var(--lana-border-main);
+        background-color: transparent;
+    }
+
+    .fb-field-row__remove .span-lib {
+        font-size: 16px;
+        color: var(--lana-text-muted);
+        padding: 0 12px;
+        line-height: 44px;
+    }
+
+    /* -------------------------------------------------------
+       Focus strategy (KEY FIX)
+       On met le focus sur la cellule (pas sur l’input)
+       ------------------------------------------------------- */
+    .fb-field-row__operator:focus-within,
+    .fb-field-row__value:focus-within {
+        background-color: var(--lana-surface-3);
+        outline: 2px solid var(--lana-accent);
+        outline-offset: -2px;
+    }
+
+    /* On désactive le focus interne pour éviter double outline */
+    .fb-field-row__operator .select-lib:focus,
+    .fb-field-row__value .input-lib:focus,
+    .fb-field-row__value .select-lib:focus,
+    .fb-date-input:focus {
+        outline: none;
+        border-color: transparent;
+    }
+
+    /* -------------------------------------------------------
+       Date input
+       ------------------------------------------------------- */
+    .fb-date-input {
+        border: none;
+        height: 100%;
+        min-height: 44px;
+        width: 100%;
+        background-color: transparent !important;
+        padding: 0 12px;
+        color: var(--lana-foreground);
+        font-size: 13px;
+    }
+
+    /* La cellule value gère déjà focus-within, mais on garde ça safe */
+    .fb-field-row__value:focus-within .fb-date-input {
+        background-color: transparent !important;
+    }
+
+    /* -------------------------------------------------------
+       Dropdown
+       ------------------------------------------------------- */
+    .fb-add {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .fb-add__dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 50;
+
+        background-color: var(--lana-surface-2);
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+
+        min-width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+
+        max-height: 280px;
+        overflow-y: auto;
+    }
+
+    .fb-add__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 8px 12px;
+        border-radius: 6px;
+
+        cursor: pointer;
+        transition: background 0.1s;
+
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: left;
+    }
+
+    .fb-add__item:hover {
+        background-color: var(--lana-surface-3);
+    }
+
+    .fb-add__type {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* -------------------------------------------------------
+       Actions button
+       ------------------------------------------------------- */
+    .fb-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 10px;
+    }
+
+    .fb-actions__hint {
+        margin-left: 8px;
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* -------------------------------------------------------
+       FilterPanelLib : panneau de filtres sur téléphone,
+       transparent (display: contents) à partir de sm.
+       ------------------------------------------------------- */
+    .filter-panel-lib__trigger {
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .filter-panel-lib {
+        display: none;
+    }
+
+    .filter-panel-lib--open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+    }
+
+    .filter-panel-lib__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--lana-overlay);
+    }
+
+    .filter-panel-lib__sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        max-height: 85dvh;
+        background: var(--lana-surface-2);
+        border-top: 1px solid var(--lana-border-main);
+        border-radius: 16px 16px 0 0;
+    }
+
+    .filter-panel-lib__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 8px 8px 16px;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .filter-panel-lib__title {
+        font-size: var(--text-lead);
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    .filter-panel-lib__close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .filter-panel-lib__body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .filter-panel-lib__foot {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .filter-panel-lib__foot > .btn-lib {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    /* « En savoir plus » du sous-titre repliable de PageHeaderLib (téléphone) */
+    .page-header-lib__more {
+        padding: 10px 0;
+        font-size: var(--text-body);
+        font-weight: 600;
+        color: var(--lana-accent);
+    }
+    @media (min-width: 40rem) {
+        .filter-panel-lib__trigger,
+        .filter-panel-lib__backdrop,
+        .filter-panel-lib__head,
+        .filter-panel-lib__foot {
+            display: none;
+        }
+
+        .filter-panel-lib,
+        .filter-panel-lib__sheet,
+        .filter-panel-lib__body {
+            display: contents;
+        }
+        }
+
+    /* -------------------------------------------------------
+       Table lib
+       ------------------------------------------------------- */
+    .table-lib {
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--lana-surface-2);
+    }
+
+    .table-lib__wrap {
+        overflow-x: auto;
+    }
+
+    /* Mise en page fixe : les colonnes sans largeur se partagent la place à parts égales,
+       au lieu que la plus longue absorbe tout l'espace libre. */
+    .table-lib__table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .table-lib__th {
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--lana-subtitle-accent);
+        background: var(--lana-surface-1);
+        border-bottom: 1px solid var(--lana-border-main);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .table-lib__td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--lana-border-main);
+        font-size: 13px;
+        color: var(--lana-foreground);
+    }
+
+    .table-lib__tr:last-child .table-lib__td {
+        border-bottom: none;
+    }
+
+    /* Zébrage : une ligne sur deux en fond contrasté, pour suivre une ligne à l'œil */
+    .table-lib--striped .table-lib__tbody .table-lib__tr:nth-child(even) {
+        background: var(--lana-table-row-alt);
+    }
+
+    /* Ligne mise en évidence (highlightedRowKey) : passe devant le zébrage */
+    .table-lib .table-lib__tbody .table-lib__tr--highlight {
+        background: color-mix(in srgb, var(--lana-accent) 16%, transparent);
+        box-shadow: inset 3px 0 0 var(--lana-accent);
+    }
+
+    /* -------------------------------------------------------
+       Table pagination lib
+       ------------------------------------------------------- */
+    .table-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+    }
+
+    .table-pagination__info {
+        color: var(--lana-subtitle-accent);
+    }
+
+    @media (max-width: 639px) {
+        .table-pagination__info {
+            order: -1;
+            flex-basis: 100%;
+        }
+        }
+
+    /* -------------------------------------------------------
+       ExpandableCardLib (carte dépliable, détail chargé à la demande)
+       ------------------------------------------------------- */
+    .expandable-card-lib {
+        /* Couleur de succès du thème. */
+        --expandable-card-success: var(--lana-ui-success);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        background-color: var(--lana-surface-1);
+    }
+
+    .expandable-card-lib__header {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .expandable-card-lib__title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--lana-foreground);
+        overflow-wrap: anywhere;
+    }
+
+    a.expandable-card-lib__title:hover {
+        color: var(--lana-span-clickable);
+        text-decoration: underline;
+    }
+
+    /* Liens vers l'AN dans les listes (activité d'un jour, derniers votes) */
+    .summary-list-card__link {
+        overflow-wrap: anywhere;
+    }
+
+    a.summary-list-card__link:hover {
+        color: var(--lana-span-clickable);
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__subtitle {
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .expandable-card-lib__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 2px;
+    }
+
+    .expandable-card-lib__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+    }
+
+    .expandable-card-lib__stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin: 0;
+    }
+
+    .expandable-card-lib__stat {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: baseline;
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    .expandable-card-lib__stat dt {
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__stat dd {
+        margin: 0;
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__toggle,
+    .expandable-card-lib__retry {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--lana-span-clickable);
+        cursor: pointer;
+    }
+
+    .expandable-card-lib__toggle::after {
+        content: " ▾";
+    }
+
+    .expandable-card-lib__toggle[aria-expanded="true"]::after {
+        content: " ▴";
+    }
+
+    .expandable-card-lib__toggle:hover,
+    .expandable-card-lib__retry:hover {
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__state {
+        font-size: 13px;
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__items {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .expandable-card-lib__group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 8px;
+    }
+
+    .expandable-card-lib__group-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__group-count {
+        font-weight: 400;
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .expandable-card-lib__item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .expandable-card-lib__item-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 12px;
+        font-size: 13px;
+    }
+
+    .expandable-card-lib__item-head a {
+        font-weight: 700;
+        color: var(--lana-span-clickable);
+    }
+
+    .expandable-card-lib__item-head a:hover {
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__item-context,
+    .expandable-card-lib__item-date {
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__item-status {
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__item-status--success {
+        color: var(--expandable-card-success);
+    }
+
+    .expandable-card-lib__item-summary {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--lana-foreground);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* -------------------------------------------------------
+       Table actions buttons lib
+       ------------------------------------------------------- */
+    .table-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+    }
+
+    .table-actions__left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .table-actions__title {
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .table-actions__hint {
+        color: var(--lana-subtitle-accent);
+    }
+
+    .table-actions__right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* -------------------------------------------------------
+       Chart container
+       ------------------------------------------------------- */
+    .chart-lib {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+        background-color: var(--lana-surface-2);
+    }
+
+    .chart-lib__header {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .chart-lib__title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .chart-lib__subtitle {
+        color: var(--lana-subtitle-accent);
+    }
+
+    .chart-lib__body {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .chart-lib__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .chart-legend-lib {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-top: 4px;
+    }
+
+    .chart-legend-lib__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .chart-legend-lib__swatch {
+        width: 10px;
+        height: 10px;
+        min-width: 10px;
+        margin-top: 4px;
+        border-radius: 2px;
+    }
+
+    .chart-legend-lib__label {
+        font-size: 12px;
+        color: var(--lana-foreground);
+        /* Labels longs (ex: catégories socio-professionnelles) : on les
+           laisse passer à la ligne plutôt que de les tronquer — l'objectif
+           de cette légende est justement de garder toute l'info lisible. */
+        overflow-wrap: break-word;
+    }
+
+    /* Légende cliquable : chaque item filtre les séries affichées */
+    .chart-legend-lib__item--toggle {
+        padding: 2px 6px;
+        margin: -2px -6px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .chart-legend-lib__item--toggle:hover,
+    .chart-legend-lib__item--toggle:focus-visible {
+        border-color: var(--lana-border-main);
+    }
+
+    .chart-legend-lib__item--toggle[aria-pressed="true"] {
+        border-color: var(--lana-border-main);
+        font-weight: 700;
+    }
+
+    .chart-legend-lib__item--off {
+        opacity: 0.4;
+    }
+
+    .chart-legend-lib__reset {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+        background: transparent;
+        border: none;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    /* Radar (RadarChartLib) : puces de sélection des séries, qui servent aussi de légende */
+    .radar-chart-lib__selector {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 4px;
+    }
+
+    .radar-chart-lib__selector-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .radar-chart-lib__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .radar-chart-lib__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--lana-border-main);
+        font-size: 12px;
+        font-weight: 600;
+        /* Le nom du groupe dans sa couleur, comme sur les axes du radar */
+        color: var(--radar-chip-color, var(--lana-foreground));
+        background: transparent;
+        opacity: 0.6;
+        cursor: pointer;
+        transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .radar-chart-lib__chip:hover,
+    .radar-chart-lib__chip:focus-visible {
+        opacity: 1;
+    }
+
+    .radar-chart-lib__chip--active {
+        opacity: 1;
+        font-weight: 700;
+        border-color: var(--radar-chip-color);
+    }
+
+    .radar-chart-lib__chip-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        background-color: var(--radar-chip-color);
+    }
+
+    /* -------------------------------------------------------
+       Difficulty gauge
+       ------------------------------------------------------- */
+    .difficulty-gauge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .difficulty-gauge__bars {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+    }
+
+    .difficulty-gauge__bar {
+        border-radius: 2px;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .difficulty-gauge__label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* -------------------------------------------------------
+       Navigation links
+       ------------------------------------------------------- */
+    .nav-link {
+        @apply font-medium transition-all;
+        color: var(--lana-foreground);
+        opacity: 0.7;
+        position: relative;
+    }
+
+    .nav-link:hover {
+        opacity: 1;
+        transform: scale(1.05);
+        color: var(--lana-accent);
+    }
+
+    .nav-link-active {
+        opacity: 1;
+        color: var(--lana-accent);
+    }
+
+    .nav-link-active::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--lana-accent);
+    }
+
+    /* ThemeSwitcherLib : sélecteur segmenté, aux couleurs des liens de la barre latérale. */
+    .theme-switch {
+        position: relative;
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 0.5rem;
+    }
+
+    .theme-switch--vertical {
+        flex-direction: column;
+    }
+
+    .theme-switch__indicator {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        background-color: var(--lana-surface-3);
+        transform: translateX(calc(var(--theme-index) * 100%));
+        transition: transform 0.25s ease;
+    }
+
+    .theme-switch--vertical .theme-switch__indicator {
+        transform: translateY(calc(var(--theme-index) * 100%));
+    }
+
+    .theme-switch__option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        color: var(--lana-subtitle-accent);
+        cursor: pointer;
+    }
+
+    .theme-switch__option:hover,
+    .theme-switch__option:has(:checked) {
+        color: var(--lana-accent);
+    }
+
+    .theme-switch__option:has(:focus-visible) {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-switch__indicator {
+            transition: none;
+        }
+        }
+
+    @media (max-width: 640px) {
+        /* -------------------------------------------------------
+           Filter bar
+           ------------------------------------------------------- */
+        .fb-field-row {
+            grid-template-columns: 1fr 40px;
+            grid-template-rows: auto auto auto;
+        }
+
+        .fb-field-row__label {
+            grid-column: 1;
+            grid-row: 1;
+            border-right: none;
+            border-bottom: 1px solid var(--lana-border-main);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--lana-subtitle-accent);
+            min-height: unset;
+        }
+
+        .fb-field-row__remove {
+            grid-column: 2;
+            grid-row: 1 / 4;
+            border-left: 1px solid var(--lana-border-main);
+        }
+
+        .fb-field-row__operator {
+            grid-column: 1;
+            grid-row: 2;
+            border-right: none;
+            border-bottom: 1px solid var(--lana-border-main);
+        }
+
+        .fb-field-row__value {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        /* Focus cells en mobile (où operator/value deviennent des rows) */
+        .fb-field-row__operator:focus-within,
+        .fb-field-row__value:focus-within {
+            outline-offset: -2px;
+        }
+
+        /* -------------------------------------------------------
+           Table action button
+           ------------------------------------------------------- */
+        .table-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .table-actions__left {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .table-actions__right {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .table-actions__right .btn-lib {
+            width: 100%;
+            justify-content: center;
+        }
+        }
+
+    /* -------------------------------------------------------
+       ScrollHintLib — invitation animée à faire défiler
+       ------------------------------------------------------- */
+    .scroll-hint-lib {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 14px;
+        color: var(--lana-subtitle-accent);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        transition: color .2s;
+    }
+
+    .scroll-hint-lib:hover { color: var(--lana-foreground); }
+    .scroll-hint-lib:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 2px; }
+
+    .scroll-hint-lib__souris {
+        position: relative;
+        width: 22px;
+        height: 34px;
+        border: 2px solid currentColor;
+        border-radius: 12px;
+    }
+
+    .scroll-hint-lib__molette {
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        width: 4px;
+        height: 7px;
+        border-radius: 2px;
+        background: currentColor;
+        transform: translateX(-50%);
+        animation: scroll-hint-molette 1.8s cubic-bezier(.6, 0, .4, 1) infinite;
+    }
+
+    .scroll-hint-lib__chevron { animation: scroll-hint-rebond 1.8s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .scroll-hint-lib__molette, .scroll-hint-lib__chevron { animation: none; }
+        .scroll-hint-lib { transition: none; }
+        }
+
+    /* -------------------------------------------------------
+       ScrollProgressLib — barre verticale de progression dans la page
+       --scroll-progress (0 → 1) est posé par le composant au défilement ;
+       --step-position (0 → 1) place chaque point sur la barre.
+       ------------------------------------------------------- */
+    .scroll-progress-lib {
+        --scroll-progress: 0;
+        --scroll-progress-height: min(46vh, 360px);
+        --scroll-progress-dot: 12px;
+        --scroll-progress-hit: 24px;
+        position: relative;
+        flex-shrink: 0;
+        width: var(--scroll-progress-hit);
+        height: var(--scroll-progress-height);
+    }
+
+    /* Bord droit de l'écran, centrée verticalement. */
+    .scroll-progress-lib--fixed {
+        position: fixed;
+        z-index: 20;
+        right: 16px;
+        top: 50%;
+        translate: 0 -50%;
+    }
+
+    .scroll-progress-lib__track {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-foreground) 16%, transparent);
+        translate: -50% 0;
+    }
+
+    .scroll-progress-lib__fill {
+        position: absolute;
+        inset: 0;
+        background: var(--lana-accent);
+        transform: scaleY(var(--scroll-progress));
+        transform-origin: top;
+    }
+
+    .scroll-progress-lib__steps { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+
+    .scroll-progress-lib__step {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--step-position, 0) * 100%);
+        translate: -50% -50%;
+    }
+
+    /* Zone cliquable plus grande que le point dessiné (::before). */
+    .scroll-progress-lib__dot {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: var(--scroll-progress-hit);
+        height: var(--scroll-progress-hit);
+        border-radius: 999px;
+    }
+
+    .scroll-progress-lib__dot::before {
+        content: "";
+        width: var(--scroll-progress-dot);
+        height: var(--scroll-progress-dot);
+        border: 2px solid color-mix(in srgb, var(--lana-foreground) 40%, transparent);
+        border-radius: 999px;
+        background: var(--lana-background);
+        transition: background-color .25s, border-color .25s, box-shadow .25s, transform .25s;
+    }
+
+    .scroll-progress-lib__dot.is-past::before { border-color: var(--lana-accent); background: var(--lana-accent); }
+
+    .scroll-progress-lib__dot.is-active::before {
+        border-color: var(--lana-accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--lana-accent) 25%, transparent);
+        transform: scale(1.2);
+    }
+
+    .scroll-progress-lib__dot:hover::before { border-color: var(--lana-accent); }
+    .scroll-progress-lib__dot:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 1px; }
+
+    /* Libellé à gauche du point : au survol, au focus, et celui de la section
+       courante pendant le défilement (.is-scrolling, posé par le composant). */
+    .scroll-progress-lib__label {
+        position: absolute;
+        right: calc(100% + 4px);
+        top: 50%;
+        padding: 4px 10px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-surface-2) 92%, transparent);
+        backdrop-filter: blur(6px);
+        color: var(--lana-foreground);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        translate: 6px -50%;
+        transition: opacity .2s, translate .2s;
+    }
+
+    .scroll-progress-lib__dot:hover .scroll-progress-lib__label,
+    .scroll-progress-lib__dot:focus-visible .scroll-progress-lib__label,
+    .scroll-progress-lib.is-scrolling .scroll-progress-lib__dot.is-active .scroll-progress-lib__label {
+        opacity: 1;
+        translate: 0 -50%;
+    }
+
+    @media (max-width: 1023px) {
+        .scroll-progress-lib--fixed { top: calc(50% + 1.75rem + env(safe-area-inset-top) / 2); }
+        }
+
+    @media (max-width: 639px) {
+        .scroll-progress-lib {
+            --scroll-progress-height: min(34vh, 220px);
+            --scroll-progress-dot: 8px;
+            --scroll-progress-hit: 14px;
+        }
+        .scroll-progress-lib--fixed { right: 1px; }
+        .scroll-progress-lib__dot.is-active::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--lana-accent) 25%, transparent); }
+        .scroll-progress-lib__label { display: none; }
+        }
+
+    @media (hover: none) and (pointer: coarse) {
+        .scroll-progress-lib--fixed { display: none; }
+        }
+
+    @media (prefers-reduced-motion: reduce) {
+        .scroll-progress-lib__dot::before, .scroll-progress-lib__label { transition: none; }
+        }
+
+    /* -------------------------------------------------------
+       BentoGridLib / BentoTileLib — grille de tuiles de tailles variées
+       Responsive sur la largeur de la grille (container query « bento ») :
+       --bento-columns colonnes, puis 2 (< 900px), puis 1 (< 520px).
+       ------------------------------------------------------- */
+    .bento-lib { container: bento / inline-size; }
+
+    .bento-lib__grid {
+        --bento-columns: 4;
+        --bento-row: 210px;
+        display: grid;
+        grid-template-columns: repeat(var(--bento-columns), minmax(0, 1fr));
+        grid-auto-rows: minmax(var(--bento-row), auto);
+        grid-auto-flow: dense;
+        gap: 14px;
+    }
+
+    /* fill : la grille prend la hauteur de son conteneur, rangées étirées à parts égales. */
+    .bento-lib--fill { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .bento-lib--fill > .bento-lib__grid { flex: 1 1 auto; grid-auto-rows: minmax(var(--bento-row), 1fr); }
+
+    .bento-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        padding: 22px;
+        overflow: hidden;
+        border-radius: 22px;
+        color: var(--lana-foreground);
+        transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s, border-color .25s;
+    }
+
+    .bento-tile--c2 { grid-column: span 2; }
+    .bento-tile--c3 { grid-column: span 3; }
+    .bento-tile--c4 { grid-column: span 4; }
+    .bento-tile--r2 { grid-row: span 2; }
+
+    /* Verre : translucide et flouté, le fond se devine derrière. */
+    .bento-tile--glass {
+        border: 1px solid color-mix(in srgb, var(--lana-border-main) 70%, transparent);
+        background: color-mix(in srgb, var(--lana-surface-2) 82%, transparent);
+        backdrop-filter: blur(14px) saturate(1.2);
+        box-shadow: 0 1px 0 color-mix(in srgb, var(--lana-ui-white) 30%, transparent) inset;
+    }
+
+    /* Fond plein, opaque. */
+    .bento-tile--solid {
+        border: 1px solid var(--lana-border-main);
+        background: var(--lana-surface-2);
+    }
+
+    /* Pleine couleur : appel à l'action. */
+    .bento-tile--accent {
+        border: 1px solid transparent;
+        background: linear-gradient(150deg, var(--lana-btn-primary-bg), var(--lana-btn-primary-hover));
+        color: var(--lana-btn-primary-text);
+    }
+
+    .bento-tile--link:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--lana-accent) 60%, transparent);
+        box-shadow: 0 24px 48px -28px rgb(0 0 0 / .45);
+    }
+
+    .bento-tile--link:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 3px; }
+
+    /* Tuile colorée (prop `color`) : halo dans le coin, qui grandit au survol ;
+       bordure et ombre à la couleur de la tuile. */
+    .bento-tile--tinted::before {
+        content: "";
+        position: absolute;
+        right: -30%;
+        top: -40%;
+        width: 80%;
+        aspect-ratio: 1;
+        border-radius: 999px;
+        background: radial-gradient(circle, color-mix(in srgb, var(--bento-tile-color) 26%, transparent), transparent 70%);
+        pointer-events: none;
+        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    /* Contenu au-dessus du halo ; :where = spécificité nulle, un enfant positionné garde sa position. */
+    :where(.bento-tile--tinted) > * { position: relative; }
+    .bento-tile--tinted:hover::before { transform: scale(1.2); }
+    .bento-tile--tinted.bento-tile--link:hover {
+        border-color: color-mix(in srgb, var(--bento-tile-color) 60%, transparent);
+        box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--bento-tile-color) 70%, transparent);
+    }
+
+    /* Chargement : reflet qui balaie la tuile. */
+    .bento-tile.is-loading::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg,
+            transparent 30%,
+            color-mix(in srgb, var(--lana-foreground) 7%, transparent) 50%,
+            transparent 70%);
+        background-size: 200% 100%;
+        animation: bento-shimmer 1.4s linear infinite;
+    }
+    @container bento (max-width: 899px) {
+        .bento-lib__grid { grid-template-columns: repeat(min(var(--bento-columns), 2), minmax(0, 1fr)); }
+        .bento-tile--c3, .bento-tile--c4 { grid-column: span 2; }
+        }
+    @container bento (max-width: 519px) {
+        .bento-lib__grid { grid-template-columns: minmax(0, 1fr); }
+        .bento-tile--c2, .bento-tile--c3, .bento-tile--c4 { grid-column: span 1; }
+        .bento-tile--r2 { grid-row: span 1; }
+
+        /* mobileColumns={2} : demi-largeur pour les petites tuiles, pleine largeur pour
+           les larges ; rangées basses, à la hauteur du contenu. */
+        .bento-lib--mobile-2 > .bento-lib__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: minmax(min(var(--bento-row), 120px), auto);
+            gap: 10px;
+        }
+        .bento-lib--mobile-2 .bento-tile--c2,
+        .bento-lib--mobile-2 .bento-tile--c3,
+        .bento-lib--mobile-2 .bento-tile--c4 { grid-column: span 2; }
+        .bento-lib--mobile-2 .bento-tile { padding: 16px; border-radius: 18px; }
+        }
+    @media (prefers-reduced-motion: reduce) {
+        .bento-tile, .bento-tile--tinted::before { transition: none; }
+        .bento-tile.is-loading::after { animation: none; }
+        }
+
+    /* -------------------------------------------------------
+       DeviceFrameLib — cadre de téléphone (type iPhone, portrait)
+       ou de tablette (type iPad, paysage)
+       --device-width : largeur ; les autres mesures en découlent
+       ------------------------------------------------------- */
+    .device-frame {
+        --device-width: 300px;
+        /* Mesures du téléphone, surchargées par .device-frame--tablet */
+        --device-ratio: 9 / 19.5;
+        --device-bezel-size: calc(var(--device-width) * .035);
+        --device-radius: calc(var(--device-width) * .16);
+        --device-screen-radius: calc(var(--device-width) * .13);
+        --device-status-height: calc(var(--device-width) * .16);
+        --device-status-padding: calc(var(--device-width) * .085);
+
+        position: relative;
+        flex-shrink: 0;
+        width: var(--device-width);
+        aspect-ratio: var(--device-ratio);
+        padding: var(--device-bezel-size);
+        border-radius: var(--device-radius);
+        background: var(--lana-device-bezel);
+        box-shadow:
+            inset 0 0 0 2px var(--lana-device-edge),
+            inset 0 0 0 5px var(--lana-device-bezel),
+            inset 0 0 0 6px color-mix(in srgb, var(--lana-device-edge) 50%, transparent),
+            0 40px 70px -30px rgb(0 0 0 / .55),
+            0 18px 30px -18px rgb(0 0 0 / .4);
+    }
+
+    /* Tablette en paysage : bord fin et régulier, coins plus doux, caméra au milieu du bord gauche. */
+    .device-frame--tablet {
+        --device-width: 560px;
+        --device-ratio: 4 / 3;
+        --device-bezel-size: calc(var(--device-width) * .028);
+        --device-radius: calc(var(--device-width) * .055);
+        --device-screen-radius: calc(var(--device-width) * .03);
+        --device-status-height: 22px;
+        --device-status-padding: 18px;
+    }
+
+    .device-frame__button {
+        position: absolute;
+        width: 4px;
+        border-radius: 2px;
+        background: var(--lana-device-edge);
+    }
+
+    .device-frame__button--action { left: -3px; top: 17%; height: 5%; }
+    .device-frame__button--volume-up { left: -3px; top: 25%; height: 9%; }
+    .device-frame__button--volume-down { left: -3px; top: 36%; height: 9%; }
+    .device-frame__button--power { right: -3px; top: 28%; height: 13%; }
+    .device-frame__button--top { top: -3px; right: 12%; width: 9%; height: 4px; }
+
+    .device-frame__camera {
+        position: absolute;
+        left: calc(var(--device-bezel-size) / 2);
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-device-edge) 60%, var(--lana-device-bezel));
+        transform: translate(-50%, -50%);
+    }
+
+    .device-frame__screen {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border-radius: var(--device-screen-radius);
+        background: var(--lana-background);
+        color: var(--lana-foreground);
+        isolation: isolate;
+    }
+
+    .device-frame__status {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        height: var(--device-status-height);
+        padding: 0 var(--device-status-padding);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .device-frame--tablet .device-frame__status { font-size: 11px; }
+
+    .device-frame__time { font-variant-numeric: tabular-nums; }
+    .device-frame__icons { display: flex; align-items: center; gap: 4px; }
+
+    .device-frame__island {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--device-width) * .035);
+        width: 32%;
+        height: calc(var(--device-width) * .095);
+        border-radius: 999px;
+        background: var(--lana-device-bezel);
+        transform: translateX(-50%);
+    }
+
+    .device-frame__content { flex: 1; min-height: 0; overflow: hidden; }
+
+    .device-frame__home-indicator {
+        position: absolute;
+        left: 50%;
+        bottom: 6px;
+        z-index: 1;
+        width: min(36%, 140px);
+        height: 5px;
+        border-radius: 999px;
+        background: var(--lana-foreground);
+        opacity: .8;
+        transform: translateX(-50%);
+    }
+}
+
+@layer base {
+:root {
+    --lana-activity-calendar-0: #f7f9fc;
+    --lana-activity-calendar-1: #a8b8c8;
+    --lana-activity-calendar-2: #70b8f0;
+    --lana-activity-calendar-3: #2b5aa6;
+    --lana-activity-calendar-4: #c85048;
+    --lana-accent: #2b5aa6;
+    --lana-accent-danger: #a82028;
+    --lana-accent-warm: #c85048;
+    --lana-background: #f0f0f8;
+    --lana-bg-card: #ffffff;
+    --lana-border-header: #d7e0ea;
+    --lana-border-main: #d7e0ea;
+    --lana-btn-primary-bg: #2b5aa6;
+    --lana-btn-primary-hover: color-mix(in srgb, #2b5aa6 75%, #223244);
+    --lana-btn-primary-text: #ffffff;
+    --lana-btn-secondary-bg: #223244;
+    --lana-btn-secondary-hover: #2b5aa6;
+    --lana-btn-secondary-text: #ffffff;
+    --lana-btn-tertiary-bg: #e7edf6;
+    --lana-btn-tertiary-hover: #f7f9fc;
+    --lana-btn-tertiary-text: #223244;
+    --lana-card-radius-lg: 1.25rem;
+    --lana-card-shadow-hover: 0 12px 28px rgba(34, 50, 68, 0.14);
+    --lana-card-text-muted: #4d6176;
+    --lana-chart-1: #70b8f0;
+    --lana-chart-2: #c85048;
+    --lana-chart-3: #ffde00;
+    --lana-chart-4: #3b4cca;
+    --lana-chart-5: #4d6176;
+    --lana-chart-6: #2b5aa6;
+    --lana-chart-7: #a82028;
+    --lana-chart-8: #b3a125;
+    --lana-device-bezel: #223244;
+    --lana-device-edge: #a8b8c8;
+    --lana-field-surface: #f7f9fc;
+    --lana-foreground: #223244;
+    --lana-highlight: #ffde00;
+    --lana-overlay: color-mix(in srgb, #223244 45%, transparent);
+    --lana-span-clickable: #2b5aa6;
+    --lana-subtitle-accent: #4d6176;
+    --lana-surface-1: #f7f9fc;
+    --lana-surface-2: #ffffff;
+    --lana-surface-3: #e7edf6;
+    --lana-tab-segmented-active-bg: #2b5aa6;
+    --lana-tab-segmented-active-text: #ffffff;
+    --lana-table-row-alt: color-mix(in srgb, #223244 12%, #ffffff);
+    --lana-text-muted: #4d6176;
+    --lana-timeline-marker-text: #ffffff;
+    --lana-title-accent: #3b4cca;
+    --lana-toggle-bg: #d7e0ea;
+    --lana-toggle-bg-active: #2b5aa6;
+    --lana-toggle-border: #d7e0ea;
+    --lana-toggle-focus: #2b5aa6;
+    --lana-toggle-slider-bg: #ffffff;
+    --lana-ui-danger: #a82028;
+    --lana-ui-info: #70b8f0;
+    --lana-ui-success: #1f7a45;
+    --lana-ui-warning: #b45309;
+    --lana-ui-white: #ffffff;
+}
+
+.dark {
+    --lana-activity-calendar-0: #4d6176;
+    --lana-accent: #bfe3ff;
+    --lana-accent-danger: #f6b7b3;
+    --lana-accent-warm: #ffde00;
+    --lana-background: #223244;
+    --lana-bg-card: #2b5aa6;
+    --lana-border-header: #4d6176;
+    --lana-border-main: #4d6176;
+    --lana-btn-primary-bg: #70b8f0;
+    --lana-btn-primary-hover: #bfe3ff;
+    --lana-btn-primary-text: #223244;
+    --lana-btn-secondary-bg: #4d6176;
+    --lana-btn-secondary-hover: #70b8f0;
+    --lana-btn-secondary-text: #f0f0f8;
+    --lana-btn-tertiary-bg: #223244;
+    --lana-btn-tertiary-hover: #4d6176;
+    --lana-btn-tertiary-text: #f0f0f8;
+    --lana-card-text-muted: #bfe3ff;
+    --lana-chart-4: #e7edf6;
+    --lana-chart-5: #a8b8c8;
+    --lana-chart-6: #bfe3ff;
+    --lana-chart-7: #f6b7b3;
+    --lana-field-surface: #223244;
+    --lana-foreground: #f0f0f8;
+    --lana-overlay: color-mix(in srgb, #223244 65%, transparent);
+    --lana-span-clickable: #bfe3ff;
+    --lana-subtitle-accent: #d7e0ea;
+    --lana-surface-1: #223244;
+    --lana-surface-2: #2b5aa6;
+    --lana-surface-3: #4d6176;
+    --lana-tab-segmented-active-bg: #70b8f0;
+    --lana-tab-segmented-active-text: #223244;
+    --lana-table-row-alt: color-mix(in srgb, #f0f0f8 12%, #2b5aa6);
+    --lana-text-muted: #d7e0ea;
+    --lana-timeline-marker-text: #223244;
+    --lana-title-accent: #ffde00;
+    --lana-toggle-bg: #4d6176;
+    --lana-toggle-bg-active: #70b8f0;
+    --lana-toggle-border: #4d6176;
+    --lana-toggle-focus: #bfe3ff;
+    --lana-toggle-slider-bg: #f0f0f8;
+    --lana-ui-warning: #e8912d;
+}
+}

@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ChartLegendLib, toggleLegendSelection } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 
 const ITEMS = [
-    { id: "RN", label: "RN", color: "red" },
-    { id: "EPR", label: "EPR", color: "gold" },
+    { id: "Alpha", label: "Alpha", color: "red" },
+    { id: "Beta", label: "Beta", color: "gold" },
 ];
 
 describe("ChartLegendLib", () => {
@@ -15,15 +15,15 @@ describe("ChartLegendLib", () => {
     it("légende cliquable : bascule d'un item, items non choisis atténués, « Tout afficher »", () => {
         const onToggle = jest.fn();
         const onReset = jest.fn();
-        render(<ChartLegendLib items={ITEMS} selected={["RN"]} onToggle={onToggle} onReset={onReset} />);
+        render(<ChartLegendLib items={ITEMS} selected={["Alpha"]} onToggle={onToggle} onReset={onReset} />);
 
-        const rn = screen.getByRole("button", { name: "RN" });
-        const epr = screen.getByRole("button", { name: "EPR" });
-        expect(rn.getAttribute("aria-pressed")).toBe("true");
-        expect(epr.className).toContain("chart-legend-lib__item--off");
+        const alpha = screen.getByRole("button", { name: "Alpha" });
+        const beta = screen.getByRole("button", { name: "Beta" });
+        expect(alpha.getAttribute("aria-pressed")).toBe("true");
+        expect(beta.className).toContain("chart-legend-lib__item--off");
 
-        fireEvent.click(epr);
-        expect(onToggle).toHaveBeenCalledWith("EPR");
+        fireEvent.click(beta);
+        expect(onToggle).toHaveBeenCalledWith("Beta");
         fireEvent.click(screen.getByRole("button", { name: "Tout afficher" }));
         expect(onReset).toHaveBeenCalled();
     });
@@ -31,11 +31,11 @@ describe("ChartLegendLib", () => {
     it("sans sélection : rien d'atténué, pas de « Tout afficher »", () => {
         render(<ChartLegendLib items={ITEMS} selected={[]} onToggle={jest.fn()} onReset={jest.fn()} />);
         expect(screen.queryByRole("button", { name: "Tout afficher" })).toBeNull();
-        expect(screen.getByRole("button", { name: "EPR" }).className).not.toContain("--off");
+        expect(screen.getByRole("button", { name: "Beta" }).className).not.toContain("--off");
     });
 
     it("toggleLegendSelection ajoute puis retire", () => {
-        expect(toggleLegendSelection(["RN"], "EPR")).toEqual(["RN", "EPR"]);
-        expect(toggleLegendSelection(["RN", "EPR"], "RN")).toEqual(["EPR"]);
+        expect(toggleLegendSelection(["Alpha"], "Beta")).toEqual(["Alpha", "Beta"]);
+        expect(toggleLegendSelection(["Alpha", "Beta"], "Alpha")).toEqual(["Beta"]);
     });
 });

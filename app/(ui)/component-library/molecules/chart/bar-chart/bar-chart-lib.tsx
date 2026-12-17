@@ -1,19 +1,15 @@
 "use client";
 
 import React from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import {BarChart} from "@mui/x-charts/BarChart";
 import {ChartContainerLib} from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import {
-    type ChartColorVariant,
-    getCanonicalGroupChartColor,
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {
     axisTextColor,
     cartesianChartSx,
-} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type BarChartDatum = {
     label: string;
@@ -29,6 +25,7 @@ export type BarChartSeriesConfig = {
     dataKey: string;
     label: string;
     stack?: string;
+    color?: string;
 };
 
 interface BarChartLibProps {
@@ -38,9 +35,26 @@ interface BarChartLibProps {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
-    variant?: ChartColorVariant;
+    className?: string;
+    /**
+     * Couleur propre à un libellé. Une seule série : chaque barre prend la
+     * couleur de son libellé (et la légende disparaît). Plusieurs séries :
+     * chaque série prend la couleur de son libellé.
+     */
+    colorByLabel?: ChartColorByLabel;
     series?: BarChartSeriesConfig[];
 }
+
+const tickLabelStyle = {
+    fill: axisTextColor,
+    color: axisTextColor,
+    fontSize: 12,
+};
+
+const labelStyle = {
+    fill: axisTextColor,
+    color: axisTextColor,
+};
 
 export const BarChartLib: React.FC<BarChartLibProps> = ({
                                                             data,
@@ -48,86 +62,55 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
                                                             subtitle,
                                                             loading = false,
                                                             height = 320,
-                                                            emptyLabel = "Aucune donnée",
-                                                            variant = "default",
+                                                            emptyLabel,
+                                                            className,
+                                                            colorByLabel,
                                                             series,
                                                         }) => {
+    const labels = useLanaLabels().common;
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
+    const colorPerBar = !isMultiSeries && colorByLabel !== undefined;
 
-    const shouldHideLegend =
-        !isMultiSeries && variant === "parliament-group";
-
-    const xAxis =
-        !isMultiSeries && isParliamentGroupVariant(variant)
-            ? [
-                {
-                    scaleType: "band" as const,
-                    dataKey: "label",
-                    // MUI réserve par défaut une hauteur fixe de 25px pour les
-                    // ticks du bas (constants/index.js, DEFAULT_AXIS_SIZE_HEIGHT)
-                    // — ne s'adapte PAS à la longueur du texte. Combiné au
-                    // conteneur `.chart-lib__body` (hauteur fixe + overflow:
-                    // hidden), un libellé qui déborde de ces 25px est
-                    // silencieusement coupé plutôt que de pousser le
-                    // conteneur. On réserve explicitement plus de place.
-                    height: 36,
-                    tickLabelStyle: {
-                        fill: axisTextColor,
-                        color: axisTextColor,
-                        fontSize: 12,
-                    },
-                    labelStyle: {
-                        fill: axisTextColor,
-                        color: axisTextColor,
-                    },
+    const xAxis = [
+        {
+            scaleType: "band" as const,
+            dataKey: "label",
+            // MUI réserve par défaut une hauteur fixe de 25px pour les
+            // ticks du bas (constants/index.js, DEFAULT_AXIS_SIZE_HEIGHT)
+            // — ne s'adapte PAS à la longueur du texte. Combiné au
+            // conteneur `.chart-lib__body` (hauteur fixe + overflow:
+            // hidden), un libellé qui déborde de ces 25px est
+            // silencieusement coupé plutôt que de pousser le
+            // conteneur. On réserve explicitement plus de place.
+            height: 36,
+            tickLabelStyle,
+            labelStyle,
+            ...(colorPerBar
+                ? {
                     colorMap: {
                         type: "ordinal" as const,
                         values: data.map((item) => String(item.label)),
-                        colors: data.map((item) => getCanonicalGroupChartColor(String(item.label))),
-                        unknownColor: "var(--chart-1)",
+                        colors: data.map((item, i) =>
+                            colorByLabel(String(item.label)) ?? defaultChartColors[i % defaultChartColors.length] ?? ""),
+                        unknownColor: defaultChartColors[0],
                     },
-                },
-            ]
-            : [
-                {
-                    scaleType: "band" as const,
-                    dataKey: "label",
-                    height: 36,
-                    tickLabelStyle: {
-                        fill: axisTextColor,
-                        color: axisTextColor,
-                        fontSize: 12,
-                    },
-                    labelStyle: {
-                        fill: axisTextColor,
-                        color: axisTextColor,
-                    },
-                },
-            ];
-
-    const yAxis = [
-        {
-            tickLabelStyle: {
-                fill: axisTextColor,
-                color: axisTextColor,
-                fontSize: 12,
-            },
-            labelStyle: {
-                fill: axisTextColor,
-                color: axisTextColor,
-            },
+                }
+                : {}),
         },
     ];
 
+    const yAxis = [{tickLabelStyle, labelStyle}];
+
     const resolvedSeries = isMultiSeries
-        ? isParliamentGroupVariant(variant)
-            ? mapSeriesToGroupColors(series.map((item) => ({...item})))
-            : series
+        ? series.map((item) => {
+            const color = item.color ?? colorByLabel?.(item.label);
+            return {...item, ...(color ? {color} : {})};
+        })
         : [
             {
                 dataKey: "value",
-                label: title ?? "Valeur",
+                label: title ?? labels.value,
             },
         ];
 
@@ -138,15 +121,16 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
         >
             <BarChart
                 height={height}
                 dataset={data}
-                colors={isParliamentGroupVariant(variant) ? undefined : defaultChartColors}
+                colors={defaultChartColors}
                 xAxis={xAxis}
                 yAxis={yAxis}
-                hideLegend={shouldHideLegend}
+                hideLegend={colorPerBar}
                 series={resolvedSeries}
                 sx={cartesianChartSx}
             />

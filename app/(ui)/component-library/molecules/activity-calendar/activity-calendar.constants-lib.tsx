@@ -59,8 +59,8 @@ import { cloneElement } from 'react';
     }
 />`;
 
-export const ACTIVITY_CALENDAR_CODE_USE_CASE = `// Cas d'usage : Activité parlementaire
-const deputyActivityData = [
+export const ACTIVITY_CALENDAR_CODE_USE_CASE = `// Cas d'usage : activité d'une personne
+const memberActivityData = [
   { date: '2024-01-01', count: 0, level: 0 },
   { date: '2024-01-15', count: 5, level: 2 }, // 5 votes
   { date: '2024-02-20', count: 12, level: 3 }, // 12 votes
@@ -69,9 +69,9 @@ const deputyActivityData = [
 ];
 
 <div>
-  <h3>Activité parlementaire - Député XYZ</h3>
+  <h3>Activité - Jeanne Exemple</h3>
   <ActivityCalendarLib 
-    data={deputyActivityData}
+    data={memberActivityData}
     tooltips={{
         activity: {
             text: (activity) => \`\${activity.count} participations\`,
@@ -131,11 +131,11 @@ export const getActivityCalendarSections = () => [
         )
     },
     {
-        title: "Cas d'usage (DeputyDex)",
+        title: "Cas d'usage (activité d'une personne)",
         code: ACTIVITY_CALENDAR_CODE_USE_CASE,
         component: (
             <div className="space-y-4">
-                <h4 className="font-semibold">Activité parlementaire - Député XYZ</h4>
+                <h4 className="font-semibold">Activité - Jeanne Exemple</h4>
                 <ActivityCalendarLib
                     data={sampleData}
                     tooltips={{
@@ -147,7 +147,7 @@ export const getActivityCalendarSections = () => [
                     }}
                 />
                 <p className="text-sm opacity-70">
-                    Visualisation des votes et participations du député au fil de l&apos;année
+                    Visualisation des contributions au fil de l&apos;année
                 </p>
             </div>
         )

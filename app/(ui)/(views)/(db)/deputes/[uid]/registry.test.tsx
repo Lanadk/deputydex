@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { table } from "@/app/(ui)/(views)/(db)/deputes/[uid]/registry";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
-import { TableConfig } from "@/app/(ui)/component-library/template/sections/block-section/table-config.types";
+import { TableConfig } from "@/app/(ui)/components/block-section/table-config.types";
 
 const VOTE: DeputeRecentVoteDTO = {
     scrutinUid: "VTANR5L17V3878",

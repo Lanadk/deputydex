@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import type { FilterField } from "@/app/_shared/filtering/filter-bar.types";
+import type { FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export function AddFieldDropdownLib({
                                      fields,
@@ -14,6 +15,7 @@ export function AddFieldDropdownLib({
     activeFields: string[];
     onAdd: (field: string) => void;
 }) {
+    const labels = useLanaLabels();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -31,7 +33,7 @@ export function AddFieldDropdownLib({
     return (
         <div className="fb-add" ref={ref}>
             <ButtonLib
-                text="+ Ajouter un filtre"
+                text={labels.filterBar.addFilter}
                 size="small"
                 variant="tertiary"
                 onClick={() => setOpen((v) => !v)}

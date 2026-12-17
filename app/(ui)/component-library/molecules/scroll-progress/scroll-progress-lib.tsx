@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 
 export type ScrollProgressSection = {
     /** id de l'élément de la page qui commence la section. */
@@ -47,7 +48,9 @@ const memes = (a: number[] | null, b: number[]) =>
  * au focus, et celui de la section courante pendant le défilement.
  * Sans JavaScript, les points restent des ancres.
  */
-export function ScrollProgressLib({ sections, ariaLabel = "Progression dans la page", fixed = true, className = "" }: ScrollProgressLibProps) {
+export function ScrollProgressLib({ sections, ariaLabel, fixed = true, className = "" }: ScrollProgressLibProps) {
+    const defaultAriaLabel = useLanaLabels().scrollProgress.ariaLabel;
+    ariaLabel ??= defaultAriaLabel;
     const racine = useRef<HTMLElement>(null);
     const [positions, setPositions] = useState<number[] | null>(null);
     const [active, setActive] = useState(0);

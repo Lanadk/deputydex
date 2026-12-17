@@ -31,7 +31,7 @@ const ROOT: OrgChartNode = {
                 title: p,
                 subtitle: i === 1 ? "Membre chargée d'une fonction à l'intitulé particulièrement long" : "Membre",
                 avatar: { src: null },
-                badge: { label: i % 2 ? "ABC" : "DE", background: "var(--surface-3)", color: "var(--foreground)", title: "Équipe" },
+                badge: { label: i % 2 ? "ABC" : "DE", background: "var(--lana-surface-3)", color: "var(--lana-foreground)", title: "Équipe" },
             })),
         },
     ],

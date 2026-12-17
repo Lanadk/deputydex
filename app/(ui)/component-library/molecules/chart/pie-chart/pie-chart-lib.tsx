@@ -4,16 +4,14 @@ import React from "react";
 import { PieChart } from "@mui/x-charts/PieChart";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
-import {
-    isParliamentGroupVariant,
-    mapSeriesToGroupColors,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import {polarChartSx} from "@/app/(ui)/theme/charts/chart.config";
-import {defaultChartColors} from "@/app/(ui)/theme/charts/chart-default-theme";
+import {polarChartSx} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type PieChartDatum = {
     label: string;
     value: number;
+    color?: string;
 };
 
 interface PieChartLibProps {
@@ -23,8 +21,10 @@ interface PieChartLibProps {
     loading?: boolean;
     height?: number;
     emptyLabel?: string;
+    className?: string;
     showLegend?: boolean;
-    variant?: "default" | "parliament-group";
+    /** Couleur propre au libellé de chaque part (sinon la palette). */
+    colorByLabel?: ChartColorByLabel;
 }
 
 export const PieChartLib: React.FC<PieChartLibProps> = ({
@@ -33,15 +33,13 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
                                                             subtitle,
                                                             loading = false,
                                                             height = 320,
-                                                            emptyLabel = "Aucune donnée",
+                                                            emptyLabel,
+                                                            className,
                                                             showLegend = true,
-                                                            variant = "default",
+                                                            colorByLabel,
                                                         }) => {
     const empty = data.length === 0;
-
-    const seriesWithColors = isParliamentGroupVariant(variant)
-        ? mapSeriesToGroupColors(data)
-        : data;
+    const seriesWithColors = withLabelColors(data, colorByLabel, defaultChartColors);
 
     return (
         <ChartContainerLib
@@ -50,12 +48,13 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
             loading={loading}
             empty={empty}
             emptyLabel={emptyLabel}
+            className={className}
             height={height}
             legend={showLegend && <ChartLegendLib items={buildLegendItems(seriesWithColors, defaultChartColors)} />}
         >
             <PieChart
                 height={height}
-                colors={variant === "default" ? defaultChartColors : undefined}
+                colors={defaultChartColors}
                 series={[
                     {
                         data: seriesWithColors,

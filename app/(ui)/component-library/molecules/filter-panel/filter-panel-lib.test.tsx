@@ -2,7 +2,7 @@ import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
-import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 
 function renderPanel(props: Partial<React.ComponentProps<typeof FilterPanelLib>> = {}) {
     return render(
@@ -74,10 +74,10 @@ describe("FilterPanelLib", () => {
 
         it("se ferme avec le bouton de résultats", async () => {
             mockMatchMedia(390);
-            renderPanel({ resultLabel: "Voir 12 scrutin(s)" });
+            renderPanel({ resultLabel: "Voir 12 résultat(s)" });
             await userEvent.click(trigger());
 
-            await userEvent.click(screen.getByRole("button", { name: "Voir 12 scrutin(s)" }));
+            await userEvent.click(screen.getByRole("button", { name: "Voir 12 résultat(s)" }));
 
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         });

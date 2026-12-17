@@ -12,7 +12,7 @@ export default function BadgePage() {
         <div>
             <PageHeaderLib
                 title="Badge"
-                subtitle="Labels, tags ou statuts (badges d'arène : atome ArenaBadge)"
+                subtitle="Labels, tags ou statuts"
             />
 
             <PageContentLib>

@@ -5,9 +5,9 @@ import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proport
 
 describe("ProportionBarLib", () => {
     const segments = [
-        { id: "a", label: "Entrée au Gouvernement", value: 30, color: "var(--chart-1)" },
-        { id: "b", label: "Élection partielle", value: 10, color: "var(--chart-2)" },
-        { id: "c", label: "Décès", value: 0, color: "var(--chart-3)" },
+        { id: "a", label: "Entrée au Gouvernement", value: 30, color: "var(--lana-chart-1)" },
+        { id: "b", label: "Élection partielle", value: 10, color: "var(--lana-chart-2)" },
+        { id: "c", label: "Décès", value: 0, color: "var(--lana-chart-3)" },
     ];
 
     it("légende : libellé, valeur et part de chaque segment non vide", () => {

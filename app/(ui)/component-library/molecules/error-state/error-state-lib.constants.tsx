@@ -5,7 +5,7 @@ const CODE_DEFAULT = `<ErrorStateLib onRetry={retry} />
 `;
 
 const CODE_MESSAGE = `<ErrorStateLib
-  message="Impossible de charger les députés pour le moment."
+  message="Impossible de charger les articles pour le moment."
   onRetry={retry}
 />
 `;
@@ -24,7 +24,7 @@ export const getErrorStateSections = () => [
     {
         title: "Message propre au contenu",
         code: CODE_MESSAGE,
-        component: <ErrorStateLib message="Impossible de charger les députés pour le moment." onRetry={noop} />,
+        component: <ErrorStateLib message="Impossible de charger les articles pour le moment." onRetry={noop} />,
     },
     {
         title: "Sans nouvel essai possible",

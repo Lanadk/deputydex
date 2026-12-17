@@ -6,13 +6,13 @@ import { StatusBannerLib } from "@/app/(ui)/component-library/molecules/status-b
 
 const CODE_DEFAUT = `<StatusBannerLib
   label="Barème par défaut"
-  text="Le barème proposé par DeputyDex. Choisissez un scénario ou réglez les poids : le score suivra."
+  text="Le réglage par défaut. Choisissez un scénario ou réglez les poids : le résultat suivra."
 />
 `;
 
 const CODE_CHOISI = `<StatusBannerLib
   label="Votre choix : Contrôler le Gouvernement"
-  text="Le score affiché suit ce scénario. Modifiable à tout moment."
+  text="Le résultat affiché suit ce scénario. Modifiable à tout moment."
   highlighted
   action={{ text: "Barème par défaut", icon: RotateCcw, onClick: revenir }}
 />
@@ -23,14 +23,14 @@ function DemoChoisi() {
     return choisi ? (
         <StatusBannerLib
             label="Votre choix : Contrôler le Gouvernement"
-            text="Le score affiché suit ce scénario. Modifiable à tout moment."
+            text="Le résultat affiché suit ce scénario. Modifiable à tout moment."
             highlighted
             action={{ text: "Barème par défaut", icon: RotateCcw, onClick: () => setChoisi(false) }}
         />
     ) : (
         <StatusBannerLib
             label="Barème par défaut"
-            text="Le barème proposé par DeputyDex. Choisissez un scénario ou réglez les poids : le score suivra."
+            text="Le réglage par défaut. Choisissez un scénario ou réglez les poids : le résultat suivra."
             action={{ text: "Revoir le choix", onClick: () => setChoisi(true) }}
         />
     );
@@ -43,7 +43,7 @@ export const getStatusBannerSections = () => [
         component: (
             <StatusBannerLib
                 label="Barème par défaut"
-                text="Le barème proposé par DeputyDex. Choisissez un scénario ou réglez les poids : le score suivra."
+                text="Le réglage par défaut. Choisissez un scénario ou réglez les poids : le résultat suivra."
             />
         ),
     },

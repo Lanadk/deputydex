@@ -17,8 +17,6 @@ import { getChartSection } from "@/app/(ui)/component-library/molecules/chart/ch
 import { getActivityCalendarSections } from "@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar.constants-lib";
 import { getDifficultyGaugeSections } from "@/app/(ui)/component-library/molecules/difficulty-gauge/difficulty-gauge-lib.constants";
 import { getCardsSections } from "@/app/(ui)/component-library/molecules/cards/cards-lib.constants";
-import { getDeputyCardSections } from "@/app/(ui)/component-library/molecules/deputy/deputy-card.constants";
-import { getGroupMiniCardSections } from "@/app/(ui)/component-library/molecules/group-mini-card/group-mini-card-lib.constants";
 import { getExpandableCardSections } from "@/app/(ui)/component-library/molecules/expandable-card/expandable-card-lib.constants";
 import { getBentoSections } from "@/app/(ui)/component-library/molecules/bento/bento-lib.constants";
 import { getScrollHintSections } from "@/app/(ui)/component-library/molecules/scroll-hint/scroll-hint-lib.constants";
@@ -41,22 +39,15 @@ import { getSpinnerSections } from "@/app/(ui)/component-library/molecules/spinn
 import { getThemeSwitcherSections } from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib.constants";
 import { getCodeBlockSections } from "@/app/(ui)/component-library/molecules/code-block/code-block-lib.constants";
 import { getTabsSections } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib.constants";
-import { getArenaBadgeSections } from "@/app/(ui)/component-library/atoms/arena-badge/arena-badge-lib.constants";
-import { getArenaBadgeLabeledSections } from "@/app/(ui)/component-library/molecules/arena-badge-labeled/arena-badge-labeled-lib.constants";
-import { getArenaBadgeTooltipSections } from "@/app/(ui)/component-library/organisms/arena-badge-tooltip/arena-badge-tooltip-lib.constants";
-import { getArenaBadgeCaseSections } from "@/app/(ui)/component-library/organisms/arena-badge-case/arena-badge-case-lib.constants";
-import { getScoreWeightsSections } from "@/app/(ui)/component-library/organisms/score-weights/score-weights-lib.constants";
 import { getBareButtonSections } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib.constants";
 import { getHeadingInfoSections } from "@/app/(ui)/component-library/molecules/heading-info/heading-info-lib.constants";
 import { getStatusBannerSections } from "@/app/(ui)/component-library/molecules/status-banner/status-banner-lib.constants";
 import { getRadioCardsSections } from "@/app/(ui)/component-library/molecules/radio-cards/radio-cards-lib.constants";
 import { getRangeStepperSections } from "@/app/(ui)/component-library/molecules/range-stepper/range-stepper-lib.constants";
 import { getTargetTotalSections } from "@/app/(ui)/component-library/molecules/target-total/target-total-lib.constants";
-import { getArenaFrameSections } from "@/app/(ui)/component-library/template/arena-frame/arena-frame-lib.constants";
 import { getBaseLayoutSections } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib.constants";
 import { getPageContentSections } from "@/app/(ui)/component-library/template/page-content/page-content-lib.constants";
 import { getPageHeaderSections } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib.constants";
-import { getBlockSectionLibSections } from "@/app/(ui)/component-library/template/sections/block-section/block-section-lib.constants";
 import { getAnchorSectionLibSections } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-lib.constants";
 import { getTabSectionLibSections } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-lib.constants";
 
@@ -76,7 +67,6 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/atoms/span': { width: 440, render: () => getSpanSections(0, noop)[2]?.component },
     '/component-library/atoms/badge': { width: 440, render: () => getBadgeSections()[3]?.component },
     '/component-library/atoms/badge-avatar': { width: 520, render: () => getAvatarSections()[0]?.component },
-    '/component-library/atoms/arena-badge': { width: 1000, render: () => getArenaBadgeSections()[0]?.component },
     // Molecules
     '/component-library/molecules/input': { width: 440, render: () => getInputSections("", noop, "", noop, "Désactivé")[1]?.component },
     '/component-library/molecules/select': { width: 440, render: () => getSelectSections("", noop, "", noop, "", noop)[1]?.component },
@@ -94,14 +84,11 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/activity-calendar': { width: 1000, render: () => getActivityCalendarSections()[0]?.component },
     '/component-library/molecules/difficulty-gauge': { width: 440, render: () => getDifficultyGaugeSections()[0]?.component },
     '/component-library/molecules/cards': { width: 600, render: () => getCardsSections()[2]?.component },
-    '/component-library/molecules/deputy': { width: 1000, render: () => getDeputyCardSections()[0]?.component },
-    '/component-library/molecules/group-mini-card': { width: 700, render: () => getGroupMiniCardSections()[0]?.component },
     '/component-library/molecules/expandable-card': { width: 700, render: () => getExpandableCardSections()[0]?.component },
     '/component-library/molecules/bento': { width: 1000, render: () => getBentoSections()[0]?.component },
     '/component-library/molecules/scroll-hint': { width: 440, render: () => getScrollHintSections()[0]?.component },
     '/component-library/molecules/scroll-progress': { width: 440, render: () => getScrollProgressSections()[0]?.component },
     '/component-library/molecules/device-frame': { width: 600, render: () => getDeviceFrameSections()[0]?.component },
-    '/component-library/molecules/arena-badge-labeled': { width: 1000, render: () => getArenaBadgeLabeledSections()[0]?.component },
     '/component-library/molecules/timeline': { width: 1000, render: () => getTimelineSections()[0]?.component },
     '/component-library/molecules/org-chart': { width: 700, render: () => getOrgChartSections()[0]?.component },
     '/component-library/molecules/info-tip': { width: 560, render: () => getInfoTipSections()[1]?.component },
@@ -120,16 +107,10 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/code-block': { width: 600, render: () => getCodeBlockSections()[0]?.component },
     '/component-library/molecules/tabs': { width: 560, render: () => getTabsSections()[1]?.component },
     '/component-library/molecules/accordion': { width: 600, render: () => getAccordionSections()[1]?.component },
-    // Organisms
-    '/component-library/organisms/arena-badge-tooltip': { width: 1000, render: () => getArenaBadgeTooltipSections()[2]?.component },
-    '/component-library/organisms/arena-badge-case': { width: 900, render: () => getArenaBadgeCaseSections()[0]?.component },
-    '/component-library/organisms/score-weights': { width: 760, render: () => getScoreWeightsSections()[0]?.component },
     // Templates
     '/component-library/template/base-layout': { width: 700, render: () => getBaseLayoutSections()[0]?.component },
     '/component-library/template/page-content': { width: 600, render: () => getPageContentSections()[0]?.component },
-    '/component-library/template/arena-frame': { width: 900, render: () => getArenaFrameSections()[1]?.component },
     '/component-library/template/headers/page-header': { width: 700, render: () => getPageHeaderSections()[0]?.component },
-    '/component-library/template/sections/block-section': { width: 1000, render: () => getBlockSectionLibSections()[2]?.component },
     '/component-library/template/sections/anchor-section': { width: 1000, render: () => getAnchorSectionLibSections()[0]?.component },
     '/component-library/template/sections/tab-section': { width: 1000, render: () => getTabSectionLibSections()[0]?.component },
 };

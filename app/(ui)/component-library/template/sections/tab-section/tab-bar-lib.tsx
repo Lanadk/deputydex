@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useRef } from "react";
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
+import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { useTabSection } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
 import { tabId, tabPanelId } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import { AnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 
 interface TabBarLibProps {
+    className?: string;
     /** Une entrée par section : id, libellé, icône (mêmes sections que la page). */
     sections: AnchorSection[];
     /** Nom accessible de la liste d'onglets (défaut : "Sections"). */
@@ -16,8 +19,10 @@ interface TabBarLibProps {
  * Barre d'onglets d'un TabLayout : un onglet par section. Motif ARIA « tabs » :
  * flèches gauche / droite (en boucle), Début / Fin, activation immédiate.
  */
-export function TabBarLib({ sections, label = "Sections" }: TabBarLibProps) {
+export function TabBarLib({ className, sections, label }: TabBarLibProps) {
     const { activeId, select } = useTabSection();
+    const defaultLabel = useLanaLabels().sections.navLabel;
+    label ??= defaultLabel;
     const refs = useRef(new Map<string, HTMLButtonElement>());
 
     const activer = (index: number) => {
@@ -35,7 +40,7 @@ export function TabBarLib({ sections, label = "Sections" }: TabBarLibProps) {
     };
 
     return (
-        <div role="tablist" aria-label={label} className="section-tabs">
+        <div role="tablist" aria-label={label} className={cn("section-tabs", className)}>
             {sections.map(({ id, label: sectionLabel, icon: Icon }, index) => {
                 const actif = activeId === id;
                 return (

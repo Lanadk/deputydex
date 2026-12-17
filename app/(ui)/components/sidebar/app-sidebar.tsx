@@ -10,8 +10,8 @@ import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
 import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
 import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
-import {useMediaQuery} from "@/app/(ui)/_shared/hook/use-media-query";
-import {MEDIA_QUERIES} from "@/app/(ui)/_shared/hook/use-breakpoint";
+import {useMediaQuery} from "@/app/(ui)/component-library/_core/hooks/use-media-query";
+import {MEDIA_QUERIES} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
 
 
 export default function AppSidebar() {

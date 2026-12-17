@@ -1,6 +1,8 @@
 import React from 'react';
+import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
 export interface ToggleSwitchLibProps {
+    className?: string;
     /** État du toggle (actif ou non) */
     isActive: boolean;
     /** Callback lors du toggle */
@@ -11,14 +13,14 @@ export interface ToggleSwitchLibProps {
     size?: 'small' | 'medium';
 }
 
-export const ToggleSwitchLib: React.FC<ToggleSwitchLibProps> = ({
+export const ToggleSwitchLib: React.FC<ToggleSwitchLibProps> = ({ className,
                                                                     isActive,
                                                                     onToggle,
                                                                     label,
                                                                     size = 'medium'
                                                                 }) => {
     return (
-        <div className="toggle-switch-wrapper">
+        <div className={cn("toggle-switch-wrapper", className)}>
             <button
                 type="button"
                 role="switch"

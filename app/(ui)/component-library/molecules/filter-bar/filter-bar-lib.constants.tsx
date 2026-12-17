@@ -3,54 +3,62 @@
 import { FilterBarLib } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 import { FilterBarLibDebug } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib-debug";
 import { useEffect, useState } from "react";
-import { ACTEURS_FILTER_FIELDS, ACTEURS_SORT_OPTIONS } from "@/app/domains/acteurs/filters/acteurs.filters";
-import { FilterBarQuery } from "@/app/_shared/filtering/filter-bar.types";
-import { ActeurDTO } from "@/app/domains/acteurs/dto/acteur.dto";
-import { acteursGateway } from "@/app/(ui)/gateways/acteurs/acteurs.gateway";
+import { FilterBarQuery } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import {
+    DEMO_PEOPLE_FILTER_FIELDS,
+    DEMO_PEOPLE_SORT_OPTIONS,
+    DemoPerson,
+    searchDemoPeople,
+} from "@/app/(ui)/component-library/_demo/people.fixtures";
 
 const CODE_BASIC_SORT = `import { FilterBarLib } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 
+const SORT_OPTIONS = [
+  { id: "nom-asc", label: "Nom A → Z", field: "nom", direction: "asc" },
+  { id: "nom-desc", label: "Nom Z → A", field: "nom", direction: "desc" },
+];
+
 <FilterBarLib
-  sortOptions={ACTEURS_SORT_OPTIONS}
+  sortOptions={SORT_OPTIONS}
   onQueryChange={setQuery}
 />`;
 
 const CODE_AND_SORT = `import { FilterBarLib } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 
+const FILTER_FIELDS = [
+  { field: "nom", label: "Nom", type: "string" },
+  { field: "civilite", label: "Civilité", type: "enum", enumValues: ["M.", "Mme"] },
+  { field: "date_naissance", label: "Date de naissance", type: "date" },
+  { field: "score", label: "Score", type: "number" },
+];
+
 <FilterBarLib
-  sortOptions={ACTEURS_SORT_OPTIONS}
-  filterFields={ACTEURS_FILTER_FIELDS}
+  sortOptions={SORT_OPTIONS}
+  filterFields={FILTER_FIELDS}
   onQueryChange={setQuery}
 />`;
 
 const CODE_SERVER = `import { useEffect, useState } from "react";
-import { FilterBar } from "@/app/component-library/molecules/filter-bar/filter-bar";
-import { searchActeursClient } from "@/app/services/acteurs/acteurs.client";
+import { FilterBarLib } from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 
 function Example() {
   const [query, setQuery] = useState({ orderBy: [], where: {} });
-  const [acteurs, setActeurs] = useState([]);
+  const [people, setPeople] = useState([]);
 
   useEffect(() => {
-    searchActeursClient(query).then(setActeurs);
-  }, [query]);
+    // votre API : elle reçoit la FilterBarQuery et renvoie une page de résultats
+    searchPeople(query, page, pageSize).then((res) => setPeople(res.items));
+  }, [query, page]);
 
   return (
     <>
-      <FilterBar
-        sortOptions={ACTEURS_SORT_OPTIONS}
-        filterFields={ACTEURS_FILTER_FIELDS}
+      <FilterBarLib
+        sortOptions={SORT_OPTIONS}
+        filterFields={FILTER_FIELDS}
+        applyMode="manual"
         onQueryChange={setQuery}
       />
-
-      <table>
-        {acteurs.map((acteur) => (
-          <tr key={acteur.id}>
-            <td>{acteur.prenom}</td>
-            <td>{acteur.nom}</td>
-          </tr>
-        ))}
-      </table>
+      <table>{/* people.map(...) */}</table>
     </>
   );
 }
@@ -61,7 +69,7 @@ function BasicSort() {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            <FilterBarLib sortOptions={ACTEURS_SORT_OPTIONS} onQueryChange={setQuery} />
+            <FilterBarLib sortOptions={DEMO_PEOPLE_SORT_OPTIONS} onQueryChange={setQuery} />
             <FilterBarLibDebug query={query} />
         </div>
     );
@@ -73,8 +81,8 @@ function AndSort() {
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <FilterBarLib
-                sortOptions={ACTEURS_SORT_OPTIONS}
-                filterFields={ACTEURS_FILTER_FIELDS}
+                sortOptions={DEMO_PEOPLE_SORT_OPTIONS}
+                filterFields={DEMO_PEOPLE_FILTER_FIELDS}
                 onQueryChange={setQuery}
             />
             <FilterBarLibDebug query={query} />
@@ -82,20 +90,18 @@ function AndSort() {
     );
 }
 
-export function ActeursWithPaginationExample() {
+export function PeopleWithServerPaginationExample() {
     const [query, setQuery] = useState<FilterBarQuery>({ orderBy: [], where: {} });
     const [page, setPage] = useState(1);
-    const pageSize = 50;
+    const pageSize = 20;
 
-    const [items, setItems] = useState<ActeurDTO[]>([]);
+    const [items, setItems] = useState<DemoPerson[]>([]);
     const [pageCount, setPageCount] = useState(1);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(false);
 
-    // reset page si query change (important) — pas via useEffect (setState
-    // synchrone dans un effect = cascade de renders, cf. react-hooks/set-state-in-effect).
-    // Pattern "adjust state during render" recommandé par React :
-    // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+    // Remise à la page 1 quand la requête change, pendant le rendu plutôt que dans
+    // un effet : https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
     const [prevQuery, setPrevQuery] = useState(query);
     if (query !== prevQuery) {
         setPrevQuery(query);
@@ -108,7 +114,7 @@ export function ActeursWithPaginationExample() {
         void (async () => {
             setLoading(true);
             try {
-                const res = await acteursGateway.search(query, page, pageSize);
+                const res = await searchDemoPeople(query, page, pageSize);
                 if (!cancelled) {
                     setItems(res.items);
                     setPageCount(res.pageCount);
@@ -127,8 +133,8 @@ export function ActeursWithPaginationExample() {
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <FilterBarLib
-                sortOptions={ACTEURS_SORT_OPTIONS}
-                filterFields={ACTEURS_FILTER_FIELDS}
+                sortOptions={DEMO_PEOPLE_SORT_OPTIONS}
+                filterFields={DEMO_PEOPLE_FILTER_FIELDS}
                 applyMode="manual"
                 onQueryChange={setQuery}
             />
@@ -138,7 +144,7 @@ export function ActeursWithPaginationExample() {
                     Précédent
                 </button>
 
-                <div style={{ color: "var(--subtitle-accent)" }}>
+                <div style={{ color: "var(--lana-subtitle-accent)" }}>
                     Page {page} / {pageCount} — {total} résultat(s) {loading ? "· chargement…" : ""}
                 </div>
 
@@ -160,11 +166,11 @@ export function ActeursWithPaginationExample() {
                 </tr>
                 </thead>
                 <tbody>
-                {items.map((a) => (
-                    <tr key={a.id}>
-                        <td>{a.prenom}</td>
-                        <td>{a.nom}</td>
-                        <td>{a.professionCategorie}</td>
+                {items.map((p) => (
+                    <tr key={p.id}>
+                        <td>{p.prenom}</td>
+                        <td>{p.nom}</td>
+                        <td>{p.profession}</td>
                     </tr>
                 ))}
                 </tbody>
@@ -185,8 +191,8 @@ export const getFilterBarSections = () => [
         component: <AndSort />,
     },
     {
-        title: "Filtrage serveur via API (Prisma côté serveur)",
+        title: "Filtrage et pagination côté serveur (API simulée)",
         code: CODE_SERVER,
-        component: <ActeursWithPaginationExample />,
+        component: <PeopleWithServerPaginationExample />,
     },
 ];

@@ -7,7 +7,7 @@ jest.mock("@/app/(ui)/gateways/scrutins/scrutins.gateway", () => ({
 }));
 // Sections et en-tête remplacés : c'est le chargement de secours de l'en-tête qui est testé ici.
 jest.mock("@/app/(ui)/(views)/(db)/scrutins/[uid]/config", () => ({ SCRUTIN_SECTIONS: [] }));
-jest.mock("@/app/(ui)/component-library/template/sections/block-section/_loader/section-block-loader", () => ({
+jest.mock("@/app/(ui)/components/block-section/_loader/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
 jest.mock("@/app/(ui)/components/scrutins/scrutin-header", () => ({

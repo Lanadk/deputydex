@@ -31,7 +31,7 @@ jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => {
     return { GROUPE_ONGLETS: [{ id: "onglet", label: "Onglet", icon: () => null, sections }], GROUPES_SECTIONS: sections };
 });
 // Rendu des blocs remplacé (ses graphiques importent des modules ESM) : affiche l'état de chargement ou la donnée du bloc.
-jest.mock("@/app/(ui)/component-library/template/sections/block-section/block-section-renderer", () => ({
+jest.mock("@/app/(ui)/components/block-section/block-section-renderer", () => ({
     BlockSectionRenderer: ({ block, dataMap, loading }: { block: { dataId: string }; dataMap: Record<string, string>; loading: boolean }) =>
         <p>{loading ? `Chargement de ${block.dataId}` : dataMap[block.dataId]}</p>,
 }));

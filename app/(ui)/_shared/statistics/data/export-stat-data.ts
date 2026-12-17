@@ -5,7 +5,7 @@ type ExportRow = Record<string, string | number | null | undefined>;
 
 /**
  * Normalise n'importe quelle RawStatData en lignes exportables (CSV/JSON) —
- * consommé par exportRows() (app/(ui)/utils/export-rows.ts), le même
+ * consommé par exportRows() (app/(ui)/component-library/_core/export/export-rows.ts), le même
  * utilitaire déjà utilisé par BlockTableRenderer.
  */
 export function toExportRows(data: RawStatData): { rows: ExportRow[]; csvColumns: CsvColumn<ExportRow>[] } {
