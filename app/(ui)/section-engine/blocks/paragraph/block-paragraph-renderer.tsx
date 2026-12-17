@@ -2,7 +2,7 @@
 
 import React from "react";
 import { TrendingUp, TrendingDown, Minus, ExternalLink } from "lucide-react";
-import {ParagraphItem} from "@/app/(ui)/components/block-section/block-section-renderer";
+import {ParagraphItem} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {CalloutLib} from "@/app/(ui)/component-library/molecules/callout/callout-lib";

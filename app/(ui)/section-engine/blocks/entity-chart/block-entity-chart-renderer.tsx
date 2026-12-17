@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { EntityChartConfig, EntityChartDataWrapper } from "@/app/(ui)/components/block-section/entity-chart-config.types";
+import { EntityChartConfig, EntityChartDataWrapper } from "@/app/(ui)/section-engine/blocks/entity-chart/entity-chart-config.types";
 import { STATS_CATALOG } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 import { useStatData } from "@/app/(ui)/_shared/statistics/data/use-stat-data";

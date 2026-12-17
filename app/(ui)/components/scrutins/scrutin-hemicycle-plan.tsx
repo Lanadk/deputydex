@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import { computeHemicycleSeats } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
-import { HemicycleLegendItem, HemicycleSeatData } from "@/app/(ui)/components/block-section/hemicycle-config.types";
+import { HemicycleLegendItem, HemicycleSeatData } from "@/app/(ui)/section-engine/blocks/hemicycle/hemicycle-config.types";
 import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avatar-picture-lib";
 
 type ScrutinHemicyclePlanProps = {

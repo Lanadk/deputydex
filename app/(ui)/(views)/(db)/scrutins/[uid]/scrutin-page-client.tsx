@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
 import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
+import { SectionBlockLoader } from "@/app/(ui)/section-engine/runtime/section-block-loader";
 import { ScrutinHeader } from "@/app/(ui)/components/scrutins/scrutin-header";
 import { ScrutinHeaderSkeleton } from "@/app/(ui)/components/scrutins/scrutin-header-skeleton";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";

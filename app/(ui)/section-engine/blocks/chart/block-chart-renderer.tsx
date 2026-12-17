@@ -10,7 +10,7 @@ import {
     ScatterOptions,
     ChartMarker,
     RadarData
-} from "../chart-config.types";
+} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import {useEffect} from "react";
 import {chartColorByLabel, getSingleSeriesGroupColor} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {assertNever} from "@/app/_shared/utils/assert-never";

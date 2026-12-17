@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { BlockExpandableCardListRenderer } from "./block-expandable-card-list-renderer";
-import { ExpandableCardListConfig } from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
+import { ExpandableCardListConfig } from "@/app/(ui)/section-engine/blocks/expandable-card-list/expandable-card-list-config.types";
 
 type Row = { uid: string; titre: string; deposes: number; cosignes: number };
 

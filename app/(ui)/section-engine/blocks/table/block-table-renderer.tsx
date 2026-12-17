@@ -5,7 +5,7 @@ import {TableLib} from "@/app/(ui)/component-library/molecules/table/table-lib";
 import {FilterBarLib} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
 import {TableExportActions} from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
 import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows";
-import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
+import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import {AnyRow, applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
 import {TablePaginationLib} from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";

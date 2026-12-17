@@ -1,6 +1,6 @@
 import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet } from "lucide-react";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes.sections";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
+import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 import { TypeStat } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { CalloutVariant } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
 import { FEMMES_ASSEMBLEE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/femmes-assemblee.sections";

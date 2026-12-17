@@ -1,4 +1,4 @@
-import { ArenaBadgeCaseCardItem } from "@/app/(ui)/components/block-section/card-config.types";
+import { ArenaBadgeCaseCardItem } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
 
 // Badges d'arène du député : APERÇU. Badges, règles et dates fictifs, pour
 // voir l'étui sur la fiche ; les vrais succès seront calculés dans

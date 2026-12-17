@@ -7,7 +7,7 @@ import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { CheckboxLib } from "@/app/(ui)/component-library/molecules/checkbox/checkbox-lib";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
-import { ExpandableCardListConfig } from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
+import { ExpandableCardListConfig } from "@/app/(ui)/section-engine/blocks/expandable-card-list/expandable-card-list-config.types";
 
 interface BlockExpandableCardListRendererProps<TRow> {
     config: ExpandableCardListConfig<TRow>;

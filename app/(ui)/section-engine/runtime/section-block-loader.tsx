@@ -3,10 +3,10 @@
 import React, {useMemo} from "react";
 import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
 import {AnchorSectionBlockLib, GRID_COLS_CLASS} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
-import {BlockSectionRenderer} from "@/app/(ui)/components/block-section/block-section-renderer";
-import {useFetchSectionData} from "@/app/(ui)/_shared/hook/use-section-data";
+import {BlockSectionRenderer} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import {useFetchSectionData} from "@/app/(ui)/section-engine/runtime/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
+import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
 interface SectionBlockLoaderProps {

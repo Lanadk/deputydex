@@ -1,8 +1,8 @@
 import { Briefcase, Users, Scale } from "lucide-react";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import { defineSection } from "@/app/(ui)/components/block-section/define-section";
+import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
+import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
+import { ParagraphItem } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { getPopulationFrancaiseProfessionFamillePct, getPopulationFrancaiseProfessionSource } from "@/app/domains/acteurs/constants/population-francaise-professions.constants";
 import { card, chart, table, ProfessionPopulationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";

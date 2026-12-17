@@ -1,6 +1,6 @@
 import { AnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
-import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/components/block-section/block-section-renderer";
-import { ActivityCalendarDetailItem } from "@/app/(ui)/components/block-section/activity-calendar-config.types";
+import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { ActivityCalendarDetailItem } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 
 export type SectionActions = {
     onActivityClick?: (

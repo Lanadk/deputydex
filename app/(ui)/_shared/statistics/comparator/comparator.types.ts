@@ -1,5 +1,5 @@
 import { StatFetchParams } from "@/app/_shared/statistics/stat-scope.types";
-import { ChartConfig } from "@/app/(ui)/components/block-section/chart-config.types";
+import { ChartConfig } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 
 export type ChartDisplayType = ChartConfig["displayType"];
 

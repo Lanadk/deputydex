@@ -61,16 +61,16 @@ jest.mock("@/app/(ui)/_shared/statistics/data/use-stat-data", () => ({
     useStatData: () => statData,
 }));
 
-import { BlockChartRenderer } from "@/app/(ui)/components/block-section/_renderers/block-chart-renderer";
-import { BlockParagraphRenderer } from "@/app/(ui)/components/block-section/_renderers/block-paragraph-renderer";
-import { BlockTableRenderer } from "@/app/(ui)/components/block-section/_renderers/block-table-renderer";
-import { BlockCardRenderer } from "@/app/(ui)/components/block-section/_renderers/block-card-renderer";
-import { BlockHemicycleRenderer } from "@/app/(ui)/components/block-section/_renderers/block-hemicycle-renderer";
-import { BlockEntityChartRenderer } from "@/app/(ui)/components/block-section/_renderers/block-entity-chart-renderer";
-import { BlockSectionRenderer, type SectionBlock } from "@/app/(ui)/components/block-section/block-section-renderer";
-import type { ChartConfig, ChartDataWrapper } from "@/app/(ui)/components/block-section/chart-config.types";
-import type { TableConfig } from "@/app/(ui)/components/block-section/table-config.types";
-import type { CardConfig, CardDataWrapper } from "@/app/(ui)/components/block-section/card-config.types";
+import { BlockChartRenderer } from "@/app/(ui)/section-engine/blocks/chart/block-chart-renderer";
+import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
+import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
+import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
+import { BlockHemicycleRenderer } from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
+import { BlockEntityChartRenderer } from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
+import { BlockSectionRenderer, type SectionBlock } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import type { ChartConfig, ChartDataWrapper } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
+import type { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
+import type { CardConfig, CardDataWrapper } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
 import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 
 const RN = getCanonicalGroupChartColor("RN");

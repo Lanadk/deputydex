@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { BlockActivityCalendarRenderer } from "./block-activity-calendar-renderer";
-import { ActivityCalendarDetailItem } from "@/app/(ui)/components/block-section/activity-calendar-config.types";
+import { ActivityCalendarDetailItem } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 
 // Le calendrier SVG (react-activity-calendar) ne se dessine pas dans jsdom : un bouton par jour suffit
 // pour cliquer sur un jour comme le ferait l'utilisateur.

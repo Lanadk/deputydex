@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ScrutinHemicyclePlan } from "@/app/(ui)/components/scrutins/scrutin-hemicycle-plan";
-import { HemicycleConfig, HemicycleDataWrapper } from "@/app/(ui)/components/block-section/hemicycle-config.types";
+import { HemicycleConfig, HemicycleDataWrapper } from "@/app/(ui)/section-engine/blocks/hemicycle/hemicycle-config.types";
 
 interface BlockHemicycleRendererProps {
     config: HemicycleConfig;

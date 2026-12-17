@@ -3,7 +3,7 @@
  */
 import { keyFigureThemeTasks, menuPageTasks, warmPagesCache } from "@/app/(ui)/_shared/cache-warm/cache-warm-pages";
 import { KeyFigureTheme, themesDisponibles } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
+import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 
 const BASE = "http://127.0.0.1:3000";
 

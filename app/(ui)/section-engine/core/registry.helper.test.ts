@@ -1,4 +1,4 @@
-import { makeRegistryHelper } from "@/app/(ui)/_shared/registry/registry.helper";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine/core/registry.helper";
 
 const registry: Record<string, { label: string }> = {
     bar: { label: "Bar chart" },

@@ -2,12 +2,12 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 // Rendu des blocs remplacé (ses graphiques importent des modules ESM) : c'est le chargeur qui est testé ici.
-jest.mock("@/app/(ui)/components/block-section/block-section-renderer", () => ({
+jest.mock("@/app/(ui)/section-engine/runtime/block-section-renderer", () => ({
     BlockSectionRenderer: () => <p>Contenu de la section</p>,
 }));
 
-import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
+import { SectionBlockLoader } from "@/app/(ui)/section-engine/runtime/section-block-loader";
+import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 
 const sectionWith = (gatewayFn: PageSection["gatewayFn"]): PageSection => ({
     id: "membres",

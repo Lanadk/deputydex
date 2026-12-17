@@ -3,38 +3,38 @@
 import React from "react";
 import {assertNever} from "@/app/_shared/utils/assert-never";
 import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
-import {BlockChartRenderer} from "@/app/(ui)/components/block-section/_renderers/block-chart-renderer";
+import {BlockChartRenderer} from "@/app/(ui)/section-engine/blocks/chart/block-chart-renderer";
 import {
     BlockParagraphRenderer
-} from "@/app/(ui)/components/block-section/_renderers/block-paragraph-renderer";
-import {BlockTableRenderer} from "@/app/(ui)/components/block-section/_renderers/block-table-renderer";
-import {ChartConfig, ChartDataWrapper} from "@/app/(ui)/components/block-section/chart-config.types";
-import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
-import {CardConfig, CardDataWrapper} from "@/app/(ui)/components/block-section/card-config.types";
-import {BlockCardRenderer} from "@/app/(ui)/components/block-section/_renderers/block-card-renderer";
+} from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
+import {BlockTableRenderer} from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
+import {ChartConfig, ChartDataWrapper} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
+import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
+import {CardConfig, CardDataWrapper} from "@/app/(ui)/section-engine/blocks/card/card-config.types";
+import {BlockCardRenderer} from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
 import {
     ActivityCalendarConfig, ActivityCalendarDataWrapper
-} from "@/app/(ui)/components/block-section/activity-calendar-config.types";
+} from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 import {
     BlockActivityCalendarRenderer
-} from "@/app/(ui)/components/block-section/_renderers/block-activity-calendar-renderer";
+} from "@/app/(ui)/section-engine/blocks/activity-calendar/block-activity-calendar-renderer";
 import {
     EntityChartConfig, EntityChartDataWrapper
-} from "@/app/(ui)/components/block-section/entity-chart-config.types";
+} from "@/app/(ui)/section-engine/blocks/entity-chart/entity-chart-config.types";
 import {
     BlockEntityChartRenderer
-} from "@/app/(ui)/components/block-section/_renderers/block-entity-chart-renderer";
-import {ExpandableCardListConfig} from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
+} from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
+import {ExpandableCardListConfig} from "@/app/(ui)/section-engine/blocks/expandable-card-list/expandable-card-list-config.types";
 import {
     BlockExpandableCardListRenderer
-} from "@/app/(ui)/components/block-section/_renderers/block-expandable-card-list-renderer";
-import { SectionActions } from "@/app/(ui)/components/block-section/page-section.types";
+} from "@/app/(ui)/section-engine/blocks/expandable-card-list/block-expandable-card-list-renderer";
+import { SectionActions } from "@/app/(ui)/section-engine/core/page-section.types";
 import {
     HemicycleConfig, HemicycleDataWrapper
-} from "@/app/(ui)/components/block-section/hemicycle-config.types";
+} from "@/app/(ui)/section-engine/blocks/hemicycle/hemicycle-config.types";
 import {
     BlockHemicycleRenderer
-} from "@/app/(ui)/components/block-section/_renderers/block-hemicycle-renderer";
+} from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
 
 import {FormulaLib, FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";

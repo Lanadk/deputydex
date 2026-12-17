@@ -1,8 +1,8 @@
-import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/_shared/registry/registry.helper";
-import {ActivityCalendarConfig} from "@/app/(ui)/components/block-section/activity-calendar-config.types";
-import {CardConfig} from "@/app/(ui)/components/block-section/card-config.types";
-import {TableConfig} from "@/app/(ui)/components/block-section/table-config.types";
-import {ChartConfig} from "@/app/(ui)/components/block-section/chart-config.types";
+import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/section-engine/core/registry.helper";
+import {ActivityCalendarConfig} from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
+import {CardConfig} from "@/app/(ui)/section-engine/blocks/card/card-config.types";
+import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
+import {ChartConfig} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
 
 //Calendar registry
