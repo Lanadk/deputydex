@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { table } from "@/app/(ui)/(views)/(db)/deputes/[uid]/registry";
+import { DEPUTE_VOTES_RECENTS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/votes/votes-recents.sections";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
 import type { TableConfig } from "@/app/(ui)/section-engine";
 
@@ -18,7 +18,9 @@ const VOTE: DeputeRecentVoteDTO = {
 const AN_LINK = /site de l'Assemblée nationale/;
 
 function renderScrutinCell(vote: DeputeRecentVoteDTO) {
-    const config = table("depute-recent-votes-table") as unknown as TableConfig<DeputeRecentVoteDTO>;
+    const block = DEPUTE_VOTES_RECENTS_SECTION.blocks.find((b) => b.type === "table");
+    if (!block) throw new Error("bloc table absent");
+    const config = block as unknown as TableConfig<DeputeRecentVoteDTO>;
     const column = config.columns.find((c) => c.id === "titre");
     if (!column?.cell) throw new Error("colonne Scrutin absente");
     render(<>{column.cell(vote)}</>);
