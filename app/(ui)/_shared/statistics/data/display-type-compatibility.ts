@@ -1,5 +1,5 @@
 import { StatDataShape } from "@/app/_shared/statistics/raw-stat-data.types";
-import { ChartConfig } from "@/app/(ui)/components/block-section/chart-config.types";
+import type { ChartConfig } from "@/app/(ui)/section-engine";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 
 type ChartDisplayType = ChartConfig["displayType"];

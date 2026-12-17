@@ -25,13 +25,15 @@ const buckets: Record<string, (p: string) => boolean> = {
     "Repositories Prisma (app/infrastructure)": (p) => p.includes("/app/infrastructure/"),
     "Gateways client (app/(ui)/gateways)": (p) => p.includes("/app/(ui)/gateways/"),
     "Shared (app/_shared)": (p) => p.includes("/app/_shared/"),
-    "UI - _shared adapter/registry/hook": (p) => p.includes("/app/(ui)/_shared/"),
+    "UI - _shared adapter/hook": (p) => p.includes("/app/(ui)/_shared/"),
     "UI - component-library": (p) => p.includes("/app/(ui)/component-library/"),
+    "UI - section-engine": (p) => p.includes("/app/(ui)/section-engine/"),
     "UI - autre (pages, layout, views)": (p) =>
         p.includes("/app/(ui)/") &&
         !p.includes("/app/(ui)/gateways/") &&
         !p.includes("/app/(ui)/_shared/") &&
-        !p.includes("/app/(ui)/component-library/"),
+        !p.includes("/app/(ui)/component-library/") &&
+        !p.includes("/app/(ui)/section-engine/"),
     "App root (layout/page)": (p) => !p.includes("/app/(ui)/") && !p.includes("/app/api/") && !p.includes("/app/domains/") && !p.includes("/app/infrastructure/") && !p.includes("/app/_shared/"),
 };
 

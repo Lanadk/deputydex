@@ -1,6 +1,6 @@
 import React from "react";
 import { couleurScore, styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
-import { ScoreBreakdownItem } from "@/app/(ui)/components/block-section/card-config.types";
+import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
 import { DEFAULT_LOCALE, formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
 
 type ScoreBreakdownCardLibProps = {

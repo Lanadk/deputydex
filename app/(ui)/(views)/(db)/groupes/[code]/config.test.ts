@@ -8,7 +8,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
 import { GROUPE_ONGLETS, GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
+import type { ParagraphItem } from "@/app/(ui)/section-engine";
 
 const fetchStat = statisticsGateway.fetchStat as jest.Mock;
 const getGroupeVotesBilan = groupesGateway.getGroupeVotesBilan as jest.Mock;

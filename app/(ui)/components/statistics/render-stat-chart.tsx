@@ -38,7 +38,7 @@ interface RenderStatChartProps {
 /**
  * Adapte RawStatData (forme neutre, découplée du format) vers le composant
  * chart concret pour le displayType choisi — le pendant de
- * BlockChartRenderer (block-section/_renderers/) pour le catalogue de stats,
+ * BlockChartRenderer (section-engine/blocks/chart/) pour le catalogue de stats,
  * qui lui adapte ChartDataWrapper (forme figée par displayType, un seul
  * format possible par block de page).
  */

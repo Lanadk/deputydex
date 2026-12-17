@@ -1,9 +1,7 @@
 import { Megaphone } from "lucide-react";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import { defineSection } from "@/app/(ui)/components/block-section/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection, ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
-import { GroupCardData } from "@/app/(ui)/components/block-section/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";

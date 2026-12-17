@@ -1,5 +1,5 @@
 import { DEPUTE_SECTIONS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
-import { ExpandableCardListConfig } from "@/app/(ui)/components/block-section/expandable-card-list-config.types";
+import type { ExpandableCardListConfig } from "@/app/(ui)/section-engine";
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 

@@ -1,9 +1,8 @@
 import { FlaskConical, Landmark, ListOrdered, Target, UsersRound, Wallet } from "lucide-react";
 import { formatNombreFr } from "@/app/_shared/utils/number";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import { defineSection } from "@/app/(ui)/components/block-section/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection, ParagraphItem } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { MARGE_JUSTE_AU_DESSUS, PalierRetenue, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 import {

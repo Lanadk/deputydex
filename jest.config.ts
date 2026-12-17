@@ -41,7 +41,7 @@ const config: Config = {
         '!app/domains/**/{repositories,gateways}/I*.ts',
         // Parenthèses échappées : micromatch lirait `(ui)` comme un groupe.
         '!app/\\(ui\\)/component-library/_core/**/*.types.ts',
-        '!app/\\(ui\\)/components/block-section/*.types.ts',
+        '!app/\\(ui\\)/section-engine/**/*.types.ts',
     ],
 }
 

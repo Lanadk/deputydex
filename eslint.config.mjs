@@ -64,6 +64,10 @@ const LIB_IMPORTS = [
     message: rule("LIB-05", "La component library ne dépend pas du routage Next : utilisez `<a href>` et des callbacks, la page fait la navigation."),
   },
 ];
+const NO_SECTION_ENGINE_DEEP = {
+  regex: "section-engine/(?!loader$)",
+  message: rule("ARCH-15", "Hors du moteur de sections, importez son API publique : `@/app/(ui)/section-engine` (déclaration : defineSection, registries, types) ou `@/app/(ui)/section-engine/loader` (rendu : SectionBlockLoader), pas ses sous-dossiers. Un export qui manque s'ajoute à index.ts."),
+};
 const NO_OUTSIDE_LIB = {
   regex: "^@/app/(?!\\(ui\\)/component-library/)",
   message: rule("LIB-08", "La component library ne dépend que d'elle-même et de paquets npm : déplacez le code générique dans la lib, ou passez la valeur métier en props."),
@@ -277,11 +281,28 @@ const eslintConfig = defineConfig([
   // L'UI passe par les gateways. Exceptions : les page.tsx serveur, racines de
   // composition qui appellent un use-case avec son repository (generateMetadata),
   // et leurs tests qui mockent ce repository.
+  // Le moteur de sections s'utilise par son index (ARCH-15) ; à l'intérieur, on
+  // importe le module voulu : passer par l'index créerait un cycle.
   {
     files: ["app/(ui)/**/*.{ts,tsx}"],
-    ignores: ["app/(ui)/**/page.tsx", ...TESTS],
+    ignores: ["app/(ui)/**/page.tsx", "app/(ui)/section-engine/**", ...TESTS],
     rules: {
-      "no-restricted-imports": ["error", { patterns: UI_IMPORTS }],
+      "no-restricted-imports": ["error", { patterns: [...UI_IMPORTS, NO_SECTION_ENGINE_DEEP] }],
+    },
+  },
+  {
+    files: ["app/(ui)/section-engine/**/*.{ts,tsx}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          ...UI_IMPORTS,
+          {
+            regex: "section-engine(/loader)?$",
+            message: rule("ARCH-15", "Dans le moteur de sections, importez le module voulu, pas son API publique (index.ts, loader.ts) : elle réexporte le moteur, l'importer de l'intérieur crée un cycle."),
+          },
+        ],
+      }],
     },
   },
   // La component library ne dépend pas du routage Next (`<a href>` et callbacks,
@@ -305,6 +326,7 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", {
         patterns: [
           ...UI_IMPORTS,
+          NO_SECTION_ENGINE_DEEP,
           {
             regex: "(\\(ui\\)/|^(\\.\\./)+)gateways(/|$)",
             message: rule("ARCH-13", "Un registry déclare l'affichage, pas la donnée : appelez la gateway dans le fetch (ou le loadItems) de config.ts."),

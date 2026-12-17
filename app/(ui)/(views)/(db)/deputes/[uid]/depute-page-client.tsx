@@ -14,7 +14,7 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { TabSectionProvider } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
 import { TabBarLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
 import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
-import { SectionBlockLoader } from "@/app/(ui)/components/block-section/_loader/section-block-loader";
+import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { DeputeArenaRoof } from "@/app/(ui)/components/deputy/fiche/depute-arena-roof";
 import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-header";
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";

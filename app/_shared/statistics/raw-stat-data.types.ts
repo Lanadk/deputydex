@@ -5,7 +5,7 @@
  * l'utilisateur, résolu séparément via `DISPLAY_TYPE_COMPATIBILITY`
  * (voir app/(ui)/_shared/statistics/data/display-type-compatibility.ts).
  *
- * Volontairement découplé de `ChartDataWrapper` (block-section/chart-config.types.ts)
+ * Volontairement découplé de `ChartDataWrapper` (section-engine/blocks/chart/chart-config.types.ts)
  * qui, lui, fige forme + format ensemble pour les blocks de page statiques
  * (groupes/[code]...). Ici la même donnée doit pouvoir se rendre dans
  * plusieurs formats au choix de l'utilisateur, d'où la séparation.

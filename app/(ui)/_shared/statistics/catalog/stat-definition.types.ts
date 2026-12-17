@@ -2,7 +2,7 @@ import { StatDataShape } from "@/app/_shared/statistics/raw-stat-data.types";
 import { StatDomain, StatScope } from "@/app/_shared/statistics/stat-scope.types";
 import { FilterField } from "@/app/_shared/filtering/filter-bar.types";
 import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import { ChartConfig } from "@/app/(ui)/components/block-section/chart-config.types";
+import type { ChartConfig } from "@/app/(ui)/section-engine";
 
 /**
  * Descripteur d'UNE stat du catalogue Statistiques. Volontairement sans
@@ -12,7 +12,7 @@ import { ChartConfig } from "@/app/(ui)/components/block-section/chart-config.ty
  * que la SOURCE de ce tableau, pas ce contrat.
  *
  * À ne pas confondre avec ChartConfig/CardConfig/TableConfig
- * (block-section/*.types.ts) : ceux-là décrivent un block figé dans une page
+ * (section-engine/blocks/[type]/[type]-config.types.ts) : ceux-là décrivent un block figé dans une page
  * précise (ex: groupes/[code]). StatDefinition décrit une stat adressable
  * indépendamment — recherchable, comparable, exportable — consommée par le
  * hub Statistiques. Voir app/5.STATS-CATALOG_client_side.md.

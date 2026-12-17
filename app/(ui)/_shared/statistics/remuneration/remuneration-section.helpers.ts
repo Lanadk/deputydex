@@ -1,4 +1,4 @@
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
+import type { ParagraphItem } from "@/app/(ui)/section-engine";
 import { DeputeRemunerationDTO, RemunerationMensuelleDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 import {
     palierRetenueLabel,

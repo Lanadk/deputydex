@@ -1,5 +1,4 @@
-import { ParagraphItem } from "@/app/(ui)/components/block-section/block-section-renderer";
-import { MultiDatum, SeriesConfig } from "@/app/(ui)/components/block-section/chart-config.types";
+import type { ParagraphItem, MultiDatum, SeriesConfig } from "@/app/(ui)/section-engine";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 
 /**

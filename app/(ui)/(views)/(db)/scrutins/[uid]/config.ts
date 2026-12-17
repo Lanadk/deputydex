@@ -1,11 +1,10 @@
 import { Armchair, ChartPie, Users, Vote } from "lucide-react";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/registry";
-import { PageSection } from "@/app/(ui)/components/block-section/page-section.types";
-import { defineSection } from "@/app/(ui)/components/block-section/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection, HemicycleDataWrapper } from "@/app/(ui)/section-engine";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { ScrutinSiegePosition } from "@/app/domains/scrutins/dto/scrutin-hemicycle.dto";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
-import { HemicycleDataWrapper } from "@/app/(ui)/components/block-section/hemicycle-config.types";
 import { groupeTooltipTheme } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { hemicycleSeatColor, votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 
