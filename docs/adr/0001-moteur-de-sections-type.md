@@ -30,7 +30,7 @@ Ces casts cachent des bugs :
 
 ## Décision
 
-Un constructeur `defineSection`, dans `block-section/define-section.ts` :
+Un constructeur `defineSection`, dans `block-section/define-section.ts` (depuis : `app/(ui)/section-engine/core/define-section.ts`) :
 
 ```ts
 defineSection({

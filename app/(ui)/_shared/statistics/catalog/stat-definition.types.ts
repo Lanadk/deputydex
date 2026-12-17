@@ -12,7 +12,7 @@ import type { ChartConfig } from "@/app/(ui)/section-engine";
  * que la SOURCE de ce tableau, pas ce contrat.
  *
  * À ne pas confondre avec ChartConfig/CardConfig/TableConfig
- * (block-section/*.types.ts) : ceux-là décrivent un block figé dans une page
+ * (section-engine/blocks/[type]/[type]-config.types.ts) : ceux-là décrivent un block figé dans une page
  * précise (ex: groupes/[code]). StatDefinition décrit une stat adressable
  * indépendamment — recherchable, comparable, exportable — consommée par le
  * hub Statistiques. Voir app/5.STATS-CATALOG_client_side.md.

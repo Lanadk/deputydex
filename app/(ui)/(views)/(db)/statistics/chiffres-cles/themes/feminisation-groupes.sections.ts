@@ -32,7 +32,7 @@ type FeminisationRecitData = GroupesFeminisationDTO & { legislature: number };
 
 /**
  * Transforme le DTO en phrases — "récit" dynamique généré depuis les
- * vraies données (voir `ParagraphSource` dans block-section-renderer.tsx),
+ * vraies données (voir `ParagraphSource` dans section-engine/core/section-block.types.ts),
  * pas un texte figé. Toujours au moins une phrase (fallback si aucun
  * mouvement de femme n'a eu lieu, plutôt qu'un bloc vide).
  */
