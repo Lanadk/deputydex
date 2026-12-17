@@ -1,7 +1,5 @@
 import {useCallback, useEffect, useReducer, useState} from "react";
-import {
-    BlockDataWrapper,
-} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { BlockDataWrapper } from "@/app/(ui)/section-engine/core/section-block.types";
 
 
 type State = {

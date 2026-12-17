@@ -2,7 +2,7 @@ import { Calculator, PieChart } from "lucide-react";
 import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";

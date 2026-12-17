@@ -4,9 +4,9 @@ import {
     BlockFormulas,
     BlockRowSpan,
     ColSpan,
-    ParagraphItem,
     SectionBlock,
-} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+} from "@/app/(ui)/section-engine/core/section-block.types";
+import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
 import {
     ArenaBadgeCaseCardData,
     CardConfig,

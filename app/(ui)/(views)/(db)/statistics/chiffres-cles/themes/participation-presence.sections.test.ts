@@ -1,5 +1,5 @@
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
-import { SectionBlock } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { SectionBlock } from "@/app/(ui)/section-engine/core/section-block.types";
 
 const blockId = (b: SectionBlock): string => (b.type === "table" ? b.id : "config" in b ? b.config.id : b.type);
 

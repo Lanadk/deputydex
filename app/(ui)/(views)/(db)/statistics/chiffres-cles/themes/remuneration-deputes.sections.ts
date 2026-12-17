@@ -3,7 +3,7 @@ import { formatNombreFr } from "@/app/_shared/utils/number";
 import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { MARGE_JUSTE_AU_DESSUS, PalierRetenue, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
 import {

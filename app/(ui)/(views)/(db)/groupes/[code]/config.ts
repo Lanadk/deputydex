@@ -9,7 +9,7 @@ import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-
 import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
 import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
-import {ParagraphItem} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
 import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {statisticsGateway} from "@/app/(ui)/gateways/statistics/statistics.gateway";
