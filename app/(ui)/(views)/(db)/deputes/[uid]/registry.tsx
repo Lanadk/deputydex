@@ -303,9 +303,6 @@ const DEPUTE_CARD_REGISTRY = {
     "kpi-amendements-deposes": { displayType: "kpi-card" },
     "kpi-amendements-adoptes": { displayType: "kpi-card" },
     "kpi-amendements-taux": { displayType: "kpi-card" },
-    "kpi-profession": { displayType: "kpi-card" },
-    "kpi-categorie": { displayType: "kpi-card" },
-    "kpi-famille": { displayType: "kpi-card" },
     "kpi-vote-breakdown": {
         displayType: "kpi-bar-card",
     },
