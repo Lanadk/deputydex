@@ -22,9 +22,9 @@ import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parli
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
-import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
+import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
-import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/badges";
+import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 

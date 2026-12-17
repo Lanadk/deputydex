@@ -21,7 +21,7 @@ import { nombre, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-
 /**
  * Registre commun card/chart/table pour TOUTES les pages "Chiffres clés"
  * (`chiffres-cles/themes/<slug>.sections.ts`) — même principe que
- * `deputes/[uid]/registry.tsx`, mais partagé entre tous les thèmes plutôt que
+ * les registries locaux de `deputes/[uid]/sections/`, mais partagé entre tous les thèmes plutôt que
  * propre à une seule page : les ids de blocks n'ont besoin d'être uniques que
  * dans ce fichier, pas globalement. Un thème qui grossit beaucoup peut migrer
  * vers son propre fichier `themes/<slug>.registry.ts` le jour où ça devient
