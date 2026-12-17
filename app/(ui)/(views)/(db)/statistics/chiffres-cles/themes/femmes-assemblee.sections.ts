@@ -1,6 +1,6 @@
 import { Venus } from "lucide-react";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
-import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { card, chart } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";

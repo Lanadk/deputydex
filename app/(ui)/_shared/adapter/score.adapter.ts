@@ -1,5 +1,5 @@
 import { ScoreUnite } from "@/app/domains/deputes/dto/depute-score.dto";
-import { ScoreBreakdownItem } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
+import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 
 const SUFFIXE_UNITE: Record<ScoreUnite, string> = {

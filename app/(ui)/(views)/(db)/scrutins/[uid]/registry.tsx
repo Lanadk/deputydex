@@ -1,9 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/section-engine/core/registry.helper";
-import { CardConfig } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
-import { ChartConfig } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
-import { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";

@@ -1,14 +1,11 @@
 import { Landmark, Network } from "lucide-react";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
-import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection, ParagraphItem, GroupCardData, RadarData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
-import { GroupCardData } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO, GroupesProximiteDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
-import { RadarData } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import {
     card,
     chart,

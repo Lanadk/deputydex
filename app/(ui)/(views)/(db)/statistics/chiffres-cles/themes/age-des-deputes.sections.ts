@@ -1,9 +1,7 @@
 import { CalendarDays, Users } from "lucide-react";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
-import { defineSection } from "@/app/(ui)/section-engine/core/define-section";
+import { defineSection } from "@/app/(ui)/section-engine";
+import type { PageSection, ParagraphItem, DeputeCardData, GroupCardData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
-import { DeputeCardData, GroupCardData } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";

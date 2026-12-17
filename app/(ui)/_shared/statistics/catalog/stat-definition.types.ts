@@ -2,7 +2,7 @@ import { StatDataShape } from "@/app/_shared/statistics/raw-stat-data.types";
 import { StatDomain, StatScope } from "@/app/_shared/statistics/stat-scope.types";
 import { FilterField } from "@/app/_shared/filtering/filter-bar.types";
 import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-import { ChartConfig } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
+import type { ChartConfig } from "@/app/(ui)/section-engine";
 
 /**
  * Descripteur d'UNE stat du catalogue Statistiques. Volontairement sans

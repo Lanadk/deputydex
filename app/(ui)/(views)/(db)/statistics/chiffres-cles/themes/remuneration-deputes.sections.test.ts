@@ -17,7 +17,7 @@ import {
 } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes.sections";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { AssembleeRemunerationDTO, DeputeSimulationSessionDTO, GroupeRemunerationDTO, RemunerationSimulationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
-import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
+import type { ParagraphItem } from "@/app/(ui)/section-engine";
 
 const texte = (item: ParagraphItem) => ("content" in item ? item.content : "");
 

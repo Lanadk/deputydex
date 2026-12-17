@@ -1,13 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import {makeRegistryHelper, RegistryEntry} from "@/app/(ui)/section-engine/core/registry.helper";
-import { CardConfig } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
-import { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
-import { ChartConfig } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
-import { ActivityCalendarConfig } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, TableConfig, ChartConfig, ActivityCalendarConfig, ExpandableCardListConfig } from "@/app/(ui)/section-engine";
 import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
-import { ExpandableCardListConfig } from "@/app/(ui)/section-engine/blocks/expandable-card-list/expandable-card-list-config.types";
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";

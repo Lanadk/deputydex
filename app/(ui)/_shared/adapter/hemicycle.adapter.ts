@@ -4,7 +4,7 @@ import { PresidenceAssembleeDTO } from "@/app/domains/legislatures/dto/presidenc
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { getCanonicalGroupTheme, getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
-import { HemicycleTooltipTheme } from "@/app/(ui)/section-engine/blocks/hemicycle/hemicycle-config.types";
+import type { HemicycleTooltipTheme } from "@/app/(ui)/section-engine";
 
 /** Info-bulle d'un siège aux couleurs du groupe du député (thème « non-inscrits » à défaut). */
 export function groupeTooltipTheme(groupeCode: string | null): HemicycleTooltipTheme {

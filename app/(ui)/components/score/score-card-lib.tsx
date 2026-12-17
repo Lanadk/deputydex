@@ -1,7 +1,7 @@
 import React from "react";
 import { ChevronRight, ListOrdered } from "lucide-react";
 import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
-import { ScoreCardBadge } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
+import type { ScoreCardBadge } from "@/app/(ui)/section-engine";
 
 /**
  * Paliers de rareté du score (seuils du barème des « parses », sur 100), du

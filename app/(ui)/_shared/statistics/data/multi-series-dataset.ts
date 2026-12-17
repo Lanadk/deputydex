@@ -1,4 +1,4 @@
-import { MultiDatum, SeriesConfig } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
+import type { MultiDatum, SeriesConfig } from "@/app/(ui)/section-engine";
 
 /**
  * Pivote une liste de séries "longues" (une entrée par série, chacune avec

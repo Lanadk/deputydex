@@ -1,6 +1,6 @@
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, VOTES_BILAN_POSITIONS, votesBilanPositionLabel, votesBilanPositions, presentsAbsents } from "@/app/domains/groupes/votes-bilan";
-import { MultiDatum, SeriesConfig, SimpleDatum } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
+import type { MultiDatum, SeriesConfig, SimpleDatum } from "@/app/(ui)/section-engine";
 
 /**
  * Bilan des votes des groupes (pour / contre / abstention / non-votant /
