@@ -1,5 +1,5 @@
-import { legendeScoreGroupe, libelleRangGroupe } from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
-import { badgesGroupeApercu } from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
+import { legendeScoreGroupe, libelleRangGroupe } from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/score";
+import { badgesGroupeApercu } from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/badges";
 
 describe("score du groupe", () => {
     it("légende : le score du député médian, seulement s'il est connu", () => {

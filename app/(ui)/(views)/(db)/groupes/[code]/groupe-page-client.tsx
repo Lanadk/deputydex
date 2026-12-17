@@ -15,11 +15,11 @@ import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header
 import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
-import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/score";
+import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/score";
 import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
-import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/badges";
+import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/badges";
 import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
