@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { HemicycleGroupe } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
-import DeputyCard from "@/app/(ui)/components/deputy/deputy-card";
+import DeputyCard from "@/app/(ui)/components/deputes/deputy-card";
 import { GroupMiniCardLib } from "@/app/(ui)/components/groups/group-mini-card-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";

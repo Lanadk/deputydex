@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 import { useState } from "react";
-import { DeputyFilter, type SortDir } from "@/app/(ui)/components/deputy/deputy-filter";
+import { DeputyFilter, type SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
 import type { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 
 const deputies = [{ deputeGroupeCode: "RN" }, { deputeGroupeCode: "LFI-NFP" }] as DeputesCardDTO[];
