@@ -319,8 +319,8 @@ export function HomeVitrine({ c, debut, dernierVote, presence, positions, partic
                     <Repartition parGroupe={c.parGroupe} />
                 </BentoTileLib>
 
-                <BentoTileLib href="/deputydex" variant="solid" color="var(--chart-1)" className="home-vitrine__tuile home-vitrine__tuile--dex">
-                    <Entete icon={Grid3x3} rubrique="Députédex" />
+                <BentoTileLib href="/deputes" variant="solid" color="var(--chart-1)" className="home-vitrine__tuile home-vitrine__tuile--dex">
+                    <Entete icon={Grid3x3} rubrique="Députés" />
                     <Chiffre chiffre={c.deputes} />
                     <Fiches parGroupe={c.parGroupe} />
                 </BentoTileLib>

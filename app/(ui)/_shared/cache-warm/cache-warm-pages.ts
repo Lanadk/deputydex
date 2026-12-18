@@ -46,7 +46,7 @@ export function menuPageTasks(legislature: number): CacheWarmTask[] {
         { label: "/ · participation", run: () => statisticsGateway.fetchStat("scrutins", "participation", {}) },
         { label: "/ · présence", run: () => statisticsGateway.fetchStat("legislatures", "presence-moyenne-deputes-presents", { filters: { legislature } }) },
         // Partagés par plusieurs pages (et sections) : en tête, pour qu'elles les trouvent en cache.
-        { label: "/deputydex, /hemicycle · cartes députés", run: () => deputesGateway.getDeputesCards(legislature) },
+        { label: "/deputes, /hemicycle · cartes députés", run: () => deputesGateway.getDeputesCards(legislature) },
         { label: "/groupes, /hemicycle · cartes groupes", run: () => groupesGateway.getGroupesCards(legislature) },
         { label: "/hemicycle · présidence", run: () => legislaturesGateway.getPresidenceAssemblee(legislature) },
         // Mêmes paramètres que `scrutins-page-client.tsx` à l'ouverture (recherche vide, page 1).

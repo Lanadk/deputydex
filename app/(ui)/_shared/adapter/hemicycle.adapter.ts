@@ -13,7 +13,7 @@ export function groupeTooltipTheme(groupeCode: string | null): HemicycleTooltipT
 }
 
 export type HemicycleGroupe = {
-    /** Code brut du groupe (ex: "LFI-NFP", "NI-17") — sert au filtre `/deputydex?groupe=`. */
+    /** Code brut du groupe (ex: "LFI-NFP", "NI-17") — sert au filtre `/deputes?groupe=`. */
     code: string;
     /** Libellé court affiché sur la légende et les cartes (ex: "LFI-NFP", "NI"). */
     shortLabel: string;
@@ -72,7 +72,7 @@ function getLabel(code: string, apiLabel: string | undefined): string {
  * Compose les groupes affichés dans l'hémicycle à partir des deux routes
  * existantes :
  * - effectifs = cartes députés regroupées par code de groupe (même source que
- *   `/deputydex`, donc même total). Les cartes sans groupe (députés partis)
+ *   `/deputes`, donc même total). Les cartes sans groupe (députés partis)
  *   ne siègent pas et sont ignorées ;
  * - présidence = cartes de groupe (`/api/groupes/cards`).
  *

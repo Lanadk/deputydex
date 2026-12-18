@@ -18,7 +18,7 @@ export default function NotFound() {
             description="Cette page n'existe pas, ou le député, le groupe ou le scrutin demandé n'est pas dans nos données."
         >
             <Link href="/" className="btn-lib btn-lib--primary btn-lib--medium">Accueil</Link>
-            <Link href="/deputydex" className="btn-lib btn-lib--secondary btn-lib--medium">Les députés</Link>
+            <Link href="/deputes" className="btn-lib btn-lib--secondary btn-lib--medium">Les députés</Link>
             <Link href="/groupes" className="btn-lib btn-lib--secondary btn-lib--medium">Les groupes</Link>
             <Link href="/scrutins" className="btn-lib btn-lib--secondary btn-lib--medium">Les scrutins</Link>
         </PageStateLib>

@@ -194,6 +194,6 @@ describe("HemicyclePageClient — coalition et couleur des sièges", () => {
         // Mode coalition désactivé : retour à la carte du groupe.
         await user.click(screen.getByRole("button", { name: "Mode coalition" }));
         expect(screen.queryByText(/^Coalition /)).not.toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Voir les députés" })).toHaveAttribute("href", "/deputydex?groupe=LFI-NFP");
+        expect(screen.getByRole("link", { name: "Voir les députés" })).toHaveAttribute("href", "/deputes?groupe=LFI-NFP");
     });
 });

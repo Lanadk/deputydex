@@ -2,14 +2,14 @@ import { isNavItemActive, NAVITEMS, SITE_LABEL } from "@/app/(ui)/components/sid
 
 describe("NAVITEMS", () => {
     it("ordre du menu principal : des personnes vers l'Assemblée, puis le contexte et les analyses", () => {
-        expect(NAVITEMS.filter((i) => i.section === "deputydex").map((i) => i.label)).toEqual([
-            "Accueil", "DéputéDex", "Hémicycle", "Groupes", "Scrutins", "Législatures", "Classement", "Statistiques",
+        expect(NAVITEMS.filter((i) => i.section === "principal").map((i) => i.label)).toEqual([
+            "Accueil", "Députés", "Hémicycle", "Groupes", "Scrutins", "Législatures", "Classement", "Statistiques",
         ]);
     });
 
     it("libellé du site accentué, comme le titre de la page", () => {
         expect(SITE_LABEL).toBe("DéputéDex");
-        expect(NAVITEMS.find((i) => i.href === "/deputydex")?.label).toBe(SITE_LABEL);
+        expect(NAVITEMS.find((i) => i.href === "/deputes")?.label).toBe(SITE_LABEL);
     });
 });
 

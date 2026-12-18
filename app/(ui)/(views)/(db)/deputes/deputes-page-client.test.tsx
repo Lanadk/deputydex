@@ -12,10 +12,10 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
 jest.mock("next/navigation", () => ({
     useSearchParams: () => new URLSearchParams(),
     useRouter: () => ({ replace: jest.fn() }),
-    usePathname: () => "/deputydex",
+    usePathname: () => "/deputes",
 }));
 
-import DeputydexPageClient from "@/app/(ui)/(views)/deputydex/deputydex-page-client";
+import DeputesPageClient from "@/app/(ui)/(views)/(db)/deputes/deputes-page-client";
 import { LegislatureProvider } from "@/app/(ui)/providers/legislature-provider";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -27,7 +27,7 @@ const getDeputesCards = deputesGateway.getDeputesCards as jest.Mock;
 // Législature courante volontairement différente de l'ancien repli `?? 17`.
 const L18 = { id: 18, number: 18, startDate: "2027-07-01", endDate: null };
 
-describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
+describe("DeputesPageClient — requêtes au chargement (#135)", () => {
     // Le virtualizer de la liste appelle window.scrollTo, absent de jsdom.
     beforeAll(() => { window.scrollTo = jest.fn() as unknown as typeof window.scrollTo; });
 
@@ -41,7 +41,7 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
     it("n'appelle la liste des députés qu'une fois, avec la législature courante (pas 17 en attendant)", async () => {
         getCurrent.mockResolvedValue(L18);
 
-        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        render(<LegislatureProvider><DeputesPageClient /></LegislatureProvider>);
 
         await waitFor(() => expect(getDeputesCards).toHaveBeenCalled());
         expect(getDeputesCards).toHaveBeenCalledTimes(1);
@@ -52,7 +52,7 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
         getCurrent.mockResolvedValue(L18);
         getDeputesCards.mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce([]);
 
-        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        render(<LegislatureProvider><DeputesPageClient /></LegislatureProvider>);
 
         // Erreur : message et nouvel essai, pas « Aucun résultat ».
         expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger les députés");
@@ -67,7 +67,7 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
     it("n'envoie aucune requête tant que la législature courante n'est pas connue", async () => {
         getCurrent.mockReturnValue(new Promise(() => {})); // jamais résolue
 
-        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        render(<LegislatureProvider><DeputesPageClient /></LegislatureProvider>);
 
         await waitFor(() => expect(getCurrent).toHaveBeenCalled());
         expect(getDeputesCards).not.toHaveBeenCalled();
@@ -77,10 +77,10 @@ describe("DeputydexPageClient — requêtes au chargement (#135)", () => {
         getDeputesCards.mockResolvedValue([{ deputeUID: "PA1", deputeFullName: "Amélie Test", deputeGroupeCode: "RN" }]);
         const replaceState = jest.spyOn(window.history, "replaceState");
 
-        render(<LegislatureProvider><DeputydexPageClient /></LegislatureProvider>);
+        render(<LegislatureProvider><DeputesPageClient /></LegislatureProvider>);
         fireEvent.click(await screen.findByRole("button", { name: "Rassemblement National" }));
 
-        expect(replaceState).toHaveBeenCalledWith(null, "", "/deputydex?groupe=RN");
+        expect(replaceState).toHaveBeenCalledWith(null, "", "/deputes?groupe=RN");
         replaceState.mockRestore();
     });
 });

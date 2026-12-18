@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import DeputydexPageClient from "@/app/(ui)/(views)/deputydex/deputydex-page-client";
+import DeputesPageClient from "@/app/(ui)/(views)/(db)/deputes/deputes-page-client";
 
 export const metadata: Metadata = {
-    title: "Députédex",
+    title: "Députés",
     description: "Explorez l'intégralité des députés français de l'Assemblée nationale : mandats, groupes, activité " +
         "parlementaire, votes ainsi que leurs statistiques",
-    alternates: { canonical: "/deputydex" },
+    alternates: { canonical: "/deputes" },
     openGraph: {
-        title: "Députédex",
+        title: "Députés",
         description: "Explorez l'intégralité des députés français de l'Assemblée nationale : mandats, groupes, " +
             "activité parlementaire, votes et leurs statistiques.",
-        url: "/deputydex",
+        url: "/deputes",
     },
 };
 
-export default function DeputydexPage() {
+export default function DeputesPage() {
     // Suspense requis par `useSearchParams` (filtre `?groupe=`) pour le rendu statique.
     return (
         <Suspense>
-            <DeputydexPageClient />
+            <DeputesPageClient />
         </Suspense>
     );
 }

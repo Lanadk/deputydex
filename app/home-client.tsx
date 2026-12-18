@@ -101,7 +101,7 @@ export default function HomeClient({ initial }: { initial: HomeData }) {
                     {couvertes && <p className="home__coverage">{couvertes}</p>}
 
                     <div className="home__actions">
-                        <Link href="/deputydex" className="btn-lib btn-lib--primary btn-lib--medium">Trouver un député</Link>
+                        <Link href="/deputes" className="btn-lib btn-lib--primary btn-lib--medium">Trouver un député</Link>
                         <Link href="/scrutins" className="btn-lib btn-lib--secondary btn-lib--medium">Voir les derniers votes</Link>
                     </div>
 

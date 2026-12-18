@@ -40,7 +40,7 @@ function useColumnCount(): number {
     return columnCount;
 }
 
-export default function DeputydexPageClient() {
+export default function DeputesPageClient() {
     const { legislature } = useLegislature();
     // null tant que la législature courante n'est pas chargée : aucune requête d'ici là.
     const legislatureNum = legislature?.number ?? null;

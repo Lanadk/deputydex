@@ -51,8 +51,8 @@ describe("HemicycleLegend + HemicycleDetail", () => {
         await user.click(lfi);
         expect(lfi).toHaveAttribute("aria-pressed", "true");
         expect(screen.getByText("Présidente du groupe : Mathilde Panot")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Voir les députés" })).toHaveAttribute("href", "/deputydex?groupe=LFI-NFP");
-        // Carte du président·e = DeputyCard cliquable vers sa fiche, comme dans /deputydex.
+        expect(screen.getByRole("link", { name: "Voir les députés" })).toHaveAttribute("href", "/deputes?groupe=LFI-NFP");
+        // Carte du président·e = DeputyCard cliquable vers sa fiche, comme dans /deputes.
         expect(screen.getByRole("link", { name: /Mathilde Panot/ })).toHaveAttribute("href", "/deputes/PA1");
         expect(screen.getByText("Présidente du groupe")).toBeInTheDocument();
 
@@ -101,8 +101,8 @@ describe("HemicycleLegend + HemicycleDetail", () => {
         expect(screen.getByText("Majorité absolue atteinte : 41 sièges requis, 40 de plus.")).toBeInTheDocument();
     });
 
-    it("encodes the group code in the /deputydex link", () => {
-        expect(hemicycleDeputesHref("NI-17")).toBe("/deputydex?groupe=NI-17");
-        expect(hemicycleDeputesHref("A&B")).toBe("/deputydex?groupe=A%26B");
+    it("encodes the group code in the /deputes link", () => {
+        expect(hemicycleDeputesHref("NI-17")).toBe("/deputes?groupe=NI-17");
+        expect(hemicycleDeputesHref("A&B")).toBe("/deputes?groupe=A%26B");
     });
 });

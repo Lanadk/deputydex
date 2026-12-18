@@ -9,7 +9,7 @@ import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-c
 
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/deputydex`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/deputes`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/groupes`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/hemicycle`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/statistics`, changeFrequency: "weekly", priority: 0.7 },
