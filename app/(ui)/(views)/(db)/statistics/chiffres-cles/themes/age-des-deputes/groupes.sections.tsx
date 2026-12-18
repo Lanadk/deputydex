@@ -1,25 +1,17 @@
-import { CalendarDays, Users } from "lucide-react";
-import { defineSection } from "@/app/(ui)/section-engine";
-import type { PageSection, ParagraphItem, DeputeCardData, GroupCardData } from "@/app/(ui)/section-engine";
+import { Users } from "lucide-react";
+import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { ParagraphItem, GroupCardData, RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeAgeRowDTO, GroupesAgeDTO } from "@/app/domains/groupes/dto/groupes-age.dto";
-import { DeputeAgeDTO, DeputesAgeExtremesDTO } from "@/app/domains/deputes/dto/deputes-age-extremes.dto";
-import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { makeRegistryHelper } from "@/app/(ui)/section-engine";
-import type { RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
-/** Même principe pour la table "âge des groupes". */
-export type GroupeAgeTableRow = GroupeAgeRowDTO & { rank: number };
+type GroupeAgeTableRow = GroupeAgeRowDTO & { rank: number };
 
 const CARDS = {
     "card-groupes-age-extremes": { displayType: "group-card-pair" },
-    "card-deputes-age-extremes": { displayType: "depute-card-pair" },
 } satisfies Record<string, RegistryEntry<CardConfig>>;
-
 const TABLES = {
     "table-age-groupes": {
         columns: [
@@ -49,22 +41,6 @@ function toGroupCardData(row: GroupeAgeRowDTO, cards: GroupeCardDTO[], caption: 
         sexPresidentType: found?.groupeQualitySexLabel,
         image: found?.groupeImg,
         href: found?.groupeHref ?? `/groupes/${row.groupeCode}`,
-        caption,
-    };
-}
-
-/** Même principe, au niveau d'un député précis plutôt que d'un groupe — voir `DeputeMiniCard`. */
-function toDeputeCardData(row: DeputeAgeDTO, cards: DeputesCardDTO[], caption: string): DeputeCardData | null {
-    const found = cards.find((c) => c.deputeUID === row.deputeUid);
-    if (!found) return null;
-
-    return {
-        uid: row.deputeUid,
-        fullName: found.deputeFullName,
-        groupeCode: found.deputeGroupeCode,
-        age: row.age,
-        image: found.deputeImage,
-        href: `/deputes/${row.deputeUid}`,
         caption,
     };
 }
@@ -104,74 +80,7 @@ function buildGroupeAgeRecit(dto: GroupeAgeRecitData | undefined): ParagraphItem
     return items;
 }
 
-type DeputeAgeRecitData = { legislature: number } & DeputesAgeExtremesDTO;
-
-/** Récit dynamique côté individus — ici la personnification est correcte : ce sont bien des personnes qui sont jeunes ou doyen·nes, pas un groupe. */
-function buildDeputeAgeRecit(dto: DeputeAgeRecitData | undefined): ParagraphItem[] {
-    if (!dto || (!dto.plusJeune && !dto.plusAge)) return [{ type: "text", content: "Données indisponibles pour l'instant." }];
-
-    const items: ParagraphItem[] = [
-        { type: "text", content: `Données pour la ${dto.legislature}ᵉ législature.` },
-    ];
-
-    if (dto.plusJeune) {
-        items.push({ type: "highlight", content: `Le·la député·e le/la plus jeune de l'Assemblée a ${dto.plusJeune.age} ans.` });
-    }
-    if (dto.plusAge) {
-        items.push({ type: "highlight", content: `Le·la doyen·ne de l'Assemblée a ${dto.plusAge.age} ans.` });
-    }
-
-    return items;
-}
-
-/**
- * "L'âge des député·es" — deux sections bien séparées (deux ancres distinctes
- * dans le sommaire, pas un seul bloc mélangeant les deux niveaux) :
- * - le classement des groupes par moyenne d'âge (méthodologie :
- *   `prisma-groupes-stats.repository.ts`, `getAgeParGroupe`) ;
- * - les extrêmes à titre individuel, le/la député·e le/la plus jeune et le/la
- *   doyen·ne (méthodologie : `prisma-deputes-age.repository.ts`,
- *   `getAgeExtremes`).
- * Gabarit copié sur `feminisation-groupes.sections.ts` (cards d'extrêmes +
- * récit + table de classement), adapté à l'âge.
- */
-export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
-    defineSection({
-        id: "age-des-deputes-individuel",
-        label: "Les âges extrêmes",
-        icon: CalendarDays,
-        description: "Au-delà des moyennes : le/la plus jeune député·e et le/la doyen·ne de l'Assemblée. " +
-            "Âge calculé à partir de la date de naissance déclarée, parmi l'ensemble des député·es actuellement " +
-            "en mandat pour la législature sélectionnée.",
-        cols: 4,
-        lazy: false,
-        fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [deputesAge, deputesCards] = await Promise.all([
-                deputesGateway.getDeputesAgeExtremes(leg),
-                deputesGateway.getDeputesCards(leg),
-            ]);
-
-            const deputeExtremes = [
-                deputesAge.plusJeune && toDeputeCardData(deputesAge.plusJeune, deputesCards, "Le/la plus jeune"),
-                deputesAge.plusAge && toDeputeCardData(deputesAge.plusAge, deputesCards, "Le/la doyen·ne"),
-            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
-
-            return {
-                "depute-age-recit": { legislature: leg, ...deputesAge },
-                "card-deputes-age-extremes": { data: { cards: deputeExtremes } },
-            };
-        },
-        blocks: [
-            { type: "card", colSpan: 4, config: card("card-deputes-age-extremes") },
-            {
-                type: "paragraph",
-                colSpan: 4,
-                dataId: "depute-age-recit",
-                render: buildDeputeAgeRecit,
-            },
-        ],
-    }),
-    defineSection({
+export const AGE_GROUPES_SECTION = defineSection({
         id: "age-des-deputes-groupes",
         label: "L'âge moyen par groupe",
         icon: Users,
@@ -222,5 +131,4 @@ export const AGE_DES_DEPUTES_SECTIONS: PageSection[] = [
                 },
             },
         ],
-    }),
-];
+});

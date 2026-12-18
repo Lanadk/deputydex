@@ -5,7 +5,8 @@ jest.mock("@/app/(ui)/gateways/statistics/statistics.gateway", () => ({
     statisticsGateway: { fetchStat: jest.fn() },
 }));
 
-import { buildBilanRecit, POSITIONS_DE_VOTE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/positions-de-vote.sections";
+import { buildBilanRecit } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/positions-de-vote/bilan.sections";
+import { POSITIONS_DE_VOTE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/positions-de-vote/config";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 

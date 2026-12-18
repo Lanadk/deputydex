@@ -2,7 +2,7 @@
  * % de la population EN EMPLOI française par famille socio-professionnelle
  * (nomenclature INSEE PCS agrégée) — sert de point de comparaison à la
  * composition socio-professionnelle de l'Assemblée (voir `acteurs.professions-famille`,
- * `categories-socio-pro.sections.ts`). Clés = libellés `profession_famille`
+ * `categories-socio-pro/population.sections.ts`). Clés = libellés `profession_famille`
  * canoniques réellement observés côté Assemblée (voir
  * `prisma-acteurs-stats.repository.ts`, `getProfessionFamilleDistribution`).
  *
@@ -62,7 +62,7 @@ export const POPULATION_FRANCAISE_PROFESSION_FAMILLE_PCT_BY_LEGISLATURE: Record<
     },
 };
 
-/** Cité dans l'UI via un `ParagraphItem` de type `"source"` — voir `categories-socio-pro.sections.ts`. Une source par législature (millésime Insee différent). */
+/** Cité dans l'UI via un `ParagraphItem` de type `"source"` — voir `categories-socio-pro/population.sections.ts`. Une source par législature (millésime Insee différent). */
 export const POPULATION_FRANCAISE_PROFESSION_SOURCE_BY_LEGISLATURE: Record<number, { label: string; href: string }> = {
     16: {
         label: "Source : Insee, population en emploi française (enquête Emploi 2022, Insee Références éd. 2023)",

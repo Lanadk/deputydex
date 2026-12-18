@@ -1,4 +1,4 @@
-import { buildProximiteRadar } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes.sections";
+import { buildProximiteRadar } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/paires.sections";
 import { GroupeProximitePaireDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 
 const paire = (a: string, b: string, taux: number): GroupeProximitePaireDTO => ({

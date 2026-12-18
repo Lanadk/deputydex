@@ -55,7 +55,7 @@ type CumulMandatsRecitData = {
 
 /**
  * Récit dynamique — même précaution de vocabulaire que l'âge
- * (`age-des-deputes.sections.ts`) : un groupe n'est pas "ancien", ce sont ses
+ * (`age-des-deputes/groupes.sections.tsx`) : un groupe n'est pas "ancien", ce sont ses
  * membres qui ont, en moyenne, plus ou moins d'années de siège derrière eux.
  */
 function buildCumulMandatsRecit(dto: CumulMandatsRecitData | undefined): ParagraphItem[] {
@@ -90,7 +90,7 @@ function buildCumulMandatsRecit(dto: CumulMandatsRecitData | undefined): Paragra
  * "Le cumul des mandats" — volet 1 : ancienneté moyenne par groupe. Nouvelle
  * stat catalogue `groupes.cumul-mandats` (scope aggregate, shape
  * distribution, source `agg_groupes_stats_cumul_mandats`), même gabarit que
- * `cohesion-groupes.sections.ts` (cards d'extrêmes + récit + table).
+ * `cohesion-groupes/classement.sections.tsx` (cards d'extrêmes + récit + table).
  *
  * La vue source somme la durée des mandats de type GP (appartenance à un
  * groupe) de chaque membre — c'est une ancienneté en années de siège,
