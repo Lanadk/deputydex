@@ -24,7 +24,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const DEFAULT_PAGES = ["/", "/deputydex", "/groupes", "/scrutins", "/statistics"];
+const DEFAULT_PAGES = ["/", "/deputes", "/groupes", "/scrutins", "/statistics"];
 
 function parseArgs(argv) {
     const args = { base: "http://127.0.0.1:3000", runs: 3, cold: false, keep: false, pages: DEFAULT_PAGES, wait: 8000, label: null, out: null, browser: null };

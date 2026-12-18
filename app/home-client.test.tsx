@@ -129,7 +129,7 @@ describe("HomeClient", () => {
         const { container } = await rendre();
 
         const heros = within(screen.getByRole("region", { name: "Bienvenue sur Députédex" }));
-        expect(heros.getByRole("link", { name: "Trouver un député" })).toHaveAttribute("href", "/deputydex");
+        expect(heros.getByRole("link", { name: "Trouver un député" })).toHaveAttribute("href", "/deputes");
         expect(heros.getByRole("link", { name: "Voir les derniers votes" })).toHaveAttribute("href", "/scrutins");
         expect(heros.getByRole("link", { name: /191 sièges, 2 groupes politiques, 4\s321 scrutins publics.*Explorer l'hémicycle/ }))
             .toHaveAttribute("href", "/hemicycle");
@@ -144,11 +144,11 @@ describe("HomeClient", () => {
         const section = within(screen.getByRole("region", { name: "L'Assemblée en chiffres" }));
         const tuiles = within(section.getByRole("navigation", { name: "Explorer Députédex" })).getAllByRole("link");
         expect(tuiles.map((a) => a.getAttribute("href"))).toEqual([
-            "/hemicycle", "/deputydex", "/groupes", "/statistics", "/statistics", "/scrutins", "/legislatures",
+            "/hemicycle", "/deputes", "/groupes", "/statistics", "/statistics", "/scrutins", "/legislatures",
         ]);
         expect(tuiles.map((a) => a.textContent)).toEqual([
             "Hémicycle191sièges occupésRN, premier groupe avec 120 siègesRN 120LFI-NFP 71",
-            "Députédex612députés ont siégéRNLFI-NFP",
+            "Députés612députés ont siégéRNLFI-NFP",
             "Groupes2groupes politiquesLFI71LFI-NFPRN120RN",
             "StatistiquesPlus de 70 statistiques calculéesSièges par groupe2 groupes politiquesPositions de vote75 % de « pour »Participation aux scrutins62,5 % le dernier mois",
             "Activité2jours de séance en 6 moisen moyenne 400 députés présents",

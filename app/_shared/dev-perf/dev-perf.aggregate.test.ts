@@ -168,12 +168,12 @@ describe("summarizePages", () => {
         const pages = summarizePages([
             apiCall("v1", "/groupes/RN", 1000, 400, 300, false),
             apiCall("v1", "/groupes/RN", 1010, 200, 150, false),
-            apiCall("v2", "/deputydex", 2000, 50, 20, false),
+            apiCall("v2", "/deputes", 2000, 50, 20, false),
             apiCall("v3", "/groupes/RN", 3000, 30, 0, true),
             apiCall("v3", "/groupes/RN", 3005, 20, 0, true),
         ]);
 
-        expect(pages.map((p) => p.path)).toEqual(["/groupes/RN", "/deputydex"]);
+        expect(pages.map((p) => p.path)).toEqual(["/groupes/RN", "/deputes"]);
         expect(pages[0]).toMatchObject({
             visits: 2,
             duration: { count: 2, avgMs: 215, maxMs: 400 },

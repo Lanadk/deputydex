@@ -8,7 +8,7 @@ import { recordWebVital } from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
 /**
  * Monté par le layout racine seulement avec NEXT_PUBLIC_DEV_PERF=true : charge
  * la mesure côté navigateur sur toutes les pages, y compris celles sans moteur
- * de sections (/deputydex, /groupes…), et relève les Web Vitals. N'affiche rien.
+ * de sections (/deputes, /groupes…), et relève les Web Vitals. N'affiche rien.
  */
 export function DevPerfRecorder() {
     // Référence de fonction stable (fonction de module) : Next ne renvoie pas les mêmes mesures deux fois.

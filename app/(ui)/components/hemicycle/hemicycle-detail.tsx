@@ -65,12 +65,12 @@ function Coalition({ groupes, total, onClearAction }: { groupes: HemicycleGroupe
 }
 
 export function hemicycleDeputesHref(code: string): string {
-    return `/deputydex?groupe=${encodeURIComponent(code)}`;
+    return `/deputes?groupe=${encodeURIComponent(code)}`;
 }
 
 /**
  * Carte du groupe sélectionné : la carte du président·e — même `DeputyCard`
- * que dans /deputydex, cliquable vers sa fiche — ou, à défaut (non-inscrits,
+ * que dans /deputes, cliquable vers sa fiche — ou, à défaut (non-inscrits,
  * président·e introuvable parmi les membres), la mini-carte décorative du groupe.
  */
 function GroupeCard({ groupe }: { groupe: HemicycleGroupe }) {
