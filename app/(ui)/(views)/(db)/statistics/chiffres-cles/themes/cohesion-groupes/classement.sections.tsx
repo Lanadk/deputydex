@@ -1,0 +1,168 @@
+import { Vote } from "lucide-react";
+import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { ParagraphItem, GroupCardData, RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
+import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
+import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
+
+/**
+ * Table "cohesion des groupes" : `groupes.cohesion-legislature` (part des
+ * votes alignes, en %) et `groupes.cohesion-hix-legislature` (indice de Hix,
+ * sur 100), label = CODE (meme convention que positions-de-vote/
+ * expression-votes/participation) - construite dans le theme +
+ * `getGroupesCards` pour le libelle complet.
+ */
+export type GroupeCohesionTableRow = { groupeCode: string; groupeLabel: string; tauxAlignement: number; indiceHix: number | null; rank: number };
+
+const CARDS = {
+    "card-groupes-cohesion-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const TABLES = {
+    "table-cohesion-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeCohesionTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCohesionTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "taux", header: "Votes alignés", align: "center", cell: (r: GroupeCohesionTableRow) => `${r.tauxAlignement}%` },
+            { id: "hix", header: "Indice de Hix (sur 100)", align: "center", cell: (r: GroupeCohesionTableRow) => r.indiceHix ?? "-" },
+        ],
+        getRowKey: (r: GroupeCohesionTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeCohesionTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
+
+function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
+    const found = cards.find((c) => c.groupeCode === code);
+    return {
+        code,
+        libelle: found?.groupeLabel ?? code,
+        nbMembers: found?.groupeCountMembers,
+        president: found?.groupePresidentFullName,
+        sexPresidentType: found?.groupeQualitySexLabel,
+        image: found?.groupeImg,
+        href: found?.groupeHref ?? `/groupes/${code}`,
+        caption,
+    };
+}
+
+type CohesionRecitData = {
+    legislature: number;
+    plusCohesif: GroupeCohesionTableRow | null;
+    moinsCohesif: GroupeCohesionTableRow | null;
+};
+
+/**
+ * Récit dynamique — deux extrêmes du même classement : le groupe le plus
+ * "uni" (ses membres suivent le plus souvent la position du groupe) et le
+ * moins uni. La part des votes alignés est mise en avant ; l'indice de Hix
+ * est donné à côté, avec sa définition.
+ */
+function buildCohesionRecit(dto: CohesionRecitData | undefined): ParagraphItem[] {
+    if (!dto || (!dto.plusCohesif && !dto.moinsCohesif)) {
+        return [{ type: "text", content: "Données indisponibles pour l'instant." }];
+    }
+
+    const items: ParagraphItem[] = [
+        {
+            type: "text",
+            content: `Données pour la ${dto.legislature}ᵉ législature. Sur chaque scrutin, la position majoritaire d'un groupe est celle (pour, contre ou abstention) que ses membres ont le plus choisie ; la cohésion est la part des votes du groupe qui suivent cette position. Seuls comptent les scrutins publics de l'Assemblée où au moins 5 membres du groupe ont voté (motions de censure et Congrès exclus).`,
+        },
+    ];
+
+    if (dto.plusCohesif) {
+        items.push({
+            type: "highlight",
+            content: `${dto.plusCohesif.groupeLabel} est le groupe le plus uni : en moyenne, ${dto.plusCohesif.tauxAlignement}% des votes de ses membres suivent la position majoritaire du groupe.`,
+        });
+    }
+    if (dto.moinsCohesif && dto.moinsCohesif.groupeCode !== dto.plusCohesif?.groupeCode) {
+        items.push({
+            type: "text",
+            content: `À l'inverse, ${dto.moinsCohesif.groupeLabel} est celui où les membres s'écartent le plus souvent de la ligne du groupe, avec ${dto.moinsCohesif.tauxAlignement}% de votes alignés.`,
+        });
+    }
+
+    items.push({
+        type: "callout",
+        variant: "info",
+        title: "Et l'indice de Hix ?",
+        paragraphs: [
+            "Les politistes mesurent souvent la cohésion avec l'indice de Hix, Noury et Roland (Agreement Index) : " +
+            "100 quand tout le groupe vote pareil, 0 quand il se partage en trois tiers égaux entre pour, contre et abstention.",
+            "Il est plus sévère que la part des votes alignés : un groupe à 8 pour et 2 contre a 80 % de votes alignés, " +
+            "mais un indice de 70. Le classement des groupes est le même ; l'indice figure dans la dernière colonne du tableau.",
+        ],
+    });
+
+    return items;
+}
+
+export const COHESION_GROUPES_CLASSEMENT_SECTION = defineSection({
+    id: "cohesion-groupes-classement",
+    label: "Classement des groupes par cohésion",
+    icon: Vote,
+    description: "Part des votes des membres d'un groupe qui suivent la position majoritaire du groupe " +
+        "(pour, contre ou abstention), sur les scrutins où au moins 5 de ses membres ont voté.",
+    cols: 4,
+    lazy: false,
+    fetch: async ({ legislature: leg }: ThemeParams) => {
+        const filters = { filters: { legislature: leg } };
+        const [stat, hix, cards] = await Promise.all([
+            statisticsGateway.fetchStat("groupes", "cohesion-legislature", filters),
+            statisticsGateway.fetchStat("groupes", "cohesion-hix-legislature", filters),
+            groupesGateway.getGroupesCards(leg),
+        ]);
+        const items = stat.shape === "distribution" ? stat.items : [];
+        const hixParGroupe = new Map((hix.shape === "distribution" ? hix.items : []).map((item) => [item.label, item.value]));
+
+        const tableRows: GroupeCohesionTableRow[] = items.map((item, i) => ({
+            groupeCode: item.label,
+            groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
+            tauxAlignement: item.value,
+            indiceHix: hixParGroupe.get(item.label) ?? null,
+            rank: i + 1,
+        }));
+
+        const plusCohesif = tableRows[0] ?? null;
+        const moinsCohesif = tableRows.at(-1) ?? null;
+
+        const extremes = [
+            plusCohesif && toGroupCardData(plusCohesif.groupeCode, cards, "Le plus uni"),
+            moinsCohesif && moinsCohesif.groupeCode !== plusCohesif?.groupeCode && toGroupCardData(moinsCohesif.groupeCode, cards, "Le moins uni"),
+        ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
+
+        return {
+            "cohesion-recit": { legislature: leg, plusCohesif, moinsCohesif },
+            "table-cohesion-groupes": tableRows,
+            "card-groupes-cohesion-extremes": { data: { cards: extremes } },
+        };
+    },
+    blocks: [
+        { type: "card", colSpan: 4, config: card("card-groupes-cohesion-extremes") },
+        {
+            type: "paragraph",
+            colSpan: 4,
+            dataId: "cohesion-recit",
+            render: buildCohesionRecit,
+        },
+        {
+            type: "table",
+            colSpan: 4,
+            ...table("table-cohesion-groupes"),
+            title: "Classement des groupes par part de votes alignés",
+            export: {
+                filenameBase: "cohesion-groupes",
+                csvColumns: [
+                    { header: "N°", value: (r) => r.rank },
+                    { header: "Groupe", value: (r) => r.groupeLabel },
+                    { header: "Votes alignés", value: (r) => `${r.tauxAlignement}%` },
+                    { header: "Indice de Hix (sur 100)", value: (r) => r.indiceHix ?? "" },
+                ],
+            },
+        },
+    ],
+});
