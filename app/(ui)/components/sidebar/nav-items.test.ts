@@ -9,7 +9,10 @@ describe("NAVITEMS", () => {
 
     it("libellé du site accentué, comme le titre de la page", () => {
         expect(SITE_LABEL).toBe("DéputéDex");
-        expect(NAVITEMS.find((i) => i.href === "/deputes")?.label).toBe(SITE_LABEL);
+    });
+
+    it("l'entrée de la liste des députés porte le nom français de la page", () => {
+        expect(NAVITEMS.find((i) => i.href === "/deputes")?.label).toBe("Députés");
     });
 });
 
