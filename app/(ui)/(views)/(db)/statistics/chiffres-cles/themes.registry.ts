@@ -3,16 +3,16 @@ import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistic
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { TypeStat } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { CalloutVariant } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
-import { FEMMES_ASSEMBLEE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/femmes-assemblee.sections";
-import { FEMINISATION_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/feminisation-groupes.sections";
+import { FEMMES_ASSEMBLEE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/femmes-assemblee/config";
+import { FEMINISATION_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/feminisation-groupes/config";
 import { AGE_DES_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/age-des-deputes/config";
-import { EFFECTIFS_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/effectifs-groupes.sections";
+import { EFFECTIFS_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/effectifs-groupes/config";
 import { POSITIONS_DE_VOTE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/positions-de-vote/config";
-import { EXPRESSION_VOTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/expression-votes.sections";
+import { EXPRESSION_VOTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/expression-votes/config";
 import { CATEGORIES_SOCIO_PRO_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/categories-socio-pro/config";
 import { PARTICIPATION_PRESENCE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/participation-presence/config";
 import { COHESION_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/cohesion-groupes/config";
-import { CUMUL_MANDATS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/cumul-mandats.sections";
+import { CUMUL_MANDATS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/cumul-mandats/config";
 import { PROXIMITE_ENTRE_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/config";
 import { PRESENCE_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/presence-deputes/config";
 
@@ -150,7 +150,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         title: "Le cumul des mandats",
         // Volet "qui cumule le plus de mandats" (individuel) pas encore
         // traité — pas de vue source côté deputydex-data ; teaser recentré
-        // sur l'ancienneté par groupe (voir cumul-mandats.sections.ts).
+        // sur l'ancienneté par groupe (voir themes/cumul-mandats/).
         teaser: "Ancienneté moyenne à l'Assemblée des membres de chaque groupe.",
         icon: History,
         category: "humain",
@@ -203,7 +203,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         // agg_groupes_stats_stabilite, encore "PAS ENCORE VALIDE" côté
         // deputydex-data — teaser recentré sur l'effectif actuel, seule
         // donnée fiable disponible pour l'instant (voir
-        // effectifs-groupes.sections.ts).
+        // themes/effectifs-groupes/).
         teaser: "Effectif actuel de chaque groupe, du plus grand au plus petit.",
         icon: UsersRound,
         category: "groupes",

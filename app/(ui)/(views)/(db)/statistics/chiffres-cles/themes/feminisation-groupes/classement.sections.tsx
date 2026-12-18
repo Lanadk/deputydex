@@ -1,6 +1,6 @@
 import { Users } from "lucide-react";
 import { defineSection } from "@/app/(ui)/section-engine";
-import type { PageSection, ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
+import type { ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
@@ -125,72 +125,62 @@ function buildFeminisationRecit(dto: FeminisationRecitData | undefined): Paragra
     return items;
 }
 
-/**
- * "La féminisation des groupes politiques" — classement de tous les groupes
- * par taux de féminisation, + récit généré ("le plus/moins féminisé",
- * "celui qui a le plus intégré/perdu de femmes"). "Non inscrits" exclu :
- * pas un groupe politique — voir la méthodologie dans
- * `prisma-groupes-stats.repository.ts` (`getPariteParGroupe` /
- * `getFeminisationMouvements`) pour la définition précise d'"intégrée"/"partie".
- */
-export const FEMINISATION_GROUPES_SECTIONS: PageSection[] = [
-    defineSection({
-        id: "feminisation-groupes-classement",
-        label: "La féminisation des groupes politiques",
-        icon: Users,
-        description: "Tous les groupes politiques ne sont pas également féminisés — et ça évolue au fil de la " +
-            "législature. Taux de féminisation = nombre de femmes / effectif total du groupe × 100, Non inscrits " +
-            "exclus (ce n'est pas un groupe politique). \"Intégrée\" = une députée ayant rejoint le groupe après " +
-            "sa formation initiale en début de législature ; \"partie\" = une députée dont la date de fin " +
-            "d'appartenance au groupe est renseignée (démission du groupe, fin de mandat...).",
-        cols: 4,
-        lazy: false,
-        fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [dto, cards] = await Promise.all([
-                groupesGateway.getGroupesFeminisation(leg),
-                groupesGateway.getGroupesCards(leg),
-            ]);
-            const tableRows: GroupeFeminisationTableRow[] = dto.groupes.map((g, i) => ({ ...g, rank: i + 1 }));
+export const FEMINISATION_GROUPES_CLASSEMENT_SECTION = defineSection({
+    id: "feminisation-groupes-classement",
+    label: "La féminisation des groupes politiques",
+    icon: Users,
+    description: "Tous les groupes politiques ne sont pas également féminisés — et ça évolue au fil de la " +
+        "législature. Taux de féminisation = nombre de femmes / effectif total du groupe × 100, Non inscrits " +
+        "exclus (ce n'est pas un groupe politique). \"Intégrée\" = une députée ayant rejoint le groupe après " +
+        "sa formation initiale en début de législature ; \"partie\" = une députée dont la date de fin " +
+        "d'appartenance au groupe est renseignée (démission du groupe, fin de mandat...).",
+    cols: 4,
+    lazy: false,
+    fetch: async ({ legislature: leg }: ThemeParams) => {
+        const [dto, cards] = await Promise.all([
+            groupesGateway.getGroupesFeminisation(leg),
+            groupesGateway.getGroupesCards(leg),
+        ]);
+        const tableRows: GroupeFeminisationTableRow[] = dto.groupes.map((g, i) => ({ ...g, rank: i + 1 }));
 
-            // `dto` (récit) n'a pas la forme d'un ChartDataWrapper/CardDataWrapper — même
-            // pattern que groupes/[code]/sections/votes/votes-cohesion.sections.ts pour un dataMap hétérogène.
-            const extremes = [
-                dto.plusFeminise && toGroupCardData(dto.plusFeminise, cards, "Le plus féminisé"),
-                dto.moinsFeminise &&
-                    dto.moinsFeminise.groupeCode !== dto.plusFeminise?.groupeCode &&
-                    toGroupCardData(dto.moinsFeminise, cards, "Le moins féminisé"),
-            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
+        // `dto` (récit) n'a pas la forme d'un ChartDataWrapper/CardDataWrapper — même
+        // pattern que groupes/[code]/sections/votes/votes-cohesion.sections.ts pour un dataMap hétérogène.
+        const extremes = [
+            dto.plusFeminise && toGroupCardData(dto.plusFeminise, cards, "Le plus féminisé"),
+            dto.moinsFeminise &&
+                dto.moinsFeminise.groupeCode !== dto.plusFeminise?.groupeCode &&
+                toGroupCardData(dto.moinsFeminise, cards, "Le moins féminisé"),
+        ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
-            return {
-                "feminisation-recit": { ...dto, legislature: leg },
-                "table-feminisation-groupes": tableRows,
-                "card-groupes-feminisation-extremes": { data: { cards: extremes } },
-            };
+        return {
+            "feminisation-recit": { ...dto, legislature: leg },
+            "table-feminisation-groupes": tableRows,
+            "card-groupes-feminisation-extremes": { data: { cards: extremes } },
+        };
+    },
+    blocks: [
+        { type: "card", colSpan: 4, config: card("card-groupes-feminisation-extremes") },
+        {
+            type: "paragraph",
+            colSpan: 4,
+            dataId: "feminisation-recit",
+            render: buildFeminisationRecit,
         },
-        blocks: [
-            { type: "card", colSpan: 4, config: card("card-groupes-feminisation-extremes") },
-            {
-                type: "paragraph",
-                colSpan: 4,
-                dataId: "feminisation-recit",
-                render: buildFeminisationRecit,
+        {
+            type: "table",
+            colSpan: 4,
+            ...table("table-feminisation-groupes"),
+            title: "Classement des groupes par taux de féminisation",
+            export: {
+                filenameBase: "feminisation-groupes",
+                csvColumns: [
+                    { header: "N°", value: (r) => r.rank },
+                    { header: "Groupe", value: (r) => r.groupeLabel },
+                    { header: "Taux de féminisation", value: (r) => `${r.pctFemmes}%` },
+                    { header: "Nombre de femmes", value: (r) => r.nbFemmes },
+                    { header: "Effectif du groupe", value: (r) => r.nbTotal },
+                ],
             },
-            {
-                type: "table",
-                colSpan: 4,
-                ...table("table-feminisation-groupes"),
-                title: "Classement des groupes par taux de féminisation",
-                export: {
-                    filenameBase: "feminisation-groupes",
-                    csvColumns: [
-                        { header: "N°", value: (r) => r.rank },
-                        { header: "Groupe", value: (r) => r.groupeLabel },
-                        { header: "Taux de féminisation", value: (r) => `${r.pctFemmes}%` },
-                        { header: "Nombre de femmes", value: (r) => r.nbFemmes },
-                        { header: "Effectif du groupe", value: (r) => r.nbTotal },
-                    ],
-                },
-            },
-        ],
-    }),
-];
+        },
+    ],
+});

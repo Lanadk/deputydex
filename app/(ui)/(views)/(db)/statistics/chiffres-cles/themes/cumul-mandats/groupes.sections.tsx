@@ -1,6 +1,6 @@
 import { History } from "lucide-react";
 import { defineSection } from "@/app/(ui)/section-engine";
-import type { PageSection, ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
+import type { ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -86,80 +86,64 @@ function buildCumulMandatsRecit(dto: CumulMandatsRecitData | undefined): Paragra
     return items;
 }
 
-/**
- * "Le cumul des mandats" — volet 1 : ancienneté moyenne par groupe. Nouvelle
- * stat catalogue `groupes.cumul-mandats` (scope aggregate, shape
- * distribution, source `agg_groupes_stats_cumul_mandats`), même gabarit que
- * `cohesion-groupes/classement.sections.tsx` (cards d'extrêmes + récit + table).
- *
- * La vue source somme la durée des mandats de type GP (appartenance à un
- * groupe) de chaque membre — c'est une ancienneté en années de siège,
- * bornée par la profondeur historique des législatures chargées en base,
- * pas un nombre de mandats de député (voir
- * `IGroupesStatsRepository.getCumulMandatsParGroupe`). Le volet 2 ("qui
- * cumule le plus de mandats", à titre individuel) n'a pas encore de vue
- * source côté deputydex-data.
- */
-export const CUMUL_MANDATS_SECTIONS: PageSection[] = [
-    defineSection({
-        id: "cumul-mandats-groupes",
-        label: "L'ancienneté moyenne par groupe",
-        icon: History,
-        description: "Nombre moyen d'années passées à l'Assemblée par les membres de chaque groupe. " +
-            "Moyenne calculée sur les membres actuels du groupe, à partir de toutes les législatures " +
-            "présentes dans nos données.",
-        cols: 4,
-        lazy: false,
-        fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [stat, cards] = await Promise.all([
-                statisticsGateway.fetchStat("groupes", "cumul-mandats", { filters: { legislature: leg } }),
-                groupesGateway.getGroupesCards(leg),
-            ]);
-            const items = stat.shape === "distribution" ? stat.items : [];
+export const CUMUL_MANDATS_GROUPES_SECTION = defineSection({
+    id: "cumul-mandats-groupes",
+    label: "L'ancienneté moyenne par groupe",
+    icon: History,
+    description: "Nombre moyen d'années passées à l'Assemblée par les membres de chaque groupe. " +
+        "Moyenne calculée sur les membres actuels du groupe, à partir de toutes les législatures " +
+        "présentes dans nos données.",
+    cols: 4,
+    lazy: false,
+    fetch: async ({ legislature: leg }: ThemeParams) => {
+        const [stat, cards] = await Promise.all([
+            statisticsGateway.fetchStat("groupes", "cumul-mandats", { filters: { legislature: leg } }),
+            groupesGateway.getGroupesCards(leg),
+        ]);
+        const items = stat.shape === "distribution" ? stat.items : [];
 
-            const tableRows: GroupeCumulMandatsTableRow[] = items.map((item, i) => ({
-                groupeCode: item.label,
-                groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
-                averageCumulatedYears: item.value,
-                rank: i + 1,
-            }));
+        const tableRows: GroupeCumulMandatsTableRow[] = items.map((item, i) => ({
+            groupeCode: item.label,
+            groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
+            averageCumulatedYears: item.value,
+            rank: i + 1,
+        }));
 
-            const plusAncien = tableRows[0] ?? null;
-            const moinsAncien = tableRows.at(-1) ?? null;
+        const plusAncien = tableRows[0] ?? null;
+        const moinsAncien = tableRows.at(-1) ?? null;
 
-            const extremes = [
-                plusAncien && toGroupCardData(plusAncien.groupeCode, cards, "Ancienneté moyenne la plus élevée"),
-                moinsAncien && moinsAncien.groupeCode !== plusAncien?.groupeCode && toGroupCardData(moinsAncien.groupeCode, cards, "Ancienneté moyenne la plus basse"),
-            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
+        const extremes = [
+            plusAncien && toGroupCardData(plusAncien.groupeCode, cards, "Ancienneté moyenne la plus élevée"),
+            moinsAncien && moinsAncien.groupeCode !== plusAncien?.groupeCode && toGroupCardData(moinsAncien.groupeCode, cards, "Ancienneté moyenne la plus basse"),
+        ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
-            return {
-                "cumul-mandats-recit": { legislature: leg, plusAncien, moinsAncien },
-                "table-cumul-mandats-groupes": tableRows,
-                "card-groupes-cumul-mandats-extremes": { data: { cards: extremes } },
-            };
+        return {
+            "cumul-mandats-recit": { legislature: leg, plusAncien, moinsAncien },
+            "table-cumul-mandats-groupes": tableRows,
+            "card-groupes-cumul-mandats-extremes": { data: { cards: extremes } },
+        };
+    },
+    blocks: [
+        { type: "card", colSpan: 4, config: card("card-groupes-cumul-mandats-extremes") },
+        {
+            type: "paragraph",
+            colSpan: 4,
+            dataId: "cumul-mandats-recit",
+            render: buildCumulMandatsRecit,
         },
-        blocks: [
-            { type: "card", colSpan: 4, config: card("card-groupes-cumul-mandats-extremes") },
-            {
-                type: "paragraph",
-                colSpan: 4,
-                dataId: "cumul-mandats-recit",
-                render: buildCumulMandatsRecit,
+        {
+            type: "table",
+            colSpan: 4,
+            ...table("table-cumul-mandats-groupes"),
+            title: "Classement des groupes par ancienneté moyenne",
+            export: {
+                filenameBase: "anciennete-groupes",
+                csvColumns: [
+                    { header: "N°", value: (r) => r.rank },
+                    { header: "Groupe", value: (r) => r.groupeLabel },
+                    { header: "Ancienneté moyenne", value: (r) => `${r.averageCumulatedYears} ans` },
+                ],
             },
-            {
-                type: "table",
-                colSpan: 4,
-                ...table("table-cumul-mandats-groupes"),
-                title: "Classement des groupes par ancienneté moyenne",
-                export: {
-                    filenameBase: "anciennete-groupes",
-                    csvColumns: [
-                        { header: "N°", value: (r) => r.rank },
-                        { header: "Groupe", value: (r) => r.groupeLabel },
-                        { header: "Ancienneté moyenne", value: (r) => `${r.averageCumulatedYears} ans` },
-                    ],
-                },
-            },
-        ],
-    }),
-];
+        },
+    ],
+});

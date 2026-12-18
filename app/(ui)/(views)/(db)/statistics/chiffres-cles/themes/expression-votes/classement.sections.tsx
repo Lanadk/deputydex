@@ -1,6 +1,6 @@
 import { Megaphone } from "lucide-react";
 import { defineSection } from "@/app/(ui)/section-engine";
-import type { PageSection, ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
+import type { ParagraphItem, GroupCardData } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -86,79 +86,71 @@ function buildExpressionRecit(dto: ExpressionRecitData | undefined): ParagraphIt
     return items;
 }
 
-/**
- * "L'expression des votes" : quand les député·es d'un groupe votent, à
- * quelle fréquence tranchent-ils (pour ou contre) plutôt que de s'abstenir ?
- * Stat catalogue `groupes.expression-votes` (source
- * `agg_groupes_stats_expression_votes`).
- */
-export const EXPRESSION_VOTES_SECTIONS: PageSection[] = [
-    defineSection({
-        id: "expression-votes-classement",
-        label: "L'expression des votes",
-        icon: Megaphone,
-        description: "Un suffrage exprimé est un vote « pour » ou « contre ». L'abstention est un vote, " +
-            "mais pas un suffrage exprimé : elle ne compte pas dans le calcul de la majorité. " +
-            "Le taux d'expression = (votes pour + contre) / (votes pour + contre + abstentions), " +
-            "sur les scrutins publics de la législature, hors motions de censure. " +
-            "Les député·es absent·es ou non-votant·es (président·e de séance, membres du gouvernement) ne comptent pas : " +
-            "la présence aux votes est mesurée dans le thème sur la participation.",
-        cols: 4,
-        lazy: false,
-        fetch: async ({ legislature: leg }: ThemeParams) => {
-            const [expressionStat, cards] = await Promise.all([
-                statisticsGateway.fetchStat("groupes", "expression-votes", { filters: { legislature: leg } }),
-                groupesGateway.getGroupesCards(leg),
-            ]);
+export const EXPRESSION_VOTES_CLASSEMENT_SECTION = defineSection({
+    id: "expression-votes-classement",
+    label: "L'expression des votes",
+    icon: Megaphone,
+    description: "Un suffrage exprimé est un vote « pour » ou « contre ». L'abstention est un vote, " +
+        "mais pas un suffrage exprimé : elle ne compte pas dans le calcul de la majorité. " +
+        "Le taux d'expression = (votes pour + contre) / (votes pour + contre + abstentions), " +
+        "sur les scrutins publics de la législature, hors motions de censure. " +
+        "Les député·es absent·es ou non-votant·es (président·e de séance, membres du gouvernement) ne comptent pas : " +
+        "la présence aux votes est mesurée dans le thème sur la participation.",
+    cols: 4,
+    lazy: false,
+    fetch: async ({ legislature: leg }: ThemeParams) => {
+        const [expressionStat, cards] = await Promise.all([
+            statisticsGateway.fetchStat("groupes", "expression-votes", { filters: { legislature: leg } }),
+            groupesGateway.getGroupesCards(leg),
+        ]);
 
-            const expressionItems = expressionStat.shape === "distribution" ? expressionStat.items : [];
-            const tableRows: GroupeExpressionTableRow[] = expressionItems.map((item, i) => ({
-                groupeCode: item.label,
-                groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
-                tauxExpressionVotes: item.value,
-                rank: i + 1,
-            }));
+        const expressionItems = expressionStat.shape === "distribution" ? expressionStat.items : [];
+        const tableRows: GroupeExpressionTableRow[] = expressionItems.map((item, i) => ({
+            groupeCode: item.label,
+            groupeLabel: cards.find((c) => c.groupeCode === item.label)?.groupeLabel ?? item.label,
+            tauxExpressionVotes: item.value,
+            rank: i + 1,
+        }));
 
-            const plusExpressif = tableRows[0] ?? null;
-            const moinsExpressif = tableRows.at(-1) ?? null;
+        const plusExpressif = tableRows[0] ?? null;
+        const moinsExpressif = tableRows.at(-1) ?? null;
 
-            const extremes = [
-                plusExpressif && toGroupCardData(plusExpressif.groupeCode, cards, "Tranche le plus (pour ou contre)"),
-                moinsExpressif && moinsExpressif.groupeCode !== plusExpressif?.groupeCode && toGroupCardData(moinsExpressif.groupeCode, cards, "S'abstient le plus"),
-            ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
+        const extremes = [
+            plusExpressif && toGroupCardData(plusExpressif.groupeCode, cards, "Tranche le plus (pour ou contre)"),
+            moinsExpressif && moinsExpressif.groupeCode !== plusExpressif?.groupeCode && toGroupCardData(moinsExpressif.groupeCode, cards, "S'abstient le plus"),
+        ].filter((c): c is Exclude<typeof c, false | null | undefined> => !!c);
 
-            return {
-                "expression-votes-recit": {
-                    legislature: leg,
-                    plusExpressif,
-                    moinsExpressif,
-                },
-                "table-expression-votes-groupes": tableRows,
-                "card-groupes-expression-extremes": { data: { cards: extremes } },
-            };
+        return {
+            "expression-votes-recit": {
+                legislature: leg,
+                plusExpressif,
+                moinsExpressif,
+            },
+            "table-expression-votes-groupes": tableRows,
+            "card-groupes-expression-extremes": { data: { cards: extremes } },
+        };
+    },
+    blocks: [
+        { type: "card", colSpan: 4, config: card("card-groupes-expression-extremes") },
+        {
+            type: "paragraph",
+            colSpan: 4,
+            dataId: "expression-votes-recit",
+            render: buildExpressionRecit,
         },
-        blocks: [
-            { type: "card", colSpan: 4, config: card("card-groupes-expression-extremes") },
-            {
-                type: "paragraph",
-                colSpan: 4,
-                dataId: "expression-votes-recit",
-                render: buildExpressionRecit,
+        {
+            type: "table",
+            colSpan: 4,
+            ...table("table-expression-votes-groupes"),
+            title: "Classement des groupes par taux d'expression (part des votes pour ou contre)",
+            export: {
+                filenameBase: "expression-votes-groupes",
+                csvColumns: [
+                    { header: "N°", value: (r) => r.rank },
+                    { header: "Groupe", value: (r) => r.groupeLabel },
+                    { header: "Taux d'expression", value: (r) => `${r.tauxExpressionVotes}%` },
+                ],
             },
-            {
-                type: "table",
-                colSpan: 4,
-                ...table("table-expression-votes-groupes"),
-                title: "Classement des groupes par taux d'expression (part des votes pour ou contre)",
-                export: {
-                    filenameBase: "expression-votes-groupes",
-                    csvColumns: [
-                        { header: "N°", value: (r) => r.rank },
-                        { header: "Groupe", value: (r) => r.groupeLabel },
-                        { header: "Taux d'expression", value: (r) => `${r.tauxExpressionVotes}%` },
-                    ],
-                },
-            },
-        ],
-    }),
-];
+        },
+    ],
+});

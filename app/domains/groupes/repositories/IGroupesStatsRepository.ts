@@ -55,7 +55,7 @@ export interface IGroupesStatsRepository {
     /**
      * Combien de femmes chaque groupe politique a intégrées/perdues DURANT la
      * législature (hors composition initiale du jour de constitution du
-     * groupe) — voir la méthodologie dans `feminisation-groupes.sections.ts`
+     * groupe) — voir la méthodologie dans `feminisation-groupes/classement.sections.tsx`
      * pour la définition exacte ("intégré" / "perdu").
      */
     getFeminisationMouvements(legislature: number): Promise<GroupeFeminisationMouvementRow[]>;

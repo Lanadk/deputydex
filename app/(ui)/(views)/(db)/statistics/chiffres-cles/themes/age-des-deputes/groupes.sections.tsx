@@ -26,7 +26,7 @@ const TABLES = {
 const card = makeRegistryHelper(CARDS, "CardConfig");
 const table = makeRegistryHelper(TABLES, "TableConfig");
 /**
- * Même principe que `toGroupCardData` dans `feminisation-groupes.sections.ts`
+ * Même principe que `toGroupCardData` dans `feminisation-groupes/classement.sections.tsx`
  * : `GroupeAgeRowDTO` (âge moyen) n'a ni président, ni photo, ni couleur —
  * seul `getGroupesCards` les a. Zéro nouveau backend, juste un second fetch
  * en parallèle.

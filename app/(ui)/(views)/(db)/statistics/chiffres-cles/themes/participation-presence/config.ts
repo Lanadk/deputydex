@@ -13,7 +13,7 @@ import { PARTICIPATION_EVOLUTION_GROUPE_SECTION } from "@/app/(ui)/(views)/(db)/
  *   exposée pour le mode Statistiques avancées — cette stat est une moyenne
  *   globale, pas filtrée par législature ni par groupe, volontairement :
  *   elle raconte une tendance de long terme, pas un instantané, même
- *   logique que `legislatures.parite` dans `femmes-assemblee.sections.ts`) ;
+ *   logique que `legislatures.parite` dans `femmes-assemblee/vue-ensemble.sections.ts`) ;
  * - l'évolution mensuelle PAR GROUPE, tous superposés par défaut, chaque
  *   groupe retirable/remettable à la volée en cliquant son bouton (nouveau
  *   block `entity-chart` — voir `block-entity-chart-renderer.tsx` — un seul

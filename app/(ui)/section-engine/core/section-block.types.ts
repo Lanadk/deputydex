@@ -22,7 +22,7 @@ export type ColSpan = 1 | 2 | 3 | 4;
  * la donnée fetchée sous `dataMap[dataId]` (posée par le `gatewayFn` de la
  * section) et produit les `ParagraphItem[]` à afficher — utile pour un récit
  * généré depuis de vraies données ("le groupe X a le taux le plus haut...",
- * voir `chiffres-cles/themes/feminisation-groupes.sections.ts`) plutôt qu'un
+ * voir `chiffres-cles/themes/feminisation-groupes/classement.sections.tsx`) plutôt qu'un
  * texte figé à l'avance.
  */
 export type ParagraphSource =
