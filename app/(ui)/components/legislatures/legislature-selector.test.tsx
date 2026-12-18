@@ -12,7 +12,7 @@ jest.mock("@/app/(ui)/providers/legislature-provider", () => ({
     useLegislature: () => mockUseLegislature(),
 }));
 
-import { LegislatureSelector } from "@/app/(ui)/components/legislature-selector/legislature-selector";
+import { LegislatureSelector } from "@/app/(ui)/components/legislatures/legislature-selector";
 
 function setLegislatureState(overrides: Record<string, unknown> = {}) {
     mockUseLegislature.mockReturnValue({

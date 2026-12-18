@@ -22,7 +22,7 @@ jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/config", () => ({ DEPUTE_ONGLET
 jest.mock("@/app/(ui)/section-engine/runtime/section-block-loader", () => ({
     SectionBlockLoader: () => null,
 }));
-jest.mock("@/app/(ui)/components/deputy/fiche/depute-arena-roof", () => ({
+jest.mock("@/app/(ui)/components/deputes/depute-arena-roof", () => ({
     DeputeArenaRoof: ({ identity }: { identity: { nom: string } }) => <h1>{identity.nom}</h1>,
 }));
 

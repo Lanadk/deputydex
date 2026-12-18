@@ -55,8 +55,6 @@ export default function HomeClient({ initial }: { initial: HomeData }) {
     const { ref: actuRef, near: actuProche } = useNearViewport<HTMLDivElement>();
     const groupes = useInitialAsyncData(initial.groupes, pour((n) => groupesGateway.getGroupesCards(n)), `groupes|${numero}`);
     const chiffres = useInitialAsyncData(initial.chiffres, pour((n) => legislaturesGateway.getChiffres(n)), `chiffres|${numero}`);
-    // Les derniers scrutins importants (liste par défaut, la plus récente d'abord).
-    // Les derniers scrutins importants (liste par défaut, la plus récente d'abord) : tuile Scrutins et une de l'actu.
     const derniers = useAsyncData(
         pour((n) => scrutinsGateway.getScrutinsList(n, { pageSize: String(HOME_DERNIERS_VOTES) }), vitrineProche || actuProche),
         `derniers|${numero}`,

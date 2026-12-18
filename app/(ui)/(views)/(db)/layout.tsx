@@ -1,4 +1,4 @@
-import { LegislatureSelector } from "@/app/(ui)/components/legislature-selector/legislature-selector";
+import { LegislatureSelector } from "@/app/(ui)/components/legislatures/legislature-selector";
 import { ScoreBaremeProvider } from "@/app/(ui)/providers/score-bareme-provider";
 
 /*
