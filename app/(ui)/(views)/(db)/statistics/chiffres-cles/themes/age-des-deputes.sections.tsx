@@ -8,8 +8,31 @@ import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeAgeRowDTO, GroupesAgeDTO } from "@/app/domains/groupes/dto/groupes-age.dto";
 import { DeputeAgeDTO, DeputesAgeExtremesDTO } from "@/app/domains/deputes/dto/deputes-age-extremes.dto";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { card, table, GroupeAgeTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/** Même principe pour la table "âge des groupes". */
+export type GroupeAgeTableRow = GroupeAgeRowDTO & { rank: number };
+
+const CARDS = {
+    "card-groupes-age-extremes": { displayType: "group-card-pair" },
+    "card-deputes-age-extremes": { displayType: "depute-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const TABLES = {
+    "table-age-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeAgeTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeAgeTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "age-moyen", header: "Âge moyen", align: "center", cell: (r: GroupeAgeTableRow) => `${r.averageAge} ans` },
+        ],
+        getRowKey: (r: GroupeAgeTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeAgeTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
 /**
  * Même principe que `toGroupCardData` dans `feminisation-groupes.sections.ts`
  * : `GroupeAgeRowDTO` (âge moyen) n'a ni président, ni photo, ni couleur —

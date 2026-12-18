@@ -4,12 +4,84 @@ import type { PageSection, ParagraphItem } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { card, chart, table } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
 import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 import { maxBy } from "@/app/_shared/utils/max-by";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/** Table "bilan des votes des groupes" : le DTO tel quel (`getGroupesVotesBilan`, déjà rangé de la gauche vers la droite). */
+export type GroupeVotesBilanTableRow = GroupeVotesBilanDTO;
+
+const CARDS = {
+    "kpi-scrutins-total-legislature": { displayType: "kpi-card" },
+    "kpi-votes-total-legislature": { displayType: "kpi-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const CHARTS = {
+    "chart-positions-vote-groupes": {
+        title: "Répartition pour / contre / abstention par groupe (en %)",
+        theme: "vote-positions",
+        displayType: "stacked-bar",
+    },
+    "chart-bilan-votes-groupes": {
+        title: "Bilan des votes par groupe (en nombre de votes)",
+        subtitle: "Pour, contre, abstention, non-votant et absent, empilés",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+    "chart-bilan-votes-exprimes-groupes": {
+        title: "Votes exprimés et non-votants par groupe (en nombre)",
+        subtitle: "Sans les absents, qui écrasent l'échelle",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+    "chart-bilan-presents-absents-groupes": {
+        title: "Présents et absents par groupe (en nombre)",
+        subtitle: "Présents : pour, contre, abstention et non-votant additionnés",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+    "chart-bilan-presents-absents-groupes-pct": {
+        title: "Présents et absents par groupe (en %)",
+        subtitle: "Part de chaque groupe, comparable quelle que soit sa taille",
+        theme: "vote-positions",
+        displayType: "bar-multi",
+    },
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
+
+const TABLES = {
+    "table-bilan-votes-groupes": {
+        columns: [
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeVotesBilanTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "scrutins", header: "Scrutins participés", align: "center", cell: (r: GroupeVotesBilanTableRow) => scrutinsParticipes(r) },
+            { id: "pour", header: "Pour", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.pour) },
+            { id: "contre", header: "Contre", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.contre) },
+            { id: "abstention", header: "Abstention", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.abstention) },
+            { id: "non-votant", header: "Non-votant", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.nonVotant) },
+            { id: "absent", header: "Absent", align: "center", cell: (r: GroupeVotesBilanTableRow) => nombre(r.absent) },
+        ],
+        getRowKey: (r: GroupeVotesBilanTableRow) => r.groupeCode,
+        filter: {
+            sortOptions: [
+                { id: "scrutins", label: "Plus de scrutins participés", field: "nbScrutinsParticipes", direction: "desc" },
+                { id: "pour", label: "Plus de votes pour", field: "pour", direction: "desc" },
+                { id: "contre", label: "Plus de votes contre", field: "contre", direction: "desc" },
+                { id: "abstention", label: "Plus d'abstentions", field: "abstention", direction: "desc" },
+                { id: "non-votant", label: "Plus de non-votants", field: "nonVotant", direction: "desc" },
+                { id: "absent", label: "Plus d'absents", field: "absent", direction: "desc" },
+            ],
+            filterFields: undefined,
+            applyMode: "auto",
+        },
+    } satisfies RegistryEntry<TableConfig<GroupeVotesBilanTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const chart = makeRegistryHelper(CHARTS, "ChartConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
 type PositionsVoteRow = { label: string; pour: number; contre: number; abstention: number };
 
 /** Segments empilés de `StackedBarChartLib`, dans l'ordre de la palette. */

@@ -4,9 +4,52 @@ import type { PageSection, ParagraphItem } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { getPopulationFrancaiseProfessionFamillePct, getPopulationFrancaiseProfessionSource } from "@/app/domains/acteurs/constants/population-francaise-professions.constants";
-import { card, chart, table, ProfessionPopulationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
-import { maxBy, minBy } from "@/app/_shared/utils/max-by";
 
+import { maxBy, minBy } from "@/app/_shared/utils/max-by";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
+
+/**
+ * Table "comparaison Assemblée / population EN EMPLOI française" (pas
+ * "population active", ni la population générale — voir
+ * `POPULATION_FRANCAISE_PROFESSION_FAMILLE_PCT_BY_LEGISLATURE`, source Insee
+ * enquête Emploi, un millésime par législature) : `pctPopulation` est `null`
+ * pour une famille hors du périmètre de cette source (ex: Retraités,
+ * structurellement hors population en emploi) ou pas encore renseignée — la
+ * cellule affiche alors "Pas de donnée" plutôt qu'un chiffre inventé.
+ */
+export type ProfessionPopulationTableRow = { famille: string; pctAssemblee: number; nbAssemblee: number; pctPopulation: number | null };
+
+const CARDS = {
+    "kpi-categorie-socio-pro-dominante": { displayType: "kpi-card" },
+    "kpi-categorie-agriculteurs": { displayType: "kpi-card" },
+    "kpi-categorie-ouvriers": { displayType: "kpi-card" },
+    "kpi-categorie-cadres": { displayType: "kpi-card" },
+    "kpi-categorie-fonctionnaires": { displayType: "kpi-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const CHARTS = {
+    "chart-categories-socio-pro-repartition": {
+        title: "Répartition par catégorie socio-professionnelle",
+        theme: "profession",
+        displayType: "donut",
+    },
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
+
+const TABLES = {
+    "table-categories-socio-pro-population": {
+        columns: [
+            { id: "famille", header: "Famille socio-professionnelle", align: "left", cell: (r: ProfessionPopulationTableRow) => r.famille },
+            { id: "assemblee", header: "% à l'Assemblée", align: "center", cell: (r: ProfessionPopulationTableRow) => `${r.pctAssemblee}% (${r.nbAssemblee})` },
+            { id: "population", header: "% population en emploi française", align: "center", cell: (r: ProfessionPopulationTableRow) => (r.pctPopulation != null ? `${r.pctPopulation}%` : "Pas de donnée") },
+        ],
+        getRowKey: (r: ProfessionPopulationTableRow) => r.famille,
+    } satisfies RegistryEntry<TableConfig<ProfessionPopulationTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const chart = makeRegistryHelper(CHARTS, "ChartConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
 const NON_RENSEIGNEE = "Non renseignée";
 
 type ProfessionItem = { label: string; value: number };

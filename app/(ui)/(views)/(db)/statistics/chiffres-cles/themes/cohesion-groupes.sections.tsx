@@ -5,8 +5,50 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { card, entityChart, table, GroupeCohesionTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, TableConfig, EntityChartConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/**
+ * Table "cohesion des groupes" : `groupes.cohesion-legislature` (part des
+ * votes alignes, en %) et `groupes.cohesion-hix-legislature` (indice de Hix,
+ * sur 100), label = CODE (meme convention que positions-de-vote/
+ * expression-votes/participation) - construite dans le theme +
+ * `getGroupesCards` pour le libelle complet.
+ */
+export type GroupeCohesionTableRow = { groupeCode: string; groupeLabel: string; tauxAlignement: number; indiceHix: number | null; rank: number };
+
+const CARDS = {
+    "card-groupes-cohesion-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const TABLES = {
+    "table-cohesion-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeCohesionTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCohesionTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "taux", header: "Votes alignés", align: "center", cell: (r: GroupeCohesionTableRow) => `${r.tauxAlignement}%` },
+            { id: "hix", header: "Indice de Hix (sur 100)", align: "center", cell: (r: GroupeCohesionTableRow) => r.indiceHix ?? "-" },
+        ],
+        getRowKey: (r: GroupeCohesionTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeCohesionTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const ENTITY_CHARTS = {
+    "entity-chart-cohesion-groupe": {
+        title: "Part des votes alignés sur le groupe, mois par mois (en %)",
+        subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
+        statDomain: "groupes",
+        statSlug: "cohesion-evolution-groupes",
+        displayType: "line-multi",
+        variant: "parliament-group",
+        entityLabel: "Groupes affichés",
+    },
+} satisfies Record<string, RegistryEntry<EntityChartConfig>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
+const entityChart = makeRegistryHelper(ENTITY_CHARTS, "EntityChartConfig");
 function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
     const found = cards.find((c) => c.groupeCode === code);
     return {

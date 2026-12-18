@@ -3,8 +3,28 @@ import { defineSection } from "@/app/(ui)/section-engine";
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { card, chart } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig } from "@/app/(ui)/section-engine";
 
+const CARDS = {
+    "kpi-femmes-part-actuelle": { displayType: "kpi-card" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const CHARTS = {
+    "chart-femmes-repartition-actuelle": {
+        title: "Répartition actuelle à l'Assemblée",
+        theme: "parity",
+        displayType: "donut",
+    },
+    "chart-femmes-evolution-legislatures": {
+        title: "Évolution depuis les débuts de la législature",
+        theme: "parity",
+        displayType: "line",
+    },
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const chart = makeRegistryHelper(CHARTS, "ChartConfig");
 function pctFemmes(items: { label: string; value: number }[]): number {
     const hommes = items.find((i) => i.label === "Hommes")?.value ?? 0;
     const femmes = items.find((i) => i.label === "Femmes")?.value ?? 0;

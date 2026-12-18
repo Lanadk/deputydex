@@ -5,9 +5,64 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { card, chart, entityChart, table, GroupeParticipationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { F_PARTICIPATION_ASSEMBLEE, F_PARTICIPATION_GROUPE, F_PARTICIPATION_GROUPE_MOIS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/participation-presence.formules";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig, TableConfig, EntityChartConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/**
+ * Table "participation & présence aux scrutins" : `groupes.participation`
+ * a label = CODE (même convention que positions-de-vote/expression-votes) —
+ * construite dans le thème + `getGroupesCards` pour le libellé complet.
+ * `tauxAbsence` = 100 - `tauxParticipation` (complément exact, pas une
+ * nouvelle donnée : un scrutin éligible est soit voté soit non-votant, il
+ * n'y a pas de troisième état) — c'est le volet "présence" du thème
+ * "Participation & présence", à ne pas confondre avec `tauxParticipation`
+ * qui, lui, mesure l'assiduité.
+ */
+export type GroupeParticipationTableRow = { groupeCode: string; groupeLabel: string; tauxParticipation: number; tauxAbsence: number; rank: number };
+
+const CARDS = {
+    "card-groupes-participation-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const CHARTS = {
+    "chart-participation-evolution-assemblee": {
+        title: "Évolution du taux de participation aux scrutins",
+        subtitle: "Toutes législatures confondues",
+        theme: "participation",
+        displayType: "line",
+    },
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
+
+const TABLES = {
+    "table-participation-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeParticipationTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeParticipationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "taux", header: "Taux de participation", align: "center", cell: (r: GroupeParticipationTableRow) => `${r.tauxParticipation}%` },
+            { id: "absence", header: "Taux d'absence", align: "center", cell: (r: GroupeParticipationTableRow) => `${r.tauxAbsence}%` },
+        ],
+        getRowKey: (r: GroupeParticipationTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeParticipationTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const ENTITY_CHARTS = {
+    "entity-chart-participation-groupe": {
+        title: "Évolution de la participation par groupe",
+        subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
+        statDomain: "groupes",
+        statSlug: "participation-evolution-groupes",
+        displayType: "line-multi",
+        variant: "parliament-group",
+        entityLabel: "Groupes affichés",
+    },
+} satisfies Record<string, RegistryEntry<EntityChartConfig>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const chart = makeRegistryHelper(CHARTS, "ChartConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
+const entityChart = makeRegistryHelper(ENTITY_CHARTS, "EntityChartConfig");
 function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
     const found = cards.find((c) => c.groupeCode === code);
     return {

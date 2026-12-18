@@ -7,10 +7,133 @@ import { itemsOf, pct, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_share
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { card, chart, entityChart, table, GroupePresenceTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
 import { TOUTES_LEGISLATURES } from "@/app/_shared/statistics/perimetre-legislature";
 import { F_PRESENCE_ANNEE_CIVILE, F_PRESENCE_ANNEE_MANDAT, F_PRESENCE_ANNEE_PARLEMENTAIRE, F_PRESENCE_COMMISSION, F_PRESENCE_DEPUTES_PRESENTS, F_PRESENCE_GROUPE, F_PRESENCE_GROUPE_ANNEE, F_PRESENCE_GROUPE_COMMISSION, F_PRESENCE_GROUPE_EXCUSES, F_PRESENCE_GROUPE_JOURS, F_PRESENCE_GROUPE_MOIS, F_PRESENCE_GROUPE_SCRUTINS, F_PRESENCE_GROUPE_SEANCE, F_PRESENCE_JOUR_SEANCE, F_PRESENCE_JOUR_SEMAINE, F_PRESENCE_JOUR_TOUS_LIEUX, F_PRESENCE_JOURS_MOIS, F_PRESENCE_SCRUTINS, F_PRESENCE_SEANCE, F_PRESENCE_TAUX, F_PRESENCE_TAUX_MOIS } from "@/app/(ui)/_shared/statistics/presence/presence-formules";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, ChartConfig, TableConfig, EntityChartConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/**
+ * Table "présence des groupes" : `groupes.presence` (taux) et
+ * `groupes.presence-jours-par-mois` (volume), label = CODE, joints dans le
+ * thème + `getGroupesCards` pour le libellé complet.
+ */
+export type GroupePresenceTableRow = {
+    groupeCode: string;
+    groupeLabel: string;
+    tauxPresence: number;
+    /** Composantes (`groupes.presence-composantes`) — null si le groupe n'a pas de jour attendu pour cette composante. */
+    tauxSeance: number | null;
+    tauxCommission: number | null;
+    tauxScrutins: number | null;
+    joursParMois: number | null;
+    rank: number;
+};
+
+const CARDS = {
+    "kpi-presence-taux": { displayType: "kpi-card" },
+    "kpi-presence-seance": { displayType: "kpi-card" },
+    "kpi-presence-commission": { displayType: "kpi-card" },
+    "kpi-presence-jours-par-mois": { displayType: "kpi-card" },
+    "card-groupes-presence-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const CHARTS = {
+    "chart-presence-composantes": {
+        title: "Présence, séance, commission, scrutins (en %)",
+        theme: "presence",
+        displayType: "bar-multi",
+    },
+    "chart-presence-evolution": {
+        title: "Évolution mensuelle du taux de présence",
+        theme: "presence",
+        displayType: "line",
+    },
+    "chart-presence-jours-mensuels": {
+        title: "Jours de présence d'un·e député·e, en moyenne, par mois",
+        subtitle: "Toutes sources : vote, prise de parole, commission",
+        theme: "presence",
+        displayType: "bar",
+    },
+    "chart-presence-jour-semaine": {
+        title: "Taux de présence selon le jour de la semaine (en %)",
+        theme: "presence",
+        displayType: "bar-multi",
+    },
+    "chart-presence-journaliere": {
+        title: "Taux de présence, jour par jour (en %)",
+        subtitle: "Jours de séance avec au moins un scrutin public",
+        theme: "presence",
+        displayType: "line-multi",
+    },
+    "chart-presence-deputes-presents": {
+        title: "Nombre de député·es présent·es, jour par jour",
+        subtitle: "Vote, prise de parole ou commission — sur 577 sièges",
+        theme: "presence",
+        displayType: "line",
+    },
+    "chart-presence-annee-parlementaire": {
+        title: "Taux de présence moyen par année parlementaire (en %)",
+        subtitle: "Toutes législatures — octobre → septembre, comme les sessions",
+        theme: "presence",
+        displayType: "line",
+    },
+    "chart-presence-annee-mandat": {
+        title: "Taux de présence moyen par année de mandat (en %)",
+        subtitle: "Chaque député depuis sa propre prise de fonction",
+        theme: "presence",
+        displayType: "bar",
+    },
+    "chart-presence-annee-civile": {
+        title: "Jours de présence par mois, en moyenne, par année civile",
+        subtitle: "Toutes législatures — janvier → décembre, une année entamée reste comparable",
+        theme: "presence",
+        displayType: "line",
+    },
+    "chart-presence-groupes-composantes": {
+        title: "Présence en séance, en commission et aux scrutins, par groupe (en %)",
+        theme: "presence",
+        displayType: "bar-multi",
+    },
+    "chart-presence-groupes-annee-parlementaire": {
+        title: "Jours de présence par mois et par député·e, par groupe et année parlementaire",
+        theme: "presence",
+        displayType: "bar-multi",
+        variant: "parliament-group",
+    },
+} satisfies Record<string, RegistryEntry<ChartConfig>>;
+
+const TABLES = {
+    "table-presence-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupePresenceTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupePresenceTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "taux", header: "Taux de présence", align: "center", cell: (r: GroupePresenceTableRow) => `${r.tauxPresence}%` },
+            { id: "seance", header: "En séance", align: "center", cell: (r: GroupePresenceTableRow) => pct(r.tauxSeance) },
+            { id: "commission", header: "En commission", align: "center", cell: (r: GroupePresenceTableRow) => pct(r.tauxCommission) },
+            { id: "scrutins", header: "Scrutins", align: "center", cell: (r: GroupePresenceTableRow) => pct(r.tauxScrutins) },
+            { id: "jours", header: "Jours de présence / mois", align: "center", cell: (r: GroupePresenceTableRow) => (r.joursParMois != null ? r.joursParMois : "—") },
+        ],
+        getRowKey: (r: GroupePresenceTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupePresenceTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const ENTITY_CHARTS = {
+    "entity-chart-presence-groupe": {
+        title: "Évolution mensuelle du taux de présence par groupe",
+        subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — chaque jour compte pour le groupe du député ce jour-là.",
+        statDomain: "groupes",
+        statSlug: "presence-evolution-groupes",
+        displayType: "line-multi",
+        variant: "parliament-group",
+        entityLabel: "Groupes affichés",
+    },
+} satisfies Record<string, RegistryEntry<EntityChartConfig>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const chart = makeRegistryHelper(CHARTS, "ChartConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
+const entityChart = makeRegistryHelper(ENTITY_CHARTS, "EntityChartConfig");
 function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
     const found = cards.find((c) => c.groupeCode === code);
     return {

@@ -5,8 +5,34 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { card, table, GroupeCumulMandatsTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/**
+ * Table "ancienneté moyenne des groupes" : `groupes.cumul-mandats` a label =
+ * CODE (même convention que cohesion-legislature) — construite dans le thème
+ * + `getGroupesCards` pour le libellé complet.
+ */
+export type GroupeCumulMandatsTableRow = { groupeCode: string; groupeLabel: string; averageCumulatedYears: number; rank: number };
+
+const CARDS = {
+    "card-groupes-cumul-mandats-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const TABLES = {
+    "table-cumul-mandats-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeCumulMandatsTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeCumulMandatsTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "anciennete", header: "Ancienneté moyenne", align: "center", cell: (r: GroupeCumulMandatsTableRow) => `${r.averageCumulatedYears} ans` },
+        ],
+        getRowKey: (r: GroupeCumulMandatsTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeCumulMandatsTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
 function toGroupCardData(code: string, cards: GroupeCardDTO[], caption: string): GroupCardData {
     const found = cards.find((c) => c.groupeCode === code);
     return {

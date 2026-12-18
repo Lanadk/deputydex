@@ -5,8 +5,32 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeFeminisationRowDTO, GroupesFeminisationDTO } from "@/app/domains/groupes/dto/groupes-feminisation.dto";
-import { card, table, GroupeFeminisationTableRow } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/registry";
+import { makeRegistryHelper } from "@/app/(ui)/section-engine";
+import type { RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
+import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
+/** Ligne de la table "féminisation des groupes" : le DTO + le rang (déjà calculé côté gatewayFn, le DTO arrive trié) */
+export type GroupeFeminisationTableRow = GroupeFeminisationRowDTO & { rank: number };
+
+const CARDS = {
+    "card-groupes-feminisation-extremes": { displayType: "group-card-pair" },
+} satisfies Record<string, RegistryEntry<CardConfig>>;
+
+const TABLES = {
+    "table-feminisation-groupes": {
+        columns: [
+            { id: "rank", header: "N°", align: "center", cell: (r: GroupeFeminisationTableRow) => r.rank, width: 48 },
+            { id: "groupe", header: "Groupe", align: "left", cell: (r: GroupeFeminisationTableRow) => <GroupCell code={r.groupeCode} label={r.groupeLabel} /> },
+            { id: "taux", header: "Taux de féminisation", align: "center", cell: (r: GroupeFeminisationTableRow) => `${r.pctFemmes}%` },
+            { id: "nb-femmes", header: "Nombre de femmes", align: "center", cell: (r: GroupeFeminisationTableRow) => r.nbFemmes },
+            { id: "effectif", header: "Effectif du groupe", align: "center", cell: (r: GroupeFeminisationTableRow) => r.nbTotal },
+        ],
+        getRowKey: (r: GroupeFeminisationTableRow) => r.groupeCode,
+    } satisfies RegistryEntry<TableConfig<GroupeFeminisationTableRow>>,
+} satisfies Record<string, RegistryEntry<TableConfig<never>>>;
+
+const card = makeRegistryHelper(CARDS, "CardConfig");
+const table = makeRegistryHelper(TABLES, "TableConfig");
 /**
  * `GroupeFeminisationRowDTO` (parité) n'a ni président, ni photo, ni couleur
  * — seul `getGroupesCards` (déjà utilisé par la page /groupes et les
