@@ -444,6 +444,16 @@ describe("BlockSectionRenderer", () => {
         expect(container.firstElementChild!.className).toBe(classes);
     });
 
+    it("mobileCols 2 : colSpan 1 sur une demi-ligne, les autres sur la ligne entière", () => {
+        const bloc = (colSpan?: 1 | 2): SectionBlock => ({ type: "paragraph", ...(colSpan && { colSpan }), items: [{ type: "text", content: "x" }] });
+        const rendre = (colSpan?: 1 | 2) => render(
+            <BlockSectionRenderer block={bloc(colSpan)} dataMap={{}} loading={false} params={{}} mobileCols={2} />,
+        ).container.firstElementChild!.className;
+        expect(rendre(1)).toBe("");
+        expect(rendre(2)).toBe("col-span-2 sm:col-span-2");
+        expect(rendre()).toBe("col-span-2");
+    });
+
     it("paragraphe dynamique : rendu depuis la donnée de son dataId", () => {
         renderBlock(
             { type: "paragraph", dataId: "d", render: (d) => [{ type: "text", content: `Valeur ${(d as unknown as { n: number }).n}` }] },

@@ -34,6 +34,7 @@ export const DEPUTE_COMPORTEMENT_VOTE_SECTION = defineSection({
     icon: Vote,
     description: "Participation, fidélité au groupe et votes rebelles sur cette législature",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({ uid, legislature }: DeputeParams) => {
         const stats = await deputesGateway.getDeputeVoteStats(uid, legislature);

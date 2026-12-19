@@ -6,7 +6,6 @@ import {
     compositionMensuelle,
     euros,
     explicationRetenues,
-    retenueSessionCourante,
     sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
@@ -100,6 +99,7 @@ export const DEPUTE_REMUNERATION_SECTION = defineSection({
     icon: Wallet,
     description: "Ce qu'il touche en brut, par mois et par an, ses indemnités de fonction et les retenues pour absence aux votes solennels",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({ uid, legislature: leg }: DeputeParams) => {
         const [remuneration, groupes, assemblee, identite] = await Promise.all([
@@ -117,14 +117,14 @@ export const DEPUTE_REMUNERATION_SECTION = defineSection({
             "remuneration-avertissement": {},
             "kpi-remuneration-mensuel": kpi(remuneration.enMandat ? "brut par mois, aujourd'hui" : "brut par mois, en fin de mandat", euros(mensuel.brut, { centimes: true })),
             "kpi-remuneration-annuel": kpi("brut par an, à ce rythme", euros(remuneration.brutAnnuel)),
-            "kpi-remuneration-moyen": kpi(`brut mensuel moyen sur la ${leg}ᵉ législature`, euros(remuneration.brutMensuelMoyen)),
-            "kpi-remuneration-cumul": kpi(`brut cumulé sur ${formatNombreFr(remuneration.moisMandat, { max: 1 })} mois de mandat`, euros(cumul.brut)),
+            "kpi-remuneration-moyen": kpi(`brut mensuel moyen · ${leg}ᵉ législature`, euros(remuneration.brutMensuelMoyen)),
+            "kpi-remuneration-cumul": kpi(`brut cumulé · ${formatNombreFr(remuneration.moisMandat, { max: 1 })} mois de mandat`, euros(cumul.brut)),
             "kpi-remuneration-fonctions": kpi(
-                remuneration.fonctionsActuelles.length > 0 ? `indemnité de fonction spéciale · ${remuneration.fonctionsActuelles.join(", ")}` : "indemnité de fonction spéciale · aucune fonction rémunérée",
+                remuneration.fonctionsActuelles.length > 0 ? `indemnité de fonction · ${remuneration.fonctionsActuelles.join(", ")}` : "indemnité de fonction · aucune",
                 euros(mensuel.indemnitesSpeciales)
             ),
-            "kpi-remuneration-retenue": kpi(`retenue par mois · ${retenueSessionCourante(remuneration)}`, mensuel.retenue > 0 ? `− ${euros(mensuel.retenue)}` : "0 €"),
-            "kpi-remuneration-retenues-cumul": kpi("retenues cumulées sur la législature", cumul.retenues > 0 ? `− ${euros(cumul.retenues)}` : "0 €"),
+            "kpi-remuneration-retenue": kpi("retenue par mois, dernière session", mensuel.retenue > 0 ? `− ${euros(mensuel.retenue)}` : "0 €"),
+            "kpi-remuneration-retenues-cumul": kpi("retenues cumulées", cumul.retenues > 0 ? `− ${euros(cumul.retenues)}` : "0 €"),
             "kpi-remuneration-sessions": kpi("sessions avec retenue", `${remuneration.sessionsAvecRetenue} sur ${remuneration.sessions.filter((s) => s.scrutinsSolennels > 0).length}`),
             "kpi-remuneration-composition": { data: compositionMensuelle(mensuel) },
             "chart-remuneration-mois": { data: remuneration.mois.map((m) => ({ label: m.mois, value: m.brut })) },

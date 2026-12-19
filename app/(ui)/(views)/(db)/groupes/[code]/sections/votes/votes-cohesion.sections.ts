@@ -52,6 +52,7 @@ export const GROUPE_VOTES_COHESION_SECTION = defineSection({
     description: 'Positions de vote du groupe et cohésion de ses membres',
     icon: Vote,
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({code, legislature: leg}: GroupeParams) => {
         const cohesion: GroupeCohesionDTO = await groupesGateway.getGroupeCohesion(code, leg);

@@ -6,7 +6,6 @@ import {
     avertissementPresence,
     CLE_TAUX,
     comparaison,
-    itemsOf,
     lireStat,
     pct,
     pointsOf,
@@ -75,6 +74,7 @@ export const GROUPE_PRESENCE_SECTION = defineSection({
     icon: Gauge,
     description: "En séance, en commission et aux scrutins sur cette législature, comparé à l'ensemble des députés",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({code: groupe, legislature}: GroupeParams) => {
         const legislatureSeule = {filters: {legislature}};
@@ -88,12 +88,10 @@ export const GROUPE_PRESENCE_SECTION = defineSection({
         ]);
 
         const valeurs = valeursGroupe(composantes, taux, groupe);
-        const classement = [...itemsOf(taux)].sort((a, b) => b.value - a.value);
-        const rang = classement.findIndex((i) => i.label === groupe) + 1;
 
         return {
-            'presence-avertissement': {code: groupe, rang, nbGroupes: classement.length},
-            'kpi-presence-taux': {data: {label: rang > 0 ? `taux de présence · ${rang}ᵉ groupe sur ${classement.length}` : 'taux de présence', value: pct(valeurs.get(CLE_TAUX))}},
+            'presence-avertissement': {code: groupe},
+            'kpi-presence-taux': {data: {label: 'taux de présence', value: pct(valeurs.get(CLE_TAUX))}},
             'kpi-presence-seance': {data: {label: 'présence en séance', value: pct(valeurs.get('En séance'))}},
             'kpi-presence-commission': {data: {label: 'présence en commission', value: pct(valeurs.get('En commission'))}},
             'kpi-presence-scrutins': {data: {label: 'participation aux scrutins', value: pct(valeurs.get('Participation aux scrutins'))}},

@@ -11,14 +11,18 @@ type BlockFrameProps = {
     block: SectionBlock;
     /** Le rendu du bloc ; `null` pour un bloc sans contenu propre (`formulas`). */
     children: React.ReactNode | null;
+    /** Colonnes de la grille sous 640 px : avec 2, un bloc de `colSpan` ≥ 2 (ou sans) occupe la ligne entière. */
+    mobileCols?: 1 | 2;
 };
 
 /**
  * Cellule de grille d'un bloc, commune à tous les types : colonnes et rangées
  * occupées, formules de calcul sous le bloc, mention « bientôt ».
  */
-export function BlockFrame({block, children}: BlockFrameProps) {
+export function BlockFrame({block, children, mobileCols = 1}: BlockFrameProps) {
+    const pleineLargeurMobile = mobileCols === 2 && block.colSpan !== 1 ? "col-span-2" : "";
     const colSpanClass = [
+        pleineLargeurMobile,
         block.colSpan === 2 ? "sm:col-span-2" :
             block.colSpan === 3 ? "sm:col-span-2 xl:col-span-3" :
                 block.colSpan === 4 ? "sm:col-span-2 xl:col-span-4" :

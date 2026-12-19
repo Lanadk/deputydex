@@ -46,6 +46,7 @@ export const DEPUTE_PRESENCE_SYNTHESE_SECTION = defineSection({
     icon: Gauge,
     description: "En séance, en commission et aux scrutins sur cette législature, comparé à son groupe et à l'ensemble des députés",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({ uid, legislature: leg }: DeputeParams) => {
         const legislatureSeule = { filters: { legislature: leg } };

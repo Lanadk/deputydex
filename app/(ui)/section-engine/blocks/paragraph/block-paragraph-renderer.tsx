@@ -17,13 +17,18 @@ interface BlockParagraphRendererProps {
  * Rendu d'un block paragraphe déclaratif.
  * Supporte : text, highlight, list, kpi, subheading, source, formula, callout,
  * accordion (panneaux repliables d'items, rendus récursivement).
+ * Les items sont dans une carte, sauf les callouts qui restent hors carte.
  */
 export const BlockParagraphRenderer: React.FC<BlockParagraphRendererProps> = ({ items }) => {
-    return (
-        <div
-            className="chart-lib flex flex-col gap-4"
-        >
-            {items.map((item, i) => {
+    const groupes: { callout: boolean; indices: number[] }[] = [];
+    items.forEach((item, i) => {
+        const callout = item.type === "callout";
+        const dernier = groupes[groupes.length - 1];
+        if (dernier && !callout && !dernier.callout) dernier.indices.push(i);
+        else groupes.push({ callout, indices: [i] });
+    });
+
+    const renderItem = (item: ParagraphItem, i: number): React.ReactNode => {
                 switch (item.type) {
 
                     case "subheading":
@@ -180,7 +185,19 @@ export const BlockParagraphRenderer: React.FC<BlockParagraphRendererProps> = ({ 
                     default:
                         return assertNever(item);
                 }
-            })}
+    };
+
+    return (
+        <div className="flex flex-col gap-4">
+            {groupes.map((groupe, g) =>
+                groupe.callout ? (
+                    renderItem(items[groupe.indices[0]!]!, groupe.indices[0]!)
+                ) : (
+                    <div key={g} className="chart-lib flex flex-col gap-4">
+                        {groupe.indices.map((i) => renderItem(items[i]!, i))}
+                    </div>
+                ),
+            )}
         </div>
     );
 };
