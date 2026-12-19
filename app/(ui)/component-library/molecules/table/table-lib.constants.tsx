@@ -142,6 +142,35 @@ function TableHighlightExample() {
     );
 }
 
+const CODE_MOBILE_LAYOUT = `// Sous 640px, par défaut (mobileLayout="cards") chaque ligne devient une carte
+// « libellé | valeur » : le texte long passe à la ligne, sans défilement horizontal.
+<TableLib rows={people} columns={columns} getRowKeyAction={(a) => a.id} />
+
+// Pour garder le tableau et le faire défiler horizontalement :
+<TableLib rows={people} columns={columns} getRowKeyAction={(a) => a.id} mobileLayout="scroll" />
+`;
+
+const LONG_TEXT_COLUMNS: ColumnDef<DemoPerson>[] = [
+    ...columns,
+    {
+        id: "note",
+        header: "Note",
+        align: "left",
+        cell: (a) => `${a.prenom} ${a.nom} exerce le métier de ${a.profession.toLowerCase()} et a fourni un commentaire volontairement long pour montrer le retour à la ligne.`,
+    },
+];
+
+function TableMobileLayoutExample() {
+    const people = useMemo(() => makeDemoPeople(3), []);
+
+    return (
+        <div style={{display: "flex", flexDirection: "column", gap: 16}}>
+            <TableLib rows={people} columns={LONG_TEXT_COLUMNS} getRowKeyAction={(a) => a.id} striped/>
+            <TableLib rows={people} columns={LONG_TEXT_COLUMNS} getRowKeyAction={(a) => a.id} mobileLayout="scroll"/>
+        </div>
+    );
+}
+
 function TableWithLocalPaginationExample() {
     const people = useMemo(() => makeDemoPeople(67), []);
     const [page, setPage] = useState(1);
@@ -335,6 +364,11 @@ export const getTableSections = () => [
         title: "Table — ligne mise en évidence (highlightedRowKey)",
         code: CODE_HIGHLIGHT,
         component: <TableHighlightExample/>,
+    },
+    {
+        title: "Table — affichage mobile (mobileLayout : cards / scroll)",
+        code: CODE_MOBILE_LAYOUT,
+        component: <TableMobileLayoutExample/>,
     },
     {
         title: "Table — pagination locale (client-side)",
