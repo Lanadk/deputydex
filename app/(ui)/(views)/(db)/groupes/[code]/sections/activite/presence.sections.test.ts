@@ -41,7 +41,7 @@ describe("Fiche groupe — section Présence", () => {
         const data = (await section.gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data?: unknown }>;
 
         expect(fetchStat).toHaveBeenCalledWith("groupes", "presence-evolution", { entityId: "RN", filters: { legislature: 17 } });
-        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
+        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence", value: "58.7%" });
         expect(data["kpi-presence-seance"]!.data).toEqual({ label: "présence en séance", value: "55.1%" });
         expect(data["kpi-presence-scrutins"]!.data).toEqual({ label: "participation aux scrutins", value: "21%" });
         expect(data["chart-presence-comparaison"]).toEqual(expect.objectContaining({
@@ -59,7 +59,7 @@ describe("Fiche groupe — section Présence", () => {
 
         const data = (await section.gatewayFn!({ code: "RN", legislature: 17 })) as unknown as Record<string, { data?: unknown }>;
 
-        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence · 2ᵉ groupe sur 3", value: "58.7%" });
+        expect(data["kpi-presence-taux"]!.data).toEqual({ label: "taux de présence", value: "58.7%" });
         expect(data["kpi-presence-seance"]!.data).toEqual({ label: "présence en séance", value: "—" });
     });
 

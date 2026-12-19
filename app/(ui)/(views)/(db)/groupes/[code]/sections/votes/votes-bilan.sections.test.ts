@@ -17,10 +17,10 @@ describe("Fiche groupe — section Bilan des votes", () => {
         const data = (await GROUPE_VOTES_BILAN_SECTION.gatewayFn!({ code: "SOC", legislature: 17 })) as unknown as Record<string, { data: unknown }>;
 
         expect(getGroupeVotesBilan).toHaveBeenCalledWith("SOC", 17);
-        expect(data["kpi-bilan-scrutins-participes"]!.data).toEqual({ label: "scrutins participés", value: "9 958 sur 10 040" });
-        expect(data["kpi-bilan-exprimes"]!.data).toEqual({ label: "votes exprimés", value: "1 000" });
+        expect(data["kpi-bilan-scrutins-participes"]!.data).toEqual({ label: "scrutins auxquels le groupe a pris part", value: "9 958 sur 10 040" });
+        expect(data["kpi-bilan-exprimes"]!.data).toEqual({ label: "votes exprimés (pour + contre + abstention)", value: "1 000" });
         expect(data["kpi-bilan-absent"]!.data).toEqual({ label: "absences · 50 % des positions", value: "1 000" });
-        expect(data["kpi-bilan-total"]!.data).toEqual({ label: "positions au total", value: "2 000" });
+        expect(data["kpi-bilan-total"]!.data).toEqual({ label: "positions au total (un député × un scrutin)", value: "2 000" });
         expect(data["chart-bilan-votes-groupe"]!.data).toEqual([
             { label: "Pour", value: 600 },
             { label: "Contre", value: 300 },

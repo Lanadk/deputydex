@@ -46,31 +46,33 @@ export const GROUPE_VOTES_BILAN_SECTION = defineSection({
     description: "Combien de fois ses membres ont voté pour, contre, se sont abstenus, étaient non-votants ou absents, et à combien de scrutins le groupe a pris part",
     icon: Calculator,
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({code, legislature}: GroupeParams) => {
         const bilan: GroupeVotesBilanDTO = await groupesGateway.getGroupeVotesBilan(code, legislature);
         const kpi = (label: string, value: string) => ({data: {label, value}});
         return {
-            'kpi-bilan-scrutins-participes': kpi('scrutins participés', scrutinsParticipes(bilan)),
+            'kpi-bilan-scrutins-participes': kpi('scrutins auxquels le groupe a pris part', scrutinsParticipes(bilan)),
+            'kpi-bilan-total': kpi('positions au total (un député × un scrutin)', nombre(totalPositions(bilan))),
+            'kpi-bilan-exprimes': kpi('votes exprimés (pour + contre + abstention)', nombre(votesExprimes(bilan))),
+            'kpi-bilan-absent': kpi(`absences · ${partDesPositions(bilan, bilan.absent)} des positions`, nombre(bilan.absent)),
             'kpi-bilan-pour': kpi('votes pour', nombre(bilan.pour)),
             'kpi-bilan-contre': kpi('votes contre', nombre(bilan.contre)),
             'kpi-bilan-abstention': kpi('abstentions', nombre(bilan.abstention)),
-            'kpi-bilan-exprimes': kpi('votes exprimés', nombre(votesExprimes(bilan))),
-            'kpi-bilan-non-votant': kpi('non-votants', nombre(bilan.nonVotant)),
-            'kpi-bilan-absent': kpi(`absences · ${partDesPositions(bilan, bilan.absent)} des positions`, nombre(bilan.absent)),
-            'kpi-bilan-total': kpi('positions au total', nombre(totalPositions(bilan))),
+            'kpi-bilan-non-votant': kpi('non-votants (ne pouvaient pas voter)', nombre(bilan.nonVotant)),
             'chart-bilan-votes-groupe': {data: bilanGroupeChart(bilan)},
         };
     },
     blocks: [
+        // Rangée 1 : les totaux. Rangée 2 : le détail des positions.
         {type: 'card', colSpan: 1, config: card('kpi-bilan-scrutins-participes')},
+        {type: 'card', colSpan: 1, config: card('kpi-bilan-total')},
+        {type: 'card', colSpan: 1, config: card('kpi-bilan-exprimes')},
+        {type: 'card', colSpan: 1, config: card('kpi-bilan-absent')},
         {type: 'card', colSpan: 1, config: card('kpi-bilan-pour')},
         {type: 'card', colSpan: 1, config: card('kpi-bilan-contre')},
         {type: 'card', colSpan: 1, config: card('kpi-bilan-abstention')},
-        {type: 'card', colSpan: 1, config: card('kpi-bilan-exprimes')},
         {type: 'card', colSpan: 1, config: card('kpi-bilan-non-votant')},
-        {type: 'card', colSpan: 1, config: card('kpi-bilan-absent')},
-        {type: 'card', colSpan: 1, config: card('kpi-bilan-total')},
         {type: 'formulas', colSpan: 4, formulas: [F_GROUPE_SCRUTINS_PARTICIPES, F_GROUPE_VOTES_POSITION, F_GROUPE_VOTES_ABSENTS]},
         {type: 'chart', colSpan: 4, config: chart('chart-bilan-votes-groupe')},
     ],

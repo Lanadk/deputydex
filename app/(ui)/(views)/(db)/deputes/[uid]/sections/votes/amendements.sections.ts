@@ -18,6 +18,7 @@ export const DEPUTE_AMENDEMENTS_SECTION = defineSection({
     icon: FileText,
     description: "Amendements déposés et adoptés sur cette législature",
     cols: 3,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({ uid, legislature }: DeputeParams) => {
         const amendementStats = await deputesGateway.getDeputeAmendementStats(uid, legislature);
