@@ -2365,9 +2365,16 @@
             grid-template-columns: minmax(5.5rem, 35%) minmax(0, 1fr);
             column-gap: 12px;
             align-items: baseline;
-            padding: 4px 12px;
+            width: auto;
+            margin: 0 12px;
+            padding: 6px 0;
             border-bottom: none;
             overflow-wrap: anywhere;
+        }
+
+        /* Filet fin entre deux cellules d'une même carte, plus discret que la séparation entre cartes */
+        .table-lib--mobile-cards .table-lib__td + .table-lib__td {
+            border-top: 1px solid color-mix(in srgb, var(--lana-border-main) 30%, transparent);
         }
 
         .table-lib--mobile-cards .table-lib__td-label {
@@ -2382,12 +2389,13 @@
 
         .table-lib--mobile-cards .table-lib__td-value {
             grid-column: 2;
-            text-align: left;
+            text-align: right;
         }
 
         /* Cellule sans en-tête (actions…) ou ligne de chargement / vide : la valeur prend toute la largeur */
         .table-lib--mobile-cards .table-lib__td:not(:has(.table-lib__td-label)) .table-lib__td-value {
             grid-column: 1 / -1;
+            text-align: left;
         }
     }
 
