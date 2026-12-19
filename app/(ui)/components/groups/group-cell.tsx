@@ -18,10 +18,11 @@ export function GroupCell({ code, label }: { code: string; label?: string | null
             href={`/groupes/${code}`}
             title={nomComplet}
             aria-label={nomComplet ? `${code} (${nomComplet})` : undefined}
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium transition-opacity hover:opacity-80"
+            className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium transition-opacity hover:opacity-80"
             style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
         >
-            {code}
+            {/* Sigle sur une ligne, tronqué si la colonne est plus étroite : la pastille garde sa forme */}
+            <span className="min-w-0 truncate">{code}</span>
         </Link>
     );
 }
