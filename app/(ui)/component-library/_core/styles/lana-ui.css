@@ -2329,7 +2329,7 @@
 
     /* Petit écran : chaque ligne devient une carte, chaque cellule une ligne « libellé | valeur ».
        Le texte long passe à la ligne dans la colonne valeur au lieu d'imposer un défilement horizontal. */
-    @media (max-width: 749px) {
+    @media (max-width: 639px) {
         .table-lib--mobile-cards .table-lib__table {
             min-width: 0;
         }

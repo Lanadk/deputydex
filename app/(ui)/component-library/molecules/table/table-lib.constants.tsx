@@ -142,7 +142,7 @@ function TableHighlightExample() {
     );
 }
 
-const CODE_MOBILE_LAYOUT = `// Sous 750px, par défaut (mobileLayout="cards") chaque ligne devient une carte
+const CODE_MOBILE_LAYOUT = `// Sous 640px, par défaut (mobileLayout="cards") chaque ligne devient une carte
 // « libellé | valeur » : le texte long passe à la ligne, sans défilement horizontal.
 <TableLib rows={people} columns={columns} getRowKeyAction={(a) => a.id} />
 

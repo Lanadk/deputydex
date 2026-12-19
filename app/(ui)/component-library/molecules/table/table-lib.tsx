@@ -26,7 +26,7 @@ type TableLibProps<T> = {
     /** Clé (`getRowKeyAction`) de la ligne mise en évidence (ex. l'entité d'où l'on vient), marquée `aria-current`. */
     highlightedRowKey?: string | null;
     /**
-     * Rendu sur petit écran (< 750px) : `cards` (défaut) empile chaque ligne en carte « libellé : valeur »,
+     * Rendu sur petit écran (< 640px) : `cards` (défaut) empile chaque ligne en carte « libellé : valeur »,
      * `scroll` garde le tableau et le fait défiler horizontalement.
      */
     mobileLayout?: "cards" | "scroll";
