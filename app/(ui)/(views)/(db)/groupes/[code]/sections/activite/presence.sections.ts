@@ -75,6 +75,7 @@ export const GROUPE_PRESENCE_SECTION = defineSection({
     icon: Gauge,
     description: "En séance, en commission et aux scrutins sur cette législature, comparé à l'ensemble des députés",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({code: groupe, legislature}: GroupeParams) => {
         const legislatureSeule = {filters: {legislature}};

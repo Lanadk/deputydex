@@ -46,6 +46,7 @@ export const GROUPE_COMPOSITION_SECTION = defineSection({
     icon: Users,
     description: "Membres du groupe : effectif, parité, âge et professions",
     cols: 4,
+    mobileCols: 2,
     lazy: true,
     fetch: async ({code, legislature}: GroupeParams) => {
         const composition: GroupeCompositionDTO = await groupesGateway.getGroupeComposition(code, legislature);

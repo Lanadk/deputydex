@@ -17,6 +17,8 @@ interface AnchorSectionBlockProps {
     icon: LucideIcon | IconType;
     /** Nombre de colonnes de la grille de contenu (défaut: 2) */
     cols?: GridCols;
+    /** Colonnes de la grille sous 640 px (défaut: 1) ; avec 2, les enfants de large span doivent occuper les deux colonnes. */
+    mobileCols?: MobileCols;
     /** Composants charts / tables / etc. */
     children: React.ReactNode;
 }
@@ -27,6 +29,20 @@ export const GRID_COLS_CLASS: Record<GridCols, string> = {
     3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
     4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
 };
+
+type MobileCols = 1 | 2;
+
+/** Colonnes de la grille sous 640 px : une par défaut, deux pour une grille de petits blocs (KPI en 2×2). */
+const GRID_COLS_MOBILE_2_CLASS: Record<GridCols, string> = {
+    1: "grid-cols-1",
+    2: "grid-cols-2 md:grid-cols-2",
+    3: "grid-cols-2 md:grid-cols-2 xl:grid-cols-3",
+    4: "grid-cols-2 sm:grid-cols-2 xl:grid-cols-4",
+};
+
+export function gridColsClass(cols: GridCols, mobileCols: MobileCols = 1): string {
+    return mobileCols === 2 ? GRID_COLS_MOBILE_2_CLASS[cols] : GRID_COLS_CLASS[cols];
+}
 
 /**
  * AnchorSectionBlockLib
@@ -40,6 +56,7 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({ class
                                                                                   description,
                                                                                   icon: Icon,
                                                                                   cols = 2,
+                                                                                  mobileCols = 1,
                                                                                   children,
                                                                               }: AnchorSectionBlockProps) => {
     return (
@@ -83,7 +100,7 @@ export const AnchorSectionBlockLib: React.FC<AnchorSectionBlockProps> = ({ class
             </div>
 
             {/* ── Grille de contenu ── */}
-            <div className={`grid ${GRID_COLS_CLASS[cols]} gap-4`}>
+            <div className={`grid ${gridColsClass(cols, mobileCols)} gap-4`}>
                 {children}
             </div>
         </section>

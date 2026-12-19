@@ -31,6 +31,8 @@ type BlockSectionRendererProps = {
     loading: boolean;
     params: Record<string, unknown>;
     actions?: SectionActions;
+    /** Colonnes de la grille de la section sous 640 px (`PageSection.mobileCols`). */
+    mobileCols?: 1 | 2;
 };
 
 /**
@@ -39,7 +41,7 @@ type BlockSectionRendererProps = {
  * cellule de grille (`BlockFrame`).
  */
 export const BlockSectionRenderer: React.FC<BlockSectionRendererProps> = (props) => (
-    <BlockFrame block={props.block}>{renderBlock(props)}</BlockFrame>
+    <BlockFrame block={props.block} mobileCols={props.mobileCols}>{renderBlock(props)}</BlockFrame>
 );
 
 function renderBlock({block, dataMap, loading, params, actions}: BlockSectionRendererProps): React.ReactNode | null {

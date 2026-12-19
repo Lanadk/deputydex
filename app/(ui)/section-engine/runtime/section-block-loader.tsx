@@ -2,7 +2,7 @@
 
 import React, {useMemo} from "react";
 import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
-import {AnchorSectionBlockLib, GRID_COLS_CLASS} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
+import {AnchorSectionBlockLib, gridColsClass} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
 import {BlockSectionRenderer} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
 import {useFetchSectionData} from "@/app/(ui)/section-engine/runtime/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
@@ -45,11 +45,12 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
             loading={loading}
             params={params}
             actions={section.actions}
+            mobileCols={section.mobileCols}
         />
     ));
 
     const content = hideHeader ? (
-        <div id={section.id} className={`grid ${GRID_COLS_CLASS[section.cols]} gap-4`}>
+        <div id={section.id} className={`grid ${gridColsClass(section.cols, section.mobileCols)} gap-4`}>
             {blocks}
         </div>
     ) : (
@@ -59,6 +60,7 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
             description={section.description}
             icon={section.icon}
             cols={section.cols}
+            mobileCols={section.mobileCols}
         >
             {blocks}
         </AnchorSectionBlockLib>
