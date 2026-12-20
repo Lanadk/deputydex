@@ -16,7 +16,7 @@ const PHONE_WIDTH = 390;
 
 const setUserAgent = (value: string) => Object.defineProperty(window.navigator, "userAgent", { value, configurable: true });
 
-const banner = () => screen.queryByRole("region", { name: "Installer DéputéDex" });
+const banner = () => screen.queryByRole("region", { name: "Installer Députédex" });
 
 /** Rend le composant puis simule une 2e page vue. */
 function renderAfterTwoPages() {

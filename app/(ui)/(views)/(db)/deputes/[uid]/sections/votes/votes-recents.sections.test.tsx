@@ -27,21 +27,21 @@ function renderScrutinCell(vote: DeputeRecentVoteDTO) {
 }
 
 describe("Fiche député — Derniers votes", () => {
-    it("links the scrutin to its DeputeDex page, and to the AN site as a secondary link", () => {
+    it("links the scrutin to its Députédex page, and to the AN site as a secondary link", () => {
         renderScrutinCell(VOTE);
 
         expect(screen.getByRole("link", { name: VOTE.titre! })).toHaveAttribute("href", "/scrutins/VTANR5L17V3878");
         expect(screen.getByRole("link", { name: AN_LINK })).toHaveAttribute("href", VOTE.lienAN);
     });
 
-    it("keeps the DeputeDex link but drops the AN link when it is unknown", () => {
+    it("keeps the Députédex link but drops the AN link when it is unknown", () => {
         renderScrutinCell({ ...VOTE, lienAN: null });
 
         expect(screen.getByRole("link", { name: VOTE.titre! })).toHaveAttribute("href", "/scrutins/VTANR5L17V3878");
         expect(screen.queryByRole("link", { name: AN_LINK })).not.toBeInTheDocument();
     });
 
-    it("still links to the DeputeDex page when the title is missing", () => {
+    it("still links to the Députédex page when the title is missing", () => {
         renderScrutinCell({ ...VOTE, titre: null });
 
         expect(screen.getByRole("link", { name: "Scrutin VTANR5L17V3878" })).toHaveAttribute("href", "/scrutins/VTANR5L17V3878");
