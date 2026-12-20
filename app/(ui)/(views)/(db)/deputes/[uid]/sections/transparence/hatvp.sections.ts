@@ -4,6 +4,8 @@ import { defineSection } from "@/app/(ui)/section-engine";
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
+const HATVP_SITE_URL = "https://www.hatvp.fr/";
+
 export type HatvpPresentation = { lienHatvp: string | null; nomComplet: string };
 
 /**
@@ -31,10 +33,15 @@ export function buildHatvpPresentation(data: HatvpPresentation | undefined): Par
             href: data.lienHatvp,
         });
     } else {
-        items.push({
-            type: "text",
-            content: "Les données de l'Assemblée nationale ne renseignent pas de lien vers la HATVP pour ce député.",
-        });
+        items.push(
+            {
+                type: "text",
+                content:
+                    "L'Assemblée nationale ne fournit pas de lien vers la HATVP pour ce député. " +
+                    "Cela ne signifie pas qu'il n'a pas déposé de déclaration : elle peut exister sur le site de la HATVP.",
+            },
+            { type: "source", label: "Rechercher sur le site de la HATVP", href: HATVP_SITE_URL },
+        );
     }
     return items;
 }

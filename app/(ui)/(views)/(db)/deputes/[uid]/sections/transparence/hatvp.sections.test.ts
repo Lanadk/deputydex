@@ -24,13 +24,16 @@ describe("Fiche député — section Déclarations HATVP", () => {
         });
     });
 
-    it("dit que le lien n'est pas renseigné plutôt que d'en inventer un", () => {
+    it("sans lien : le dit sans conclure à l'absence de déclaration, et renvoie vers le site de la HATVP", () => {
         const items = buildHatvpPresentation({ lienHatvp: null, nomComplet: "Jeanne Martin" });
 
-        expect(items.some((i) => i.type === "source")).toBe(false);
         expect(items).toContainEqual({
             type: "text",
-            content: "Les données de l'Assemblée nationale ne renseignent pas de lien vers la HATVP pour ce député.",
+            content:
+                "L'Assemblée nationale ne fournit pas de lien vers la HATVP pour ce député. " +
+                "Cela ne signifie pas qu'il n'a pas déposé de déclaration : elle peut exister sur le site de la HATVP.",
         });
+        const sources = items.filter((i) => i.type === "source");
+        expect(sources).toEqual([{ type: "source", label: "Rechercher sur le site de la HATVP", href: "https://www.hatvp.fr/" }]);
     });
 });
