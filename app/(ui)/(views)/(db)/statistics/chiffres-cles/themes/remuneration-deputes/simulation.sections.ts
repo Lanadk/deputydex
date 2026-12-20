@@ -74,7 +74,7 @@ export function simulationComparaisonNuage(points: DeputeSimulationSessionDTO[])
         referenceLines: [
             { x: 200 / 3, label: "2/3 des votes solennels : seuil réel", shortLabel: "2/3" },
             { y: 200 / 3, label: "2/3 de tous les scrutins", shortLabel: "2/3" },
-            { y: 50, label: "½" },
+            { y: 50, label: "½", shortLabel: "1/2" },
         ],
         xMin: Math.min(40, Math.floor(plusBas / 10) * 10),
         xMax: 100,
@@ -95,7 +95,7 @@ export function simulationSessionsNuage(sessions: string[], points: DeputeSimula
     return {
         ...couleursSimulation(points, (p) => ({ x: p.taux, y: (rang.get(p.session) ?? 0) + decalage(p.uid) * 0.7 })),
         referenceLines: [
-            { x: 50, label: "½ : retenue doublée", shortLabel: "½" },
+            { x: 50, label: "½ : retenue doublée", shortLabel: "1/2" },
             { x: 200 / 3, label: "2/3 : seuil", shortLabel: "2/3" },
         ],
         xMin: 0,

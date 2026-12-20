@@ -39,7 +39,7 @@ describe("Chiffres clés — rémunération des député·es", () => {
             expect(parGroupe.map((s) => [s.label, s.data.length])).toEqual([["RN", 3]]);
             expect(parGroupe[0]!.color).toMatch(/\S/);
             expect(nuage.referenceLines).toEqual([
-                { x: 200 / 3, label: "2/3 des votes solennels : seuil réel", shortLabel: "2/3" }, { y: 200 / 3, label: "2/3 de tous les scrutins", shortLabel: "2/3" }, { y: 50, label: "½" },
+                { x: 200 / 3, label: "2/3 des votes solennels : seuil réel", shortLabel: "2/3" }, { y: 200 / 3, label: "2/3 de tous les scrutins", shortLabel: "2/3" }, { y: 50, label: "½", shortLabel: "1/2" },
             ]);
         });
 
