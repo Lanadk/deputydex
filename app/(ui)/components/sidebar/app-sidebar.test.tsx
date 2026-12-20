@@ -44,6 +44,51 @@ describe("AppSidebar — ouvert ou fermé selon la largeur", () => {
     });
 });
 
+describe("AppSidebar — choix mémorisé", () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        mockSetOpen.mockClear();
+        mockToggle.mockClear();
+        mockIsOpen = true;
+    });
+
+    it("grand écran : rouvre le menu comme l'utilisateur l'avait laissé", () => {
+        window.localStorage.setItem("deputydex:sidebar-open", "false");
+        setViewportWidth(1440);
+        render(<AppSidebar />);
+
+        expect(mockSetOpen).toHaveBeenLastCalledWith(false);
+    });
+
+    it("mobile : le menu reste fermé, même si le choix mémorisé est « ouvert »", () => {
+        window.localStorage.setItem("deputydex:sidebar-open", "true");
+        setViewportWidth(820);
+        render(<AppSidebar />);
+
+        expect(mockSetOpen).toHaveBeenLastCalledWith(false);
+    });
+
+    it("grand écran : replier ou déplier le menu enregistre le choix", () => {
+        setViewportWidth(1440);
+        render(<AppSidebar />);
+
+        fireEvent.click(screen.getByLabelText("Replier le menu"));
+
+        expect(mockToggle).toHaveBeenCalledTimes(1);
+        expect(window.localStorage.getItem("deputydex:sidebar-open")).toBe("false");
+    });
+
+    it("mobile : ouvrir ou fermer le volet n'enregistre rien", () => {
+        setViewportWidth(820);
+        render(<AppSidebar />);
+
+        fireEvent.click(screen.getByLabelText("Replier le menu"));
+
+        expect(mockToggle).toHaveBeenCalledTimes(1);
+        expect(window.localStorage.getItem("deputydex:sidebar-open")).toBeNull();
+    });
+});
+
 describe("AppSidebar — fond du menu mobile", () => {
     beforeEach(() => {
         mockToggle.mockClear();

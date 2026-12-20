@@ -193,7 +193,9 @@ export default function MentionsLegalesClient() {
                             Députédex ne dépose aucun cookie de suivi ou de mesure d’audience et n’exploite
                             aucun outil de tracking publicitaire. Seules vos préférences d’affichage
                             sont mémorisées localement dans votre navigateur (stockage local) : le thème
-                            choisi (clair, sombre ou accessible) et, sur mobile, la date à laquelle vous
+                            choisi (clair, sombre ou accessible), le menu latéral ouvert ou replié sur
+                            grand écran, le barème du score que vous avez personnalisé (le poids, en
+                            pourcentage, donné à chaque thème) et, sur mobile, la date à laquelle vous
                             avez fermé la suggestion d’installer l’application, pour ne pas la reproposer
                             avant 5 jours. Rien n’est transmis à un serveur.
                         </p>
