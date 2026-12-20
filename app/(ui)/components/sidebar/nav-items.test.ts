@@ -8,7 +8,7 @@ describe("NAVITEMS", () => {
     });
 
     it("libellé du site accentué, comme le titre de la page", () => {
-        expect(SITE_LABEL).toBe("DéputéDex");
+        expect(SITE_LABEL).toBe("Députédex");
     });
 
     it("l'entrée de la liste des députés porte le nom français de la page", () => {

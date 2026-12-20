@@ -28,7 +28,7 @@ const TABLES = {
                 id: "titre",
                 header: "Scrutin",
                 align: "left",
-                // Fiche DeputeDex en lien principal, page de l'AN en lien secondaire (issue #170).
+                // Fiche Députédex en lien principal, page de l'AN en lien secondaire (issue #170).
                 cell: (r: DeputeRecentVoteDTO) => (
                     <span>
                         <Link href={`/scrutins/${r.scrutinUid}`} className="summary-list-card__link">

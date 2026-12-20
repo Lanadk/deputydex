@@ -20,7 +20,7 @@ export default function DataSourcesClient() {
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title="Sources de données"
-                    subtitle="Les données du Députédex proviennent exclusivement de sources publiques et officielles de l’Assemblée nationale."
+                    subtitle="Les données de Députédex proviennent exclusivement de sources publiques et officielles de l’Assemblée nationale."
                 />
             </div>
 

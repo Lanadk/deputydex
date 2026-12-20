@@ -1,8 +1,9 @@
 import {Armchair, BarChart3, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy} from "lucide-react";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
+import {SITE_NAME} from "@/app/_shared/seo/seo.config";
 
 /** Libellé du site, aussi celui du menu par défaut (aucune page active). */
-export const SITE_LABEL = "DéputéDex";
+export const SITE_LABEL = SITE_NAME;
 
 // Ordre du menu : des personnes vers l'Assemblée (députés, salle, groupes, leurs votes),
 // puis le contexte institutionnel (législatures) et les analyses transversales.

@@ -3,11 +3,11 @@ import DataSourcesClient from "@/app/(ui)/(views)/data-sources/data-sources-clie
 
 export const metadata: Metadata = {
     title: "Sources de données",
-    description: "Les données du Députédex proviennent exclusivement de sources publiques et officielles de l'Assemblée nationale, mises à jour régulièrement.",
+    description: "Les données de Députédex proviennent exclusivement de sources publiques et officielles de l'Assemblée nationale, mises à jour régulièrement.",
     alternates: { canonical: "/data-sources" },
     openGraph: {
         title: "Sources de données | Députédex",
-        description: "Les données du Députédex proviennent exclusivement de sources publiques et officielles de l'Assemblée nationale, mises à jour régulièrement.",
+        description: "Les données de Députédex proviennent exclusivement de sources publiques et officielles de l'Assemblée nationale, mises à jour régulièrement.",
         url: "/data-sources",
     },
 };

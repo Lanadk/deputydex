@@ -1,4 +1,4 @@
-# DeputeDex
+# Députédex
 
 Exploration publique de l'activité de l'Assemblée nationale (députés, groupes, scrutins, travail législatif) à partir de l'open data de l'AN.
 
