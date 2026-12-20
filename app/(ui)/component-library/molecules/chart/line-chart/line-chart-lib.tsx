@@ -5,6 +5,7 @@ import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-p
 import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
+import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import {
     axisTextColor,
     cartesianChartSx,
@@ -94,8 +95,10 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
             emptyLabel={emptyLabel}
             className={className}
             height={height}
+            legend={<ChartLegendLib items={buildLegendItems(resolvedSeries.map((s): { label: string; color?: string } => ({ label: s.label, ...(s.color ? { color: s.color } : {}) })), defaultChartColors)} />}
         >
             <LineChart
+                hideLegend
                 height={height}
                 dataset={isMultiSeries ? (data as LineChartDatasetRow[]) : undefined}
                 colors={defaultChartColors}

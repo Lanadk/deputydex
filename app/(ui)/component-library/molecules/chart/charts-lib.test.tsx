@@ -77,10 +77,12 @@ describe("BarChartLib", () => {
     const data = [{ label: "Alpha", value: 3 }, { label: "Gamma", value: 2 }];
 
     it("une série sans colorByLabel : palette, légende affichée, série « Valeur » ou titre", () => {
-        const { rerender } = render(<BarChartLib data={data} />);
+        const { rerender, container } = render(<BarChartLib data={data} />);
         expect(props.BarChart!.colors).toBe(defaultChartColors);
         expect(axeX("BarChart").colorMap).toBeUndefined();
-        expect(props.BarChart!.hideLegend).toBe(false);
+        // Légende HTML hors du corps à hauteur fixe, jamais celle de MUI (elle rognait l'axe des x).
+        expect(props.BarChart!.hideLegend).toBe(true);
+        expect(container.querySelector(".chart-legend-lib")).not.toBeNull();
         expect(series("BarChart")).toEqual([{ dataKey: "value", label: "Valeur" }]);
 
         rerender(<BarChartLib data={data} title="Effectifs" />);
@@ -88,7 +90,8 @@ describe("BarChartLib", () => {
     });
 
     it("une série avec colorByLabel : une couleur par barre (palette à défaut), sans légende", () => {
-        render(<BarChartLib data={data} colorByLabel={parLibelle} />);
+        const { container } = render(<BarChartLib data={data} colorByLabel={parLibelle} />);
+        expect(container.querySelector(".chart-legend-lib")).toBeNull();
         expect(axeX("BarChart").colorMap).toEqual({
             type: "ordinal",
             values: ["Alpha", "Gamma"],
@@ -99,7 +102,7 @@ describe("BarChartLib", () => {
     });
 
     it("plusieurs séries : couleur imposée, sinon celle du libellé, sinon aucune (palette de MUI)", () => {
-        render(
+        const { container } = render(
             <BarChartLib
                 data={[{ label: "2024", a: 1, b: 2, c: 3 }]}
                 colorByLabel={parLibelle}
@@ -116,7 +119,9 @@ describe("BarChartLib", () => {
             { dataKey: "c", label: "Autre", stack: "s" },
         ]);
         expect(axeX("BarChart").colorMap).toBeUndefined();
-        expect(props.BarChart!.hideLegend).toBe(false);
+        expect(props.BarChart!.hideLegend).toBe(true);
+        const items = [...container.querySelectorAll(".chart-legend-lib__label")].map((e) => e.textContent);
+        expect(items).toEqual(["Alpha", "Beta", "Autre"]);
     });
 });
 
