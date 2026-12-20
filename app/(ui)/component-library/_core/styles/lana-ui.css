@@ -2682,6 +2682,13 @@
         overflow: hidden;
     }
 
+    .chart-lib__axis-title {
+        margin: 0;
+        text-align: center;
+        font-size: 13px;
+        color: var(--lana-foreground);
+    }
+
     .chart-lib__toolbar {
         display: flex;
         flex-wrap: wrap;

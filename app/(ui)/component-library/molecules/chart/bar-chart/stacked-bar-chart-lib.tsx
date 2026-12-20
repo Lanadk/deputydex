@@ -3,9 +3,11 @@
 import React from "react";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { BarChart } from "@mui/x-charts/BarChart";
+import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 
@@ -54,8 +56,11 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
             emptyLabel={emptyLabel}
             className={className}
             height={height}
+            legend={<ChartLegendLib items={buildLegendItems(series, defaultChartColors)} />}
         >
             <BarChart
+                hideLegend
+                slotProps={chartTooltipSlotProps}
                 dataset={data}
                 colors={defaultChartColors}
                 height={height}

@@ -6,7 +6,7 @@ import { RadarChart } from "@mui/x-charts/RadarChart";
 import { useDrawingArea, useRadiusAxes, useRotationAxis } from "@mui/x-charts/hooks";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
-import { axisTextColor, gridColor } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import { axisTextColor, gridColor, chartTooltipSlotProps} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import { defaultChartColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 import {
@@ -224,6 +224,7 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                 }))}
                 stripeColor={null}
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 sx={radarChartSx}
             >
                 {axisColors && <ColoredMetricLabels axes={axes} colors={axisColors} />}

@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { useBreakpoint } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import type { ScatterValueType } from "@mui/x-charts/models";
@@ -9,6 +10,7 @@ import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -32,8 +34,11 @@ export type ScatterSeriesLib = {
     color?: string;
 };
 
-/** Ligne de repère (un seuil) : verticale avec `x`, horizontale avec `y` ; libellé en haut ou à gauche. */
-export type ScatterReferenceLine = { x: number; label: string } | { y: number; label: string };
+/**
+ * Ligne de repère (un seuil) : verticale avec `x`, horizontale avec `y` ; libellé en haut ou à gauche.
+ * `shortLabel` remplace `label` sur téléphone, où la place manque.
+ */
+export type ScatterReferenceLine = ({ x: number } | { y: number }) & { label: string; shortLabel?: string };
 
 /** Un jeu de couleurs proposé au lecteur : les mêmes points, répartis en d'autres séries (ex. par catégorie). */
 export type ScatterColoring = { id: string; label: string; series: ScatterSeriesLib[] };
@@ -106,6 +111,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const labels = useLanaLabels().chart;
     const contextLocale = useLanaLocale();
     locale ??= contextLocale;
+    const phone = useBreakpoint() === "phone";
     const idPrefix = useId();
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
     const choix = colorings.length >= 2;
@@ -143,13 +149,18 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
             className={className}
             height={height}
             // Légende HTML sous le dessin : celle de MUI s'ajoute à `height` et poussait le titre de l'axe horizontal hors du cadre.
-            legend={showLegend && (
-                <ChartLegendLib
-                    items={buildLegendItems(seriesWithColors, defaultChartColors)}
-                    {...(affichees.length >= 2
-                        ? { selected: choisies, onToggle: (id: string) => choisir(toggleLegendSelection(choisies, id)), onReset: () => choisir([]) }
-                        : {})}
-                />
+            legend={(
+                <>
+                    {xLabel && <p className="chart-lib__axis-title">{xLabel}</p>}
+                    {showLegend && (
+                        <ChartLegendLib
+                            items={buildLegendItems(seriesWithColors, defaultChartColors)}
+                            {...(affichees.length >= 2
+                                ? { selected: choisies, onToggle: (id: string) => choisir(toggleLegendSelection(choisies, id)), onReset: () => choisir([]) }
+                                : {})}
+                        />
+                    )}
+                </>
             )}
             toolbar={choix && coloring ? (
                 <TabsLib
@@ -164,10 +175,11 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
         >
             <ScatterChart
                 height={height}
+                margin={{ left: 4, right: 28, top: 16, bottom: 4 }}
                 colors={defaultChartColors}
                 xAxis={[
                     {
-                        label: xLabel,
+                        // Titre de l'axe rendu en HTML sous le dessin (`axisTitle`) : le texte SVG de MUI ne se replie pas et était coupé sur écran étroit.
                         min: xMin,
                         max: xMax,
                         ...(xSuffix ? { valueFormatter: graduation(xSuffix) } : {}),
@@ -176,7 +188,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         // texte (ticks + libellé d'unité) — trop juste combiné
                         // au conteneur à overflow: hidden, le libellé d'unité
                         // se faisait couper.
-                        height: xLabel ? 56 : 36,
+                        height: 36,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,
@@ -205,12 +217,15 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                             : {}),
                         // Même logique que xAxis, en largeur : 45px/65px par
                         // défaut (label ou non) pour loger ticks + libellé
-                        // d'unité pivoté verticalement.
-                        width: yLabel ? 80 : yTicks ? 90 : 55,
+                        // d'unité pivoté verticalement. Avec des graduations
+                        // nommées, juste la place d'un libellé court : le reste va au dessin.
+                        width: yLabel ? 80 : yTicks ? 28 : 55,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,
                             fontSize: 12,
+                            // Libellés de rangée couchés le long de l'axe : ils ne prennent qu'une ligne de large.
+                            ...(yTicks ? { angle: -90, textAnchor: "middle" } : {}),
                         },
                         labelStyle: {
                             fill: axisTextColor,
@@ -220,16 +235,25 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 ]}
                 series={seriesDessinees}
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 sx={cartesianChartSx}
             >
                 {referenceLines.map((r) => (
                     <ChartsReferenceLine
                         key={"x" in r ? `x${r.x}-${r.label}` : `y${r.y}-${r.label}`}
                         {...("x" in r ? { x: r.x } : { y: r.y })}
-                        label={r.label}
+                        label={phone && r.shortLabel ? r.shortLabel : r.label}
                         labelAlign="start"
                         lineStyle={{ stroke: axisTextColor, strokeDasharray: "4 4" }}
-                        labelStyle={{ fill: axisTextColor, fontSize: 12 }}
+                        // Seuil vertical : libellé couché le long de la ligne (angle lu par ChartsText), pas à l'horizontale où deux seuils proches se chevauchent. Le halo garde le texte lisible sur les points.
+                        labelStyle={{
+                            fill: axisTextColor,
+                            fontSize: 12,
+                            paintOrder: "stroke",
+                            stroke: "var(--lana-surface-2)",
+                            strokeWidth: 3,
+                            ...("x" in r ? { angle: -90, textAnchor: "end" } : {}),
+                        }}
                     />
                 ))}
             </ScatterChart>

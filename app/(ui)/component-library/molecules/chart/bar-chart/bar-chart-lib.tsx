@@ -4,9 +4,11 @@ import React from "react";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import {BarChart} from "@mui/x-charts/BarChart";
 import {ChartContainerLib} from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
+import {ChartLegendLib, buildLegendItems} from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -123,6 +125,7 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
             emptyLabel={emptyLabel}
             className={className}
             height={height}
+            legend={!colorPerBar && <ChartLegendLib items={buildLegendItems(resolvedSeries, defaultChartColors)} />}
         >
             <BarChart
                 height={height}
@@ -130,7 +133,8 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
                 colors={defaultChartColors}
                 xAxis={xAxis}
                 yAxis={yAxis}
-                hideLegend={colorPerBar}
+                hideLegend
+                slotProps={chartTooltipSlotProps}
                 series={resolvedSeries}
                 sx={cartesianChartSx}
             />

@@ -4,9 +4,11 @@ import React from "react";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { LineChart } from "@mui/x-charts/LineChart";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
+import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -84,8 +86,11 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
             emptyLabel={emptyLabel}
             className={className}
             height={height}
+            legend={<ChartLegendLib items={buildLegendItems(resolvedSeries.map((s): { label: string; color?: string } => ({ label: s.label, ...(s.color ? { color: s.color } : {}) })), defaultChartColors)} />}
         >
             <LineChart
+                hideLegend
+                slotProps={chartTooltipSlotProps}
                 height={height}
                 dataset={isMultiSeries ? (data as DashedLineDatasetRow[]) : undefined}
                 colors={defaultChartColors}
