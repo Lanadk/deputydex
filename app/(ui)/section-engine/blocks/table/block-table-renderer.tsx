@@ -8,7 +8,11 @@ import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows"
 import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
 import {AnyRow, applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
+import {useBreakpoint} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
 import {TablePaginationLib} from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
+
+/** Lignes affichées par page sur téléphone, sauf `mobilePageSize` dans la config du tableau. */
+const MOBILE_PAGE_SIZE = 5;
 
 interface BlockTableRendererProps {
     config: TableConfig;
@@ -17,7 +21,13 @@ interface BlockTableRendererProps {
 }
 
 export function BlockTableRenderer({config, data, loading}: BlockTableRendererProps) {
-    const pageSize = config.pagination?.pageSize ?? 10;
+    const phone = useBreakpoint() === "phone";
+    const mobileSize = config.mobilePageSize ?? MOBILE_PAGE_SIZE;
+    const limitedOnPhone = phone && mobileSize !== "all";
+    const paginated = limitedOnPhone || config.pagination !== undefined;
+    const pageSize = limitedOnPhone
+        ? Math.min(mobileSize, config.pagination?.pageSize ?? mobileSize)
+        : config.pagination?.pageSize ?? 10;
 
     const [query, setQuery] = useState<FilterBarQuery>({orderBy: [], where: {}});
     const [page, setPage] = useState(1);
@@ -50,10 +60,10 @@ export function BlockTableRenderer({config, data, loading}: BlockTableRendererPr
     const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
 
     const pageRows = useMemo(() => {
-        if (!config.pagination) return filteredRows;
-        const start = (page - 1) * pageSize;
+        if (!paginated) return filteredRows;
+        const start = (Math.min(page, pageCount) - 1) * pageSize;
         return filteredRows.slice(start, start + pageSize);
-    }, [filteredRows, page, pageSize, config.pagination]);
+    }, [filteredRows, page, pageCount, pageSize, paginated]);
 
     return (
         <div className="chart-lib flex flex-col gap-3">
@@ -99,9 +109,9 @@ export function BlockTableRenderer({config, data, loading}: BlockTableRendererPr
                 striped={config.striped}
             />
 
-            {config.pagination && (
+            {paginated && (!limitedOnPhone || pageCount > 1) && (
                 <TablePaginationLib
-                    page={page}
+                    page={Math.min(page, pageCount)}
                     pageCount={pageCount}
                     total={filteredRows.length}
                     onPrevAction={() => setPage((p) => Math.max(1, p - 1))}

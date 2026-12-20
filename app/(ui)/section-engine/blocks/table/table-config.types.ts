@@ -40,6 +40,12 @@ export type TableConfig<TRow = unknown> = {
     striped?: boolean;
     /** Activer la pagination locale */
     pagination?: TablePaginationConfig;
+    /**
+     * Lignes par page sur téléphone (< 640 px) : 5 par défaut, même sans `pagination`,
+     * pour ne pas allonger la page de cartes. `"all"` garde toutes les lignes (ou la
+     * pagination de `pagination`) quand le tableau doit rester complet sur mobile.
+     */
+    mobilePageSize?: number | "all";
     /** Activer le filtre */
     filter?: TableFilterConfig<TRow>;
     /** Activer l'export CSV / JSON */

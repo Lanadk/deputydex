@@ -61,6 +61,7 @@ jest.mock("@/app/(ui)/_shared/statistics/data/use-stat-data", () => ({
     useStatData: () => statData,
 }));
 
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 import { BlockChartRenderer } from "@/app/(ui)/section-engine/blocks/chart/block-chart-renderer";
 import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
 import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
@@ -77,6 +78,7 @@ import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/
 const RN = getCanonicalGroupChartColor("RN");
 
 beforeEach(() => {
+    mockMatchMedia(1280);
     charts.length = 0;
     preloads.length = 0;
     exportRows.mockReset();
@@ -247,6 +249,34 @@ describe("BlockTableRenderer", () => {
         expect(container.querySelector(".chart-lib__header")).toBeNull();
         expect(screen.queryByTestId("filtres")).toBeNull();
         expect(screen.queryByRole("button", { name: "Suivant" })).toBeNull();
+    });
+
+    describe("sur téléphone", () => {
+        beforeEach(() => { mockMatchMedia(390); });
+
+        it("5 lignes par page par défaut, même sans pagination, avec la pagination pour atteindre le reste", () => {
+            renderTable(base);
+            expect(screen.getAllByText(/^Nom \d+$/)).toHaveLength(5);
+            expect(screen.getByText(/Page 1 \/ 3/)).toBeInTheDocument();
+            fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+            expect(screen.getByText("Nom 5")).toBeInTheDocument();
+        });
+
+        it("pas de pagination quand tout tient en une page", () => {
+            renderTable(base, rows.slice(0, 4));
+            expect(screen.getAllByText(/^Nom \d+$/)).toHaveLength(4);
+            expect(screen.queryByRole("button", { name: "Suivant" })).toBeNull();
+        });
+
+        it("mobilePageSize fixe la taille de page ; « all » garde le comportement du bureau", () => {
+            const { unmount } = renderTable({ ...base, mobilePageSize: 8 });
+            expect(screen.getAllByText(/^Nom \d+$/)).toHaveLength(8);
+            unmount();
+
+            renderTable({ ...base, mobilePageSize: "all" });
+            expect(screen.getAllByText(/^Nom \d+$/)).toHaveLength(12);
+            expect(screen.queryByRole("button", { name: "Suivant" })).toBeNull();
+        });
     });
 
     it("vide : « Aucun résultat »", () => {
