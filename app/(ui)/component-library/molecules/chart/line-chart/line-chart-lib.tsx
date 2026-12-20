@@ -9,6 +9,7 @@ import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/m
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -99,6 +100,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
         >
             <LineChart
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 height={height}
                 dataset={isMultiSeries ? (data as LineChartDatasetRow[]) : undefined}
                 colors={defaultChartColors}

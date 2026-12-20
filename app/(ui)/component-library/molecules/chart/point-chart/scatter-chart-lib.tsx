@@ -9,6 +9,7 @@ import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -220,6 +221,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                 ]}
                 series={seriesDessinees}
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 sx={cartesianChartSx}
             >
                 {referenceLines.map((r) => (

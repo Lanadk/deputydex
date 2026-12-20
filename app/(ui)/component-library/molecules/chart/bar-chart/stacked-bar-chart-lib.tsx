@@ -7,6 +7,7 @@ import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/m
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 
@@ -59,6 +60,7 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
         >
             <BarChart
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 dataset={data}
                 colors={defaultChartColors}
                 height={height}

@@ -4,7 +4,7 @@ import React from "react";
 import { PieChart } from "@mui/x-charts/PieChart";
 import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-container-lib";
 import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
-import {polarChartSx} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
+import {polarChartSx, chartTooltipSlotProps} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
@@ -61,6 +61,7 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
                     },
                 ]}
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 sx={polarChartSx}
             />
         </ChartContainerLib>

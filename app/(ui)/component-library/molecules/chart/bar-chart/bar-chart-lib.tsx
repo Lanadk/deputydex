@@ -8,6 +8,7 @@ import {ChartLegendLib, buildLegendItems} from "@/app/(ui)/component-library/mol
 import {
     axisTextColor,
     cartesianChartSx,
+    chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
@@ -133,6 +134,7 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
                 xAxis={xAxis}
                 yAxis={yAxis}
                 hideLegend
+                slotProps={chartTooltipSlotProps}
                 series={resolvedSeries}
                 sx={cartesianChartSx}
             />
