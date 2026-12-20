@@ -16,6 +16,7 @@ export const prismaDeputeIdentityRepository: IDeputeIdentityRepository = {
                 a.profession_libelle,
                 a.profession_categorie,
                 a.profession_famille,
+                a.uri_hatvp,
                 rap.photo_path,
                 rg.code   AS groupe_code,
                 rg.libelle AS groupe_label,

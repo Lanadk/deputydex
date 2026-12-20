@@ -17,4 +17,5 @@ export type DeputeIdentityDTO = {
     numCirco: string | null;
     legislature: number;
     lienAN: string;
+    lienHatvp: string | null;
 };

@@ -1,4 +1,5 @@
 import { anDeputeUrl } from "@/app/_shared/utils/assemblee-nationale";
+import { normalizeHatvpUrl } from "@/app/domains/deputes/depute-hatvp";
 import { DeputeIdentityEntity } from "@/app/domains/deputes/entities/depute-identity.entity";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 
@@ -34,5 +35,6 @@ export function mapDeputeIdentityEntityToDTO(
         numCirco: entity.num_circo,
         legislature,
         lienAN: anDeputeUrl(entity.uid),
+        lienHatvp: normalizeHatvpUrl(entity.uri_hatvp),
     };
 }
