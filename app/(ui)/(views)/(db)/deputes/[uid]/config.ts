@@ -1,4 +1,4 @@
-import { CalendarDays, History, Landmark, UserRound, Vote } from "lucide-react";
+import { CalendarDays, History, Landmark, ShieldCheck, UserRound, Vote } from "lucide-react";
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import { DEPUTE_REMUNERATION_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/profil/remuneration.sections";
@@ -11,6 +11,7 @@ import { DEPUTE_VOTES_RECENTS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[u
 import { DEPUTE_AMENDEMENTS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/votes/amendements.sections";
 import { DEPUTE_MANDATS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/historique/mandats.sections";
 import { DEPUTE_DOSSIERS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/dossiers/dossiers.sections";
+import { DEPUTE_HATVP_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/transparence/hatvp.sections";
 
 
 /**
@@ -33,6 +34,7 @@ export const DEPUTE_ONGLETS: TabDefinition<PageSection>[] = [
     },
     { id: "historique", label: "Mandats", icon: History, sections: [DEPUTE_MANDATS_SECTION] },
     { id: "dossiers", label: "Dossiers législatifs", icon: Landmark, sections: [DEPUTE_DOSSIERS_SECTION] },
+    { id: "transparence", label: "Transparence", icon: ShieldCheck, sections: [DEPUTE_HATVP_SECTION] },
 ];
 
 export const DEPUTE_SECTIONS: PageSection[] = DEPUTE_ONGLETS.flatMap((onglet) => onglet.sections);

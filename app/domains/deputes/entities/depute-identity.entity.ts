@@ -7,6 +7,7 @@ export type DeputeIdentityEntity = {
     profession_libelle: string | null;
     profession_categorie: string | null;
     profession_famille: string | null;
+    uri_hatvp: string | null;
     photo_path: string | null;
     groupe_code: string | null;
     groupe_label: string | null;
