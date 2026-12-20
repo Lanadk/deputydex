@@ -114,7 +114,7 @@ export function participationsNuage(sessions: string[], points: DeputeParticipat
         xLabel: "Participation aux votes solennels de la session",
         yTicks: sessions.map((s, i) => ({ value: i, label: s })),
         markerSize: 3,
-        height: 140 + sessions.length * 120,
+        height: 140 + sessions.length * 170,
     };
 }
 
