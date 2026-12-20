@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {DonationsContent, type DonationReturnStatus} from "@/app/(ui)/(views)/donations/donations-content";
 
 export const metadata: Metadata = {
     title: "Faire un don",
@@ -11,12 +12,11 @@ export const metadata: Metadata = {
     },
 };
 
-export default function DonationPage() {
-    return (
-        <div>
-            <div>
-                <p></p>
-            </div>
-        </div>
-    );
+function toReturnStatus(value: string | string[] | undefined): DonationReturnStatus | undefined {
+    return value === "merci" || value === "annule" ? value : undefined;
+}
+
+export default async function DonationPage({searchParams}: Readonly<{searchParams: Promise<{don?: string | string[]}>}>) {
+    const {don} = await searchParams;
+    return <DonationsContent status={toReturnStatus(don)} portalUrl={process.env.NEXT_PUBLIC_DONATION_PORTAL_URL}/>;
 }
