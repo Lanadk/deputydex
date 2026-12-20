@@ -9,6 +9,7 @@ import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
 import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
 import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
+import {LegislatureSelector} from "@/app/(ui)/components/legislatures/legislature-selector";
 import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
 import {useMediaQuery} from "@/app/(ui)/component-library/_core/hooks/use-media-query";
 import {MEDIA_QUERIES} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
@@ -48,7 +49,10 @@ export default function AppSidebar() {
                     size="small"
                     onClick={toggle}
                 />
-                <SpanLib className="text-sm font-semibold">{sectionLabel}</SpanLib>
+                <SpanLib className="min-w-0 truncate text-sm font-semibold">{sectionLabel}</SpanLib>
+                <div className="ml-auto shrink-0">
+                    <LegislatureSelector/>
+                </div>
             </div>
 
             <aside className={`fixed left-0 top-0 h-full z-50 bg-surface-2 border-r border-main pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]

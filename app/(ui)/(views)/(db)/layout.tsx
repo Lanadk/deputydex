@@ -1,4 +1,4 @@
-import { LegislatureSelector } from "@/app/(ui)/components/legislatures/legislature-selector";
+import { LegislatureBar } from "@/app/(ui)/components/legislatures/legislature-bar";
 import { ScoreBaremeProvider } from "@/app/(ui)/providers/score-bareme-provider";
 
 /*
@@ -12,8 +12,9 @@ import { ScoreBaremeProvider } from "@/app/(ui)/providers/score-bareme-provider"
 export default function DBLayout({ children }: { children: React.ReactNode }) {
     return (
         <ScoreBaremeProvider>
-            <LegislatureSelector />
-            {children}
+            <LegislatureBar>
+                {children}
+            </LegislatureBar>
         </ScoreBaremeProvider>
     );
 }
