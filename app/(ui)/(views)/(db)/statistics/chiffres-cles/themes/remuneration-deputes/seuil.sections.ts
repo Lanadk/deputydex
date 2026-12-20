@@ -105,8 +105,8 @@ export function participationsNuage(sessions: string[], points: DeputeParticipat
             { label: "Seuil des 2/3", categories: ZONES_SEUIL.map(({ zone, label, color }) => ({ id: zone, label, color, garder: (p) => p.zone === zone })) },
         ),
         referenceLines: [
-            { x: 50, label: "½ : retenue doublée" },
-            { x: 200 / 3, label: "2/3 : seuil" },
+            { x: 50, label: "½ : retenue doublée", shortLabel: "½" },
+            { x: 200 / 3, label: "2/3 : seuil", shortLabel: "2/3" },
         ],
         xMin: Math.min(40, Math.floor(plusBas / 10) * 10),
         xMax: 100,

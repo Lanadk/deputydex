@@ -5,14 +5,15 @@ import "@testing-library/jest-dom";
 // @mui/x-charts est en ESM : le dessin est remplacé par le nombre de points de chaque série ;
 // comme le vrai, il refuse une série vide (« Unexpected numItems value: 0 »).
 jest.mock("@mui/x-charts/ScatterChart", () => ({
-    ScatterChart: ({ series }: { series: { id: string; data: unknown[] }[] }) => {
+    ScatterChart: ({ series, children }: { series: { id: string; data: unknown[] }[]; children?: React.ReactNode }) => {
         if (series.some((s) => s.data.length === 0)) throw new Error("Unexpected numItems value: 0.");
-        return <ul>{series.map((s) => <li key={s.id} data-testid="serie">{`${s.id}:${s.data.length}`}</li>)}</ul>;
+        return <ul>{series.map((s) => <li key={s.id} data-testid="serie">{`${s.id}:${s.data.length}`}</li>)}{children}</ul>;
     },
 }));
-jest.mock("@mui/x-charts/ChartsReferenceLine", () => ({ ChartsReferenceLine: () => null }));
+jest.mock("@mui/x-charts/ChartsReferenceLine", () => ({ ChartsReferenceLine: ({ label }: { label: string }) => <li data-testid="repere">{label}</li> }));
 
 import { ScatterChartLib } from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
+import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
 
 const point = (id: string) => ({ id, x: 1, y: 1 });
 const PAR_REGLE = [
@@ -27,6 +28,19 @@ const PAR_CATEGORIE = [
 const series = () => screen.getAllByTestId("serie").map((li) => li.textContent);
 
 describe("ScatterChartLib", () => {
+    beforeEach(() => { mockMatchMedia(1280); });
+
+    it("seuils : libellé court sur téléphone seulement", () => {
+        const lignes = [{ x: 50, label: "½ : retenue doublée", shortLabel: "½" }, { x: 66, label: "Seuil sans abrégé" }];
+        const { unmount } = render(<ScatterChartLib series={PAR_REGLE} referenceLines={lignes} />);
+        expect(screen.getAllByTestId("repere").map((e) => e.textContent)).toEqual(["½ : retenue doublée", "Seuil sans abrégé"]);
+        unmount();
+
+        mockMatchMedia(390);
+        render(<ScatterChartLib series={PAR_REGLE} referenceLines={lignes} />);
+        expect(screen.getAllByTestId("repere").map((e) => e.textContent)).toEqual(["½", "Seuil sans abrégé"]);
+    });
+
     it("clic sur un item de la légende : seule cette série garde ses points ; « Tout afficher » rétablit", () => {
         render(<ScatterChartLib series={PAR_REGLE} />);
 

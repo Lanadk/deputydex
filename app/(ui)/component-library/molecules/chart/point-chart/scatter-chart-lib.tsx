@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { useLanaLabels, useLanaLocale } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { useBreakpoint } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import type { ScatterValueType } from "@mui/x-charts/models";
@@ -110,6 +111,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const labels = useLanaLabels().chart;
     const contextLocale = useLanaLocale();
     locale ??= contextLocale;
+    const phone = useBreakpoint() === "phone";
     const idPrefix = useId();
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
     const choix = colorings.length >= 2;
@@ -240,7 +242,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                     <ChartsReferenceLine
                         key={"x" in r ? `x${r.x}-${r.label}` : `y${r.y}-${r.label}`}
                         {...("x" in r ? { x: r.x } : { y: r.y })}
-                        label={r.label}
+                        label={phone && r.shortLabel ? r.shortLabel : r.label}
                         labelAlign="start"
                         lineStyle={{ stroke: axisTextColor, strokeDasharray: "4 4" }}
                         // Seuil vertical : libellé couché le long de la ligne (angle lu par ChartsText), pas à l'horizontale où deux seuils proches se chevauchent. Le halo garde le texte lisible sur les points.
