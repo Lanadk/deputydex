@@ -9,6 +9,7 @@ import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
 import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
 import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
+import {readSidebarOpen, writeSidebarOpen} from "@/app/(ui)/components/sidebar/sidebar-preference";
 import {LegislatureSelector} from "@/app/(ui)/components/legislatures/legislature-selector";
 import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
 import {useMediaQuery} from "@/app/(ui)/component-library/_core/hooks/use-media-query";
@@ -24,7 +25,11 @@ export default function AppSidebar() {
     const activeItem = NAVITEMS.find(item => isNavItemActive(item.href, pathname));
     const sectionLabel = activeItem?.label ?? SITE_LABEL;
 
-    // TODO(#124) : persister l'état ouvert/fermé de la sidebar entre deux chargements.
+    // Grand écran seulement : sur mobile le menu est un volet qui se referme de lui-même, on ne le mémorise pas.
+    const toggleAndRemember = () => {
+        toggle();
+        if (isMobile === false) writeSidebarOpen(!isOpen);
+    };
 
     // Tant que `isMobile` vaut null (rendu serveur et hydratation), le rendu suit uniquement les
     // classes Tailwind responsive ci-dessous (ouvert en desktop, replié en mobile) donc le SSR
@@ -33,7 +38,7 @@ export default function AppSidebar() {
     // "mobile + ouvert" (menu visible qui se referme en glissant) avant de le fermer.
     useLayoutEffect(() => {
         if (isMobile === null) return;
-        if (previousMobile.current === null) setOpen(!isMobile); // 1er rendu : ouvert desktop / fermé mobile
+        if (previousMobile.current === null) setOpen(isMobile ? false : (readSidebarOpen() ?? true)); // 1er rendu : choix mémorisé (ouvert par défaut) en desktop / fermé en mobile
         else if (isMobile && !previousMobile.current) setOpen(false); // on passe en mobile -> on referme
         previousMobile.current = isMobile;
     }, [isMobile, setOpen]);
@@ -64,7 +69,7 @@ export default function AppSidebar() {
                 {/* Bouton toggle */}
                 <div className="h-14 flex items-center shrink-0 border-b border-main">
                     <div className="w-14 flex items-center justify-center shrink-0">
-                        <SpanLib onClick={toggle} ariaLabel={isOpen ? "Replier le menu" : "Déplier le menu"}>
+                        <SpanLib onClick={toggleAndRemember} ariaLabel={isOpen ? "Replier le menu" : "Déplier le menu"}>
                             {isOpen ? <PanelLeftClose/> : <PanelLeftOpen/>}
                         </SpanLib>
                     </div>
