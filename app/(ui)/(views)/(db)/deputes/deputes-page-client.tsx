@@ -12,6 +12,7 @@ import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinn
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { AnchorLayoutFixHeader } from "@/app/(ui)/component-library/template/sections/anchor-section-header-fix/anchor-layout-fix-header";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
+import { listeDeputesTitle } from "@/app/_shared/seo/assemblee-titles";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
@@ -40,10 +41,19 @@ function useColumnCount(): number {
     return columnCount;
 }
 
-export default function DeputesPageClient() {
+export default function DeputesPageClient({
+    total = null,
+    totalLegislature = null,
+}: {
+    /** Députés en exercice de la législature en cours, lus côté serveur : annoncés dans le titre (HTML initial). */
+    total?: number | null;
+    totalLegislature?: number | null;
+}) {
     const { legislature } = useLegislature();
     // null tant que la législature courante n'est pas chargée : aucune requête d'ici là.
     const legislatureNum = legislature?.number ?? null;
+    // Le chiffre du serveur vaut pour la législature en cours : sur une autre, le titre reste générique.
+    const titre = listeDeputesTitle(legislatureNum === null || legislatureNum === totalLegislature ? total : null);
 
     const deputiesData = useAsyncData<DeputesCardDTO[]>(
         legislatureNum === null ? null : () => deputesGateway.getDeputesCards(legislatureNum),
@@ -97,7 +107,7 @@ export default function DeputesPageClient() {
 
     return (
         <AnchorLayoutFixHeader
-            title="Députés"
+            title={titre}
             collapsibleSubtitle
             subtitle="Parcourez l’ensemble des députés de l’Assemblée nationale, filtrez-les par groupe parlementaire ou rôle, et accédez à leur fiche détaillée."
             sections={[]}
