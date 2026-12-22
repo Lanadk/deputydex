@@ -5,13 +5,11 @@ import {ArrowUpRight, BarChart3, Sparkles} from "lucide-react";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import {BentoGridLib, BentoTileLib} from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import {nombreStatistiques} from "@/app/(ui)/_shared/statistics/catalog/nombre-statistiques";
 import {STATS_CATALOG} from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import {KEY_FIGURE_CATEGORIES, themesDisponibles} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import {KeyFigureCategoryTile} from "@/app/(ui)/components/statistics/key-figure-tiles";
 import {typeStatCouleur, typeStatEncre} from "@/app/(ui)/_shared/adapter/stat-type.adapter";
-
-/** Nombre de statistiques du mode avancé (tous domaines). */
-export const nombreStatistiques = () => STATS_CATALOG.reduce((total, domaine) => total + domaine.stats.length, 0);
 
 /**
  * `/statistics` — plus l'explorateur lui-même (déplacé sous `/statistics/avance`,

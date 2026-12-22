@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { buildBreadcrumbJsonLd } from "@/app/_shared/seo/json-ld";
 import { SITE_URL } from "@/app/_shared/seo/seo.config";
+import { PHOTO_DEPUTE } from "@/app/(ui)/_shared/image/photo-depute";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 
 export function deputePath(uid: string): string {
@@ -19,6 +20,11 @@ function isFeminine(identity: DeputeIdentityDTO): boolean {
 
 function ordinalCirconscription(numCirco: string): string {
     return numCirco === "1" ? "1re" : `${numCirco}e`;
+}
+
+/** Photo servie par le site (`/tribun/…`) ; une valeur qui n'en est pas une n'est pas annoncée comme image. */
+function photoPath(identity: DeputeIdentityDTO): string | null {
+    return identity.photoUrl?.startsWith("/") ? identity.photoUrl : null;
 }
 
 function circonscriptionLabel(identity: DeputeIdentityDTO): string | null {
@@ -65,6 +71,9 @@ export function buildDeputeMetadata(identity: DeputeIdentityDTO): Metadata {
         description: buildDeputeDescription(identity),
         path: deputePath(identity.uid),
         type: "profile",
+        ...(photoPath(identity) && {
+            image: { path: photoPath(identity)!, ...PHOTO_DEPUTE, alt: title },
+        }),
     });
 }
 
@@ -82,6 +91,7 @@ export function buildDeputeJsonLd(identity: DeputeIdentityDTO): Record<string, u
         ...(identity.nom && { familyName: identity.nom }),
         jobTitle: isFeminine(identity) ? "Députée" : "Député",
         url: `${SITE_URL}${deputePath(identity.uid)}`,
+        ...(photoPath(identity) && { image: `${SITE_URL}${photoPath(identity)}` }),
         ...(identity.professionLibelle && { description: `Profession : ${identity.professionLibelle}` }),
         ...(identity.groupeLabel && { memberOf: { "@type": "Organization", name: identity.groupeLabel } }),
         ...(circo && { workLocation: { "@type": "Place", name: circo } }),
