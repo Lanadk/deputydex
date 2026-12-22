@@ -13,10 +13,8 @@ import { DeputeResume } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-resum
 import type { DeputeResumeData } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-resume";
 import { cachedResult } from "@/app/_shared/cache/cached-response";
 import { getDeputeAmendementStatsUseCase } from "@/app/domains/deputes/use-cases/get-depute-amendement-stats.use-case";
-import { getDeputeScoreUseCase } from "@/app/domains/deputes/use-cases/get-depute-score.use-case";
 import { getDeputeVoteStatsUseCase } from "@/app/domains/deputes/use-cases/get-depute-vote-stats.use-case";
 import { prismaDeputeAmendementStatsRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-amendement-stats.repository";
-import { prismaDeputeScoreRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-score.repository";
 import { prismaDeputeVoteStatsRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-vote-stats.repository";
 import { JsonLd } from "@/app/_shared/seo/json-ld";
 import { getDeputeLegislaturesUseCase } from "@/app/domains/deputes/use-cases/get-depute-legislatures.use-case";
@@ -48,20 +46,18 @@ const getLatestIdentity = cache(async (uid: string) => {
 
 /**
  * Chiffres du résumé de la fiche. Mêmes clés de cache que les routes API de la fiche
- * (`depute-vote-stats`…) : une fiche déjà ouverte ne refait aucune requête, et inversement.
+ * (`depute-vote-stats`, `depute-amendement-stats`) : une fiche déjà ouverte ne refait aucune requête, et inversement.
  * Une lecture en échec donne `null` : le résumé s'écrit avec ce qui reste.
  */
 async function loadResumeData(uid: string, legislature: number): Promise<DeputeResumeData> {
     const key = (endpoint: string) => [endpoint, uid, String(legislature)];
-    const [voteStats, amendementStats, score] = await Promise.all([
+    const [voteStats, amendementStats] = await Promise.all([
         cachedResult(() => getDeputeVoteStatsUseCase(prismaDeputeVoteStatsRepository, uid, legislature), key("depute-vote-stats")),
         cachedResult(() => getDeputeAmendementStatsUseCase(prismaDeputeAmendementStatsRepository, uid, legislature), key("depute-amendement-stats")),
-        cachedResult(() => getDeputeScoreUseCase(prismaDeputeScoreRepository, uid, legislature), key("depute-score")),
     ]);
     return {
         voteStats: isOk(voteStats) ? voteStats.data : null,
         amendementStats: isOk(amendementStats) ? amendementStats.data : null,
-        score: isOk(score) ? score.data : null,
     };
 }
 
@@ -106,7 +102,7 @@ export default async function DeputePage({
                 </>
             )}
             <DeputePageClient uid={uid} initialIdentity={identity} />
-            {identity && <DeputeResume name={fullName(identity) ?? uid} phrases={resume} />}
+            {identity && <DeputeResume name={fullName(identity) ?? uid} paragraphs={resume} />}
         </>
     );
 }

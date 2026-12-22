@@ -29,42 +29,55 @@ const full: DeputeResumeData = {
         rebelVotesCount: 12, tauxFidelite: 94, tauxParticipation: 85.3, scrutinsVotables: 10040,
         votesExprimes: 1200, votesParDelegation: 0,
     },
-    amendementStats: { totalDepose: 40, totalAdopte: 1, tauxAdoption: 3 },
-    score: { score: 72.4, rang: 45, effectif: 566, composantes: [], presideAssemblee: false },
+    amendementStats: { totalDepose: 40, totalAdopte: 3, tauxAdoption: 8 },
 };
 
-const none: DeputeResumeData = { voteStats: null, amendementStats: null, score: null };
+const none: DeputeResumeData = { voteStats: null, amendementStats: null };
 
 describe("buildDeputeResume", () => {
-    it("résume identité, votes, amendements et score", () => {
-        const phrases = buildDeputeResume(identity, full);
-        expect(phrases).toEqual([
-            "Jeanne Dupont est députée du groupe Ensemble pour la République à l'Assemblée nationale (17e législature). Circonscription : Gironde (3e).",
-            "Jeanne Dupont a participé à 85,3 % des scrutins de la 17e législature, sur 10\u202f040 scrutins votables.",
-            "Ses votes : 800 votes pour, 350 votes contre, 50 abstentions.",
-            "Fidélité au groupe : 94 %, 12 votes rebelles.",
-            "Jeanne Dupont a déposé 40 amendements, dont 1 adopté (3 %).",
-            "Score d'activité : 72 sur 100, 45e sur 566 députés classés.",
+    it("rédige l'identité, les votes et les amendements en trois paragraphes", () => {
+        expect(buildDeputeResume(identity, full)).toEqual([
+            "Jeanne Dupont est députée à l'Assemblée nationale au sein du groupe Ensemble pour la République, pour la 17e législature. Elle a été élue dans la 3e circonscription (Gironde).",
+            "Sous la 17e législature, Jeanne Dupont a participé à 85,3 % des scrutins où elle pouvait voter, sur 10\u202f040 scrutins au total. Elle compte 800 votes pour, 350 votes contre et 50 abstentions. Sa fidélité au groupe atteint 94 %, avec 12 votes rebelles.",
+            "Elle a déposé 40 amendements : 3 ont été adoptés (8 %).",
         ]);
     });
 
-    it("garde l'identité quand aucune donnée n'a pu être lue", () => {
+    it("accorde au masculin", () => {
+        const [paragraphe] = buildDeputeResume({ ...identity, civilite: "M.", prenom: "Jean" }, none);
+        expect(paragraphe).toContain("Jean Dupont est député");
+        expect(paragraphe).toContain("Il a été élu");
+    });
+
+    it("sans donnée de vote ni d'amendement : l'identité seule", () => {
         expect(buildDeputeResume(identity, none)).toHaveLength(1);
     });
 
-    it("omet les amendements d'un député qui n'en a déposé aucun", () => {
-        const phrases = buildDeputeResume(identity, { ...none, amendementStats: { totalDepose: 0, totalAdopte: 0, tauxAdoption: 0 } });
-        expect(phrases.some((p) => p.includes("amendement"))).toBe(false);
+    it("sans numéro de circonscription : le territoire seul", () => {
+        const [paragraphe] = buildDeputeResume({ ...identity, numCirco: null }, none);
+        expect(paragraphe).toContain("Elle a été élue en Gironde.");
     });
 
-    it("omet le score d'un député sans score, et le « vote rebelle » à zéro", () => {
-        const phrases = buildDeputeResume(identity, {
-            ...full,
-            score: { score: null, rang: null, effectif: null, composantes: [], presideAssemblee: true },
-            voteStats: { ...full.voteStats!, rebelVotesCount: 0 },
+    it("sans territoire : pas de phrase sur l'élection", () => {
+        const [paragraphe] = buildDeputeResume({ ...identity, departement: null, region: null }, none);
+        expect(paragraphe).not.toContain("élue");
+    });
+
+    it("accorde les amendements adoptés et gère aucun / un seul", () => {
+        const resume = (totalAdopte: number, totalDepose = 10) =>
+            buildDeputeResume(identity, { ...none, amendementStats: { totalDepose, totalAdopte, tauxAdoption: 0 } })[1];
+        expect(resume(0)).toBe("Elle a déposé 10 amendements : aucun n'a été adopté.");
+        expect(resume(1)).toBe("Elle a déposé 10 amendements : un a été adopté (0 %).");
+        expect(resume(0, 0)).toBeUndefined();
+    });
+
+    it("n'écrit que les phrases de vote dont la donnée existe", () => {
+        const [, votes] = buildDeputeResume(identity, {
+            ...none,
+            voteStats: { ...full.voteStats!, tauxParticipation: null, rebelVotesCount: 0 },
         });
-        expect(phrases.some((p) => p.startsWith("Score"))).toBe(false);
-        expect(phrases).toContain("Fidélité au groupe : 94 %.");
+        expect(votes).not.toContain("participé");
+        expect(votes).toContain("Sa fidélité au groupe atteint 94 %.");
     });
 
     it("n'écrit rien sans nom", () => {
