@@ -7,9 +7,9 @@ import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/app/_shared/seo/seo.config
  * sur les textes par défaut plutôt que d'annoncer un nombre faux.
  */
 
-/** Titre de la page liste (et son titre visible) : « Les 574 députés de l'Assemblée nationale ». */
+/** Titre de la page liste (et son titre visible) : « Les 574 députés français de l'Assemblée nationale ». */
 export function listeDeputesTitle(total: number | null): string {
-    return total ? `Les ${total} députés de l'Assemblée nationale` : "Députés";
+    return total ? `Les ${total} députés français de l'Assemblée nationale` : "Députés";
 }
 
 export function listeDeputesDescription(total: number | null, legislature: number | null): string {
@@ -17,12 +17,12 @@ export function listeDeputesDescription(total: number | null, legislature: numbe
         return "Explorez l'intégralité des députés français de l'Assemblée nationale : groupes, activité parlementaire, votes et statistiques.";
     }
     const sous = legislature ? ` (${legislature}e législature)` : "";
-    return `Liste complète des ${total} députés de l'Assemblée nationale${sous} : trouvez un député par son nom ou son groupe parlementaire, puis consultez ses votes, sa présence et ses amendements.`;
+    return `Liste complète des ${total} députés français de l'Assemblée nationale${sous} : trouvez un député par son nom ou son groupe parlementaire, puis consultez ses votes, sa présence et ses amendements.`;
 }
 
 /** Titre de l'accueil : même promesse que la liste, avec le nom du site (`title.absolute`, sans gabarit). */
 export function accueilTitle(total: number | null): string {
-    return total ? `Députédex — les ${total} députés de l'Assemblée nationale, leurs votes et statistiques` : DEFAULT_TITLE;
+    return total ? `Députédex — les ${total} députés français de l'Assemblée nationale, leurs votes et statistiques` : DEFAULT_TITLE;
 }
 
 export function accueilDescription(total: number | null): string {
