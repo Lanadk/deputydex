@@ -13,6 +13,7 @@ import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {effectifsDesGroupes} from "@/app/domains/groupes/groupes-effectifs";
 import {listeGroupesTitle} from "@/app/_shared/seo/assemblee-titles";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 
@@ -31,8 +32,9 @@ export default function GroupesPageClient({total = null, totalLegislature = null
         String(legislatureNumber)
     );
     const groupes = useMemo(() => groupesData.data ?? [], [groupesData.data]);
-    // Le chiffre du serveur vaut pour la législature en cours : sur une autre, le titre reste générique.
-    const titre = listeGroupesTitle(legislatureNumber === null || legislatureNumber === totalLegislature ? total : null);
+    // Le chiffre du serveur vaut pour la législature en cours ; sur une autre, il vient des groupes chargés.
+    const meme = legislatureNumber === null || legislatureNumber === totalLegislature;
+    const titre = listeGroupesTitle(meme ? total : groupesData.data ? effectifsDesGroupes(groupesData.data).groupes : null);
 
     const sortedGroupes = useMemo(
         () => applyFilterBarQueryClient(groupes, GROUPES_ORDER),

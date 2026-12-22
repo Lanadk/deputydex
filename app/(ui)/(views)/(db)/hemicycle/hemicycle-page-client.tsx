@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
 import { hemicycleSubtitle } from "@/app/_shared/seo/assemblee-titles";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
@@ -62,8 +63,12 @@ export default function HemicyclePageClient({ nbDeputes = null, nbGroupes = null
 }) {
     const { legislature } = useLegislature();
     const legislatureNum = legislature?.number;
-    // Les effectifs du serveur valent pour la législature en cours : sur une autre, l'accroche reste générique.
-    const memeLegislature = legislatureNum === undefined || legislatureNum === totalLegislature;
+    // Les effectifs du serveur valent pour la législature en cours ; sur une autre, ils sont chargés.
+    const effectifs = useEffectifsLegislature({
+        legislature: legislatureNum ?? null,
+        serveur: { legislature: totalLegislature, deputes: nbDeputes, groupes: nbGroupes, scrutins: null },
+        besoins: { groupes: true },
+    });
     const { notify } = useNotifications();
 
     const [state, setState] = useState<LoadState | null>(null);
@@ -198,7 +203,7 @@ export default function HemicyclePageClient({ nbDeputes = null, nbGroupes = null
                 {legislatureNum && <span className="page-pill">{legislatureNum}ème législature</span>}
                 <h1>L&apos;hémicycle de l&apos;Assemblée nationale</h1>
                 <p className="subtitle">
-                    {hemicycleSubtitle(memeLegislature ? nbDeputes : null, memeLegislature ? nbGroupes : null)}
+                    {hemicycleSubtitle(effectifs.deputes, effectifs.groupes)}
                 </p>
             </header>
 

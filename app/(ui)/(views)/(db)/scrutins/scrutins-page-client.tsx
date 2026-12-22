@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
 import { listeScrutinsSubtitle, listeScrutinsTitle } from "@/app/_shared/seo/assemblee-titles";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
@@ -93,8 +94,12 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
 }) {
     const { legislature } = useLegislature();
     const legislatureNumber = legislature?.number;
-    // Le chiffre du serveur vaut pour la législature en cours : sur une autre, le titre reste générique.
-    const totalAnnonce = legislatureNumber === undefined || legislatureNumber === totalLegislature ? total : null;
+    // Le chiffre du serveur vaut pour la législature en cours ; sur une autre, il est chargé.
+    const totalAnnonce = useEffectifsLegislature({
+        legislature: legislatureNumber ?? null,
+        serveur: { legislature: totalLegislature, deputes: null, groupes: null, scrutins: total },
+        besoins: { scrutins: true },
+    }).scrutins;
 
     const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
     const [search, setSearch] = useState("");

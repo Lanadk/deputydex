@@ -52,14 +52,14 @@ export default function DeputesPageClient({
     const { legislature } = useLegislature();
     // null tant que la législature courante n'est pas chargée : aucune requête d'ici là.
     const legislatureNum = legislature?.number ?? null;
-    // Le chiffre du serveur vaut pour la législature en cours : sur une autre, le titre reste générique.
-    const titre = listeDeputesTitle(legislatureNum === null || legislatureNum === totalLegislature ? total : null);
-
     const deputiesData = useAsyncData<DeputesCardDTO[]>(
         legislatureNum === null ? null : () => deputesGateway.getDeputesCards(legislatureNum),
         String(legislatureNum)
     );
     const deputies = useMemo(() => deputiesData.data ?? [], [deputiesData.data]);
+    // Le chiffre du serveur vaut pour la législature en cours ; sur une autre, c'est la liste chargée.
+    const meme = legislatureNum === null || legislatureNum === totalLegislature;
+    const titre = listeDeputesTitle(meme ? total : deputiesData.data ? deputies.length : null);
     // Le groupe filtré vit dans l'URL (`?groupe=LFI-NFP`) : lien direct depuis
     // l'hémicycle ("Voir les députés"), partageable, conservé au rechargement.
     const searchParams = useSearchParams();
