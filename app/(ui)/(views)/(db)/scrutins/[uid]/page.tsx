@@ -6,6 +6,7 @@ import { getScrutinDetailUseCase } from "@/app/domains/scrutins/use-cases/get-sc
 import { prismaScrutinDetailRepository } from "@/app/infrastructure/scrutins/repositories/prisma-scrutin-detail.repository";
 import { isOk } from "@/app/_shared/result-pattern/result";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
+import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
 /** Une seule lecture par requête, partagée par generateMetadata et la page. */
 const getScrutin = cache((uid: string) => getScrutinDetailUseCase(prismaScrutinDetailRepository, uid));
@@ -24,12 +25,7 @@ export async function generateMetadata({
         const title = numero ? `Scrutin n° ${numero}` : "Scrutin";
         const description = [resultat.libelle, titre ? capitalizeFirst(titre) : null].filter(Boolean).join(" : ");
 
-        return {
-            title,
-            description,
-            alternates: { canonical: `/scrutins/${uid}` },
-            openGraph: { title: `${title} | Députédex`, description, url: `/scrutins/${uid}` },
-        };
+        return buildPageMetadata({ title, description, path: `/scrutins/${uid}` });
     } catch (e) {
         console.error(e);
         return {};
