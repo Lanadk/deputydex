@@ -59,6 +59,22 @@ describe("depute-seo", () => {
         expect(buildDeputeDescription(identity).length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     });
 
+    it("annonce la photo du député pour les aperçus et le JSON-LD, seulement si le site la sert", () => {
+        const avecPhoto = { ...identity, photoUrl: "/tribun/17/photos_deputes_nobg/299_Dupont.jpg" };
+        const metadata = buildDeputeMetadata(avecPhoto);
+        expect(metadata.openGraph?.images).toEqual([
+            { url: "/tribun/17/photos_deputes_nobg/299_Dupont.jpg", width: 150, height: 192, alt: "Jeanne Dupont, députée" },
+        ]);
+        expect(metadata.twitter?.images).toEqual(["/tribun/17/photos_deputes_nobg/299_Dupont.jpg"]);
+        expect(buildDeputeJsonLd(avecPhoto)!.image).toBe("https://deputedex.fr/tribun/17/photos_deputes_nobg/299_Dupont.jpg");
+
+        for (const photoUrl of [null, "https://exemple.org/photo.jpg"]) {
+            const sans = { ...identity, photoUrl };
+            expect(buildDeputeMetadata(sans).openGraph?.images).toBeUndefined();
+            expect(buildDeputeJsonLd(sans)!.image).toBeUndefined();
+        }
+    });
+
     it("pointe le canonical sur la fiche", () => {
         expect(buildDeputeMetadata(identity).alternates?.canonical).toBe("/deputes/PA1592");
     });

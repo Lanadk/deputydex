@@ -9,6 +9,8 @@ type PageMetadataInput = {
     path: string;
     /** `profile` pour une personne, `website` (défaut) sinon. */
     type?: "website" | "profile";
+    /** Image de partage (aperçu réseaux sociaux, résultats images) ; sans elle, celle du layout racine. */
+    image?: { path: string; width: number; height: number; alt: string };
 };
 
 /**
@@ -16,13 +18,14 @@ type PageMetadataInput = {
  * Point d'entrée unique pour les `generateMetadata` des fiches (députés, groupes, scrutins, thèmes),
  * afin que le canonical et les balises de partage ne se désynchronisent pas.
  */
-export function buildPageMetadata({ title, description, path, type = "website" }: PageMetadataInput): Metadata {
+export function buildPageMetadata({ title, description, path, type = "website", image }: PageMetadataInput): Metadata {
     const fullTitle = `${title} | ${SITE_NAME}`;
+    const images = image ? [{ url: image.path, width: image.width, height: image.height, alt: image.alt }] : undefined;
     return {
         title,
         description,
         alternates: { canonical: path },
-        openGraph: { type, locale: "fr_FR", siteName: SITE_NAME, title: fullTitle, description, url: path },
-        twitter: { card: "summary", title: fullTitle, description },
+        openGraph: { type, locale: "fr_FR", siteName: SITE_NAME, title: fullTitle, description, url: path, ...(images && { images }) },
+        twitter: { card: "summary", title: fullTitle, description, ...(images && { images: [image!.path] }) },
     };
 }
