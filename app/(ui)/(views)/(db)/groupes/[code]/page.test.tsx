@@ -27,7 +27,13 @@ function render(code: string) {
 }
 
 describe("GroupePage (fiche groupe, serveur)", () => {
-    afterEach(() => jest.clearAllMocks());
+    // Les dépôts de la législature et des infos sont vides ici : la lecture des données structurées échoue
+    // (sans bloquer la page) et logge.
+    beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
+    afterEach(() => {
+        jest.restoreAllMocks();
+        jest.clearAllMocks();
+    });
 
     it("answers 404 (notFound) for a group code that never existed", async () => {
         getGroupeLegislatures.mockResolvedValue([]);

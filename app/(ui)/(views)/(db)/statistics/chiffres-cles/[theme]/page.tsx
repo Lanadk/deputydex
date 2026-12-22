@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ThemePageClient from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/[theme]/theme-page-client";
+import {
+    buildThemeBreadcrumbJsonLd,
+    buildThemeJsonLd,
+    themePath,
+} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/[theme]/theme-seo";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
+import { JsonLd } from "@/app/_shared/seo/json-ld";
+import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
 export async function generateMetadata({
     params,
@@ -12,16 +19,11 @@ export async function generateMetadata({
     const theme = findKeyFigureTheme(slug);
     if (!theme) return {};
 
-    return {
+    return buildPageMetadata({
         title: `${theme.title} — Chiffres clés`,
         description: theme.teaser,
-        alternates: { canonical: `/statistics/chiffres-cles/${slug}` },
-        openGraph: {
-            title: `${theme.title} — Chiffres clés | Députédex`,
-            description: theme.teaser,
-            url: `/statistics/chiffres-cles/${slug}`,
-        },
-    };
+        path: themePath(slug),
+    });
 }
 
 export default async function ChiffresClesThemePage({
@@ -30,7 +32,16 @@ export default async function ChiffresClesThemePage({
     params: Promise<{ theme: string }>;
 }) {
     const { theme: slug } = await params;
-    if (!findKeyFigureTheme(slug)) notFound();
+    const theme = findKeyFigureTheme(slug);
+    if (!theme) notFound();
 
-    return <ThemePageClient slug={slug} />;
+    const datasetJsonLd = buildThemeJsonLd(theme);
+
+    return (
+        <>
+            {datasetJsonLd && <JsonLd data={datasetJsonLd} />}
+            <JsonLd data={buildThemeBreadcrumbJsonLd(theme)} />
+            <ThemePageClient slug={slug} />
+        </>
+    );
 }
