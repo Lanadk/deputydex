@@ -7,6 +7,7 @@ import { prismaGroupesCardsRepository } from "@/app/infrastructure/groupes/repos
 import { getDeputesListUseCase } from "@/app/domains/deputes/use-cases/get-deputes-list.use-case";
 import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
 import { deputePath } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
+import { groupeDeputesPath } from "@/app/(ui)/(views)/(db)/groupes/[code]/deputes/groupe-deputes-seo";
 import { isOk } from "@/app/_shared/result-pattern/result";
 import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
@@ -69,11 +70,18 @@ const getGroupeRoutes = () =>
         const cardsResult = await getGroupeCardsUseCase(prismaGroupesCardsRepository, legislature);
         if (!isOk(cardsResult)) return [];
 
-        return cardsResult.data.map((groupe) => ({
-            url: `${SITE_URL}/groupes/${groupe.groupeCode}`,
-            changeFrequency: "daily" as const,
-            priority: 0.6,
-        }));
+        return cardsResult.data.flatMap((groupe) => [
+            {
+                url: `${SITE_URL}/groupes/${groupe.groupeCode}`,
+                changeFrequency: "daily" as const,
+                priority: 0.6,
+            },
+            {
+                url: `${SITE_URL}${groupeDeputesPath(groupe.groupeCode)}`,
+                changeFrequency: "weekly" as const,
+                priority: 0.6,
+            },
+        ]);
     });
 
 /** Députés en exercice de la législature courante. */
