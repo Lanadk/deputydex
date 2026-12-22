@@ -3,24 +3,24 @@ import "server-only";
 import { cache } from "react";
 import { cachedResult } from "@/app/_shared/cache/cached-response";
 import { isOk } from "@/app/_shared/result-pattern/result";
+import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
 import { getDeputesListUseCase } from "@/app/domains/deputes/use-cases/get-deputes-list.use-case";
 import { getCurrentLegislatureUseCase } from "@/app/domains/legislatures/use-cases/get-current-legislature.use-case";
 import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
 import { prismaLegislaturesRepository } from "@/app/infrastructure/legislatures/repositories/prisma-legislatures.repository";
 
-/** Législature en cours et nombre de députés en exercice ; `null` : lecture impossible (base injoignable). */
-export type AssembleeCounts = {
+/** Législature en cours et ses députés en exercice ; `null` : lecture impossible (base injoignable). */
+export type DeputesEnExercice = {
     legislature: number | null;
-    deputes: number | null;
+    deputes: DeputeListItemDTO[] | null;
 };
 
 /**
- * Lit, côté serveur, le nombre de députés en exercice de la législature EN COURS. Mêmes use-cases et
- * mêmes clés de cache que les routes API (`legislature-current`, `depute-list`) : titres et pages
- * partagent ce cache, et le chiffre annoncé est celui de la liste. Une lecture par requête (`cache`),
- * partagée entre `generateMetadata` et la page.
+ * Lit, côté serveur, les députés en exercice de la législature EN COURS. Mêmes use-cases et mêmes clés de
+ * cache que les routes API (`legislature-current`, `depute-list`) : pages, titres et API partagent ce cache.
+ * Une lecture par requête (`cache`), partagée entre `generateMetadata` et la page.
  */
-export const getAssembleeCounts = cache(async (): Promise<AssembleeCounts> => {
+export const getDeputesEnExercice = cache(async (): Promise<DeputesEnExercice> => {
     try {
         const legislature = await cachedResult(
             () => getCurrentLegislatureUseCase(prismaLegislaturesRepository),
@@ -33,9 +33,20 @@ export const getAssembleeCounts = cache(async (): Promise<AssembleeCounts> => {
             () => getDeputesListUseCase(prismaDeputeListRepository, numero),
             ["depute-list", String(numero)]
         );
-        return { legislature: numero, deputes: isOk(deputes) ? deputes.data.length : null };
+        return { legislature: numero, deputes: isOk(deputes) ? deputes.data : null };
     } catch (error) {
         console.error(error);
         return { legislature: null, deputes: null };
     }
+});
+
+/** Législature en cours et nombre de députés en exercice, pour les titres qui l'annoncent. */
+export type AssembleeCounts = {
+    legislature: number | null;
+    deputes: number | null;
+};
+
+export const getAssembleeCounts = cache(async (): Promise<AssembleeCounts> => {
+    const { legislature, deputes } = await getDeputesEnExercice();
+    return { legislature, deputes: deputes ? deputes.length : null };
 });
