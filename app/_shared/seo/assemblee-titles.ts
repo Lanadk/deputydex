@@ -65,10 +65,10 @@ export function listeScrutinsSubtitle(total: number | null): string {
     return `${debut}résultat de chaque scrutin et position de chaque groupe et de chaque député. Par défaut, seuls les scrutins importants sont affichés : scrutins solennels, motions de censure et votes sur l'ensemble d'un texte.`;
 }
 
-/** Titre de la page hémicycle : « L'hémicycle de l'Assemblée nationale, les 574 députés siège par siège ». */
+/** Titre de la page hémicycle : « L'hémicycle : les 574 députés siège par siège ». */
 export function hemicycleTitle(deputes: number | null): string {
     return deputes
-        ? `L'hémicycle de l'Assemblée nationale, les ${deputes} députés siège par siège`
+        ? `L'hémicycle : les ${deputes} députés siège par siège`
         : "L'hémicycle de l'Assemblée nationale";
 }
 
@@ -102,11 +102,11 @@ export function legislaturesSubtitle(total: number | null): string {
     return `${debut}ce qu'est une législature, qui gouverne et qui préside l'Assemblée, la chronologie et l'organisation des institutions.`;
 }
 
-/** Titre de la page classement : « Classement des 574 députés et des 11 groupes parlementaires ». */
+/** Titre de la page classement : « Classement des 574 députés et 11 groupes ». */
 export function classementTitle(deputes: number | null, groupes: number | null): string {
     if (!deputes) return "Classement";
     return groupes
-        ? `Classement des ${deputes} députés et des ${groupes} groupes parlementaires`
+        ? `Classement des ${deputes} députés et ${groupes} groupes`
         : `Classement des ${deputes} députés`;
 }
 

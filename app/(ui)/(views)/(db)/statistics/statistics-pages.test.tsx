@@ -79,7 +79,7 @@ describe("hub Statistiques", () => {
 
 describe("page Chiffres clés", () => {
     it("une section par catégorie (ancre #categorie-…), ses thèmes prêts en tuiles-liens", () => {
-        const { container } = render(<ChiffresClesPageClient />);
+        const { container } = render(<ChiffresClesPageClient themes={12} />);
 
         const humain = container.querySelector("#categorie-humain") as HTMLElement;
         expect(within(humain).getByRole("heading", { name: "Qui sont les député·es ?" })).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("page Chiffres clés", () => {
     });
 
     it("thèmes à venir : listés sans lien ; une catégorie sans thème prêt n'a que cette liste", () => {
-        const { container } = render(<ChiffresClesPageClient />);
+        const { container } = render(<ChiffresClesPageClient themes={12} />);
 
         const humain = container.querySelector("#categorie-humain") as HTMLElement;
         expect(within(humain).getByText("Les origines").closest("a")).toBeNull();

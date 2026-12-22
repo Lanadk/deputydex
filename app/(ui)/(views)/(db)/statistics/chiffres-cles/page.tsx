@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import ChiffresClesPageClient from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/chiffres-cles-page-client";
+import { chiffresClesDescription, chiffresClesTitle } from "@/app/(ui)/(views)/(db)/statistics/statistics-seo";
+import { themesDisponibles } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
+import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
-export const metadata: Metadata = {
-    title: "Chiffres clés — Statistiques",
-    description: "Les grands chiffres de l'Assemblée nationale, expliqués : âge, parité, cohésion des groupes, participation...",
-    alternates: { canonical: "/statistics/chiffres-cles" },
-    openGraph: {
-        title: "Chiffres clés — Statistiques | Députédex",
-        description: "Les grands chiffres de l'Assemblée nationale, expliqués : âge, parité, cohésion des groupes, participation...",
-        url: "/statistics/chiffres-cles",
-    },
-};
+const themes = themesDisponibles().length;
+
+export const metadata: Metadata = buildPageMetadata({
+    title: chiffresClesTitle(themes),
+    description: chiffresClesDescription(themes),
+    path: "/statistics/chiffres-cles",
+});
 
 export default function ChiffresClesPage() {
-    return <ChiffresClesPageClient />;
+    return <ChiffresClesPageClient themes={themes} />;
 }

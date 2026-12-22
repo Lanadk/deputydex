@@ -59,7 +59,7 @@ describe("assemblee-titles", () => {
     });
 
     it("annonce députés et groupes sur l'hémicycle, sans chiffre quand ils sont inconnus", () => {
-        expect(hemicycleTitle(574)).toContain("les 574 députés siège par siège");
+        expect(hemicycleTitle(574)).toBe("L'hémicycle : les 574 députés siège par siège");
         expect(hemicycleTitle(null)).toBe("L'hémicycle de l'Assemblée nationale");
         expect(hemicycleDescription(574, 11)).toContain("répartis en 11 groupes parlementaires");
         expect(hemicycleSubtitle(574, 11)).toContain("Les 574 députés français");
@@ -76,7 +76,7 @@ describe("assemblee-titles", () => {
     });
 
     it("annonce députés et groupes dans le titre du classement", () => {
-        expect(classementTitle(574, 11)).toBe("Classement des 574 députés et des 11 groupes parlementaires");
+        expect(classementTitle(574, 11)).toBe("Classement des 574 députés et 11 groupes");
         expect(classementTitle(null, null)).toBe("Classement");
         expect(classementDescription(574, 11)).toContain("574 députés et les 11 groupes");
         expect(classementDescription(null, null)).not.toMatch(/\d/);

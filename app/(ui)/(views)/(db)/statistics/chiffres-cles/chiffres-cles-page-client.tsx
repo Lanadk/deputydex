@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { chiffresClesTitle } from "@/app/(ui)/(views)/(db)/statistics/statistics-seo";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { BentoGridLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
@@ -31,7 +32,10 @@ export function categoriesGrandeADroite(nombreDeThemes: { id: string; disponible
  * thèmes sans page (voir `themes.registry.ts`) ne sont pas des tuiles menant à
  * une page vide : une ligne « Bientôt » les liste, sans lien.
  */
-export default function ChiffresClesPageClient() {
+export default function ChiffresClesPageClient({ themes }: {
+    /** Thèmes qui ont une page, annoncés dans le titre. */
+    themes: number;
+}) {
     const grandeADroite = categoriesGrandeADroite(
         KEY_FIGURE_CATEGORIES.map(({ id }) => ({ id, disponibles: themesDeCategorie(id).disponibles.length }))
     );
@@ -43,7 +47,7 @@ export default function ChiffresClesPageClient() {
                     ← Retour au hub Statistiques
                 </Link>
                 <PageHeaderLib
-                    title="Chiffres clés"
+                    title={chiffresClesTitle(themes)}
                     subtitle="Les grands chiffres de l'Assemblée nationale, expliqués : profil des député·es,
                     votes des groupes et évolutions."
                     className="mt-3 mb-0"

@@ -34,7 +34,7 @@ export default function StatisticsHubClient() {
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
-                    title="Statistiques"
+                    title="Statistiques de l'Assemblée nationale"
                     subtitle="Découvre les grands chiffres de l'Assemblée nationale, ou explore la base de données dans le détail."
                 />
             </div>
