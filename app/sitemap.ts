@@ -10,11 +10,18 @@ import { deputePath } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
 import { isOk } from "@/app/_shared/result-pattern/result";
 import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
+// Rendu à chaque requête : jamais pré-rendu au build, qui n'a pas accès à la base (un sitemap
+// pré-rendu là perdrait les groupes et les députés, et resterait figé ainsi jusqu'au prochain déploiement).
+export const dynamic = "force-dynamic";
+
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/deputes`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/groupes`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/hemicycle`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/scrutins`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/classement`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/legislatures`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/statistics`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/statistics/chiffres-cles`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/statistics/avance`, changeFrequency: "weekly", priority: 0.7 },
@@ -40,7 +47,7 @@ function getChiffresClesRoutes(): MetadataRoute.Sitemap {
 }
 
 /**
- * Les routes issues de la base : un échec ne doit jamais faire échouer le build
+ * Les routes issues de la base : un échec ne doit jamais faire échouer le sitemap
  * (DB injoignable) — la section concernée est simplement omise.
  */
 async function safeRoutes(
