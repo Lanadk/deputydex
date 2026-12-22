@@ -139,7 +139,9 @@ export default function GroupePageClient({code}: { code: string }) {
                     highlights={
                         groupe ? (
                             <div className="grid h-full grid-cols-3 gap-3 items-stretch">
-                                <KpiCardLib size="sm" kpiValue={groupe.groupeCountMembers} kpiLabel="membres"/>
+                                <a href={`/groupes/${groupe.groupeCode}/deputes`} className="block">
+                                    <KpiCardLib size="sm" kpiValue={groupe.groupeCountMembers} kpiLabel="membres"/>
+                                </a>
                                 <KpiCardLib size="sm" kpiValue={`${groupe.groupeRank}e`} kpiLabel="rang (nombre de membres)"/>
                                 <KpiCardLib size="sm" kpiValue={`${groupe.groupeSeatsSharePercent}%`} kpiLabel="de l'hémicycle"/>
                             </div>

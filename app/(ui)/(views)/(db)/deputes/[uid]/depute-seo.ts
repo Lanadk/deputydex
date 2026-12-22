@@ -34,16 +34,29 @@ export function buildDeputeTitle(identity: DeputeIdentityDTO): string | null {
     return `${name}, ${isFeminine(identity) ? "députée" : "député"}`;
 }
 
+/** Au-delà, Google coupe la description dans les résultats. */
+export const DESCRIPTION_MAX = 155;
+
+/**
+ * Description de la fiche, pensée pour le résultat Google : qui, quel groupe, quelle circonscription, puis ce
+ * que l'on y trouve. On garde la version la plus complète qui tient dans `DESCRIPTION_MAX` ; le nom
+ * et la promesse (« votes, présence… ») ne sautent jamais.
+ */
 export function buildDeputeDescription(identity: DeputeIdentityDTO): string {
     const name = fullName(identity) ?? "Ce parlementaire";
     const role = isFeminine(identity) ? "députée" : "député";
-    const parts = [`${name}, ${role} (${identity.legislature}e législature)`];
-    if (identity.groupeLabel) parts.push(`groupe ${identity.groupeLabel}`);
+    const groupe = identity.groupeLabel ? ` du groupe ${identity.groupeLabel}` : "";
     const circo = circonscriptionLabel(identity);
-    if (circo) parts.push(circo);
-    return `${parts.join(" · ")}. Votes, présence, amendements, score et déclarations HATVP, d'après les données publiques de l'Assemblée nationale.`;
+    const lieu = circo ? ` (${circo})` : "";
+    const promesse = "Votes, présence, amendements et score d'activité.";
+    const candidats = [
+        `${name}, ${role}${groupe}${lieu}. ${promesse}`,
+        `${name}, ${role}${groupe}. ${promesse}`,
+        `${name}, ${role}${lieu}. ${promesse}`,
+        `${name}, ${role}. ${promesse}`,
+    ];
+    return candidats.find((c) => c.length <= DESCRIPTION_MAX) ?? candidats[candidats.length - 1]!;
 }
-
 export function buildDeputeMetadata(identity: DeputeIdentityDTO): Metadata {
     const title = buildDeputeTitle(identity);
     if (!title) return {};

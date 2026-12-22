@@ -13,11 +13,17 @@ import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {effectifsDesGroupes} from "@/app/domains/groupes/groupes-effectifs";
+import {listeGroupesTitle} from "@/app/_shared/seo/assemblee-titles";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 
 const GROUPES_ORDER: FilterBarQuery = {orderBy: [{groupeCountMembers: "desc"}], where: {}};
 
-export default function GroupesPageClient() {
+export default function GroupesPageClient({total = null, totalLegislature = null}: {
+    /** Groupes de la législature en cours (hors non-inscrits), lus côté serveur : annoncés dans le titre (HTML initial). */
+    total?: number | null;
+    totalLegislature?: number | null;
+}) {
     const {legislature} = useLegislature();
     // null tant que la législature courante n'est pas chargée : aucune requête d'ici là.
     const legislatureNumber = legislature?.number ?? null;
@@ -26,6 +32,9 @@ export default function GroupesPageClient() {
         String(legislatureNumber)
     );
     const groupes = useMemo(() => groupesData.data ?? [], [groupesData.data]);
+    // Le chiffre du serveur vaut pour la législature en cours ; sur une autre, il vient des groupes chargés.
+    const meme = legislatureNumber === null || legislatureNumber === totalLegislature;
+    const titre = listeGroupesTitle(meme ? total : groupesData.data ? effectifsDesGroupes(groupesData.data).groupes : null);
 
     const sortedGroupes = useMemo(
         () => applyFilterBarQueryClient(groupes, GROUPES_ORDER),
@@ -37,7 +46,7 @@ export default function GroupesPageClient() {
             <BaseLayout>
                 <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
                     <PageHeaderLib
-                        title="Groupes parlementaires"
+                        title={titre}
                         collapsible
                         collapsibleMore={<GroupIntroText/>}
                         subtitle="Explorez les groupes parlementaires de l'assemblée nationale, découvrez leurs membres, leurs présidents et leurs positions politiques.

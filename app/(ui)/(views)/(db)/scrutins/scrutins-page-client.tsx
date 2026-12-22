@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
+import { listeScrutinsSubtitle, listeScrutinsTitle } from "@/app/_shared/seo/assemblee-titles";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
@@ -85,9 +87,19 @@ const COLUMNS: ColumnDef<ScrutinListItemDTO>[] = [
     { id: "abstentions", header: "Abst.", align: "center", width: 80, cell: (r) => r.abstentions ?? "—" },
 ];
 
-export default function ScrutinsPageClient() {
+export default function ScrutinsPageClient({ total = null, totalLegislature = null }: {
+    /** Scrutins de la législature en cours, lus côté serveur : annoncés dans le titre (HTML initial). */
+    total?: number | null;
+    totalLegislature?: number | null;
+}) {
     const { legislature } = useLegislature();
     const legislatureNumber = legislature?.number;
+    // Le chiffre du serveur vaut pour la législature en cours ; sur une autre, il est chargé.
+    const totalAnnonce = useEffectifsLegislature({
+        legislature: legislatureNumber ?? null,
+        serveur: { legislature: totalLegislature, deputes: null, groupes: null, scrutins: total },
+        besoins: { scrutins: true },
+    }).scrutins;
 
     const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
     const [search, setSearch] = useState("");
@@ -153,8 +165,8 @@ export default function ScrutinsPageClient() {
             <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
                 <PageHeaderLib
                     collapsible
-                    title="Scrutins"
-                    subtitle="Les votes de l'Assemblée nationale : résultat de chaque scrutin et position de chaque groupe et de chaque député. Par défaut, seuls les scrutins importants sont affichés : scrutins solennels, motions de censure et votes sur l'ensemble d'un texte."
+                    title={listeScrutinsTitle(totalAnnonce)}
+                    subtitle={listeScrutinsSubtitle(totalAnnonce)}
                 />
             </div>
 

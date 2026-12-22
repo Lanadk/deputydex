@@ -28,6 +28,9 @@ export function isLegislatureSelectorHidden(pathname: string): boolean {
     // /scrutins, où il choisit la législature explorée.
     if (pathname.startsWith("/scrutins/")) return true;
 
+    // La liste des députés d'un groupe porte sur la législature en cours (députés en exercice).
+    if (/^\/groupes\/[^/]+\/deputes$/.test(pathname)) return true;
+
     // La page des législatures présente toutes les législatures, avec ses propres onglets.
     if (pathname === "/legislatures") return true;
 

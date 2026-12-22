@@ -172,7 +172,7 @@ export default function AvancePageClient() {
                     ← Retour au hub Statistiques
                 </Link>
                 <PageHeaderLib
-                    title="Mode avancé"
+                    title="Statistiques avancées de l'Assemblée nationale"
                     subtitle="Explore les statistiques de l'Assemblée nationale : sélectionne un ou plusieurs graphiques, change leur format d'affichage, exporte-les, et compare-les entre deux contextes (groupes, législatures, députés...)."
                     className="mt-3 mb-0"
                 />

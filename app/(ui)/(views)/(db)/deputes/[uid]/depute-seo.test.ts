@@ -3,6 +3,7 @@ import {
     buildDeputeJsonLd,
     buildDeputeMetadata,
     buildDeputeTitle,
+    DESCRIPTION_MAX,
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 
@@ -41,12 +42,21 @@ describe("depute-seo", () => {
 
     it("décrit groupe et circonscription, et omet ce qui manque", () => {
         const full = buildDeputeDescription(identity);
-        expect(full).toContain("groupe Ensemble pour la République");
+        expect(full).toContain("du groupe Ensemble pour la République");
         expect(full).toContain("1re circonscription, Gironde");
 
         const bare = buildDeputeDescription({ ...identity, groupeLabel: null, departement: null, region: null });
         expect(bare).not.toContain("groupe");
         expect(bare).not.toContain("circonscription");
+    });
+
+    it("tient dans la longueur affichée par Google, en sacrifiant d'abord la circonscription puis le groupe", () => {
+        const long = { ...identity, groupeLabel: "La France insoumise - Nouveau Front Populaire - Gauche démocrate et républicaine - Outre-mer" };
+        const description = buildDeputeDescription(long);
+        expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+        expect(description).toContain("Jeanne Dupont, députée");
+        expect(description).toContain("Votes, présence");
+        expect(buildDeputeDescription(identity).length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     });
 
     it("pointe le canonical sur la fiche", () => {

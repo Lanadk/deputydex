@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
+import { hemicycleSubtitle } from "@/app/_shared/seo/assemblee-titles";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
@@ -53,9 +55,20 @@ function fusionner(avant: Map<string, IndicateursDepute>, ajout: Map<string, Ind
     return parUid;
 }
 
-export default function HemicyclePageClient() {
+export default function HemicyclePageClient({ nbDeputes = null, nbGroupes = null, totalLegislature = null }: {
+    /** Effectifs de la législature en cours, lus côté serveur : annoncés dans l'accroche (HTML initial). */
+    nbDeputes?: number | null;
+    nbGroupes?: number | null;
+    totalLegislature?: number | null;
+}) {
     const { legislature } = useLegislature();
     const legislatureNum = legislature?.number;
+    // Les effectifs du serveur valent pour la législature en cours ; sur une autre, ils sont chargés.
+    const effectifs = useEffectifsLegislature({
+        legislature: legislatureNum ?? null,
+        serveur: { legislature: totalLegislature, deputes: nbDeputes, groupes: nbGroupes, scrutins: null },
+        besoins: { groupes: true },
+    });
     const { notify } = useNotifications();
 
     const [state, setState] = useState<LoadState | null>(null);
@@ -188,11 +201,9 @@ export default function HemicyclePageClient() {
         <div className="hemicycle-page">
             <header className="hemicycle-header">
                 {legislatureNum && <span className="page-pill">{legislatureNum}ème législature</span>}
-                <h1>L&apos;hémicycle</h1>
+                <h1>L&apos;hémicycle de l&apos;Assemblée nationale</h1>
                 <p className="subtitle">
-                    Chaque carte est un siège, regroupé par groupe parlementaire. Choisis un groupe pour le mettre
-                    en relief, active le mode coalition pour en additionner plusieurs, ou colore les sièges selon la
-                    présence ou la rémunération estimée de chaque député.
+                    {hemicycleSubtitle(effectifs.deputes, effectifs.groupes)}
                 </p>
             </header>
 
