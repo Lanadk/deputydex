@@ -72,6 +72,37 @@ describe("DeputePageClient — erreurs de chargement (#122)", () => {
     });
 });
 
+describe("DeputePageClient — identité lue côté serveur", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        getDeputeLegislatures.mockResolvedValue([16, 17]);
+    });
+
+    const renderWith = (initialIdentity: { nom: string; legislature: number }) =>
+        render(
+            <NotificationProvider>
+                <DeputePageClient uid="PA1" initialIdentity={initialIdentity as never} />
+            </NotificationProvider>
+        );
+
+    it("affiche l'identité serveur sans la redemander quand elle correspond à la législature choisie", async () => {
+        renderWith({ nom: "Marie Dupont", legislature: 17 });
+
+        expect(screen.getByRole("heading", { name: "Marie Dupont" })).toBeInTheDocument();
+        await waitFor(() => expect(getDeputeScore).toHaveBeenCalled());
+        expect(getDeputeIdentity).not.toHaveBeenCalled();
+    });
+
+    it("recharge l'identité quand la législature choisie diffère de celle du serveur", async () => {
+        getDeputeIdentity.mockResolvedValue({ nom: "Marie Dupont (17e)", legislature: 17 });
+
+        renderWith({ nom: "Marie Dupont", legislature: 16 });
+
+        expect(await screen.findByRole("heading", { name: "Marie Dupont (17e)" })).toBeInTheDocument();
+        expect(getDeputeIdentity).toHaveBeenCalledWith("PA1", 17);
+    });
+});
+
 describe("DeputePageClient — score", () => {
     beforeEach(() => {
         jest.clearAllMocks();

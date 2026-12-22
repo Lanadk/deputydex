@@ -34,7 +34,14 @@ import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(
  * onglets dessous. Badges : maquette (badges.ts) en attendant les données
  * de deputydex-data, donc floutés.
  */
-export default function DeputePageClient({ uid }: { uid: string }) {
+export default function DeputePageClient({
+    uid,
+    initialIdentity = null,
+}: {
+    uid: string;
+    /** Identité lue côté serveur : présente dans le HTML initial (moteurs de recherche), sans attendre le fetch client. */
+    initialIdentity?: DeputeIdentityDTO | null;
+}) {
     const { legislature } = useLegislature();
     // null tant que la législature courante n'est pas chargée : ni identité ni
     // sections ne sont demandées d'ici là (sinon une requête part pour rien).
@@ -42,12 +49,14 @@ export default function DeputePageClient({ uid }: { uid: string }) {
     useGriserLegislaturesDepute(uid);
 
     const params = useMemo(() => ({ uid, legislature: legislatureNum }), [uid, legislatureNum]);
+    // L'identité serveur vaut pour sa législature seulement : si le sélecteur en désigne une autre, on la charge.
+    const initialMatches = initialIdentity !== null && (legislatureNum === null || initialIdentity.legislature === legislatureNum);
     const identity = useAsyncData<DeputeIdentityDTO>(
-        legislatureNum === null ? null : () => deputesGateway.getDeputeIdentity(uid, legislatureNum),
+        legislatureNum === null || initialMatches ? null : () => deputesGateway.getDeputeIdentity(uid, legislatureNum),
         `${uid}|${legislatureNum}`
     );
 
-    const id = identity.data;
+    const id = initialMatches ? initialIdentity : identity.data;
     const roofColor = id ? getGroupCardTheme(getCanonicalGroupCode(id.groupeCode ?? "")).badgeBg : undefined;
     const scoreData = useAsyncData<DeputeScoreDTO>(
         legislatureNum === null ? null : () => deputesGateway.getDeputeScore(uid, legislatureNum),

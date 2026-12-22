@@ -4,6 +4,9 @@ import { getCurrentLegislatureUseCase } from "@/app/domains/legislatures/use-cas
 import { prismaLegislaturesRepository } from "@/app/infrastructure/legislatures/repositories/prisma-legislatures.repository";
 import { getGroupeCardsUseCase } from "@/app/domains/groupes/use-cases/get-groupe-cards.use-case";
 import { prismaGroupesCardsRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupes-cards.repository";
+import { getDeputesListUseCase } from "@/app/domains/deputes/use-cases/get-deputes-list.use-case";
+import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
+import { deputePath } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
 import { isOk } from "@/app/_shared/result-pattern/result";
 import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
@@ -36,15 +39,27 @@ function getChiffresClesRoutes(): MetadataRoute.Sitemap {
     }));
 }
 
-async function getGroupeRoutes(): Promise<MetadataRoute.Sitemap> {
+/**
+ * Les routes issues de la base : un échec ne doit jamais faire échouer le build
+ * (DB injoignable) — la section concernée est simplement omise.
+ */
+async function safeRoutes(
+    label: string,
+    load: (legislature: number) => Promise<MetadataRoute.Sitemap>
+): Promise<MetadataRoute.Sitemap> {
     try {
         const legislatureResult = await getCurrentLegislatureUseCase(prismaLegislaturesRepository);
         if (!isOk(legislatureResult)) return [];
+        return await load(legislatureResult.data.number);
+    } catch (e) {
+        console.error(`sitemap: failed to fetch ${label} routes`, e);
+        return [];
+    }
+}
 
-        const cardsResult = await getGroupeCardsUseCase(
-            prismaGroupesCardsRepository,
-            legislatureResult.data.number
-        );
+const getGroupeRoutes = () =>
+    safeRoutes("groupe", async (legislature) => {
+        const cardsResult = await getGroupeCardsUseCase(prismaGroupesCardsRepository, legislature);
         if (!isOk(cardsResult)) return [];
 
         return cardsResult.data.map((groupe) => ({
@@ -52,14 +67,22 @@ async function getGroupeRoutes(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: "daily" as const,
             priority: 0.6,
         }));
-    } catch (e) {
-        // Le sitemap ne doit jamais faire échouer le build si la DB est injoignable.
-        console.error("sitemap: failed to fetch groupe routes", e);
-        return [];
-    }
-}
+    });
+
+/** Députés en exercice de la législature courante. */
+const getDeputeRoutes = () =>
+    safeRoutes("depute", async (legislature) => {
+        const listResult = await getDeputesListUseCase(prismaDeputeListRepository, legislature);
+        if (!isOk(listResult)) return [];
+
+        return listResult.data.map((depute) => ({
+            url: `${SITE_URL}${deputePath(depute.uid)}`,
+            changeFrequency: "weekly" as const,
+            priority: 0.7,
+        }));
+    });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const groupeRoutes = await getGroupeRoutes();
-    return [...STATIC_ROUTES, ...getChiffresClesRoutes(), ...groupeRoutes];
+    const [groupeRoutes, deputeRoutes] = await Promise.all([getGroupeRoutes(), getDeputeRoutes()]);
+    return [...STATIC_ROUTES, ...getChiffresClesRoutes(), ...groupeRoutes, ...deputeRoutes];
 }
