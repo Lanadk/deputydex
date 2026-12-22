@@ -8,16 +8,16 @@ export function deputePath(uid: string): string {
     return `/deputes/${uid}`;
 }
 
-function fullName(identity: DeputeIdentityDTO): string | null {
+export function fullName(identity: DeputeIdentityDTO): string | null {
     const name = [identity.prenom, identity.nom].filter(Boolean).join(" ");
     return name || null;
 }
 
-function isFeminine(identity: DeputeIdentityDTO): boolean {
+export function isFeminine(identity: DeputeIdentityDTO): boolean {
     return identity.civilite?.toLowerCase().startsWith("mme") ?? false;
 }
 
-function ordinalCirconscription(numCirco: string): string {
+export function ordinalCirconscription(numCirco: string): string {
     return numCirco === "1" ? "1re" : `${numCirco}e`;
 }
 
