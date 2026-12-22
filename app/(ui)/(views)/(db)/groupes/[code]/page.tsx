@@ -9,6 +9,7 @@ import { prismaLegislaturesRepository } from "@/app/infrastructure/legislatures/
 import { getGroupeInfosUseCase } from "@/app/domains/groupes/use-cases/get-groupe-infos.use-case";
 import { prismaGroupeInfosRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-infos.repository";
 import { isOk } from "@/app/_shared/result-pattern/result";
+import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
 export async function generateMetadata({
     params,
@@ -31,16 +32,7 @@ export async function generateMetadata({
         const { groupeLabel, groupeCountMembers, groupePresidentFullName } = infosResult.data;
         const description = `Découvrez le groupe parlementaire ${groupeLabel} à l'Assemblée nationale : ${groupeCountMembers} membres, présidé par ${groupePresidentFullName}.`;
 
-        return {
-            title: groupeLabel,
-            description,
-            alternates: { canonical: `/groupes/${code}` },
-            openGraph: {
-                title: `${groupeLabel} | Députédex`,
-                description,
-                url: `/groupes/${code}`,
-            },
-        };
+        return buildPageMetadata({ title: groupeLabel, description, path: `/groupes/${code}` });
     } catch (e) {
         console.error(e);
         return {};
