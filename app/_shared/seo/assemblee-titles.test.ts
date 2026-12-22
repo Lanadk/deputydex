@@ -11,6 +11,11 @@ import {
     hemicycleDescription,
     hemicycleSubtitle,
     hemicycleTitle,
+    legislaturesDescription,
+    legislaturesSubtitle,
+    legislaturesTitle,
+    classementDescription,
+    classementTitle,
 } from "@/app/_shared/seo/assemblee-titles";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/app/_shared/seo/seo.config";
 
@@ -60,5 +65,20 @@ describe("assemblee-titles", () => {
         expect(hemicycleSubtitle(574, 11)).toContain("Les 574 députés français");
         expect(hemicycleSubtitle(574, 11)).toContain("mode coalition");
         expect(hemicycleSubtitle(null, null)).not.toMatch(/\d/);
+    });
+
+    it("annonce le nombre de législatures, sans chiffre quand il est inconnu", () => {
+        expect(legislaturesTitle(4)).toBe("Les 4 législatures couvertes par Députédex");
+        expect(legislaturesTitle(null)).toBe("Législatures");
+        expect(legislaturesDescription(4)).toContain("les 4 législatures couvertes");
+        expect(legislaturesSubtitle(4)).toContain("Les 4 législatures couvertes");
+        expect(legislaturesSubtitle(null)).not.toMatch(/\d/);
+    });
+
+    it("annonce députés et groupes dans le titre du classement", () => {
+        expect(classementTitle(574, 11)).toBe("Classement des 574 députés et des 11 groupes parlementaires");
+        expect(classementTitle(null, null)).toBe("Classement");
+        expect(classementDescription(574, 11)).toContain("574 députés et les 11 groupes");
+        expect(classementDescription(null, null)).not.toMatch(/\d/);
     });
 });

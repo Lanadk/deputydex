@@ -85,3 +85,38 @@ export function hemicycleSubtitle(deputes: number | null, groupes: number | null
         : "";
     return `${accroche}Chaque carte est un siège, regroupé par groupe parlementaire. Choisis un groupe pour le mettre en relief, active le mode coalition pour en additionner plusieurs, ou colore les sièges selon la présence ou la rémunération estimée de chaque député.`;
 }
+
+/** Titre de la page législatures : « Les 4 législatures couvertes par Députédex ». */
+export function legislaturesTitle(total: number | null): string {
+    if (!total) return "Législatures";
+    return total === 1 ? "La législature couverte par Députédex" : `Les ${total} législatures couvertes par Députédex`;
+}
+
+export function legislaturesDescription(total: number | null): string {
+    const couvertes = total ? `les ${total} législatures couvertes` : "les législatures couvertes";
+    return `Ce qu'est une législature, qui gouverne et qui préside l'Assemblée nationale : chronologie des gouvernements et des présidences, organigramme et chiffres clés, pour ${couvertes}.`;
+}
+
+export function legislaturesSubtitle(total: number | null): string {
+    const debut = total ? `Les ${total} législatures couvertes par Députédex : ` : "Les législatures couvertes par Députédex : ";
+    return `${debut}ce qu'est une législature, qui gouverne et qui préside l'Assemblée, la chronologie et l'organisation des institutions.`;
+}
+
+/** Titre de la page classement : « Classement des 574 députés et des 11 groupes parlementaires ». */
+export function classementTitle(deputes: number | null, groupes: number | null): string {
+    if (!deputes) return "Classement";
+    return groupes
+        ? `Classement des ${deputes} députés et des ${groupes} groupes parlementaires`
+        : `Classement des ${deputes} députés`;
+}
+
+export function classementDescription(deputes: number | null, groupes: number | null): string {
+    const qui = deputes
+        ? `les ${deputes} députés${groupes ? ` et les ${groupes} groupes` : ""}`
+        : "les députés et les groupes";
+    return `Qui est le plus actif à l'Assemblée nationale ? Classement de ${qui} par score d'activité sur la législature, au global ou thème par thème.`;
+}
+
+export function classementSubtitle(): string {
+    return "Qui est le plus actif à l'Assemblée nationale ? Les députés et les groupes classés par score d'activité sur la législature, au global ou thème par thème. Le score sur 100 est le pourcentage de députés devancés.";
+}

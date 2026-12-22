@@ -6,6 +6,7 @@ import { isOk } from "@/app/_shared/result-pattern/result";
 import { isNonInscrit } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { getGroupeCardsUseCase } from "@/app/domains/groupes/use-cases/get-groupe-cards.use-case";
 import { prismaGroupesCardsRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupes-cards.repository";
+import { getAllLegislaturesUseCase } from "@/app/domains/legislatures/use-cases/get-all-legislatures.use-case";
 import { getScrutinsTotalUseCase } from "@/app/domains/scrutins/use-cases/get-scrutins-total.use-case";
 import { prismaScrutinsStatsRepository } from "@/app/infrastructure/scrutins/repositories/prisma-scrutins-stats.repository";
 import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
@@ -85,6 +86,20 @@ export const getScrutinsCount = cache(async (): Promise<number | null> => {
             ["scrutins-total", String(legislature)]
         );
         return isOk(total) ? total.data.total : null;
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
+});
+
+/** Nombre de législatures couvertes (toutes celles de la base). `null` : lecture impossible. */
+export const getLegislaturesCount = cache(async (): Promise<number | null> => {
+    try {
+        const legislatures = await cachedResult(
+            () => getAllLegislaturesUseCase(prismaLegislaturesRepository),
+            ["legislatures-all"]
+        );
+        return isOk(legislatures) ? legislatures.data.length : null;
     } catch (error) {
         console.error(error);
         return null;

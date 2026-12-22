@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { legislaturesSubtitle, legislaturesTitle } from "@/app/_shared/seo/assemblee-titles";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
@@ -29,7 +30,10 @@ function Chargement() {
     return <div className="flex h-32 items-center justify-center"><SpinnerLib /></div>;
 }
 
-export default function LegislaturesPageClient() {
+export default function LegislaturesPageClient({ total = null }: {
+    /** Législatures couvertes, lues côté serveur : annoncées dans le titre (HTML initial). */
+    total?: number | null;
+}) {
     // La liste des législatures vient du contexte global ; le choix, lui, est propre
     // à la page (onglets), le sélecteur global y est masqué.
     const { legislatures } = useLegislature();
@@ -45,8 +49,8 @@ export default function LegislaturesPageClient() {
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
-                    title="Législatures"
-                    subtitle="Ce qu'est une législature, qui gouverne et qui préside l'Assemblée : la chronologie et l'organisation des institutions pendant les législatures couvertes par Députédex."
+                    title={legislaturesTitle(total)}
+                    subtitle={legislaturesSubtitle(total)}
                 />
             </div>
 

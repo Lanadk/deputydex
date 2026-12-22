@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { classementSubtitle, classementTitle } from "@/app/_shared/seo/assemblee-titles";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
@@ -245,10 +246,17 @@ const libelleDepute = (l: DeputeClassementLigneDTO) => `${l.prenom} ${l.nom}`;
 const cleGroupe = (l: GroupeClassementLigneDTO) => l.code;
 const libelleGroupe = (l: GroupeClassementLigneDTO) => `${l.code} ${l.label}`;
 
-export default function ClassementPageClient() {
+export default function ClassementPageClient({ nbDeputes = null, nbGroupes = null, totalLegislature = null }: {
+    /** Effectifs de la législature en cours, lus côté serveur : annoncés dans le titre (HTML initial). */
+    nbDeputes?: number | null;
+    nbGroupes?: number | null;
+    totalLegislature?: number | null;
+}) {
     const searchParams = useSearchParams();
     const pathname = usePathname();
     const { legislature } = useLegislature();
+    // Les effectifs du serveur valent pour la législature en cours : sur une autre, le titre reste générique.
+    const memeLegislature = legislature === null || legislature.number === totalLegislature;
     const legislatureNum = legislature?.number ?? null;
 
     const [vue, setVue] = useState<VueClassement>(() => parseVueClassement(searchParams.get("vue")));
@@ -311,8 +319,8 @@ export default function ClassementPageClient() {
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
-                    title="Classement"
-                    subtitle="Les députés et les groupes classés par score d'activité sur la législature, au global ou thème par thème. Le score sur 100 est le pourcentage de députés devancés."
+                    title={memeLegislature ? classementTitle(nbDeputes, nbGroupes) : "Classement"}
+                    subtitle={classementSubtitle()}
                 />
             </div>
 
