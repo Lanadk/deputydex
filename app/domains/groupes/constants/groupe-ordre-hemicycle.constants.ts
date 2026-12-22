@@ -27,7 +27,7 @@ const GROUPES_GAUCHE_DROITE: readonly (readonly string[])[] = [
 const NON_INSCRITS_RANK = GROUPES_GAUCHE_DROITE.length + 1;
 const UNKNOWN_RANK = GROUPES_GAUCHE_DROITE.length;
 
-function isNonInscrit(code: string): boolean {
+export function isNonInscrit(code: string): boolean {
     return code === "NI" || code.startsWith("NI-");
 }
 
