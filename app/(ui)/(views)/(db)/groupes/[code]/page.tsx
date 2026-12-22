@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getGroupeLegislaturesUseCase } from "@/app/domains/groupes/use-cases/get-groupe-legislatures.use-case";
 import { prismaGroupeLegislaturesRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-legislatures.repository";
@@ -10,6 +11,26 @@ import { getGroupeInfosUseCase } from "@/app/domains/groupes/use-cases/get-group
 import { prismaGroupeInfosRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-infos.repository";
 import { isOk } from "@/app/_shared/result-pattern/result";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
+import { JsonLd } from "@/app/_shared/seo/json-ld";
+import {
+    buildGroupeBreadcrumbJsonLd,
+    buildGroupeDescription,
+    buildGroupeJsonLd,
+    groupePath,
+} from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-seo";
+
+/** Une seule lecture par requête, partagée par generateMetadata et la page. */
+const getInfos = cache(async (code: string) => {
+    const legislatureResult = await getCurrentLegislatureUseCase(prismaLegislaturesRepository);
+    if (!isOk(legislatureResult)) return null;
+
+    const infosResult = await getGroupeInfosUseCase(
+        prismaGroupeInfosRepository,
+        code,
+        legislatureResult.data.number
+    );
+    return isOk(infosResult) ? infosResult.data : null;
+});
 
 export async function generateMetadata({
     params,
@@ -19,20 +40,14 @@ export async function generateMetadata({
     const { code } = await params;
 
     try {
-        const legislatureResult = await getCurrentLegislatureUseCase(prismaLegislaturesRepository);
-        if (!isOk(legislatureResult)) return {};
+        const infos = await getInfos(code);
+        if (!infos) return {};
 
-        const infosResult = await getGroupeInfosUseCase(
-            prismaGroupeInfosRepository,
-            code,
-            legislatureResult.data.number
-        );
-        if (!isOk(infosResult)) return {};
-
-        const { groupeLabel, groupeCountMembers, groupePresidentFullName } = infosResult.data;
-        const description = `Découvrez le groupe parlementaire ${groupeLabel} à l'Assemblée nationale : ${groupeCountMembers} membres, présidé par ${groupePresidentFullName}.`;
-
-        return buildPageMetadata({ title: groupeLabel, description, path: `/groupes/${code}` });
+        return buildPageMetadata({
+            title: infos.groupeLabel,
+            description: buildGroupeDescription(infos),
+            path: groupePath(code),
+        });
     } catch (e) {
         console.error(e);
         return {};
@@ -50,5 +65,18 @@ export default async function GroupePage({
     const legislatures = await getGroupeLegislaturesUseCase(prismaGroupeLegislaturesRepository, code);
     if (isUnknownEntity(legislatures)) notFound();
 
-    return <GroupePageClient code={code} />;
+    // Panne de la base : la page s'affiche, seules les données structurées manquent.
+    const infos = await getInfos(code).catch(() => null);
+
+    return (
+        <>
+            {infos && (
+                <>
+                    <JsonLd data={buildGroupeJsonLd(infos)} />
+                    <JsonLd data={buildGroupeBreadcrumbJsonLd(infos)} />
+                </>
+            )}
+            <GroupePageClient code={code} />
+        </>
+    );
 }
