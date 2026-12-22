@@ -1,3 +1,4 @@
+import { professionAffichee } from "@/app/domains/deputes/depute-profession";
 import { anDeputeUrl } from "@/app/_shared/utils/assemblee-nationale";
 import { normalizeHatvpUrl } from "@/app/domains/deputes/depute-hatvp";
 import { DeputeIdentityEntity } from "@/app/domains/deputes/entities/depute-identity.entity";
@@ -23,7 +24,7 @@ export function mapDeputeIdentityEntityToDTO(
         civilite: entity.civilite,
         dateNaissance: entity.date_naissance?.toISOString() ?? null,
         age: computeAge(entity.date_naissance),
-        professionLibelle: entity.profession_libelle,
+        professionLibelle: professionAffichee(entity.profession_libelle),
         professionCategorie: entity.profession_categorie,
         professionFamille: entity.profession_famille,
         photoUrl: entity.photo_path,
