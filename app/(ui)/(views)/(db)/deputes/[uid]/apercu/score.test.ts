@@ -1,10 +1,8 @@
-import { legendeScoreDepute, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
+import { legendeScoreDepute, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 
 describe("score du député", () => {
-    it("verdict par tranche de 20 points", () => {
-        expect([95, 65, 45, 25, 5, null].map(verdictScore)).toEqual([
-            "Très actif", "Actif", "Dans la moyenne", "Peu actif", "Très peu actif", "Pas assez de données",
-        ]);
+    it("aucune appréciation du score, seulement la mention de son absence", () => {
+        expect([95, 5, null].map(mentionSansScore)).toEqual([undefined, undefined, "Pas assez de données"]);
     });
 
     it("légende : le pourcentage de députés devancés, avec le barème choisi s'il y en a un", () => {

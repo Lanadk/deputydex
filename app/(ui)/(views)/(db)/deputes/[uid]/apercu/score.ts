@@ -6,14 +6,9 @@ import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/
  * voir badges.ts.
  */
 
-/** Lecture rapide du score (repères provisoires, à caler sur la répartition réelle des scores). */
-export function verdictScore(score: number | null): string {
-    if (score == null) return "Pas assez de données";
-    if (score >= 80) return "Très actif";
-    if (score >= 60) return "Actif";
-    if (score >= 40) return "Dans la moyenne";
-    if (score >= 20) return "Peu actif";
-    return "Très peu actif";
+/** Le score se lit sans appréciation : seule son absence est signalée. */
+export function mentionSansScore(score: number | null): string | undefined {
+    return score == null ? "Pas assez de données" : undefined;
 }
 
 /** Légende de la carte : ce que dit le score ; `baremeChoisi` le rappelle quand il suit le barème de l'utilisateur. */

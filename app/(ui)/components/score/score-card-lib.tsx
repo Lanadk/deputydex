@@ -51,7 +51,7 @@ type ScoreCardLibProps = {
     max?: number;
     /** Titre de la carte (ex. « Score d'activité »). */
     title: string;
-    /** Lecture du score en quelques mots (ex. « Actif »). */
+    /** Mention en quelques mots sous la jauge (ex. « Pas de score »). */
     verdict?: string;
     /** Phrase sous le verdict (ex. « Devance 64 % des députés »). */
     caption?: string;

@@ -22,7 +22,7 @@ import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parli
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
-import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, verdictScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
+import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
@@ -96,7 +96,7 @@ export default function DeputePageClient({
                             title="Score"
                             badge={perso ? "Votre barème" : undefined}
                             score={global?.score ?? null}
-                            verdict={global ? verdictScore(global.score) : undefined}
+                            verdict={global ? mentionSansScore(global.score) : undefined}
                             caption={global ? legendeScoreDepute(global.score, perso) : undefined}
                             classement={{
                                 label: global ? formatRang(global.rang, global.effectif) : null,

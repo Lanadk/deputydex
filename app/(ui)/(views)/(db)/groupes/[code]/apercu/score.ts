@@ -4,7 +4,7 @@ import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/
  * Textes du score du groupe (carte d'arène et son détail), lu de deux
  * façons : le score médian de ses députés, et le rang du groupe parmi ceux de
  * la législature. Les données viennent de `groupesGateway.getGroupeScore` ;
- * les repères du verdict sont ceux du député (deputes/[uid]/score.ts), les
+ * la mention d'un score absent est celle du député (deputes/[uid]/score.ts), les
  * badges sont à part : voir badges.ts.
  */
 
