@@ -12,16 +12,24 @@ import type { QuestionItemDTO } from "@/app/domains/questions/dto/questions-list
 
 /** Une question dans une liste : qui la pose, sur quoi, et le lien vers sa page. */
 export function QuestionCard({ question }: Readonly<{ question: QuestionItemDTO }>) {
-    const { auteur, auteurPhoto, groupeCode } = question;
+    const { auteur, auteurPhoto, groupeCode, repondue } = question;
+    const couleur = repondue ? "var(--ui-success)" : "var(--ui-warning)";
+
     return (
         <LinkCardLib
             linkAs={Link}
+            color={couleur}
             href={`/debats/question/${question.uid}`}
+            title={questionTitre(question)}
             subtitle={question.date && formatJourLongFr(question.date)}
             media={auteur && <PersonLib {...personneProps({ nom: auteur, photo: auteurPhoto, groupeCode })} />}
-            title={questionTitre(question)}
             description={question.ministere && `à : ${question.ministere}`}
-            footer={<BadgeLib text={question.repondue ? "Répondue" : "Sans réponse"} variant="primary" />}
+            footer={
+                <BadgeLib
+                    text={repondue ? "✓ Répondue" : "En attente de réponse"}
+                    style={{ border: `1px solid ${couleur}`, background: "transparent", color: "inherit" }}
+                />
+            }
             action="Lire"
         />
     );

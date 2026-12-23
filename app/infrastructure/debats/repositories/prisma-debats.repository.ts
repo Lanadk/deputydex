@@ -21,7 +21,23 @@ export const prismaDebatsRepository: IDebatsRepository = {
         const genre = filters.genre === null
             ? Prisma.empty
             : filters.genre === "questions" ? Prisma.sql`AND ${seanceDeQuestions}` : Prisma.sql`AND NOT ${seanceDeQuestions}`;
-        const where = Prisma.sql`WHERE legislature = ${filters.legislature} ${recherche} ${genre}`;
+        const mois = filters.mois ? Prisma.sql`AND to_char(jour, 'YYYY-MM') = ${filters.mois}` : Prisma.empty;
+        // Sous-requêtes non corrélées : la liste des débats d'un député ou d'un groupe n'est lue qu'une fois.
+        const depute = filters.depute
+            ? Prisma.sql`AND debat_id IN (
+                SELECT debat_id FROM agg_deputes_debats
+                WHERE legislature = ${filters.legislature} AND acteur_uid = ${filters.depute})`
+            : Prisma.empty;
+        const groupe = filters.groupe
+            ? Prisma.sql`AND debat_id IN (
+                SELECT dd.debat_id FROM agg_deputes_debats dd
+                WHERE dd.legislature = ${filters.legislature}
+                  AND dd.acteur_uid IN (
+                      SELECT ag.acteur_uid FROM acteurs_groupes ag
+                      JOIN ref_groupes rg ON rg.groupe_id = ag.groupe_id AND rg.groupe_legislature = ag.groupe_legislature
+                      WHERE ag.groupe_legislature = ${filters.legislature} AND rg.code = ${filters.groupe}))`
+            : Prisma.empty;
+        const where = Prisma.sql`WHERE legislature = ${filters.legislature} ${recherche} ${genre} ${mois} ${depute} ${groupe}`;
         try {
             // La pagination se fait en base : l'ordre (plus récent d'abord) est donc fixé ici.
             const [rows, [count]] = await Promise.all([
@@ -75,9 +91,11 @@ export const prismaDebatsRepository: IDebatsRepository = {
                 SELECT i.id, i.acteur_uid, i.orateurs_libelle, i.texte, photo.photo_path, grp.groupe_code,
                        (SELECT string_agg(o.qualite, ', ' ORDER BY o.ordre)
                         FROM debats_interventions_orateurs o
-                        WHERE o.intervention_id = i.id) AS qualite
+                        WHERE o.intervention_id = i.id) AS qualite,
+                       NULLIF(NULLIF(btrim(p.titre), ''), d.titre) AS rubrique
                 FROM agg_debats d
                 JOIN debats_interventions i ON i.id = ANY(d.intervention_ids)
+                LEFT JOIN debats_points p ON p.id = i.point_id
                 ${jointuresIdentite(Prisma.sql`i.acteur_uid`, Prisma.sql`d.legislature`)}
                 WHERE d.legislature = ${legislature}
                   AND d.debat_id = ${debatId}

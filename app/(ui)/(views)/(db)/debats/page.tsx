@@ -16,14 +16,14 @@ export default function DebatsPage() {
     return (
         <BaseLayout>
             <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
-                <PageHeaderLib title="Débats publics" subtitle="Que veux-tu consulter ?" />
+                <PageHeaderLib title="Débats publics" subtitle="Qui a dit quoi à l'Assemblée ? Choisis par où commencer." />
             </div>
 
             <BentoGridLib columns={2} rowMinHeight={200} ariaLabel="Choisir ce que consulter">
                 {DEBATS_VUES.map(({ slug, titre, resume, icon: Icon, couleur }) => (
                     <BentoTileLib key={slug} href={`/debats/${slug}`} variant="solid" color={couleur}>
                         <span className="debats-tuile">
-                            <Icon aria-hidden="true" size={28} className="debats-tuile__icone" />
+                            <span className="debats-tuile__icone"><Icon aria-hidden="true" size={28} /></span>
                             <span className="debats-tuile__titre">{titre}</span>
                             <span className="debats-tuile__resume">{resume}</span>
                             <span className="debats-tuile__action">

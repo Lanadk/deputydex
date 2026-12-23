@@ -27,6 +27,7 @@ export function mapEntityToParoleDTO(entity: ParagrapheEntity): ParoleDTO {
         photo: entity.photo_path,
         groupeCode: entity.groupe_code,
         gouvernement: estMembreDuGouvernement(entity.qualite),
+        rubrique: entity.rubrique,
         texte: entity.texte,
     };
 }

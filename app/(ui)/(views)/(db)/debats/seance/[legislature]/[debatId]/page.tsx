@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
+import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversation";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { isErr } from "@/app/_shared/result-pattern/result";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
@@ -46,8 +46,7 @@ export default async function DebatPage({ params }: Props) {
             <article className="question-page">
                 <p className="question-page__type">Séance du {formatJourLongFr(jour)}</p>
                 <h1>{titre ?? "Séance, hors ordre du jour"}</h1>
-                <p>Les députés sont à gauche en gris, les membres du Gouvernement à droite en bleu.</p>
-                <ConversationParoles paroles={paroles} legende={`Séance du ${formatJourLongFr(jour)}`} />
+                <DebatConversation paroles={paroles} />
             </article>
         </BaseLayout>
     );

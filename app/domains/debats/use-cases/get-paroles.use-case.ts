@@ -9,13 +9,22 @@ export function regrouperParoles(paragraphes: ParoleDTO[]): ParoleDTO[] {
     const paroles: ParoleDTO[] = [];
     for (const paragraphe of paragraphes) {
         const precedente = paroles.at(-1);
-        if (precedente && precedente.orateur === paragraphe.orateur) {
+        if (precedente && precedente.orateur === paragraphe.orateur && precedente.rubrique === paragraphe.rubrique) {
             precedente.texte += `\n${paragraphe.texte}`;
         } else {
             paroles.push({ ...paragraphe });
         }
     }
     return paroles;
+}
+
+/** Un paragraphe sans intertitre reste dans la partie du précédent. */
+export function reporterRubriques(paroles: ParoleDTO[]): ParoleDTO[] {
+    let courante: string | null = null;
+    return paroles.map((p) => {
+        courante = p.rubrique ?? courante;
+        return { ...p, rubrique: courante };
+    });
 }
 
 /** La qualité n'est imprimée que sur certains paragraphes : elle vaut pour tout le débat. */
@@ -38,6 +47,6 @@ export async function getParolesUseCase(
     if (isErr(read)) return read;
     if (read.data.length === 0) return err("NOT_FOUND");
 
-    const paroles = regrouperParoles(reporterGouvernement(read.data.map(mapEntityToParoleDTO)));
+    const paroles = regrouperParoles(reporterGouvernement(reporterRubriques(read.data.map(mapEntityToParoleDTO))));
     return ok(uid ? paroles.filter((p) => p.acteurUid === uid) : paroles);
 }

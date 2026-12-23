@@ -4,8 +4,8 @@ import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const debatsGateway: IDebatsGateway = {
-    getDebats: (legislature, { q, genre, page }, signal) =>
-        getJson<PaginatedResult<DebatDTO>>(`/api/debats/${legislature}?${new URLSearchParams({ q, genre, page: String(page) })}`, {
+    getDebats: (legislature, { page, ...filtres }, signal) =>
+        getJson<PaginatedResult<DebatDTO>>(`/api/debats/${legislature}?${new URLSearchParams({ ...filtres, page: String(page) })}`, {
             errorMessage: `Failed to get debates of legislature ${legislature}`,
             signal,
         }),

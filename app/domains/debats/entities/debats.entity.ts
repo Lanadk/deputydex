@@ -15,6 +15,8 @@ export interface ParagrapheEntity {
     qualite: string | null;
     photo_path: string | null;
     groupe_code: string | null;
+    /** Intertitre du compte rendu, quand le paragraphe en ouvre ou en suit un. */
+    rubrique: string | null;
     texte: string;
 }
 

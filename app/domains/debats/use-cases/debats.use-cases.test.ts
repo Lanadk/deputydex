@@ -13,7 +13,7 @@ const repository = (over: Partial<IDebatsRepository> = {}): IDebatsRepository =>
 });
 
 const debat = (id: string, jour: string) => ({ debat_id: id, jour: new Date(jour), titre: id, prises_de_parole: 2, orateurs: null, principaux_orateurs: null });
-const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte, photo_path: null, groupe_code: null, qualite: null });
+const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte, photo_path: null, groupe_code: null, qualite: null, rubrique: null });
 
 describe("débats", () => {
     it("pagine la liste", async () => {
@@ -59,6 +59,20 @@ describe("débats", () => {
 
         expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
             data: [{ gouvernement: true }, { gouvernement: false }, { gouvernement: true }],
+        });
+    });
+
+    it("découpe en parties et reporte l'intertitre", async () => {
+        const repo = repository({
+            getParagraphes: jest.fn().mockResolvedValue([
+                { ...paragraphe("1", "PA1", "un"), rubrique: "A" },
+                paragraphe("2", "PA1", "deux"),
+                { ...paragraphe("3", "PA1", "trois"), rubrique: "B" },
+            ]),
+        });
+
+        expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
+            data: [{ rubrique: "A", texte: "un\ndeux" }, { rubrique: "B", texte: "trois" }],
         });
     });
 

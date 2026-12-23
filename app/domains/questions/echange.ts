@@ -41,8 +41,9 @@ export function echangeDeQuestion(
         photo: question.auteurPhoto,
         groupeCode: question.groupeCode,
         gouvernement: false,
+        rubrique: null,
     };
-    const gouvernement = { acteurUid: null, photo: null, groupeCode: null, gouvernement: true };
+    const gouvernement = { acteurUid: null, photo: null, groupeCode: null, gouvernement: true, rubrique: null };
     const nomAuteur = normalizeForSearch(question.auteur ?? "");
 
     const tours = toursDeParole(texteReponse ?? "").filter((t) => !PRESIDENCE.test(t.orateur));

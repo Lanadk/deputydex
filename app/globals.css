@@ -3958,8 +3958,8 @@
 
 /* Débats publics */
 .debats-tuile { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; height: 100%; }
-.debats-tuile__icone { color: var(--bento-tile-color); }
-.debats-tuile__titre { font-size: 22px; font-weight: 800; }
+.debats-tuile__icone { display: inline-flex; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--bento-tile-color) 20%, transparent); }
+.debats-tuile__titre { font-size: 26px; font-weight: 900; letter-spacing: -0.01em; }
 .debats-tuile__resume { font-size: 14px; line-height: 1.5; }
 .debats-tuile__action { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-size: 13px; font-weight: 700; }
 .debats-filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
@@ -3969,7 +3969,15 @@
 .themes-choisi a { font-size: 13px; font-weight: 700; text-decoration: underline; }
 .question-page { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .question-page__type { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.question-page h1 { font-size: 26px; font-weight: 800; line-height: 1.25; }
+.question-page h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.debats-jour { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.debats-jour h2 { font-size: 18px; font-weight: 900; }
+.debat { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.debat__chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.debat__outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.debat__compte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
+/* Les filtres suivent la lecture sur grand écran. */
+@media (min-width: 1181px) { .debat__outils { position: sticky; top: 0; z-index: 5; background: var(--lana-background); padding: 10px 0; } }
 .question-page__faits { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .question-page__faits dt { font-size: 12px; text-transform: uppercase; }
 .question-page__faits dd { font-size: 14px; font-weight: 700; }

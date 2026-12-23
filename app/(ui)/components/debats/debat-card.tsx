@@ -5,25 +5,32 @@ import Link from "next/link";
 import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
 import { PersonListLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
-import { formatJourLongFr } from "@/app/_shared/utils/date";
+import { compter } from "@/app/_shared/utils/compter";
 import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
 
-/** Un débat dans la liste : son sujet, ses principaux orateurs et le lien vers sa page. */
+/** Portraits montrés sur la carte ; les autres orateurs sont comptés. */
+const ORATEURS_MONTRES = 3;
+
+/** Un débat dans la liste d'une journée : son sujet et ses principaux orateurs. */
 export function DebatCard({ debat, legislature }: Readonly<{ debat: DebatDTO; legislature: number }>) {
     const orateurs = debat.orateurs ?? 0;
+    const montres = debat.principauxOrateurs.slice(0, ORATEURS_MONTRES);
+    const questions = debat.titre?.startsWith("Questions") ?? false;
+
     return (
         <LinkCardLib
             linkAs={Link}
+            color={questions ? "var(--chart-2)" : "var(--chart-1)"}
             href={`/debats/seance/${legislature}/${debat.id}`}
-            subtitle={debat.jour && formatJourLongFr(debat.jour)}
             title={debat.titre ?? "Séance, hors ordre du jour"}
-            media={debat.principauxOrateurs.length > 0 && (
+            media={montres.length > 0 && (
                 <PersonListLib
                     ariaLabel="Principaux orateurs"
-                    people={debat.principauxOrateurs.map((o) => ({ id: o.uid, ...personneProps(o) }))}
+                    people={montres.map((o) => ({ id: o.uid, ...personneProps(o) }))}
+                    more={orateurs > montres.length ? `+${orateurs - montres.length}` : undefined}
                 />
             )}
-            footer={`${orateurs} orateur${orateurs > 1 ? "s" : ""}`}
+            footer={compter(orateurs, "orateur")}
             action="Suivre le débat"
         />
     );

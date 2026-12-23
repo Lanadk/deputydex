@@ -29,6 +29,8 @@ export interface ParoleDTO {
     groupeCode: string | null;
     /** Membre du Gouvernement. */
     gouvernement: boolean;
+    /** Partie du débat (une question, la discussion générale, un article…). */
+    rubrique: string | null;
     texte: string;
 }
 
