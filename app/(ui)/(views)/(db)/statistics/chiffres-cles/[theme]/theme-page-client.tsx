@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
@@ -48,17 +47,11 @@ export default function ThemePageClient({ slug }: { slug: string }) {
         </CalloutLib>
     ));
 
-    const backLink = (        <Link href="/statistics/chiffres-cles" className="text-sm text-subtitle-accent hover:text-accent">
-            ← Retour aux chiffres clés
-        </Link>
-    );
-
     if (theme.sections.length === 0) {
         return (
             <BaseLayout>
                 <div className="mb-8 border-b border-main pb-6">
-                    {backLink}
-                    <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mt-3 mb-0" />
+                    <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
                 </div>
                 <div className="rounded-xl border border-dashed border-main bg-surface-1 p-8 text-center">
                     <SpanLib className="text-subtitle-accent">
@@ -78,8 +71,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
             <AnchorLayout
                 header={
                     <div className="mb-2">
-                        {backLink}
-                        <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mt-3 mb-0" />
+                        <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
                     </div>
                 }
                 sections={theme.sections}
@@ -97,8 +89,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
     return (
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
-                {backLink}
-                <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mt-3 mb-0" />
+                <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
             </div>
 
             <PageContentLib>

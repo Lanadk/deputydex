@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
@@ -168,13 +167,10 @@ export default function AvancePageClient() {
     return (
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
-                <Link href="/statistics" className="text-sm text-subtitle-accent hover:text-accent">
-                    ← Retour au hub Statistiques
-                </Link>
                 <PageHeaderLib
                     title="Statistiques avancées de l'Assemblée nationale"
                     subtitle="Explore les statistiques de l'Assemblée nationale : sélectionne un ou plusieurs graphiques, change leur format d'affichage, exporte-les, et compare-les entre deux contextes (groupes, législatures, députés...)."
-                    className="mt-3 mb-0"
+                    className="mb-0"
                 />
             </div>
 
