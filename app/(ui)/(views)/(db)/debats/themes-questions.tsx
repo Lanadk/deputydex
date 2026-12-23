@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
@@ -34,17 +36,23 @@ export function ThemesQuestions({ legislature, type }: Readonly<{ legislature: n
             <ul className="themes-grille">
                 {affiches.map((t) => (
                     <li key={t.theme}>
-                        <Link href={`?theme=${encodeURIComponent(t.theme)}`} className="themes-grille__tuile">
-                            <span className="themes-grille__nom">{capitalizeFirst(t.theme)}</span>
-                            <span className="themes-grille__nombre">{t.questions} question{t.questions > 1 ? "s" : ""}</span>
-                        </Link>
+                        <LinkCardLib
+                            linkAs={Link}
+                            href={`?theme=${encodeURIComponent(t.theme)}`}
+                            title={capitalizeFirst(t.theme)}
+                            description={`${t.questions} question${t.questions > 1 ? "s" : ""}`}
+                        />
                     </li>
                 ))}
             </ul>
             {affiches.length < trouves.length && (
-                <button type="button" className="themes-grille__tous" onClick={() => setTous(true)}>
-                    Voir les {trouves.length} thèmes
-                </button>
+                <ButtonLib
+                    variant="tertiary"
+                    size="small"
+                    className="self-start"
+                    text={`Voir les ${trouves.length} thèmes`}
+                    onClick={() => setTous(true)}
+                />
             )}
         </div>
     );

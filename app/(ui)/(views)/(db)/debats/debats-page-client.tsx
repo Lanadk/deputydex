@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
@@ -13,6 +12,7 @@ import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-stat
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
+import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
 import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
 import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import { ThemesQuestions } from "@/app/(ui)/(views)/(db)/debats/themes-questions";
@@ -155,10 +155,9 @@ function Questions({ legislature, type, theme }: Readonly<{ legislature: number;
 
 function Explications({ vue }: Readonly<{ vue: DebatsVue }>) {
     return (
-        <section className="debats-explications" style={{ "--debats-color": vue.couleur } as React.CSSProperties} aria-label="Comment ça marche">
-            <h2>Comment ça marche</h2>
-            {vue.explications.map((texte) => <p key={texte}>{texte}</p>)}
-        </section>
+        <CalloutLib title="Comment ça marche">
+            {vue.explications.map((texte) => <p key={texte} className="m-0">{texte}</p>)}
+        </CalloutLib>
     );
 }
 
@@ -170,9 +169,6 @@ export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string
     return (
         <BaseLayout>
             <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
-                <Link href="/debats" className="debats-retour">
-                    <ArrowLeft aria-hidden="true" size={14} /> Débats publics
-                </Link>
                 <PageHeaderLib collapsible title={vue.titre} subtitle={vue.resume} />
             </div>
 

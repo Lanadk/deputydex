@@ -2,13 +2,12 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { Conversation } from "@/app/(ui)/components/debats/conversation";
-import { Orateur } from "@/app/(ui)/components/debats/orateur";
+import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
+import { PersonLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
+import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { questionTitre } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
-import { DEBATS_VUES } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { isErr } from "@/app/_shared/result-pattern/result";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
@@ -40,22 +39,16 @@ export default async function QuestionPage({ params }: Props) {
         return <BaseLayout><ErrorStateLib /></BaseLayout>;
     }
     const question = result.data;
-    const vue = DEBATS_VUES.find((v) => v.type === question.type);
-    const retour = vue ? `/debats/${vue.slug}${question.rubrique ? `?theme=${encodeURIComponent(question.rubrique.trim())}` : ""}` : "/debats";
 
     return (
         <BaseLayout>
             <article className="question-page">
-                <Link href={retour} className="debats-retour">
-                    <ArrowLeft aria-hidden="true" size={14} />
-                    {question.rubrique ? capitalizeFirst(question.rubrique) : "Débats publics"}
-                </Link>
                 <p className="question-page__type">{TYPE_QUESTION_LABELS[question.type]}{question.numero ? ` n° ${question.numero}` : ""}</p>
                 <h1>{questionTitre(question)}</h1>
 
                 {question.auteur && (
                     <Link href={`/deputes/${question.auteurUid}`} className="question-page__auteur">
-                        <Orateur nom={question.auteur} photo={question.auteurPhoto} groupeCode={question.groupeCode} />
+                        <PersonLib {...personneProps({ nom: question.auteur, photo: question.auteurPhoto, groupeCode: question.groupeCode })} />
                     </Link>
                 )}
 
@@ -70,7 +63,7 @@ export default async function QuestionPage({ params }: Props) {
                 </dl>
 
                 {question.echange.length > 0
-                    ? <Conversation
+                    ? <ConversationParoles
                         paroles={question.echange}
                         legende={question.dateReponse ? `Réponse du ${formatJourLongFr(question.dateReponse)}` : undefined}
                     />

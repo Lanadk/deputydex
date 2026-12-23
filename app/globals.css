@@ -6,12 +6,17 @@
 /* lana-ui : variables de la bibliothèque reliées aux couleurs de DeputyDex.
    Les trois thèmes redéfinissent ces variables sur :root, d'où un seul bloc. */
 :root {
+    --lana-message-screen: var(--message-ecran);
+    --lana-message-incoming: var(--message-recu);
+    --lana-message-incoming-text: var(--message-recu-texte);
+    --lana-message-outgoing: var(--message-envoye);
+    --lana-message-outgoing-text: var(--message-envoye-texte);
+    --lana-accent: var(--accent);
     --message-ecran: #ffffff;
     --message-recu: #e9e9eb;
     --message-recu-texte: #000000;
     --message-envoye: #0a78ea;
     --message-envoye-texte: #ffffff;
-    --lana-accent: var(--accent);
     --lana-activity-calendar-0: var(--activity-calendar-0);
     --lana-activity-calendar-1: var(--activity-calendar-1);
     --lana-activity-calendar-2: var(--activity-calendar-2);
@@ -3957,132 +3962,14 @@
 .debats-tuile__titre { font-size: 22px; font-weight: 800; }
 .debats-tuile__resume { font-size: 14px; line-height: 1.5; }
 .debats-tuile__action { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-size: 13px; font-weight: 700; }
-.debats-retour { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
-.debats-explications {
-    border-left: 4px solid var(--debats-color);
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--debats-color) 8%, transparent);
-    padding: 14px 18px;
-    font-size: 14px;
-    line-height: 1.55;
-}
-.debats-explications h2 { margin-bottom: 4px; font-size: 13px; font-weight: 800; text-transform: uppercase; }
 .debats-filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
-.orateur { display: inline-flex; align-items: center; gap: 10px; }
-.orateur__portrait {
-    display: flex;
-    flex: none;
-    align-items: flex-start;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    overflow: hidden;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    font-size: 14px;
-}
-.orateur__portrait img { width: 100%; height: auto; }
-.orateur__portrait .photo-depute-initiales { align-self: center; }
-.orateur__identite { display: flex; flex-direction: column; text-align: left; }
-.orateur__nom { font-size: 14px; font-weight: 700; }
-.orateur__groupe { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
-.orateur__groupe::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--groupe-color); }
-.orateur-pile { display: flex; }
-.orateur-pile > span + span { margin-left: -10px; }
-
 .themes-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.themes-grille__tuile, .question-carte {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-    border-radius: 10px;
-    background: var(--surface-2);
-    padding: 14px 16px;
-}
-.themes-grille__tuile:hover, .question-carte:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
-.themes-grille__nom { font-size: 15px; font-weight: 700; }
-.themes-grille__nombre { margin-top: auto; font-size: 13px; }
-.themes-grille__tous { align-self: flex-start; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .themes-choisi { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .themes-choisi h2 { font-size: 20px; font-weight: 800; }
 .themes-choisi a { font-size: 13px; font-weight: 700; text-decoration: underline; }
-.question-carte__titre { font-size: 16px; font-weight: 700; }
-.question-carte__detail { font-size: 13px; }
-.question-carte__pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.question-carte__lire { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
-.question-page { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 760px; }
+.question-page { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .question-page__type { font-size: 13px; font-weight: 700; text-transform: uppercase; }
 .question-page h1 { font-size: 26px; font-weight: 800; line-height: 1.25; }
 .question-page__faits { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .question-page__faits dt { font-size: 12px; text-transform: uppercase; }
 .question-page__faits dd { font-size: 14px; font-weight: 700; }
-.question-page__texte { display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.65; }
-.question-page__texte h2 { margin-top: 10px; font-size: 18px; font-weight: 800; }
-
-.conversation {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-self: center;
-    width: 100%;
-    max-width: 560px;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-    border-radius: 32px;
-    background: var(--message-ecran);
-    padding: 0 16px 20px;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-}
-.conversation__entete {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    margin: 0 -16px;
-    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-    background: color-mix(in srgb, currentColor 4%, var(--message-ecran));
-    padding: 12px 16px 8px;
-    font-size: 12px;
-}
-.conversation__legende { text-align: center; font-size: 11px; font-weight: 600; opacity: 0.6; }
-.conversation__fil { display: flex; flex-direction: column; gap: 2px; }
-.conversation__suite { align-self: center; font-size: 13px; font-weight: 600; color: var(--message-envoye); cursor: pointer; }
-.message { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
-.message--fin:not(:last-child) { margin-bottom: 12px; }
-.message--envoye { flex-direction: row-reverse; align-self: flex-end; }
-.message__portrait { flex: none; width: 30px; }
-.message__portrait .orateur__portrait { width: 30px; height: 30px; font-size: 11px; }
-.message__colonne { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-.message--envoye .message__colonne { align-items: flex-end; }
-.message__nom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 12px; font-size: 11px; opacity: 0.7; }
-.message__nom .orateur__groupe { font-size: 11px; }
-.message--envoye .message__nom { justify-content: flex-end; text-align: right; }
-.message__bulle {
-    position: relative;
-    border-radius: 18px;
-    background: var(--message-recu);
-    color: var(--message-recu-texte);
-    padding: 8px 13px;
-}
-.message--envoye .message__bulle { background: var(--message-envoye); color: var(--message-envoye-texte); }
-/* La queue de la bulle, sur le dernier message d'un orateur. */
-.message--fin .message__bulle::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: -6px;
-    width: 16px;
-    height: 17px;
-    background: inherit;
-    clip-path: path("M 7 0 C 7 9 5 14 0 17 C 7 18 12 16 16 13 L 16 0 Z");
-    z-index: 0;
-}
-.message--envoye.message--fin .message__bulle::after { left: auto; right: -6px; transform: scaleX(-1); }
-.message__texte, .message__plus { position: relative; z-index: 1; }
-.message__texte { color: inherit; font-size: 15px; line-height: 1.38; white-space: pre-line; }
-.message__texte--replie { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-.message__plus { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
-@media (max-width: 600px) { .conversation { border-radius: 20px; padding-inline: 10px; } .conversation__entete { margin-inline: -10px; } .message { max-width: 94%; } }

@@ -1,6 +1,7 @@
 import React from "react";
 import type { ExpandableCardItem, ExpandableCardLibProps } from "@/app/(ui)/component-library/molecules/expandable-card/expandable-card-lib";
-import { Orateur, PileOrateurs } from "@/app/(ui)/components/debats/orateur";
+import { PersonLib, PersonListLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
+import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { TYPE_QUESTION_LABELS } from "@/app/domains/questions/question-type";
@@ -13,7 +14,7 @@ export function debatToCard(debat: DebatDTO): Card {
     return {
         title: debat.titre ?? "Séance, hors ordre du jour",
         subtitle: debat.jour ? formatJourLongFr(debat.jour) : null,
-        media: debat.principauxOrateurs.length > 0 ? <PileOrateurs orateurs={debat.principauxOrateurs} /> : undefined,
+        media: debat.principauxOrateurs.length > 0 ? <PersonListLib ariaLabel="Principaux orateurs" people={debat.principauxOrateurs.map((o) => ({ id: o.uid, ...personneProps(o) }))} /> : undefined,
         stats: [
             ...(debat.orateurs === null ? [] : [{ label: debat.orateurs > 1 ? "orateurs" : "orateur", value: debat.orateurs }]),
             { label: debat.paragraphes > 1 ? "paragraphes" : "paragraphe", value: debat.paragraphes },
@@ -27,7 +28,7 @@ export function paroleToItem(parole: ParoleDTO): ExpandableCardItem {
     return {
         id: parole.id,
         label: parole.orateur,
-        media: <Orateur nom={parole.orateur} photo={parole.photo} groupeCode={parole.groupeCode} />,
+        media: <PersonLib {...personneProps({ nom: parole.orateur, photo: parole.photo, groupeCode: parole.groupeCode })} />,
         summary: parole.texte,
         expandableSummary: true,
     };

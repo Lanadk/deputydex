@@ -31,7 +31,7 @@ export type ExpandableCardItem = {
 };
 
 export type ExpandableCardLibProps = {
-    /** Bandeau au-dessus du titre (ex. des portraits). */
+    /** Bandeau sous le titre et la ligne secondaire (ex. des portraits). */
     media?: React.ReactNode;
     /** Titre de la carte */
     title: string;
@@ -92,7 +92,6 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
     return (
         <article className={cn("expandable-card-lib", className)} aria-label={title}>
             <header className="expandable-card-lib__header">
-                {media}
                 {href ? (
                     <a className="expandable-card-lib__title" href={href} target="_blank" rel="noopener noreferrer">
                         {title}
@@ -101,6 +100,7 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
                     <span className="expandable-card-lib__title">{title}</span>
                 )}
                 {subtitle && <span className="expandable-card-lib__subtitle">{subtitle}</span>}
+                {media}
                 {badges.length > 0 && (
                     <div className="expandable-card-lib__badges">
                         {badges.map((badge) => (

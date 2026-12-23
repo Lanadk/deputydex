@@ -1,11 +1,9 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { Conversation } from "@/app/(ui)/components/debats/conversation";
+import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { isErr } from "@/app/_shared/result-pattern/result";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
@@ -46,13 +44,10 @@ export default async function DebatPage({ params }: Props) {
     return (
         <BaseLayout>
             <article className="question-page">
-                <Link href="/debats/seances" className="debats-retour">
-                    <ArrowLeft aria-hidden="true" size={14} /> Débats en séance
-                </Link>
                 <p className="question-page__type">Séance du {formatJourLongFr(jour)}</p>
                 <h1>{titre ?? "Séance, hors ordre du jour"}</h1>
                 <p>Les députés sont à gauche en gris, les membres du Gouvernement à droite en bleu.</p>
-                <Conversation paroles={paroles} legende={`Séance du ${formatJourLongFr(jour)}`} />
+                <ConversationParoles paroles={paroles} legende={`Séance du ${formatJourLongFr(jour)}`} />
             </article>
         </BaseLayout>
     );
