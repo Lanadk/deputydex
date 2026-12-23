@@ -76,6 +76,19 @@ describe("débats", () => {
         });
     });
 
+    it("garde le nom quand le compte rendu passe à « M. le ministre », et les seconds orateurs", async () => {
+        const repo = repository({
+            getParagraphes: jest.fn().mockResolvedValue([
+                { ...paragraphe("1", "PA1", "un"), orateurs_libelle: "M. Jean Dupont, ministre", orateur_uids: ["PA1", "PA2"] },
+                { ...paragraphe("2", "PA1", "deux"), orateurs_libelle: "M. le ministre" },
+            ]),
+        });
+
+        expect(await getParolesUseCase(repo, 17, "d", "PA2")).toMatchObject({
+            data: [{ orateur: "M. Jean Dupont, ministre", texte: "un\ndeux", autresOrateurs: ["PA2"] }],
+        });
+    });
+
     it("débat inconnu : NOT_FOUND", async () => {
         expect(await getParolesUseCase(repository(), 17, "x")).toMatchObject({ error: "NOT_FOUND" });
     });
