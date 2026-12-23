@@ -6,12 +6,14 @@ const repository = (over: Partial<IQuestionsListeRepository> = {}): IQuestionsLi
     getQuestionsPage: jest.fn(),
     getDeputeQuestionsListe: jest.fn().mockResolvedValue([]),
     getTexte: jest.fn().mockResolvedValue(null),
+    getThemesParType: jest.fn().mockResolvedValue([]),
+    getQuestion: jest.fn().mockResolvedValue(null),
     ...over,
 });
 
 const question = (uid: string, date: string | null) => ({
     uid, type_question: "QE" as const, numero: 1, date: date ? new Date(date) : null, rubrique: "santé",
-    libelle_analyse: "Hôpital", ministere_abrege: "Santé", acteur_uid: "PA1", prenom: "A", nom: "B", date_reponse: null, repondue: false,
+    libelle_analyse: "Hôpital", ministere_abrege: "Santé", acteur_uid: "PA1", prenom: "A", nom: "B", photo_path: null, groupe_code: null, date_reponse: null, repondue: false,
 });
 
 describe("liste des questions", () => {

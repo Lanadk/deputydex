@@ -2614,11 +2614,22 @@
         overflow: hidden;
     }
 
-    .expandable-card-lib__item-summary--full {
+    .expandable-card-lib__item-summary--lines {
+        white-space: pre-line;
+    }
+
+    .expandable-card-lib__item-summary--open {
         display: block;
         -webkit-line-clamp: unset;
         overflow: visible;
-        white-space: pre-line;
+    }
+
+    .expandable-card-lib__more {
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
     }
 
     /* -------------------------------------------------------

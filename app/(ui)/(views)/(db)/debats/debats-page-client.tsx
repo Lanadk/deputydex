@@ -1,32 +1,39 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { ExpandableCardLib } from "@/app/(ui)/component-library/molecules/expandable-card/expandable-card-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import { debatToCard, paroleToItem, questionTexteToItems, questionToCard } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
-import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
+import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
+import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
+import { ThemesQuestions } from "@/app/(ui)/(views)/(db)/debats/themes-questions";
+import { getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { DebatsVue, getDebatsVue } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
+import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 
-const TABS = [
-    { id: "debats", label: "Débats en séance" },
-    { id: "questions", label: "Questions et réponses" },
-];
 const TOUS = "tous";
-const TYPE_OPTIONS = [
-    { value: TOUS, label: "Tous les types" },
-    ...TYPES_QUESTION.map((type) => ({ value: type, label: TYPE_QUESTION_LABELS[type] })),
+const GENRE_OPTIONS = [
+    { value: TOUS, label: "Tout" },
+    { value: "textes", label: "Textes et sujets débattus" },
+    { value: "questions", label: "Séances de questions" },
+];
+const REPONSE_OPTIONS = [
+    { value: TOUS, label: "Toutes" },
+    { value: "avec", label: "Avec réponse" },
+    { value: "sans", label: "Sans réponse" },
 ];
 const SEARCH_DEBOUNCE_MS = 300;
+const choix = (value: string) => (value === TOUS ? "" : value);
 
 /** Recherche saisie, et sa valeur retenue après une pause dans la frappe. */
 function useRecherche() {
@@ -75,17 +82,21 @@ function ListePaginee<T>({ result, loading, error, retry, page, onPage, countLab
     );
 }
 
-function Debats({ legislature }: Readonly<{ legislature: number }>) {
+function Seances({ legislature }: Readonly<{ legislature: number }>) {
     const { search, setSearch, q } = useRecherche();
-    const [page, setPage] = usePage(`${legislature}|${q}`);
+    const [genre, setGenre] = useState(TOUS);
+    const [page, setPage] = usePage(`${legislature}|${q}|${genre}`);
     const { data, loading, error, retry } = useAsyncData(
-        () => debatsGateway.getDebats(legislature, { q, page }),
-        `${legislature}|${q}|${page}`
+        () => debatsGateway.getDebats(legislature, { q, genre: choix(genre), page }),
+        `${legislature}|${q}|${genre}|${page}`
     );
 
     return (
         <div className="flex flex-col gap-3">
-            <InputLib label="Recherche" placeholder="Rechercher dans le titre du débat" value={search} onChange={setSearch} />
+            <div className="debats-filtres">
+                <InputLib label="Recherche" placeholder="Un mot du titre : budget, logement…" value={search} onChange={setSearch} />
+                <SelectLib label="Afficher" options={GENRE_OPTIONS} value={genre} onChange={setGenre} />
+            </div>
             <ListePaginee
                 result={data}
                 loading={loading}
@@ -94,32 +105,39 @@ function Debats({ legislature }: Readonly<{ legislature: number }>) {
                 page={page}
                 onPage={setPage}
                 countLabel={(n) => `${n} débat(s)`}
-                renderItem={(debat) => (
-                    <ExpandableCardLib
-                        key={`${legislature}-${debat.id}`}
-                        {...debatToCard(debat)}
-                        loadItems={async () => (await debatsGateway.getParoles(legislature, debat.id)).map(paroleToItem)}
-                    />
-                )}
+                renderItem={(debat) => <DebatCard key={debat.id} debat={debat} legislature={legislature} />}
             />
         </div>
     );
 }
 
-function Questions({ legislature }: Readonly<{ legislature: number }>) {
+function Questions({ legislature, type, theme }: Readonly<{ legislature: number; type: string; theme: string }>) {
     const { search, setSearch, q } = useRecherche();
-    const [type, setType] = useState(TOUS);
-    const [page, setPage] = usePage(`${legislature}|${q}|${type}`);
+    const [groupe, setGroupe] = useState(TOUS);
+    const [reponse, setReponse] = useState(TOUS);
+    const filtres = `${legislature}|${type}|${q}|${theme}|${groupe}|${reponse}`;
+    const [page, setPage] = usePage(filtres);
     const { data, loading, error, retry } = useAsyncData(
-        () => questionsGateway.getQuestionsListe(legislature, { q, type: type === TOUS ? "" : type, page }),
-        `${legislature}|${q}|${type}|${page}`
+        () => questionsGateway.getQuestionsListe(legislature, {
+            q, type, theme, groupe: choix(groupe), reponse: choix(reponse), page,
+        }),
+        `${filtres}|${page}`
     );
+    // Choix du filtre de groupe : ceux des députés sur la législature.
+    const { data: ensemble } = useAsyncData(() => questionsGateway.getQuestions(legislature), String(legislature));
+    const groupeOptions = [
+        { value: TOUS, label: "Tous les groupes" },
+        ...[...new Set((ensemble?.deputes ?? []).flatMap((d) => d.groupeCode ?? []))]
+            .map((code) => ({ value: code, label: getGroupFullLabel(code) }))
+            .sort((a, b) => a.label.localeCompare(b.label, "fr")),
+    ];
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
-                <InputLib label="Recherche" placeholder="Sujet ou nom du député" value={search} onChange={setSearch} />
-                <SelectLib label="Type" options={TYPE_OPTIONS} value={type} onChange={setType} />
+            <div className="debats-filtres">
+                <InputLib label="Recherche" placeholder="Un sujet ou un nom" value={search} onChange={setSearch} />
+                <SelectLib label="Groupe du député" options={groupeOptions} value={groupe} onChange={setGroupe} />
+                <SelectLib label="Réponse" options={REPONSE_OPTIONS} value={reponse} onChange={setReponse} />
             </div>
             <ListePaginee
                 result={data}
@@ -129,39 +147,50 @@ function Questions({ legislature }: Readonly<{ legislature: number }>) {
                 page={page}
                 onPage={setPage}
                 countLabel={(n) => `${n} question(s)`}
-                renderItem={(question) => (
-                    <ExpandableCardLib
-                        key={question.uid}
-                        {...questionToCard(question, { avecAuteur: true })}
-                        loadItems={async () => questionTexteToItems(await questionsGateway.getQuestionTexte(question.uid))}
-                    />
-                )}
+                renderItem={(question) => <QuestionCard key={question.uid} question={question} />}
             />
         </div>
     );
 }
 
-export default function DebatsPageClient() {
+function Explications({ vue }: Readonly<{ vue: DebatsVue }>) {
+    return (
+        <section className="debats-explications" style={{ "--debats-color": vue.couleur } as React.CSSProperties} aria-label="Comment ça marche">
+            <h2>Comment ça marche</h2>
+            {vue.explications.map((texte) => <p key={texte}>{texte}</p>)}
+        </section>
+    );
+}
+
+export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string; theme: string | null }>) {
     const { legislature } = useLegislature();
-    const [tab, setTab] = useState("debats");
+    const vue = getDebatsVue(slug);
+    if (!vue) return null;
 
     return (
         <BaseLayout>
             <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
-                <PageHeaderLib
-                    collapsible
-                    title="Débats publics"
-                    subtitle="Ce qui se dit dans l'hémicycle, d'après les comptes rendus des séances, et les questions des députés au Gouvernement."
-                />
+                <Link href="/debats" className="debats-retour">
+                    <ArrowLeft aria-hidden="true" size={14} /> Débats publics
+                </Link>
+                <PageHeaderLib collapsible title={vue.titre} subtitle={vue.resume} />
             </div>
 
             <div className="flex flex-col gap-4 w-full">
-                <TabsLib tabs={TABS} activeId={tab} onChange={setTab} ariaLabel="Débats ou questions" idPrefix="debats" />
-                <div {...tabPanelProps("debats", tab)}>
-                    {legislature && (tab === "debats"
-                        ? <Debats legislature={legislature.number} />
-                        : <Questions legislature={legislature.number} />)}
-                </div>
+                <Explications vue={vue} />
+                {legislature && vue.type === null && <Seances legislature={legislature.number} />}
+                {legislature && vue.type !== null && theme === null && (
+                    <ThemesQuestions legislature={legislature.number} type={vue.type} />
+                )}
+                {legislature && vue.type !== null && theme !== null && (
+                    <>
+                        <div className="themes-choisi">
+                            <h2>{capitalizeFirst(theme)}</h2>
+                            <Link href={`/debats/${vue.slug}`}>Changer de thème</Link>
+                        </div>
+                        <Questions key={`${vue.slug}|${theme}`} legislature={legislature.number} type={vue.type} theme={theme} />
+                    </>
+                )}
             </div>
         </BaseLayout>
     );

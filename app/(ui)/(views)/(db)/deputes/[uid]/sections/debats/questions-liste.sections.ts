@@ -22,7 +22,7 @@ const LISTES = {
             { value: "anciennes", label: "Plus anciennes", compare: (a, b) => (a.date ?? "").localeCompare(b.date ?? "") },
         ],
         toggles: [{ id: "sans-reponse", label: "Sans réponse seulement", keep: (q) => !q.repondue }],
-        toCard: (q) => questionToCard(q, { avecAuteur: false }),
+        toCard: questionToCard,
     },
 } satisfies Record<string, RegistryEntry<Omit<ExpandableCardListConfig<QuestionItemDTO>, "loadItems">>>;
 

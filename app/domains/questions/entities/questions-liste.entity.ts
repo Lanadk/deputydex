@@ -11,6 +11,8 @@ export interface QuestionItemEntity {
     acteur_uid: string | null;
     prenom: string | null;
     nom: string | null;
+    photo_path: string | null;
+    groupe_code: string | null;
     date_reponse: Date | null;
     repondue: boolean;
 }
@@ -18,6 +20,11 @@ export interface QuestionItemEntity {
 export interface QuestionTexteEntity {
     texte_question: string | null;
     texte_reponse: string | null;
+}
+
+export interface ThemeQuestionsEntity {
+    theme: string;
+    nb_questions: number;
 }
 
 export interface QuestionsPageEntity {

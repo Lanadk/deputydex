@@ -25,9 +25,9 @@ const DEMO_ITEMS: ExpandableCardItem[] = [
     },
     {
         id: "am-41",
-        label: "Texte affiché en entier",
-        summary: "Premier paragraphe.\nDeuxième paragraphe.\nTroisième paragraphe.\nQuatrième paragraphe, visible lui aussi.",
-        fullSummary: true,
+        label: "Long texte replié",
+        summary: "Premier paragraphe.\nDeuxième paragraphe.\nTroisième paragraphe.\n" + "La suite s'affiche avec « Lire la suite ». ".repeat(8),
+        expandableSummary: true,
     },
 ];
 

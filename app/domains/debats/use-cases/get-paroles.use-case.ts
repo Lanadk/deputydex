@@ -18,6 +18,12 @@ export function regrouperParoles(paragraphes: ParoleDTO[]): ParoleDTO[] {
     return paroles;
 }
 
+/** La qualité n'est imprimée que sur certains paragraphes : elle vaut pour tout le débat. */
+export function reporterGouvernement(paroles: ParoleDTO[]): ParoleDTO[] {
+    const membres = new Set(paroles.filter((p) => p.gouvernement && p.acteurUid).map((p) => p.acteurUid));
+    return paroles.map((p) => (p.acteurUid && membres.has(p.acteurUid) ? { ...p, gouvernement: true } : p));
+}
+
 /**
  * Prises de parole d'un débat ; avec `uid`, seulement celles de ce député.
  * Le regroupement porte sur le débat entier, avant de filtrer.
@@ -32,6 +38,6 @@ export async function getParolesUseCase(
     if (isErr(read)) return read;
     if (read.data.length === 0) return err("NOT_FOUND");
 
-    const paroles = regrouperParoles(read.data.map(mapEntityToParoleDTO));
+    const paroles = regrouperParoles(reporterGouvernement(read.data.map(mapEntityToParoleDTO)));
     return ok(uid ? paroles.filter((p) => p.acteurUid === uid) : paroles);
 }

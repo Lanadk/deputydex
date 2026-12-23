@@ -1,10 +1,12 @@
 import { err, isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
+import { echangeDeQuestion } from "@/app/domains/questions/echange";
+import type { TypeQuestion } from "@/app/domains/questions/question-type";
 import { IQuestionsListeRepository } from "@/app/domains/questions/repositories/IQuestionsListeRepository";
 import { QuestionsListeFilters, QUESTIONS_PAGE_SIZE } from "@/app/domains/questions/filters/questions-liste.filters";
-import { QuestionItemDTO, QuestionTexteDTO } from "@/app/domains/questions/dto/questions-liste.dto";
-import { mapEntityToQuestionItemDTO, mapEntityToQuestionTexteDTO } from "@/app/domains/questions/mappers/questions-liste.mapper";
+import { QuestionItemDTO, QuestionTexteDTO, QuestionDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { mapEntityToQuestionItemDTO, mapEntityToQuestionTexteDTO, mapEntityToThemeQuestionsDTO } from "@/app/domains/questions/mappers/questions-liste.mapper";
 
 /** De la plus récente à la plus ancienne. */
 export function sortQuestions(questions: QuestionItemDTO[]): QuestionItemDTO[] {
@@ -36,6 +38,32 @@ export async function getDeputeQuestionsListeUseCase(
     const read = await fromRepository(() => repository.getDeputeQuestionsListe(uid, legislature));
     if (isErr(read)) return read;
     return ok(sortQuestions(read.data.map(mapEntityToQuestionItemDTO)));
+}
+
+/** Du thème le plus interrogé au moins interrogé. */
+export function sortThemesParType(themes: ThemeQuestionsDTO[]): ThemeQuestionsDTO[] {
+    return [...themes].sort((a, b) => b.questions - a.questions || a.theme.localeCompare(b.theme, "fr"));
+}
+
+export async function getThemesParTypeUseCase(
+    repository: IQuestionsListeRepository,
+    legislature: number,
+    type: TypeQuestion
+): Promise<Result<ThemeQuestionsDTO[], "DB_ERROR">> {
+    const read = await fromRepository(() => repository.getThemesParType(legislature, type));
+    if (isErr(read)) return read;
+    return ok(sortThemesParType(read.data.map(mapEntityToThemeQuestionsDTO)));
+}
+
+export async function getQuestionUseCase(
+    repository: IQuestionsListeRepository,
+    uid: string
+): Promise<Result<QuestionDTO, "NOT_FOUND" | "DB_ERROR">> {
+    const read = await fromRepository(() => repository.getQuestion(uid));
+    if (isErr(read)) return read;
+    if (!read.data) return err("NOT_FOUND");
+    const question = mapEntityToQuestionItemDTO(read.data);
+    return ok({ ...question, echange: echangeDeQuestion(question, read.data.texte_question, read.data.texte_reponse) });
 }
 
 export async function getQuestionTexteUseCase(

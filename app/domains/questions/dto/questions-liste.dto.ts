@@ -1,3 +1,4 @@
+import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 import type { TypeQuestion } from "@/app/domains/questions/question-type";
 
 export interface QuestionItemDTO {
@@ -11,8 +12,19 @@ export interface QuestionItemDTO {
     ministere: string | null;
     auteurUid: string | null;
     auteur: string | null;
+    auteurPhoto: string | null;
+    groupeCode: string | null;
     dateReponse: string | null;
     repondue: boolean;
+}
+
+export interface ThemeQuestionsDTO {
+    theme: string;
+    questions: number;
+}
+
+export interface QuestionDTO extends QuestionItemDTO {
+    echange: ParoleDTO[];
 }
 
 export interface QuestionTexteDTO {

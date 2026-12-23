@@ -1,3 +1,11 @@
+/** Portrait d'un orateur ; photo et groupe absents pour qui n'est pas député. */
+export interface OrateurDTO {
+    uid: string;
+    nom: string;
+    photo: string | null;
+    groupeCode: string | null;
+}
+
 /** Débat : un point de l'ordre du jour d'une séance publique. */
 export interface DebatDTO {
     id: string;
@@ -8,6 +16,7 @@ export interface DebatDTO {
     paragraphes: number;
     /** null sur la fiche d'un député. */
     orateurs: number | null;
+    principauxOrateurs: OrateurDTO[];
 }
 
 /** Prise de parole : les paragraphes qui se suivent d'un même orateur. */
@@ -16,5 +25,13 @@ export interface ParoleDTO {
     id: string;
     acteurUid: string | null;
     orateur: string;
+    photo: string | null;
+    groupeCode: string | null;
+    /** Membre du Gouvernement. */
+    gouvernement: boolean;
     texte: string;
+}
+
+export interface DebatDetailDTO extends DebatDTO {
+    paroles: ParoleDTO[];
 }

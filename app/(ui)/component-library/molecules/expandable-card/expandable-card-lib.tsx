@@ -23,12 +23,16 @@ export type ExpandableCardItem = {
     tone?: ExpandableCardItemTone;
     date?: string | null;
     summary?: string | null;
-    /** Affiche `summary` en entier, sauts de ligne compris (sinon coupé à trois lignes). */
-    fullSummary?: boolean;
+    /** Remplace `label` en tête d'élément (ex. un portrait et un nom). */
+    media?: React.ReactNode;
+    /** Long `summary` : replié, avec « Lire la suite » ; les sauts de ligne sont gardés. */
+    expandableSummary?: boolean;
     href?: string;
 };
 
 export type ExpandableCardLibProps = {
+    /** Bandeau au-dessus du titre (ex. des portraits). */
+    media?: React.ReactNode;
     /** Titre de la carte */
     title: string;
     /** Lien externe du titre (ouvert dans un nouvel onglet) */
@@ -49,6 +53,7 @@ export type ExpandableCardLibProps = {
 };
 
 export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
+    media,
     title,
     href,
     subtitle,
@@ -87,6 +92,7 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
     return (
         <article className={cn("expandable-card-lib", className)} aria-label={title}>
             <header className="expandable-card-lib__header">
+                {media}
                 {href ? (
                     <a className="expandable-card-lib__title" href={href} target="_blank" rel="noopener noreferrer">
                         {title}
@@ -161,17 +167,48 @@ function groupItems(items: ExpandableCardItem[]): { group: string | undefined; i
     return groups;
 }
 
-function ItemList({ items }: { items: ExpandableCardItem[] }) {
+/** Au-delà, les éléments du détail s'affichent par paquets. */
+const PAQUET = 10;
+/** Longueur à partir de laquelle un texte est replié. */
+const TEXTE_LONG = 280;
+
+function Summary({ item }: { item: ExpandableCardItem }) {
+    const [open, setOpen] = useState(false);
+    if (!item.summary) return null;
+    const long = !!item.expandableSummary && item.summary.length > TEXTE_LONG;
     return (
+        <>
+            <p className={cn(
+                "expandable-card-lib__item-summary",
+                item.expandableSummary && "expandable-card-lib__item-summary--lines",
+                open && "expandable-card-lib__item-summary--open"
+            )}>
+                {item.summary}
+            </p>
+            {long && (
+                <button type="button" className="expandable-card-lib__more" aria-expanded={open} onClick={() => setOpen(!open)}>
+                    {open ? "Réduire" : "Lire la suite"}
+                </button>
+            )}
+        </>
+    );
+}
+
+function ItemList({ items: all }: { items: ExpandableCardItem[] }) {
+    const [visible, setVisible] = useState(PAQUET);
+    const items = all.slice(0, visible);
+    const restants = all.length - items.length;
+    return (
+        <>
         <ul className="expandable-card-lib__items">
             {items.map((item) => (
                 <li key={item.id} className="expandable-card-lib__item">
                     <div className="expandable-card-lib__item-head">
-                        {item.href ? (
+                        {item.media ?? (item.href ? (
                             <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
                         ) : (
                             <span>{item.label}</span>
-                        )}
+                        ))}
                         {item.context && <span className="expandable-card-lib__item-context">{item.context}</span>}
                         {item.status && (
                             <span className={`expandable-card-lib__item-status expandable-card-lib__item-status--${item.tone ?? "neutral"}`}>
@@ -180,13 +217,15 @@ function ItemList({ items }: { items: ExpandableCardItem[] }) {
                         )}
                         {item.date && <span className="expandable-card-lib__item-date">{item.date}</span>}
                     </div>
-                    {item.summary && (
-                        <p className={cn("expandable-card-lib__item-summary", item.fullSummary && "expandable-card-lib__item-summary--full")}>
-                            {item.summary}
-                        </p>
-                    )}
+                    <Summary item={item} />
                 </li>
             ))}
         </ul>
+        {restants > 0 && (
+            <button type="button" className="expandable-card-lib__more" onClick={() => setVisible(visible + PAQUET)}>
+                Afficher la suite ({restants})
+            </button>
+        )}
+        </>
     );
 }

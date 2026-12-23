@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import DebatsPageClient from "@/app/(ui)/(views)/(db)/debats/debats-page-client";
+import { ArrowRight } from "lucide-react";
+import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
+import { BentoGridLib, BentoTileLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import { DEBATS_VUES } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -9,5 +13,26 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function DebatsPage() {
-    return <DebatsPageClient />;
+    return (
+        <BaseLayout>
+            <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
+                <PageHeaderLib title="Débats publics" subtitle="Que veux-tu consulter ?" />
+            </div>
+
+            <BentoGridLib columns={2} rowMinHeight={200} ariaLabel="Choisir ce que consulter">
+                {DEBATS_VUES.map(({ slug, titre, resume, icon: Icon, couleur }) => (
+                    <BentoTileLib key={slug} href={`/debats/${slug}`} variant="solid" color={couleur}>
+                        <span className="debats-tuile">
+                            <Icon aria-hidden="true" size={28} className="debats-tuile__icone" />
+                            <span className="debats-tuile__titre">{titre}</span>
+                            <span className="debats-tuile__resume">{resume}</span>
+                            <span className="debats-tuile__action">
+                                Consulter <ArrowRight aria-hidden="true" size={16} />
+                            </span>
+                        </span>
+                    </BentoTileLib>
+                ))}
+            </BentoGridLib>
+        </BaseLayout>
+    );
 }

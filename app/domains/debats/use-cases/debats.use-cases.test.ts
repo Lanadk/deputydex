@@ -8,11 +8,12 @@ const repository = (over: Partial<IDebatsRepository> = {}): IDebatsRepository =>
     getDebatsPage: jest.fn().mockResolvedValue({ rows: [], total: 0 }),
     getParagraphes: jest.fn().mockResolvedValue([]),
     getDeputeDebats: jest.fn().mockResolvedValue([]),
+    getDebat: jest.fn().mockResolvedValue(null),
     ...over,
 });
 
-const debat = (id: string, jour: string) => ({ debat_id: id, jour: new Date(jour), titre: id, prises_de_parole: 2, orateurs: null });
-const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte });
+const debat = (id: string, jour: string) => ({ debat_id: id, jour: new Date(jour), titre: id, prises_de_parole: 2, orateurs: null, principaux_orateurs: null });
+const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte, photo_path: null, groupe_code: null, qualite: null });
 
 describe("débats", () => {
     it("pagine la liste", async () => {
@@ -21,7 +22,7 @@ describe("débats", () => {
             parseDebatsFilters(17, { page: "2", q: "  Été " })
         );
 
-        expect(result).toMatchObject({ data: { page: 2, pageCount: 3, total: 41, items: [{ id: "a", jour: "2026-12-01" }] } });
+        expect(result).toMatchObject({ data: { page: 2, pageCount: 4, total: 41, items: [{ id: "a", jour: "2026-12-01" }] } });
     });
 
     it("range les débats d'un député du plus récent au plus ancien", async () => {
@@ -44,6 +45,20 @@ describe("débats", () => {
 
         expect(await getParolesUseCase(repo, 17, "d", "PA1")).toMatchObject({
             data: [{ id: "1", texte: "un\ndeux" }, { id: "4", texte: "trois" }],
+        });
+    });
+
+    it("garde un membre du Gouvernement à droite sur tout le débat", async () => {
+        const repo = repository({
+            getParagraphes: jest.fn().mockResolvedValue([
+                { ...paragraphe("1", "PA9", "un"), qualite: "ministre délégué" },
+                paragraphe("2", "PA1", "deux"),
+                paragraphe("3", "PA9", "trois"),
+            ]),
+        });
+
+        expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
+            data: [{ gouvernement: true }, { gouvernement: false }, { gouvernement: true }],
         });
     });
 

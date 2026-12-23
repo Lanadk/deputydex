@@ -3,7 +3,7 @@ import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/qu
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { QuestionItemDTO, QuestionTexteDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { QuestionItemDTO, QuestionTexteDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 export const questionsGateway: IQuestionsGateway = {
     getQuestions: (legislature) =>
@@ -14,14 +14,18 @@ export const questionsGateway: IQuestionsGateway = {
         getJson<DeputeQuestionsDTO>(`/api/deputes/${uid}/questions/${legislature}`, {
             errorMessage: `Failed to get questions of depute ${uid}`,
         }),
-    getQuestionsListe: (legislature, { q, type, page }) =>
+    getQuestionsListe: (legislature, { page, ...filtres }) =>
         getJson<PaginatedResult<QuestionItemDTO>>(
-            `/api/questions/${legislature}/liste?${new URLSearchParams({ q, type, page: String(page) })}`,
+            `/api/questions/${legislature}/liste?${new URLSearchParams({ ...filtres, page: String(page) })}`,
             { errorMessage: `Failed to get questions list of legislature ${legislature}` }
         ),
     getDeputeQuestionsListe: (uid, legislature) =>
         getJson<QuestionItemDTO[]>(`/api/deputes/${uid}/questions/${legislature}/liste`, {
             errorMessage: `Failed to get questions list of depute ${uid}`,
+        }),
+    getThemesQuestions: (legislature, type) =>
+        getJson<ThemeQuestionsDTO[]>(`/api/questions/${legislature}/themes?type=${type}`, {
+            errorMessage: `Failed to get questions themes of legislature ${legislature}`,
         }),
     getQuestionTexte: (uid) =>
         getJson<QuestionTexteDTO>(`/api/questions/texte/${uid}`, {

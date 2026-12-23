@@ -5,7 +5,7 @@ import { parseQuestionsListeFilters } from "@/app/domains/questions/filters/ques
 import { getQuestionsListeUseCase } from "@/app/domains/questions/use-cases/get-questions-liste.use-case";
 import { prismaQuestionsListeRepository } from "@/app/infrastructure/questions/repositories/prisma-questions-liste.repository";
 
-/** GET /api/questions/[legislature]/liste?q=&type=&page= — questions des députés. */
+/** GET /api/questions/[legislature]/liste?q=&type=&theme=&groupe=&reponse=&page= — questions des députés. */
 export const GET = createReadRoute({
     parseParams: (params: { legislature: string }, req: Request) => {
         const legislature = parseLegislature(params.legislature);
@@ -14,6 +14,9 @@ export const GET = createReadRoute({
         return ok(parseQuestionsListeFilters(legislature.data, {
             q: search.get("q"),
             type: search.get("type"),
+            theme: search.get("theme"),
+            groupe: search.get("groupe"),
+            reponse: search.get("reponse"),
             page: search.get("page"),
         }));
     },
