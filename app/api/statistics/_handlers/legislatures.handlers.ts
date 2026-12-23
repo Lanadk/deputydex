@@ -5,6 +5,7 @@ import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import { getAssembleePresenceParLegislatureUseCase } from "@/app/domains/presence/use-cases/get-presence-stats.use-case";
 import { prismaPresenceStatsRepository } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
+import { QUESTIONS_STAT_HANDLERS } from "@/app/api/statistics/_handlers/questions.handlers";
 
 /**
  * Le cache est géré une seule fois, de façon générique, par `route.ts`
@@ -31,4 +32,5 @@ export const LEGISLATURES_STAT_HANDLERS: Record<string, StatHandler> = {
         return ok({ shape: "timeseries", points: result.data.items });
     },
     ...PRESENCE_MOYENNE_STAT_HANDLERS,
+    ...QUESTIONS_STAT_HANDLERS,
 };

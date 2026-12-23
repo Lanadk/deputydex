@@ -34,6 +34,53 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         unit: "%",
     }),
 
+    // ── Questions au Gouvernement de la législature choisie ──
+    defineStat("legislatures", "questions-types", {
+        scope: "aggregate",
+        title: "Questions au Gouvernement, par type",
+        category: "Questions",
+        keywords: ["questions", "gouvernement", "écrites", "orales", "députés"],
+        description: "Combien de questions écrites, au Gouvernement et orales sans débat ont été posées.",
+        methodology: "Toutes les questions publiées en open data pour la législature, retirées ou closes comprises.",
+        dataShape: "distribution",
+        unit: "questions",
+    }),
+    defineStat("legislatures", "questions-themes", {
+        scope: "aggregate",
+        title: "Les thèmes les plus interrogés",
+        category: "Questions",
+        keywords: ["questions", "thèmes", "rubriques", "sujets", "gouvernement"],
+        description: "Les 10 thèmes sur lesquels les député·es interrogent le plus le Gouvernement.",
+        methodology: "Thème : rubrique attribuée par l'Assemblée à la question. Tous types confondus ; les questions sans rubrique ne comptent pas.",
+        dataShape: "distribution",
+        unit: "questions",
+        excludedDisplayTypes: ["pie", "donut"],
+    }),
+    defineStat("legislatures", "questions-deputes-plus", {
+        scope: "aggregate",
+        title: "Les député·es qui posent le plus de questions",
+        category: "Questions",
+        keywords: ["questions", "classement", "députés", "le plus"],
+        description: "Les 15 député·es avec le plus de questions par mois de mandat.",
+        methodology: "Questions écrites, au Gouvernement et orales sans débat ÷ mois de mandat actifs. Mêmes député·es classé·es que dans le score " +
+            "d'activité : ni les mandats trop courts, ni la présidence de l'Assemblée.",
+        dataShape: "distribution",
+        unit: "par mois",
+        excludedDisplayTypes: ["pie", "donut"],
+    }),
+    defineStat("legislatures", "questions-deputes-moins", {
+        scope: "aggregate",
+        title: "Les député·es qui posent le moins de questions",
+        category: "Questions",
+        keywords: ["questions", "classement", "députés", "le moins"],
+        description: "Les 15 député·es avec le moins de questions par mois de mandat, parmi ceux qui en ont posé au moins une.",
+        methodology: "Questions écrites, au Gouvernement et orales sans débat ÷ mois de mandat actifs. Mêmes député·es classé·es que dans le score " +
+            "d'activité. Ceux sans aucune question sont comptés à part, sous le graphique.",
+        dataShape: "distribution",
+        unit: "par mois",
+        excludedDisplayTypes: ["pie", "donut"],
+    }),
+
     // ── Présence moyenne de la législature choisie (ou de toutes) ──
     ...presenceMoyenneStats("legislatures"),
 ];

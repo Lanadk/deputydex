@@ -150,7 +150,7 @@ describe("HomeClient", () => {
             "Hémicycle191sièges occupésRN, premier groupe avec 120 siègesRN 120LFI-NFP 71",
             "Députés612députés ont siégéRNLFI-NFP",
             "Groupes2groupes politiquesLFI71LFI-NFPRN120RN",
-            "StatistiquesPlus de 70 statistiques calculéesSièges par groupe2 groupes politiquesPositions de vote75 % de « pour »Participation aux scrutins62,5 % le dernier mois",
+            "StatistiquesPlus de 80 statistiques calculéesSièges par groupe2 groupes politiquesPositions de vote75 % de « pour »Participation aux scrutins62,5 % le dernier mois",
             "Activité2jours de séance en 6 moisen moyenne 400 députés présents",
             expect.stringMatching(/^Scrutins4\s321scrutins publicsDernier vote : adopté.*L'ensemble du projet de loi de finances$/),
             "Législatures4gouvernementsdepuis 493 jours",
