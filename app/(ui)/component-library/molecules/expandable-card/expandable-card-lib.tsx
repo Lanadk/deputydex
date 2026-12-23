@@ -173,6 +173,7 @@ const PAQUET = 10;
 const TEXTE_LONG = 280;
 
 function Summary({ item }: { item: ExpandableCardItem }) {
+    const labels = useLanaLabels().expandableCard;
     const [open, setOpen] = useState(false);
     if (!item.summary) return null;
     const long = !!item.expandableSummary && item.summary.length > TEXTE_LONG;
@@ -187,7 +188,7 @@ function Summary({ item }: { item: ExpandableCardItem }) {
             </p>
             {long && (
                 <button type="button" className="expandable-card-lib__more" aria-expanded={open} onClick={() => setOpen(!open)}>
-                    {open ? "Réduire" : "Lire la suite"}
+                    {open ? labels.readLess : labels.readMore}
                 </button>
             )}
         </>
@@ -195,6 +196,7 @@ function Summary({ item }: { item: ExpandableCardItem }) {
 }
 
 function ItemList({ items: all }: { items: ExpandableCardItem[] }) {
+    const labels = useLanaLabels().expandableCard;
     const [visible, setVisible] = useState(PAQUET);
     const items = all.slice(0, visible);
     const restants = all.length - items.length;
@@ -223,7 +225,7 @@ function ItemList({ items: all }: { items: ExpandableCardItem[] }) {
         </ul>
         {restants > 0 && (
             <button type="button" className="expandable-card-lib__more" onClick={() => setVisible(visible + PAQUET)}>
-                Afficher la suite ({restants})
+                {labels.showMore(restants)}
             </button>
         )}
         </>

@@ -33,7 +33,13 @@ export interface LanaLabels {
         showMore: (remaining: number) => string;
     };
     errorState: { message: string; retry: string };
-    expandableCard: { empty: string; loadError: string };
+    expandableCard: {
+        empty: string;
+        loadError: string;
+        readMore: string;
+        readLess: string;
+        showMore: (remaining: number) => string;
+    };
     filterBar: {
         sortTitle: string;
         filtersTitle: string;
@@ -119,7 +125,9 @@ export const LANA_LABELS_FR: LanaLabels = {
         showMore: (n) => `Afficher la suite (${n})`,
     },
     errorState: { message: "Impossible de charger ces données pour le moment.", retry: "Réessayer" },
-    expandableCard: { empty: "Aucun élément à afficher.", loadError: "Impossible de charger le détail." },
+    expandableCard: { empty: "Aucun élément à afficher.", loadError: "Impossible de charger le détail.",
+        readMore: "Lire la suite", readLess: "Réduire", showMore: (n) => `Afficher la suite (${n})`,
+    },
     filterBar: {
         sortTitle: "Tri",
         filtersTitle: "Filtres",
@@ -214,7 +222,10 @@ export const LANA_LABELS_EN: LanaLabels = {
         showMore: (n) => `Show more (${n})`,
     },
     errorState: { message: "This data cannot be loaded right now.", retry: "Retry" },
-    expandableCard: { empty: "Nothing to show.", loadError: "Could not load the details." },
+    expandableCard: {
+        empty: "Nothing to show.", loadError: "Could not load the details.",
+        readMore: "Read more", readLess: "Show less", showMore: (n) => `Show more (${n})`,
+    },
     filterBar: {
         sortTitle: "Sort",
         filtersTitle: "Filters",
