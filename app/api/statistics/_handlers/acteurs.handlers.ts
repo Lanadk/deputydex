@@ -19,6 +19,7 @@ import { PresenceTypePeriode } from "@/app/domains/presence/entities/presence-st
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 import { courbe, parEntite, sansToutes, series } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { lirePerimetreLegislature } from "@/app/_shared/statistics/perimetre-legislature";
+import { QUESTIONS_DEPUTE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/questions.handlers";
 import { getDeputeRemunerationUseCase, getRemunerationSimulationUseCase } from "@/app/domains/remuneration/use-cases/get-remuneration.use-case";
 import { prismaRemunerationRepository } from "@/app/infrastructure/remuneration/repositories/prisma-remuneration.repository";
 
@@ -99,6 +100,7 @@ export const ACTEURS_STAT_HANDLERS: Record<string, StatHandler> = {
     },
 
     // ── Présence d'un député (domaine presence ; filtre législature optionnel) ──
+    ...QUESTIONS_DEPUTE_STAT_HANDLERS,
     "presence-sources": avecContexteDepute(parEntite((uid, p) => getDeputePresenceSourcesUseCase(presenceRepo, uid, p), series)),
     "presence-composantes": avecContexteDepute(parEntite((uid, p) => getDeputePresenceComposantesUseCase(presenceRepo, uid, p), series)),
     // Taux de présence = la courbe mensuelle.

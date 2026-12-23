@@ -20,3 +20,16 @@ export interface QuestionsDeputeEntity {
     nb_questions: number;
     questions_par_mois: number;
 }
+
+export interface DeputeQuestionsTotalEntity {
+    nb_questions: number;
+    nb_qg: number;
+    nb_qosd: number;
+    nb_qe: number;
+}
+
+export interface DeputeQuestionsRangEntity {
+    rang: number;
+    effectif: number;
+    questions_par_mois: number;
+}

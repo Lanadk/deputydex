@@ -21,6 +21,16 @@ const TABLES = {
             { id: "questions", header: "Questions", align: "center", cell: (r: QuestionsThemeDTO) => nombre(r.questions) },
         ],
         getRowKey: (r: QuestionsThemeDTO) => r.theme,
+        pagination: { pageSize: 20 },
+        filter: {
+            sortOptions: [
+                { id: "plus", label: "Les plus interrogés d'abord", field: "questions", direction: "desc" },
+                { id: "moins", label: "Les moins interrogés d'abord", field: "questions", direction: "asc" },
+                { id: "alpha", label: "Ordre alphabétique", field: "theme", direction: "asc" },
+            ],
+            filterFields: [{ field: "theme", label: "Thème", type: "string" }],
+            applyMode: "auto",
+        },
     } satisfies RegistryEntry<TableConfig<QuestionsThemeDTO>>,
 } satisfies Record<string, RegistryEntry<TableConfig<never>>>;
 
@@ -81,8 +91,16 @@ export const QUESTIONS_VUE_ENSEMBLE_SECTION = defineSection({
             type: "table",
             colSpan: 4,
             ...table("table-questions-themes"),
-            title: "Les thèmes les plus interrogés",
+            title: "Tous les thèmes interrogés",
             subtitle: "Nombre de questions, tous types confondus",
+            export: {
+                filenameBase: "themes-questions",
+                csvColumns: [
+                    { header: "Rang", value: (r) => r.rang },
+                    { header: "Thème", value: (r) => r.theme },
+                    { header: "Questions", value: (r) => r.questions },
+                ],
+            },
         },
     ],
 });

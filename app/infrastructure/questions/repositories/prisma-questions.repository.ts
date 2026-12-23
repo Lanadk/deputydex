@@ -2,7 +2,13 @@ import "server-only";
 
 import { prisma } from "@/app/infrastructure/db/prisma/prisma";
 import { IQuestionsRepository } from "@/app/domains/questions/repositories/IQuestionsRepository";
-import { QuestionsDeputeEntity, QuestionsThemeEntity, QuestionsTotalEntity } from "@/app/domains/questions/entities/questions.entity";
+import {
+    DeputeQuestionsRangEntity,
+    DeputeQuestionsTotalEntity,
+    QuestionsDeputeEntity,
+    QuestionsThemeEntity,
+    QuestionsTotalEntity,
+} from "@/app/domains/questions/entities/questions.entity";
 
 export const prismaQuestionsRepository: IQuestionsRepository = {
     async getTotal(legislature: number): Promise<QuestionsTotalEntity | null> {
@@ -18,13 +24,12 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
         }
     },
 
-    async getThemes(legislature: number, limite: number): Promise<QuestionsThemeEntity[]> {
+    async getThemes(legislature: number): Promise<QuestionsThemeEntity[]> {
         try {
             return await prisma.$queryRaw<QuestionsThemeEntity[]>`
                 SELECT theme, nb_questions, rang
                 FROM agg_assemblee_questions_themes
                 WHERE legislature = ${legislature}
-                  AND rang <= ${limite}
             `;
         } catch (error) {
             throw new Error("Failed to fetch questions themes", { cause: error });
@@ -59,6 +64,49 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
             `;
         } catch (error) {
             throw new Error("Failed to fetch questions by depute", { cause: error });
+        }
+    },
+
+    async getDeputeTotal(uid: string, legislature: number): Promise<DeputeQuestionsTotalEntity | null> {
+        try {
+            const rows = await prisma.$queryRaw<DeputeQuestionsTotalEntity[]>`
+                SELECT nb_questions, nb_qg, nb_qosd, nb_qe
+                FROM agg_deputes_questions
+                WHERE acteur_uid = ${uid}
+                  AND legislature = ${legislature}
+            `;
+            return rows[0] ?? null;
+        } catch (error) {
+            throw new Error("Failed to fetch depute questions totals", { cause: error });
+        }
+    },
+
+    async getDeputeThemes(uid: string, legislature: number): Promise<QuestionsThemeEntity[]> {
+        try {
+            return await prisma.$queryRaw<QuestionsThemeEntity[]>`
+                SELECT theme, nb_questions, rang
+                FROM agg_deputes_questions_themes
+                WHERE acteur_uid = ${uid}
+                  AND legislature = ${legislature}
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch depute questions themes", { cause: error });
+        }
+    },
+
+    async getDeputeRang(uid: string, legislature: number): Promise<DeputeQuestionsRangEntity | null> {
+        try {
+            const rows = await prisma.$queryRaw<DeputeQuestionsRangEntity[]>`
+                SELECT rang, effectif, valeur::float8 AS questions_par_mois
+                FROM agg_deputes_score_themes
+                WHERE acteur_uid = ${uid}
+                  AND legislature = ${legislature}
+                  AND theme = 'questions'
+                  AND rang IS NOT NULL
+            `;
+            return rows[0] ?? null;
+        } catch (error) {
+            throw new Error("Failed to fetch depute questions rank", { cause: error });
         }
     },
 };

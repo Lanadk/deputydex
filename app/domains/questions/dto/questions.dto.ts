@@ -30,8 +30,19 @@ export interface QuestionsDTO {
     legislature: number;
     /** null : aucune question connue pour la législature. */
     total: QuestionsTotalDTO | null;
-    /** Les thèmes les plus interrogés, du premier au dernier. */
+    /** Tous les thèmes, du plus interrogé au moins interrogé. */
     themes: QuestionsThemeDTO[];
     /** Députés classés, de celui qui en pose le plus à celui qui en pose le moins. */
     deputes: QuestionsDeputeDTO[];
+}
+
+export interface DeputeQuestionsDTO {
+    questions: number;
+    qg: number;
+    qosd: number;
+    qe: number;
+    /** Tous les thèmes du député, du plus interrogé au moins interrogé. */
+    themes: QuestionsThemeDTO[];
+    /** null : député non classé (mandat trop court, présidence de l'Assemblée). */
+    classement: { rang: number; effectif: number; questionsParMois: number } | null;
 }

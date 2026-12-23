@@ -9,6 +9,9 @@ const repository = (over: Partial<IQuestionsRepository> = {}): IQuestionsReposit
     getTotal: jest.fn().mockResolvedValue({ nb_questions: 6, nb_qg: 2, nb_qosd: 1, nb_qe: 3, nb_auteurs: 2 }),
     getThemes: jest.fn().mockResolvedValue([{ theme: "agriculture", nb_questions: 1, rang: 2 }, { theme: "santé", nb_questions: 3, rang: 1 }]),
     getDeputes: jest.fn().mockResolvedValue([depute("Zed", 0), depute("Martin", 4), depute("Abel", 0)]),
+    getDeputeTotal: jest.fn(),
+    getDeputeThemes: jest.fn(),
+    getDeputeRang: jest.fn(),
     ...over,
 });
 

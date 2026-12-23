@@ -1,6 +1,8 @@
 import { err, isErr, ok } from "@/app/_shared/result-pattern/result";
 import { getQuestionsUseCase } from "@/app/domains/questions/use-cases/get-questions.use-case";
-import { QuestionsDeputeDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
+import { getDeputeQuestionsUseCase } from "@/app/domains/questions/use-cases/get-depute-questions.use-case";
+import { parEntiteEtLegislature } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
+import { DeputeQuestionsDTO, QuestionsDeputeDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
 import { prismaQuestionsRepository } from "@/app/infrastructure/questions/repositories/prisma-questions.repository";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
@@ -50,4 +52,22 @@ export const QUESTIONS_STAT_HANDLERS: Record<string, StatHandler> = {
             note: `Députés classés sans aucune question, non affichés : ${deputes.length - auteurs.length}.`,
         };
     }),
+};
+
+const questionsDepute = (toRaw: (data: DeputeQuestionsDTO) => RawStatData) =>
+    parEntiteEtLegislature((uid, legislature) => getDeputeQuestionsUseCase(prismaQuestionsRepository, uid, legislature), toRaw);
+
+export const QUESTIONS_DEPUTE_STAT_HANDLERS: Record<string, StatHandler> = {
+    "questions-depute-types": questionsDepute(({ qe, qg, qosd }) => ({
+        shape: "distribution",
+        items: [
+            { label: "Écrites", value: qe },
+            { label: "Au Gouvernement", value: qg },
+            { label: "Orales sans débat", value: qosd },
+        ],
+    })),
+    "questions-depute-themes": questionsDepute(({ themes }) => ({
+        shape: "distribution",
+        items: themes.map((t) => ({ label: t.theme, value: t.questions })),
+    })),
 };

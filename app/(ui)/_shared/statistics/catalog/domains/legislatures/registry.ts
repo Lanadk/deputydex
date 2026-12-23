@@ -47,10 +47,10 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
     }),
     defineStat("legislatures", "questions-themes", {
         scope: "aggregate",
-        title: "Les thèmes les plus interrogés",
+        title: "Les thèmes des questions au Gouvernement",
         category: "Questions",
         keywords: ["questions", "thèmes", "rubriques", "sujets", "gouvernement"],
-        description: "Les 10 thèmes sur lesquels les député·es interrogent le plus le Gouvernement.",
+        description: "Tous les thèmes sur lesquels les député·es interrogent le Gouvernement, du plus fréquent au plus rare.",
         methodology: "Thème : rubrique attribuée par l'Assemblée à la question. Tous types confondus ; les questions sans rubrique ne comptent pas.",
         dataShape: "distribution",
         unit: "questions",

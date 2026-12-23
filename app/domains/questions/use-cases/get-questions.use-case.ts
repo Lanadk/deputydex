@@ -9,8 +9,6 @@ import {
 } from "@/app/domains/questions/mappers/questions.mapper";
 import { sortDeputesParQuestions } from "@/app/domains/questions/questions-classement";
 
-export const NB_THEMES_QUESTIONS = 10;
-
 export function sortThemesQuestions(themes: readonly QuestionsThemeDTO[]): QuestionsThemeDTO[] {
     return [...themes].sort((a, b) => a.rang - b.rang);
 }
@@ -22,7 +20,7 @@ export async function getQuestionsUseCase(
 ): Promise<Result<QuestionsDTO, "DB_ERROR">> {
     const read = await fromRepository(() => Promise.all([
         repository.getTotal(legislature),
-        repository.getThemes(legislature, NB_THEMES_QUESTIONS),
+        repository.getThemes(legislature),
         repository.getDeputes(legislature),
     ]));
     if (isErr(read)) return read;
