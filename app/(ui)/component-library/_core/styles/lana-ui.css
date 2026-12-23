@@ -1890,7 +1890,8 @@
     .person-lib__name { font-size: 14px; font-weight: 700; }
     .person-lib__tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
     .person-lib__tag::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--person-tag-color, currentColor); }
-    .person-list-lib { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .person-list-lib { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .person-list-lib__more { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 999px; background: var(--lana-surface-3); padding: 0 10px; font-size: 13px; font-weight: 700; }
     /* Fond neutre : une photo détourée laisse voir ce qui est derrière elle. */
     .person-lib .avatar-lib, .conversation-lib .avatar-lib { background: var(--lana-surface-3); }
     .person-lib .avatar-lib { width: 44px; height: 44px; }
@@ -1911,7 +1912,12 @@
         background: var(--lana-surface-2);
         padding: 14px 16px;
     }
-    .link-card-lib:hover { border-color: var(--lana-accent); }
+    .link-card-lib { border-radius: 16px; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .link-card-lib:hover { border-color: var(--lana-accent); transform: translateY(-2px); box-shadow: var(--lana-card-shadow-hover); }
+    .link-card-lib:focus-visible { outline: 3px solid var(--lana-accent); outline-offset: 2px; }
+    .link-card-lib--accent { border-left: 6px solid var(--link-card-color); }
+    .link-card-lib--accent:hover { border-left-color: var(--link-card-color); }
+    @media (prefers-reduced-motion: reduce) { .link-card-lib { transition: none; } .link-card-lib:hover { transform: none; } }
     .link-card-lib__subtitle, .link-card-lib__description { font-size: 13px; }
     .link-card-lib__title { font-size: 16px; font-weight: 700; }
     .link-card-lib__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: auto; font-size: 13px; }
@@ -1981,6 +1987,13 @@
     .message-lib__text { color: inherit; font-size: 15px; line-height: 1.38; white-space: pre-line; }
     .message-lib__text--clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
     .message-lib__more { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .conversation-lib--bare { padding-top: 16px; }
+    .conversation-lib__section { display: flex; justify-content: center; margin: 18px 0 10px; }
+    .conversation-lib__section h2 { border-radius: 999px; background: var(--lana-surface-3); padding: 6px 14px; text-align: center; font-size: 13px; font-weight: 800; color: var(--lana-foreground); }
+    .message-lib__link { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    /* Noir sur jaune quel que soit le thème et la couleur de la bulle. */
+    .message-lib__mark { border-radius: 3px; background: #ffde00; color: #000; padding: 0 2px; font-weight: 700; }
+    .message-lib__aside { font-size: 13px; font-style: italic; opacity: 0.75; }
     /* Mobile et tablette : les bulles à même la page, sans cadre. */
     @media (max-width: 1180px), (pointer: coarse) {
         .conversation-lib { overflow: visible; border: 0; border-radius: 0; background: transparent; padding: 0; }
@@ -1990,6 +2003,14 @@
         .message-lib { max-width: 85%; }
     }
     @media (max-width: 600px) { .message-lib { max-width: 94%; } }
+
+    /* -------------------------------------------------------
+     SkeletonCardsLib
+     ------------------------------------------------------- */
+    .skeleton-cards-lib { display: flex; flex-direction: column; gap: 12px; }
+    .skeleton-cards-lib__card { height: 132px; border-radius: 16px; background: var(--lana-surface-3); animation: skeleton-cards-pulse 1.4s ease-in-out infinite; }
+    @keyframes skeleton-cards-pulse { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton-cards-lib__card { animation: none; } }
 
     /* -------------------------------------------------------
      Filter group (label générique au-dessus d'un groupe de contrôles —

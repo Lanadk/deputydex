@@ -21,6 +21,15 @@ describe("ConversationLib", () => {
         expect(screen.getByText("deux")).toBeInTheDocument();
     });
 
+    it("surligne le mot cherché en gardant tout le fil, déplié", () => {
+        render(<ConversationLib pageSize={1} highlight="santé" messages={[message("1", "Alice", "a".repeat(500) + " la sante"), message("deux", "Bruno")]} />);
+
+        expect(screen.getByText("deux")).toBeInTheDocument();
+
+        expect(screen.getByText("sante").tagName).toBe("MARK");
+        expect(screen.getByRole("button", { name: "Réduire" })).toBeInTheDocument();
+    });
+
     it("replie un long message", () => {
         render(<ConversationLib messages={[message("1", "Alice", "a".repeat(500))]} />);
 

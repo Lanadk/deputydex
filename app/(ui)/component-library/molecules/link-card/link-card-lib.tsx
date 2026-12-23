@@ -16,15 +16,21 @@ export interface LinkCardLibProps {
     action?: string;
     /** Composant de lien de l'application (routage sans rechargement) ; `<a>` par défaut. */
     linkAs?: React.ElementType;
+    /** Liseré de couleur sur le côté (une catégorie, un état). */
+    color?: string;
     className?: string;
 }
 
 /** Une carte entièrement cliquable. */
 export function LinkCardLib({
-    href, title, subtitle, media, description, footer, action, linkAs: Lien = "a", className,
+    href, title, subtitle, media, description, footer, action, linkAs: Lien = "a", color, className,
 }: Readonly<LinkCardLibProps>) {
     return (
-        <Lien href={href} className={cn("link-card-lib", className)}>
+        <Lien
+            href={href}
+            className={cn("link-card-lib", color && "link-card-lib--accent", className)}
+            style={color ? ({ "--link-card-color": color } as React.CSSProperties) : undefined}
+        >
             <span className="link-card-lib__title">{title}</span>
             {subtitle && <span className="link-card-lib__subtitle">{subtitle}</span>}
             {media}

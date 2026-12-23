@@ -33,6 +33,7 @@ import { getFormulaSections } from "@/app/(ui)/component-library/molecules/formu
 import { getAccordionSections } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib.constants";
 import { getConversationSections } from "@/app/(ui)/component-library/molecules/conversation/conversation-lib.constants";
 import { getLinkCardSections } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib.constants";
+import { getSkeletonCardsSections } from "@/app/(ui)/component-library/molecules/skeleton-cards/skeleton-cards-lib.constants";
 import { getPersonSections } from "@/app/(ui)/component-library/molecules/person/person-lib.constants";
 import { getCalloutSections } from "@/app/(ui)/component-library/molecules/callout/callout-lib.constants";
 import { getInstallPromptSections } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib.constants";
@@ -67,6 +68,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Atoms
     '/component-library/molecules/conversation': { width: 520, render: () => getConversationSections()[0]?.component },
     '/component-library/molecules/link-card': { width: 440, render: () => getLinkCardSections()[1]?.component },
+    '/component-library/molecules/skeleton-cards': { width: 440, render: () => getSkeletonCardsSections()[0]?.component },
     '/component-library/molecules/person': { width: 520, render: () => getPersonSections()[1]?.component },
     '/component-library/atoms/button': { width: 440, render: () => getButtonSections("", noop)[0]?.component },
     '/component-library/atoms/bare-button': { width: 440, render: () => getBareButtonSections()[1]?.component },

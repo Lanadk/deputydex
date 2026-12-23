@@ -63,6 +63,7 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'KpiCards', description: 'Cartes KPI, barre et liste résumée', path: '/component-library/molecules/cards' },
                 { name: 'ExpandableCard', description: 'Carte dépliable', path: '/component-library/molecules/expandable-card' },
+                { name: 'SkeletonCards', description: 'Cartes en attente de chargement', path: '/component-library/molecules/skeleton-cards' },
                 { name: 'LinkCard', description: 'Carte entièrement cliquable', path: '/component-library/molecules/link-card' },
                 { name: 'Person', description: 'Photo, nom et appartenance', path: '/component-library/molecules/person' },
                 { name: 'Conversation', description: 'Échange présenté comme une messagerie', path: '/component-library/molecules/conversation' },

@@ -34,13 +34,15 @@ export function PersonLib({ name, avatarName, avatarSrc, tag, tagColor, classNam
 
 export interface PersonListLibProps {
     people: (PersonLibProps & { id: string })[];
+    /** Personnes non montrées, ex. « +4 ». */
+    more?: string;
     /** Nom accessible de la liste. */
     ariaLabel: string;
     className?: string;
 }
 
 /** Des personnes côte à côte, à la ligne quand la place manque. */
-export function PersonListLib({ people, ariaLabel, className }: Readonly<PersonListLibProps>) {
+export function PersonListLib({ people, more, ariaLabel, className }: Readonly<PersonListLibProps>) {
     return (
         <span className={cn("person-list-lib", className)} role="list" aria-label={ariaLabel}>
             {people.map(({ id, ...person }) => (
@@ -48,6 +50,7 @@ export function PersonListLib({ people, ariaLabel, className }: Readonly<PersonL
                     <PersonLib {...person} />
                 </span>
             ))}
+            {more && <span role="listitem" className="person-list-lib__more">{more}</span>}
         </span>
     );
 }
