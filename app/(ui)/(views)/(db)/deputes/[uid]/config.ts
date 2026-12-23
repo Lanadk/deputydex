@@ -1,5 +1,7 @@
 import { CalendarDays, History, Landmark, MessageCircleQuestion, ShieldCheck, UserRound, Vote } from "lucide-react";
-import { DEPUTE_QUESTIONS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/questions/questions.sections";
+import { DEPUTE_QUESTIONS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/debats/questions.sections";
+import { DEPUTE_PRISES_DE_PAROLE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/debats/prises-de-parole.sections";
+import { DEPUTE_QUESTIONS_LISTE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/debats/questions-liste.sections";
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import { DEPUTE_REMUNERATION_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/profil/remuneration.sections";
@@ -33,7 +35,12 @@ export const DEPUTE_ONGLETS: TabDefinition<PageSection>[] = [
         icon: Vote,
         sections: [DEPUTE_COMPORTEMENT_VOTE_SECTION, DEPUTE_VOTES_RECENTS_SECTION, DEPUTE_AMENDEMENTS_SECTION],
     },
-    { id: "questions", label: "Questions", icon: MessageCircleQuestion, sections: [DEPUTE_QUESTIONS_SECTION] },
+    {
+        id: "debats",
+        label: "Débats",
+        icon: MessageCircleQuestion,
+        sections: [DEPUTE_PRISES_DE_PAROLE_SECTION, DEPUTE_QUESTIONS_LISTE_SECTION, DEPUTE_QUESTIONS_SECTION],
+    },
     { id: "historique", label: "Mandats", icon: History, sections: [DEPUTE_MANDATS_SECTION] },
     { id: "dossiers", label: "Dossiers législatifs", icon: Landmark, sections: [DEPUTE_DOSSIERS_SECTION] },
     { id: "transparence", label: "Transparence", icon: ShieldCheck, sections: [DEPUTE_HATVP_SECTION] },

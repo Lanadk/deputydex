@@ -43,6 +43,6 @@ export interface DeputeQuestionsDTO {
     qe: number;
     /** Tous les thèmes du député, du plus interrogé au moins interrogé. */
     themes: QuestionsThemeDTO[];
-    /** null : député non classé (mandat trop court, présidence de l'Assemblée). */
-    classement: { rang: number; effectif: number; questionsParMois: number } | null;
+    /** Par mois de mandat actif ; null : mandat trop court ou présidence de l'Assemblée. */
+    questionsParMois: number | null;
 }

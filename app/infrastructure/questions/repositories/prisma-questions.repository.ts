@@ -3,7 +3,7 @@ import "server-only";
 import { prisma } from "@/app/infrastructure/db/prisma/prisma";
 import { IQuestionsRepository } from "@/app/domains/questions/repositories/IQuestionsRepository";
 import {
-    DeputeQuestionsRangEntity,
+    DeputeQuestionsMensuellesEntity,
     DeputeQuestionsTotalEntity,
     QuestionsDeputeEntity,
     QuestionsThemeEntity,
@@ -94,10 +94,10 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
         }
     },
 
-    async getDeputeRang(uid: string, legislature: number): Promise<DeputeQuestionsRangEntity | null> {
+    async getDeputeQuestionsParMois(uid: string, legislature: number): Promise<DeputeQuestionsMensuellesEntity | null> {
         try {
-            const rows = await prisma.$queryRaw<DeputeQuestionsRangEntity[]>`
-                SELECT rang, effectif, valeur::float8 AS questions_par_mois
+            const rows = await prisma.$queryRaw<DeputeQuestionsMensuellesEntity[]>`
+                SELECT valeur::float8 AS questions_par_mois
                 FROM agg_deputes_score_themes
                 WHERE acteur_uid = ${uid}
                   AND legislature = ${legislature}
@@ -106,7 +106,7 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
             `;
             return rows[0] ?? null;
         } catch (error) {
-            throw new Error("Failed to fetch depute questions rank", { cause: error });
+            throw new Error("Failed to fetch depute monthly questions", { cause: error });
         }
     },
 };

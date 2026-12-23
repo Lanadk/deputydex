@@ -11,7 +11,7 @@ const repository = (over: Partial<IQuestionsRepository> = {}): IQuestionsReposit
     getDeputes: jest.fn().mockResolvedValue([depute("Zed", 0), depute("Martin", 4), depute("Abel", 0)]),
     getDeputeTotal: jest.fn(),
     getDeputeThemes: jest.fn(),
-    getDeputeRang: jest.fn(),
+    getDeputeQuestionsParMois: jest.fn(),
     ...over,
 });
 

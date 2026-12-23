@@ -1,5 +1,5 @@
 import {
-    DeputeQuestionsRangEntity,
+    DeputeQuestionsMensuellesEntity,
     DeputeQuestionsTotalEntity,
     QuestionsDeputeEntity,
     QuestionsThemeEntity,
@@ -14,6 +14,6 @@ export interface IQuestionsRepository {
     /** null : le député n'a posé aucune question. */
     getDeputeTotal(uid: string, legislature: number): Promise<DeputeQuestionsTotalEntity | null>;
     getDeputeThemes(uid: string, legislature: number): Promise<QuestionsThemeEntity[]>;
-    /** null : le député n'est pas classé. */
-    getDeputeRang(uid: string, legislature: number): Promise<DeputeQuestionsRangEntity | null>;
+    /** null : mandat trop court ou présidence de l'Assemblée. */
+    getDeputeQuestionsParMois(uid: string, legislature: number): Promise<DeputeQuestionsMensuellesEntity | null>;
 }

@@ -23,6 +23,8 @@ export type ExpandableCardItem = {
     tone?: ExpandableCardItemTone;
     date?: string | null;
     summary?: string | null;
+    /** Affiche `summary` en entier, sauts de ligne compris (sinon coupé à trois lignes). */
+    fullSummary?: boolean;
     href?: string;
 };
 
@@ -178,7 +180,11 @@ function ItemList({ items }: { items: ExpandableCardItem[] }) {
                         )}
                         {item.date && <span className="expandable-card-lib__item-date">{item.date}</span>}
                     </div>
-                    {item.summary && <p className="expandable-card-lib__item-summary">{item.summary}</p>}
+                    {item.summary && (
+                        <p className={cn("expandable-card-lib__item-summary", item.fullSummary && "expandable-card-lib__item-summary--full")}>
+                            {item.summary}
+                        </p>
+                    )}
                 </li>
             ))}
         </ul>

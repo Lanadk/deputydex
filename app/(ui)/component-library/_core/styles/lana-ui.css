@@ -2614,6 +2614,13 @@
         overflow: hidden;
     }
 
+    .expandable-card-lib__item-summary--full {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+        white-space: pre-line;
+    }
+
     /* -------------------------------------------------------
        Table actions buttons lib
        ------------------------------------------------------- */

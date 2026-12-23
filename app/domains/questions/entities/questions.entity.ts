@@ -28,8 +28,6 @@ export interface DeputeQuestionsTotalEntity {
     nb_qe: number;
 }
 
-export interface DeputeQuestionsRangEntity {
-    rang: number;
-    effectif: number;
+export interface DeputeQuestionsMensuellesEntity {
     questions_par_mois: number;
 }

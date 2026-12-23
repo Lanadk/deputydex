@@ -14,10 +14,10 @@ export async function getDeputeQuestionsUseCase(
     const read = await fromRepository(() => Promise.all([
         repository.getDeputeTotal(uid, legislature),
         repository.getDeputeThemes(uid, legislature),
-        repository.getDeputeRang(uid, legislature),
+        repository.getDeputeQuestionsParMois(uid, legislature),
     ]));
     if (isErr(read)) return read;
-    const [total, themes, rang] = read.data;
+    const [total, themes, mensuelles] = read.data;
 
     return ok({
         questions: total?.nb_questions ?? 0,
@@ -25,6 +25,6 @@ export async function getDeputeQuestionsUseCase(
         qosd: total?.nb_qosd ?? 0,
         qe: total?.nb_qe ?? 0,
         themes: sortThemesQuestions(themes.map(mapEntityToQuestionsThemeDTO)),
-        classement: rang ? { rang: rang.rang, effectif: rang.effectif, questionsParMois: rang.questions_par_mois } : null,
+        questionsParMois: mensuelles?.questions_par_mois ?? null,
     });
 }

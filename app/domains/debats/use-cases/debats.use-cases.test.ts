@@ -1,0 +1,53 @@
+import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
+import { getDebatsUseCase } from "@/app/domains/debats/use-cases/get-debats.use-case";
+import { getDeputeDebatsUseCase } from "@/app/domains/debats/use-cases/get-depute-debats.use-case";
+import { getParolesUseCase } from "@/app/domains/debats/use-cases/get-paroles.use-case";
+import { parseDebatsFilters } from "@/app/domains/debats/filters/debats.filters";
+
+const repository = (over: Partial<IDebatsRepository> = {}): IDebatsRepository => ({
+    getDebatsPage: jest.fn().mockResolvedValue({ rows: [], total: 0 }),
+    getParagraphes: jest.fn().mockResolvedValue([]),
+    getDeputeDebats: jest.fn().mockResolvedValue([]),
+    ...over,
+});
+
+const debat = (id: string, jour: string) => ({ debat_id: id, jour: new Date(jour), titre: id, prises_de_parole: 2, orateurs: null });
+const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte });
+
+describe("débats", () => {
+    it("pagine la liste", async () => {
+        const result = await getDebatsUseCase(
+            repository({ getDebatsPage: jest.fn().mockResolvedValue({ rows: [debat("a", "2026-12-01")], total: 41 }) }),
+            parseDebatsFilters(17, { page: "2", q: "  Été " })
+        );
+
+        expect(result).toMatchObject({ data: { page: 2, pageCount: 3, total: 41, items: [{ id: "a", jour: "2026-12-01" }] } });
+    });
+
+    it("range les débats d'un député du plus récent au plus ancien", async () => {
+        const result = await getDeputeDebatsUseCase(repository({
+            getDeputeDebats: jest.fn().mockResolvedValue([debat("vieux", "2025-01-01"), debat("neuf", "2026-01-01")]),
+        }), "PA1", 17);
+
+        expect(result).toMatchObject({ data: [{ id: "neuf" }, { id: "vieux" }] });
+    });
+
+    it("réunit les paragraphes d'un même orateur, puis garde ceux du député demandé", async () => {
+        const repo = repository({
+            getParagraphes: jest.fn().mockResolvedValue([
+                paragraphe("1", "PA1", "un"),
+                paragraphe("2", "PA1", "deux"),
+                paragraphe("3", "PA2", "réponse"),
+                paragraphe("4", "PA1", "trois"),
+            ]),
+        });
+
+        expect(await getParolesUseCase(repo, 17, "d", "PA1")).toMatchObject({
+            data: [{ id: "1", texte: "un\ndeux" }, { id: "4", texte: "trois" }],
+        });
+    });
+
+    it("débat inconnu : NOT_FOUND", async () => {
+        expect(await getParolesUseCase(repository(), 17, "x")).toMatchObject({ error: "NOT_FOUND" });
+    });
+});
