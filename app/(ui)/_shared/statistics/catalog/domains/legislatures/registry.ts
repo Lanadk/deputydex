@@ -34,10 +34,10 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         unit: "%",
     }),
 
-    // ── Questions au Gouvernement de la législature choisie ──
+    // ── Questions des députés sur la législature choisie ──
     defineStat("legislatures", "questions-types", {
         scope: "aggregate",
-        title: "Questions au Gouvernement, par type",
+        title: "Questions des députés, par type",
         category: "Questions",
         keywords: ["questions", "gouvernement", "écrites", "orales", "députés"],
         description: "Combien de questions écrites, au Gouvernement et orales sans débat ont été posées.",
@@ -47,7 +47,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
     }),
     defineStat("legislatures", "questions-themes", {
         scope: "aggregate",
-        title: "Les thèmes des questions au Gouvernement",
+        title: "Les thèmes des questions des députés",
         category: "Questions",
         keywords: ["questions", "thèmes", "rubriques", "sujets", "gouvernement"],
         description: "Tous les thèmes sur lesquels les député·es interrogent le Gouvernement, du plus fréquent au plus rare.",

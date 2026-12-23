@@ -59,7 +59,7 @@ export function buildQuestionsRecit(dto: QuestionsDTO | undefined): ParagraphIte
 
 export const QUESTIONS_VUE_ENSEMBLE_SECTION = defineSection({
     id: "questions-vue-ensemble",
-    label: "Les questions au Gouvernement",
+    label: "Les questions des députés",
     icon: MessageCircleQuestion,
     description:
         "Les député·es interrogent le Gouvernement de trois façons : les questions au Gouvernement, posées en direct " +

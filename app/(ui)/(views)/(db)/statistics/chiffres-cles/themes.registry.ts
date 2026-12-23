@@ -312,7 +312,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
     {
         slug: "questions-gouvernement",
         color: "bleu",
-        title: "Les questions au Gouvernement",
+        title: "Les questions des députés",
         teaser: "Combien de questions, sur quels thèmes, et quels député·es en posent le plus ou le moins.",
         icon: MessageCircleQuestion,
         category: "activite",
