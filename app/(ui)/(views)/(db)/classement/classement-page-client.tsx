@@ -37,8 +37,8 @@ import {
 const ID_ONGLETS = "classement";
 
 const OPTIONS_ORDRE: { value: OrdreClassement; label: string }[] = [
-    { value: "meilleurs", label: "Plus haut score d'abord" },
-    { value: "moins-bons", label: "Plus faible score d'abord" },
+    { value: "meilleurs", label: "Plus haut score" },
+    { value: "moins-bons", label: "Plus faible score" },
 ];
 
 const ONGLETS: { id: VueClassement; label: string }[] = [

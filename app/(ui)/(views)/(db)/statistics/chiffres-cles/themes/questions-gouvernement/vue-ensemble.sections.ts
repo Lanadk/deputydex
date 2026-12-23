@@ -24,8 +24,8 @@ const TABLES = {
         pagination: { pageSize: 20 },
         filter: {
             sortOptions: [
-                { id: "plus", label: "Les plus interrogés d'abord", field: "questions", direction: "desc" },
-                { id: "moins", label: "Les moins interrogés d'abord", field: "questions", direction: "asc" },
+                { id: "plus", label: "Les plus interrogés", field: "questions", direction: "desc" },
+                { id: "moins", label: "Les moins interrogés", field: "questions", direction: "asc" },
                 { id: "alpha", label: "Ordre alphabétique", field: "theme", direction: "asc" },
             ],
             filterFields: [{ field: "theme", label: "Thème", type: "string" }],

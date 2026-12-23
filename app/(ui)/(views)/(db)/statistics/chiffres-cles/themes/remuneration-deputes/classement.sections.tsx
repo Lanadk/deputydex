@@ -28,9 +28,9 @@ const TABLES = {
         pagination: { pageSize: 20 },
         filter: {
             sortOptions: [
-                { id: "plus-payes", label: "Mieux payé·es d'abord", field: "brutMensuelMoyen", direction: "desc" },
-                { id: "moins-payes", label: "Moins bien payé·es d'abord", field: "brutMensuelMoyen", direction: "asc" },
-                { id: "retenues", label: "Plus de retenues d'abord", field: "retenuesTotal", direction: "desc" },
+                { id: "plus-payes", label: "Mieux payé·es", field: "brutMensuelMoyen", direction: "desc" },
+                { id: "moins-payes", label: "Moins bien payé·es", field: "brutMensuelMoyen", direction: "asc" },
+                { id: "retenues", label: "Plus de retenues", field: "retenuesTotal", direction: "desc" },
             ],
             filterFields: [{ field: "groupeCode", label: "Groupe", type: "select" }],
             selectOptionsFromRows: {

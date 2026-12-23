@@ -30,8 +30,8 @@ const TABLES = {
         pagination: { pageSize: 20 },
         filter: {
             sortOptions: [
-                { id: "le-plus", label: "En posent le plus d'abord", field: "questionsParMois", direction: "desc" },
-                { id: "le-moins", label: "En posent le moins d'abord", field: "questionsParMois", direction: "asc" },
+                { id: "le-plus", label: "En posent le plus", field: "questionsParMois", direction: "desc" },
+                { id: "le-moins", label: "En posent le moins", field: "questionsParMois", direction: "asc" },
             ],
             filterFields: [{ field: "groupeCode", label: "Groupe", type: "select" }],
             selectOptionsFromRows: {
