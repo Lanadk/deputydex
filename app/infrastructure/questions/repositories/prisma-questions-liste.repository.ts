@@ -33,9 +33,13 @@ const COLONNES_SQL = Prisma.sql`
     ${REPONDUE_SQL} AS repondue
 `;
 
-const FROM_SQL = Prisma.sql`
+const FROM_SANS_IDENTITE_SQL = Prisma.sql`
     FROM questions q
     LEFT JOIN acteurs a ON a.uid = q.acteur_uid
+`;
+
+const FROM_SQL = Prisma.sql`
+    ${FROM_SANS_IDENTITE_SQL}
     ${jointuresIdentite(Prisma.sql`q.acteur_uid`, Prisma.sql`q.legislature_snapshot`)}
 `;
 
@@ -48,17 +52,19 @@ export const prismaQuestionsListeRepository: IQuestionsListeRepository = {
         if (filters.groupe) conditions.push(Prisma.sql`grp.groupe_code = ${filters.groupe}`);
         if (filters.reponse === "avec") conditions.push(REPONDUE_SQL);
         if (filters.reponse === "sans") conditions.push(Prisma.sql`NOT ${REPONDUE_SQL}`);
-        const from = Prisma.sql`${FROM_SQL} WHERE ${Prisma.join(conditions, " AND ")}`;
+        const where = Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`;
+        // Photo et groupe ne servent au comptage que si l'on filtre sur le groupe.
+        const fromComptage = filters.groupe ? FROM_SQL : FROM_SANS_IDENTITE_SQL;
         try {
             // La pagination se fait en base : l'ordre (plus récente d'abord) est donc fixé ici.
             const [rows, [count]] = await Promise.all([
                 prisma.$queryRaw<QuestionItemEntity[]>`
                     SELECT ${COLONNES_SQL}
-                    ${from}
+                    ${FROM_SQL} ${where}
                     ORDER BY COALESCE(q.date_question, q.date_reponse) DESC NULLS LAST, q.uid DESC
                     LIMIT ${QUESTIONS_PAGE_SIZE} OFFSET ${(filters.page - 1) * QUESTIONS_PAGE_SIZE}
                 `,
-                prisma.$queryRaw<{ total: number }[]>`SELECT COUNT(*)::int AS total ${from}`,
+                prisma.$queryRaw<{ total: number }[]>`SELECT COUNT(*)::int AS total ${fromComptage} ${where}`,
             ]);
             return { rows, total: count?.total ?? 0 };
         } catch (error) {

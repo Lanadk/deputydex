@@ -20,9 +20,11 @@ export function mapEntityToDebatDTO(entity: DebatEntity): DebatDTO {
 }
 
 export function mapEntityToParoleDTO(entity: ParagrapheEntity): ParoleDTO {
+    const autres = (entity.orateur_uids ?? []).filter((uid) => uid !== entity.acteur_uid);
     return {
         id: entity.id,
         acteurUid: entity.acteur_uid,
+        ...(autres.length > 0 && { autresOrateurs: autres }),
         orateur: entity.orateurs_libelle,
         photo: entity.photo_path,
         groupeCode: entity.groupe_code,

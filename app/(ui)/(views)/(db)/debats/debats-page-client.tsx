@@ -17,18 +17,17 @@ import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import { ThemesQuestions } from "@/app/(ui)/(views)/(db)/debats/themes-questions";
 import { DebatsVue, getDebatsVue } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
+import { useEffacerAuChangement, useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import { getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { choix, deputeOptions, groupeOptions, moisDe, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { compter } from "@/app/_shared/utils/compter";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
 import type { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 
-const TOUS = "tous";
 const GENRE_OPTIONS = [
     { value: TOUS, label: "Tout" },
     { value: "textes", label: "Textes et sujets débattus" },
@@ -40,7 +39,6 @@ const REPONSE_OPTIONS = [
     { value: "sans", label: "Sans réponse" },
 ];
 const SEARCH_DEBOUNCE_MS = 300;
-const choix = (value: string) => (value === TOUS ? "" : value);
 
 /** Recherche saisie ; retenue dans l'adresse après une pause dans la frappe. */
 function useRecherche() {
@@ -53,23 +51,6 @@ function useRecherche() {
         return () => clearTimeout(timer);
     }, [search, q, ecrire]);
     return { search, setSearch, q };
-}
-
-/** Du mois le plus récent de la législature à son premier. */
-function moisDe({ startDate, endDate }: LegislatureDTO) {
-    if (!startDate) return [];
-    const fin = endDate ? new Date(endDate) : new Date();
-    const debut = startDate.slice(0, 7);
-    const mois: { value: string; label: string }[] = [];
-    for (
-        let d = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth(), 1));
-        d.toISOString().slice(0, 7) >= debut;
-        d.setUTCMonth(d.getUTCMonth() - 1)
-    ) {
-        const label = d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
-        mois.push({ value: d.toISOString().slice(0, 7), label: capitalizeFirst(label) });
-    }
-    return mois;
 }
 
 function ListePaginee<T>({ result, loading, error, retry, page, onPage, nom, children }: Readonly<{
@@ -123,7 +104,9 @@ function Seances({ legislature }: Readonly<{ legislature: LegislatureDTO }>) {
     const [lire, ecrire] = useUrlFiltres();
     const { search, setSearch, q } = useRecherche();
     const genre = lire("genre") || TOUS;
-    const mois = lire("mois") || TOUS;
+    const moisOptions = moisDe(legislature);
+    // Un lien peut porter le mois d'une autre législature.
+    const mois = moisOptions.find((m) => m.value === lire("mois"))?.value ?? TOUS;
     const groupe = lire("groupe") || TOUS;
     const depute = lire("depute") || TOUS;
     const page = Number(lire("page")) || 1;
@@ -134,18 +117,6 @@ function Seances({ legislature }: Readonly<{ legislature: LegislatureDTO }>) {
     );
     const { data: deputes } = useAsyncData(() => deputesGateway.getDeputesList(numero), String(numero));
 
-    const groupeOptions = [
-        { value: TOUS, label: "Tous les groupes" },
-        ...[...new Set((deputes ?? []).flatMap((d) => d.groupeCode ?? []))]
-            .map((code) => ({ value: code, label: getGroupFullLabel(code) }))
-            .sort((a, b) => a.label.localeCompare(b.label, "fr")),
-    ];
-    const deputeOptions = [
-        { value: TOUS, label: "Tous les députés" },
-        ...[...(deputes ?? [])]
-            .sort((a, b) => (a.nom ?? "").localeCompare(b.nom ?? "", "fr"))
-            .map((d) => ({ value: d.uid, label: `${d.nom ?? ""} ${d.prenom ?? ""}`.trim() })),
-    ];
     const actifs = [genre, mois, groupe, depute].filter((v) => v !== TOUS).length;
     const effacer = () => {
         setSearch("");
@@ -159,12 +130,12 @@ function Seances({ legislature }: Readonly<{ legislature: LegislatureDTO }>) {
                 <FilterPanelLib activeCount={actifs} onReset={effacer}>
                     <SelectLib
                         label="Mois"
-                        options={[{ value: TOUS, label: "Toute la législature" }, ...moisDe(legislature)]}
+                        options={[{ value: TOUS, label: "Toute la législature" }, ...moisOptions]}
                         value={mois}
                         onChange={(v) => ecrire({ mois: choix(v) })}
                     />
-                    <SelectLib label="Député" options={deputeOptions} value={depute} onChange={(v) => ecrire({ depute: choix(v) })} />
-                    <SelectLib label="Groupe" options={groupeOptions} value={groupe} onChange={(v) => ecrire({ groupe: choix(v) })} />
+                    <SelectLib label="Député" options={deputeOptions(deputes ?? [])} value={depute} onChange={(v) => ecrire({ depute: choix(v) })} />
+                    <SelectLib label="Groupe" options={groupeOptions(deputes ?? [])} value={groupe} onChange={(v) => ecrire({ groupe: choix(v) })} />
                     <SelectLib label="Afficher" options={GENRE_OPTIONS} value={genre} onChange={(v) => ecrire({ genre: choix(v) })} />
                 </FilterPanelLib>
             </div>
@@ -186,14 +157,7 @@ function Questions({ legislature, type, theme }: Readonly<{ legislature: number;
         () => questionsGateway.getQuestionsListe(legislature, filtres),
         `${legislature}|${JSON.stringify(filtres)}`
     );
-    // Choix du filtre de groupe : ceux des députés sur la législature.
-    const { data: ensemble } = useAsyncData(() => questionsGateway.getQuestions(legislature), String(legislature));
-    const groupeOptions = [
-        { value: TOUS, label: "Tous les groupes" },
-        ...[...new Set((ensemble?.deputes ?? []).flatMap((d) => d.groupeCode ?? []))]
-            .map((code) => ({ value: code, label: getGroupFullLabel(code) }))
-            .sort((a, b) => a.label.localeCompare(b.label, "fr")),
-    ];
+    const { data: deputes } = useAsyncData(() => deputesGateway.getDeputesList(legislature), String(legislature));
     const actifs = [groupe, reponse].filter((v) => v !== TOUS).length;
     const effacer = () => {
         setSearch("");
@@ -205,7 +169,7 @@ function Questions({ legislature, type, theme }: Readonly<{ legislature: number;
             <div className="debats-filtres">
                 <InputLib label="Recherche" placeholder="Un sujet ou un nom" value={search} onChange={setSearch} />
                 <FilterPanelLib activeCount={actifs} onReset={effacer}>
-                    <SelectLib label="Groupe du député" options={groupeOptions} value={groupe} onChange={(v) => ecrire({ groupe: choix(v) })} />
+                    <SelectLib label="Groupe du député" options={groupeOptions(deputes ?? [])} value={groupe} onChange={(v) => ecrire({ groupe: choix(v) })} />
                     <SelectLib label="Réponse" options={REPONSE_OPTIONS} value={reponse} onChange={(v) => ecrire({ reponse: choix(v) })} />
                 </FilterPanelLib>
             </div>
@@ -235,6 +199,7 @@ function Explications({ vue }: Readonly<{ vue: DebatsVue }>) {
 export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string; theme: string | null }>) {
     const { legislature } = useLegislature();
     const vue = getDebatsVue(slug);
+    useEffacerAuChangement(legislature?.number, ["mois", "depute", "groupe", "page"]);
     if (!vue) return null;
 
     return (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
 import { PersonListLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
+import { estSeanceDeQuestions } from "@/app/domains/debats/seance-de-questions";
 import { compter } from "@/app/_shared/utils/compter";
 import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
 
@@ -15,7 +16,7 @@ const ORATEURS_MONTRES = 3;
 export function DebatCard({ debat, legislature }: Readonly<{ debat: DebatDTO; legislature: number }>) {
     const orateurs = debat.orateurs ?? 0;
     const montres = debat.principauxOrateurs.slice(0, ORATEURS_MONTRES);
-    const questions = debat.titre?.startsWith("Questions") ?? false;
+    const questions = estSeanceDeQuestions(debat.titre);
 
     return (
         <LinkCardLib

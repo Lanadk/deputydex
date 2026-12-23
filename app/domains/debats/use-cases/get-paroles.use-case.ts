@@ -2,6 +2,7 @@ import { err, isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
 import { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
+import { estLibelleGenerique } from "@/app/domains/debats/orateur-nom";
 import { mapEntityToParoleDTO } from "@/app/domains/debats/mappers/debats.mapper";
 
 /** Réunit les paragraphes qui se suivent d'un même orateur en une seule prise de parole. */
@@ -11,6 +12,9 @@ export function regrouperParoles(paragraphes: ParoleDTO[]): ParoleDTO[] {
         const precedente = paroles.at(-1);
         if (precedente && precedente.orateur === paragraphe.orateur && precedente.rubrique === paragraphe.rubrique) {
             precedente.texte += `\n${paragraphe.texte}`;
+            if (paragraphe.autresOrateurs) {
+                precedente.autresOrateurs = [...new Set([...(precedente.autresOrateurs ?? []), ...paragraphe.autresOrateurs])];
+            }
         } else {
             paroles.push({ ...paragraphe });
         }
@@ -24,6 +28,18 @@ export function reporterRubriques(paroles: ParoleDTO[]): ParoleDTO[] {
     return paroles.map((p) => {
         courante = p.rubrique ?? courante;
         return { ...p, rubrique: courante };
+    });
+}
+
+/** « M. le ministre » reprend le nom imprimé ailleurs pour la même personne. */
+export function reporterNoms(paroles: ParoleDTO[]): ParoleDTO[] {
+    const noms = new Map<string, string>();
+    for (const p of paroles) {
+        if (p.acteurUid && !noms.has(p.acteurUid) && !estLibelleGenerique(p.orateur)) noms.set(p.acteurUid, p.orateur);
+    }
+    return paroles.map((p) => {
+        const nom = p.acteurUid && estLibelleGenerique(p.orateur) ? noms.get(p.acteurUid) : undefined;
+        return nom ? { ...p, orateur: nom } : p;
     });
 }
 
@@ -47,6 +63,7 @@ export async function getParolesUseCase(
     if (isErr(read)) return read;
     if (read.data.length === 0) return err("NOT_FOUND");
 
-    const paroles = regrouperParoles(reporterGouvernement(reporterRubriques(read.data.map(mapEntityToParoleDTO))));
-    return ok(uid ? paroles.filter((p) => p.acteurUid === uid) : paroles);
+    const paragraphes = read.data.map(mapEntityToParoleDTO);
+    const paroles = regrouperParoles(reporterNoms(reporterGouvernement(reporterRubriques(paragraphes))));
+    return ok(uid ? paroles.filter((p) => p.acteurUid === uid || p.autresOrateurs?.includes(uid)) : paroles);
 }

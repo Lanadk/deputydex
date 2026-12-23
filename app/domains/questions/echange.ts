@@ -46,7 +46,8 @@ export function echangeDeQuestion(
     const gouvernement = { acteurUid: null, photo: null, groupeCode: null, gouvernement: true, rubrique: null };
     const nomAuteur = normalizeForSearch(question.auteur ?? "");
 
-    const tours = toursDeParole(texteReponse ?? "").filter((t) => !PRESIDENCE.test(t.orateur));
+    // Le gras d'une réponse écrite est un intertitre, pas un orateur.
+    const tours = question.type === "QE" ? [] : toursDeParole(texteReponse ?? "").filter((t) => !PRESIDENCE.test(t.orateur));
     if (tours.length > 0) {
         return tours.map(({ orateur, texte }, i) => {
             const id = `tour-${i}`;

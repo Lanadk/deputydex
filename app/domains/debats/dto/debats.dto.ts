@@ -24,6 +24,8 @@ export interface ParoleDTO {
     /** Identifiant du premier paragraphe. */
     id: string;
     acteurUid: string | null;
+    /** Autres députés qui parlent dans les mêmes paragraphes. */
+    autresOrateurs?: string[];
     orateur: string;
     photo: string | null;
     groupeCode: string | null;

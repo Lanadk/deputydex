@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 
 /**
@@ -21,4 +21,17 @@ export function useUrlFiltres() {
         window.history.replaceState(null, "", requete ? `?${requete}` : window.location.pathname);
     }, []);
     return [lire, ecrire] as const;
+}
+
+/** Retire de l'adresse les filtres liés à `valeur` (la législature) quand elle change. */
+export function useEffacerAuChangement(valeur: number | undefined, cles: readonly string[]) {
+    const [, ecrire] = useUrlFiltres();
+    const precedente = useRef(valeur);
+    const aEffacer = useRef(cles);
+    useEffect(() => {
+        if (precedente.current !== undefined && valeur !== precedente.current) {
+            ecrire(Object.fromEntries(aEffacer.current.map((cle) => [cle, ""])));
+        }
+        precedente.current = valeur;
+    }, [valeur, ecrire]);
 }

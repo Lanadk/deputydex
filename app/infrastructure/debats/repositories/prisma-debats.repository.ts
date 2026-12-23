@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@/app/infrastructure/db/generated/prisma";
 import { jointuresIdentite } from "@/app/infrastructure/db/identite-depute.sql";
 import { prisma } from "@/app/infrastructure/db/prisma/prisma";
+import { PREFIXE_SEANCE_DE_QUESTIONS } from "@/app/domains/debats/seance-de-questions";
 import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
 import { DebatsFilters, DEBATS_PAGE_SIZE } from "@/app/domains/debats/filters/debats.filters";
 import { DebatEntity, DebatsPageEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
@@ -17,7 +18,7 @@ export const prismaDebatsRepository: IDebatsRepository = {
         const recherche = filters.recherche
             ? Prisma.sql`AND ${TITRE_NORMALISE_SQL} LIKE ${"%" + filters.recherche + "%"}`
             : Prisma.empty;
-        const seanceDeQuestions = Prisma.sql`COALESCE(titre, '') ILIKE 'Questions%'`;
+        const seanceDeQuestions = Prisma.sql`COALESCE(titre, '') ILIKE ${PREFIXE_SEANCE_DE_QUESTIONS + "%"}`;
         const genre = filters.genre === null
             ? Prisma.empty
             : filters.genre === "questions" ? Prisma.sql`AND ${seanceDeQuestions}` : Prisma.sql`AND NOT ${seanceDeQuestions}`;
@@ -92,6 +93,9 @@ export const prismaDebatsRepository: IDebatsRepository = {
                        (SELECT string_agg(o.qualite, ', ' ORDER BY o.ordre)
                         FROM debats_interventions_orateurs o
                         WHERE o.intervention_id = i.id) AS qualite,
+                       (SELECT array_agg(o.acteur_uid ORDER BY o.ordre)
+                        FROM debats_interventions_orateurs o
+                        WHERE o.intervention_id = i.id AND o.acteur_uid IS NOT NULL) AS orateur_uids,
                        NULLIF(NULLIF(btrim(p.titre), ''), d.titre) AS rubrique
                 FROM agg_debats d
                 JOIN debats_interventions i ON i.id = ANY(d.intervention_ids)
