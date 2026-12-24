@@ -39,7 +39,7 @@ export const DEPUTE_ONGLETS: TabDefinition<PageSection>[] = [
         id: "debats",
         label: "Débats",
         icon: MessageCircleQuestion,
-        sections: [DEPUTE_PRISES_DE_PAROLE_SECTION, DEPUTE_QUESTIONS_LISTE_SECTION, DEPUTE_QUESTIONS_SECTION],
+        sections: [DEPUTE_QUESTIONS_SECTION, DEPUTE_PRISES_DE_PAROLE_SECTION, DEPUTE_QUESTIONS_LISTE_SECTION],
     },
     { id: "historique", label: "Mandats", icon: History, sections: [DEPUTE_MANDATS_SECTION] },
     { id: "dossiers", label: "Dossiers législatifs", icon: Landmark, sections: [DEPUTE_DOSSIERS_SECTION] },

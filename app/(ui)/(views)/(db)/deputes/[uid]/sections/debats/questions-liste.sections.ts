@@ -1,8 +1,9 @@
+import { createElement } from "react";
 import { MessagesSquare } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ExpandableCardListConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import { questionTexteToItems, questionToCard } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
+import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import type { QuestionItemDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
@@ -22,9 +23,9 @@ const LISTES = {
             { value: "anciennes", label: "Plus anciennes", compare: (a, b) => (a.date ?? "").localeCompare(b.date ?? "") },
         ],
         toggles: [{ id: "sans-reponse", label: "Sans réponse seulement", keep: (q) => !q.repondue }],
-        toCard: questionToCard,
+        renderCard: (question) => createElement(QuestionCard, { question, deSonAuteur: true }),
     },
-} satisfies Record<string, RegistryEntry<Omit<ExpandableCardListConfig<QuestionItemDTO>, "loadItems">>>;
+} satisfies Record<string, RegistryEntry<ExpandableCardListConfig<QuestionItemDTO>>>;
 
 const liste = makeRegistryHelper(LISTES, "ExpandableCardListConfig");
 
@@ -32,7 +33,7 @@ export const DEPUTE_QUESTIONS_LISTE_SECTION = defineSection({
     id: "questions-reponses",
     label: "Questions et réponses",
     icon: MessagesSquare,
-    description: "Le texte des questions posées par ce député et les réponses du Gouvernement",
+    description: "Les questions posées par ce député ; chacune ouvre sa page, avec la réponse du Gouvernement",
     cols: 4,
     lazy: true,
     fetch: async ({ uid, legislature }: DeputeParams) => ({
@@ -42,10 +43,7 @@ export const DEPUTE_QUESTIONS_LISTE_SECTION = defineSection({
         {
             type: "expandable-card-list",
             colSpan: 4,
-            config: {
-                ...liste("depute-questions-list"),
-                loadItems: async (q) => questionTexteToItems(await questionsGateway.getQuestionTexte(q.uid)),
-            },
+            config: liste("depute-questions-list"),
         },
     ],
 });

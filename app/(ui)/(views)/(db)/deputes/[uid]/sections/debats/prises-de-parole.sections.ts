@@ -1,8 +1,9 @@
+import { createElement } from "react";
 import { Mic } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ExpandableCardListConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
-import { debatToCard, paroleToItem } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
+import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
 import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
@@ -23,9 +24,10 @@ const LISTES = {
             { value: "anciens", label: "Plus anciens", compare: (a, b) => a.jour.localeCompare(b.jour) },
             { value: "paroles", label: "Ses plus longues interventions", compare: (a, b) => b.paragraphes - a.paragraphes },
         ],
-        toCard: debatToCard,
+        renderCard: (debat, { legislature }) =>
+            createElement(DebatCard, { debat, legislature: Number(legislature), datee: true }),
     },
-} satisfies Record<string, RegistryEntry<Omit<ExpandableCardListConfig<DebatDTO>, "loadItems">>>;
+} satisfies Record<string, RegistryEntry<ExpandableCardListConfig<DebatDTO>>>;
 
 const liste = makeRegistryHelper(LISTES, "ExpandableCardListConfig");
 
@@ -43,11 +45,7 @@ export const DEPUTE_PRISES_DE_PAROLE_SECTION = defineSection({
         {
             type: "expandable-card-list",
             colSpan: 4,
-            config: {
-                ...liste("depute-debats-list"),
-                loadItems: async (debat, { uid, legislature }) =>
-                    (await debatsGateway.getDeputeParoles(uid, legislature, debat.id)).map(paroleToItem),
-            },
+            config: liste("depute-debats-list"),
         },
     ],
 });

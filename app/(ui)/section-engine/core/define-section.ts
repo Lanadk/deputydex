@@ -114,7 +114,7 @@ type DataBlock<TData, TParams> =
     | { [K in Ids<TData>]: TData[K] extends readonly (infer TRow)[]
         ? { type: "expandable-card-list"; config: Omit<ExpandableCardListConfig<TRow>, "loadItems"> & {
             id: K;
-            loadItems: (row: TRow, params: TParams) => ReturnType<ExpandableCardListConfig<TRow>["loadItems"]>;
+            loadItems?: (row: TRow, params: TParams) => ReturnType<NonNullable<ExpandableCardListConfig<TRow>["loadItems"]>>;
         } }
         : never }[Ids<TData>]
     | { [K in Ids<TData>]: {

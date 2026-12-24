@@ -5,10 +5,10 @@ import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 
 jest.mock("@/app/(ui)/gateways/debats/debats.gateway", () => ({
-    debatsGateway: { getDeputeDebats: jest.fn(), getDeputeParoles: jest.fn() },
+    debatsGateway: { getDeputeDebats: jest.fn() },
 }));
 jest.mock("@/app/(ui)/gateways/questions/questions.gateway", () => ({
-    questionsGateway: { getDeputeQuestions: jest.fn(), getDeputeQuestionsListe: jest.fn(), getQuestionTexte: jest.fn() },
+    questionsGateway: { getDeputeQuestions: jest.fn(), getDeputeQuestionsListe: jest.fn() },
 }));
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- la config d'un bloc est effacée par defineSection */
@@ -22,28 +22,22 @@ const question = {
 };
 
 describe("sections Débats de la fiche député", () => {
-    it("charge les débats puis les prises de parole de l'un d'eux", async () => {
+    it("liste les débats, chacun menant à sa page", async () => {
         (debatsGateway.getDeputeDebats as jest.Mock).mockResolvedValue([debat]);
-        (debatsGateway.getDeputeParoles as jest.Mock).mockResolvedValue([
-            { id: "1", orateur: "M. Jean", photo: null, groupeCode: null, texte: "Bonjour." },
-        ]);
         const liste = config(DEPUTE_PRISES_DE_PAROLE_SECTION);
 
         expect(await DEPUTE_PRISES_DE_PAROLE_SECTION.gatewayFn!(PARAMS)).toEqual({ "depute-debats-list": [debat] });
-        expect(liste.toCard(debat)).toMatchObject({ title: "Séance, hors ordre du jour" });
-        expect(await liste.loadItems(debat, PARAMS)).toMatchObject([{ id: "1", summary: "Bonjour." }]);
+        expect(liste.renderCard(debat, PARAMS).props).toEqual({ debat, legislature: 17, datee: true });
         expect([liste.getRowKey(debat), liste.getSearchText(debat), liste.countLabel(2)]).toEqual(["d1", "", "2 débat(s)"]);
         for (const tri of liste.sortOptions) expect(tri.compare(debat, debat)).toBe(0);
     });
 
-    it("charge les questions puis le texte de l'une d'elles", async () => {
+    it("liste les questions, chacune menant à sa page", async () => {
         (questionsGateway.getDeputeQuestionsListe as jest.Mock).mockResolvedValue([question]);
-        (questionsGateway.getQuestionTexte as jest.Mock).mockResolvedValue({ question: "Pourquoi ?", reponse: "Parce que." });
         const liste = config(DEPUTE_QUESTIONS_LISTE_SECTION);
 
         expect(await DEPUTE_QUESTIONS_LISTE_SECTION.gatewayFn!(PARAMS)).toEqual({ "depute-questions-list": [question] });
-        expect(liste.toCard(question)).toMatchObject({ title: "Logement", badges: ["Logement", "Sans réponse"] });
-        expect(await liste.loadItems(question, PARAMS)).toHaveLength(2);
+        expect(liste.renderCard(question, PARAMS).props).toEqual({ question, deSonAuteur: true });
         expect([liste.getRowKey(question), liste.countLabel(1), liste.getSearchText(question)]).toEqual(["Q1", "1 question(s)", "logement Logement"]);
         expect(liste.toggles[0].keep(question)).toBe(true);
         for (const tri of liste.sortOptions) expect(tri.compare(question, question)).toBe(0);

@@ -7,13 +7,19 @@ import { PersonListLib } from "@/app/(ui)/component-library/molecules/person/per
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { estSeanceDeQuestions } from "@/app/domains/debats/seance-de-questions";
 import { compter } from "@/app/_shared/utils/compter";
+import { formatJourLongFr } from "@/app/_shared/utils/date";
 import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
 
 /** Portraits montrés sur la carte ; les autres orateurs sont comptés. */
 const ORATEURS_MONTRES = 3;
 
-/** Un débat dans la liste d'une journée : son sujet et ses principaux orateurs. */
-export function DebatCard({ debat, legislature }: Readonly<{ debat: DebatDTO; legislature: number }>) {
+/** Un débat dans une liste : son sujet et ses principaux orateurs. */
+export function DebatCard({ debat, legislature, datee }: Readonly<{
+    debat: DebatDTO;
+    legislature: number;
+    /** Liste non rangée par jour : la carte porte sa date. */
+    datee?: boolean;
+}>) {
     const orateurs = debat.orateurs ?? 0;
     const montres = debat.principauxOrateurs.slice(0, ORATEURS_MONTRES);
     const questions = estSeanceDeQuestions(debat.titre);
@@ -24,6 +30,7 @@ export function DebatCard({ debat, legislature }: Readonly<{ debat: DebatDTO; le
             color={questions ? "var(--chart-2)" : "var(--chart-1)"}
             href={`/debats/seance/${legislature}/${debat.id}`}
             title={debat.titre ?? "Séance, hors ordre du jour"}
+            subtitle={datee && formatJourLongFr(debat.jour)}
             media={montres.length > 0 && (
                 <PersonListLib
                     ariaLabel="Principaux orateurs"
@@ -31,7 +38,7 @@ export function DebatCard({ debat, legislature }: Readonly<{ debat: DebatDTO; le
                     more={orateurs > montres.length ? `+${orateurs - montres.length}` : undefined}
                 />
             )}
-            footer={compter(orateurs, "orateur")}
+            footer={debat.orateurs === null ? compter(debat.paragraphes, "paragraphe") : compter(orateurs, "orateur")}
             action="Suivre le débat"
         />
     );

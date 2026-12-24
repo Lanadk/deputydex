@@ -60,7 +60,7 @@ describe("Fiche député — section Dossiers législatifs", () => {
     });
 
     it("summarises a dossier card with its procedure, counters and the rapporteur's étape", () => {
-        const card = listConfig().toCard(CONTRIBUTION);
+        const card = listConfig().toCard!(CONTRIBUTION);
 
         expect(card).toMatchObject({
             title: "Projet de loi de finances pour 2025",
@@ -76,8 +76,8 @@ describe("Fiche député — section Dossiers législatifs", () => {
     });
 
     it("badges the author of the texte, and a co-signatory of the texte otherwise", () => {
-        const auteur = listConfig().toCard({ ...CONTRIBUTION, isAuteurTexte: true, isCosignataireTexte: true, rapporteurs: [] });
-        const cosignataire = listConfig().toCard({ ...CONTRIBUTION, isCosignataireTexte: true, rapporteurs: [] });
+        const auteur = listConfig().toCard!({ ...CONTRIBUTION, isAuteurTexte: true, isCosignataireTexte: true, rapporteurs: [] });
+        const cosignataire = listConfig().toCard!({ ...CONTRIBUTION, isCosignataireTexte: true, rapporteurs: [] });
 
         expect(auteur.badges).toEqual(["Auteur du texte"]);
         expect(cosignataire.badges).toEqual(["Co-signataire du texte"]);
@@ -97,7 +97,7 @@ describe("Fiche député — section Dossiers législatifs", () => {
     it("loads the deputy's amendments on a dossier, grouped by texte", async () => {
         const fetchMock = mockFetchJson([AMENDEMENT]);
 
-        const items = await listConfig().loadItems(CONTRIBUTION, { uid: "PA842029", legislature: 17 });
+        const items = await listConfig().loadItems!(CONTRIBUTION, { uid: "PA842029", legislature: 17 });
 
         expect(fetchMock).toHaveBeenCalledWith("/api/deputes/PA842029/dossiers/17/DLR5L17N50198/amendements");
         expect(items).toEqual([{
