@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { useDepasseLignes } from "@/app/(ui)/component-library/_core/hooks/use-depasse-lignes";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 
@@ -169,17 +170,18 @@ function groupItems(items: ExpandableCardItem[]): { group: string | undefined; i
 
 /** Au-delà, les éléments du détail s'affichent par paquets. */
 const PAQUET = 10;
-/** Longueur à partir de laquelle un texte est replié. */
-const TEXTE_LONG = 280;
+/** Lignes d'un texte replié (voir `.expandable-card-lib__item-summary--lines`). */
+const LIGNES_REPLIEES = 3;
 
 function Summary({ item }: { item: ExpandableCardItem }) {
     const labels = useLanaLabels().expandableCard;
     const [open, setOpen] = useState(false);
+    const [texte, depasse] = useDepasseLignes(LIGNES_REPLIEES);
     if (!item.summary) return null;
-    const long = !!item.expandableSummary && item.summary.length > TEXTE_LONG;
+    const long = !!item.expandableSummary && depasse;
     return (
         <>
-            <p className={cn(
+            <p ref={texte} className={cn(
                 "expandable-card-lib__item-summary",
                 item.expandableSummary && "expandable-card-lib__item-summary--lines",
                 open && "expandable-card-lib__item-summary--open"

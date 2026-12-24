@@ -4,6 +4,7 @@ import React, { Fragment, useState } from "react";
 import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avatar-picture-lib";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { useDepasseLignes } from "@/app/(ui)/component-library/_core/hooks/use-depasse-lignes";
 import { splitMatches } from "@/app/(ui)/component-library/_core/utils/split-matches";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 
@@ -43,8 +44,8 @@ export interface ConversationLibProps {
     className?: string;
 }
 
-/** Longueur à partir de laquelle un message est replié. */
-const LONG_TEXT = 420;
+/** Lignes d'un message replié (voir `.message-lib__text--clamped`). */
+const LIGNES_REPLIEES = 6;
 /** Portraits montrés en tête. */
 const HEADER_AVATARS = 5;
 
@@ -74,7 +75,7 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
     // null : pas encore choisi, le message est ouvert le temps d'une recherche.
     const [choice, setChoice] = useState<boolean | null>(null);
     const open = choice ?? highlight.trim() !== "";
-    const long = message.text.length > LONG_TEXT;
+    const [texte, long] = useDepasseLignes(LIGNES_REPLIEES);
 
     return (
         <li className={cn("message-lib", message.outgoing && "message-lib--outgoing", last && "message-lib--last")}>
@@ -94,7 +95,7 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
                     </span>
                 )}
                 <div className="message-lib__bubble">
-                    <p className={cn("message-lib__text", long && !open && "message-lib__text--clamped")}>
+                    <p ref={texte} className={cn("message-lib__text", !open && "message-lib__text--clamped")}>
                         {(message.segments ?? [{ text: message.text, aside: false }]).map((s, i) => (
                             <span key={i} className={s.aside ? "message-lib__aside" : undefined}>
                                 <Highlighted text={s.text} query={highlight} />
