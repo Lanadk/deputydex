@@ -1,6 +1,7 @@
 import { IQuestionsGateway } from "@/app/domains/questions/gateways/IQuestionsGateway";
 import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
+import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import { QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
@@ -9,6 +10,10 @@ export const questionsGateway: IQuestionsGateway = {
     getQuestions: (legislature) =>
         getJson<QuestionsDTO>(`/api/questions/${legislature}`, {
             errorMessage: `Failed to get questions of legislature ${legislature}`,
+        }),
+    getQuestionsSuivi: (legislature) =>
+        getJson<QuestionsSuiviDTO>(`/api/questions/${legislature}/suivi`, {
+            errorMessage: `Failed to get questions answers of legislature ${legislature}`,
         }),
     getDeputeQuestions: (uid, legislature) =>
         getJson<DeputeQuestionsDTO>(`/api/deputes/${uid}/questions/${legislature}`, {
