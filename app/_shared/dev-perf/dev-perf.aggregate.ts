@@ -483,11 +483,17 @@ export function liveData(client: ClientPerfRecord[], filter: LiveFilter, maxRows
         .sort((a, b) => a.at - b.at);
     const timings = fetches.map((r) => parseServerTiming(r.serverTiming));
 
+    // Libellés uniques : un axe « point » fusionne les libellés identiques mais indexe
+    // le survol sur toutes les lignes, ce qui décale l'info-bulle.
+    const labelCounts = new Map<string, number>();
     const allRows = fetches.map((r, i) => {
         const timing = timings[i];
         const family = fetchFamily(r);
+        const base = `${clockLabel(r.at)}${family ? ` · ${shortFamily(family)}` : ""}`;
+        const count = (labelCounts.get(base) ?? 0) + 1;
+        labelCounts.set(base, count);
         return {
-            label: `${clockLabel(r.at)}${family ? ` · ${shortFamily(family)}` : ""}`,
+            label: count > 1 ? `${base} (${count})` : base,
             navigateur: round1(r.durationMs),
             serveur: timing ? round1(timing.totalMs) : null,
             base: timing && !timing.cacheHit ? round1(timing.sqlMs) : null,

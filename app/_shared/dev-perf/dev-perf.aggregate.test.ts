@@ -372,6 +372,16 @@ describe("liveData", () => {
         expect(live.rows.map((r) => r.navigateur)).toEqual([999, 80, 20]);
     });
 
+    it("numérote les appels identiques d'une même seconde : un libellé par point", () => {
+        const twice = apiFetch("groupe-members", at(11, 39, 10), 80, 60, 50);
+
+        const live = liveData([twice, twice, twice], { now, windowMs: null, family: null });
+
+        expect(live.rows.map((r) => r.label)).toEqual([
+            "11:39:10 · members", "11:39:10 · members (2)", "11:39:10 · members (3)",
+        ]);
+    });
+
     it("ne garde que les derniers appels pour rester lisible", () => {
         const live = liveData(client, { now, windowMs: null, family: null }, 2);
 
