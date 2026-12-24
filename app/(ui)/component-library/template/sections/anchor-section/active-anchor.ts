@@ -1,23 +1,16 @@
-export type AnchorPosition = { id: string; top: number };
+/** `top` : position à l'écran ; `line` : hauteur à laquelle un clic amène ce titre. */
+export type AnchorPosition = { id: string; top: number; line: number };
 
-type ScrollState = {
-    viewport: number;
-    /** Distance déjà défilée et restant à défiler. */
-    scrolled: number;
-    remaining: number;
-    current: string;
-};
+/** Marge sous la position d'arrivée d'un clic. */
+const TOLERANCE = 24;
 
 /**
- * Entrée de sommaire à surligner : la dernière passée sous la ligne de lecture
- * (30 % de l'écran), `positions` étant dans l'ordre de la page. En fin de page
- * la ligne descend jusqu'au bas de l'écran, sinon les dernières entrées, qui ne
- * peuvent plus monter, ne seraient jamais choisies.
+ * Entrée de sommaire à surligner : le dernier titre arrivé en haut de l'écran,
+ * `positions` étant dans l'ordre de la page. `AnchorSpacer` laisse assez de
+ * place en bas pour que le dernier puisse y arriver.
  */
-export function activeAnchor(positions: AnchorPosition[], { viewport, scrolled, remaining, current }: ScrollState): string | undefined {
-    const reading = viewport * 0.3;
-    const endShift = Math.min(Math.max(0, viewport - reading - remaining), Math.max(0, scrolled));
-    const reached = positions.filter(({ top }) => top <= reading + endShift);
+export function activeAnchor(positions: AnchorPosition[], current: string): string | undefined {
+    const reached = positions.filter(({ top, line }) => top <= line + TOLERANCE);
     if (reached.length === 0) return positions[0]?.id;
     const lowest = Math.max(...reached.map(({ top }) => top));
     // Côte à côte : l'entrée déjà active le reste, sinon la première.

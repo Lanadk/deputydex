@@ -38,12 +38,11 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
             if (pinnedRef.current) return;
             const positions = ids.flatMap((id) => {
                 const el = document.getElementById(id);
-                return el && el.checkVisibility?.() !== false ? [{ id, top: el.getBoundingClientRect().top }] : [];
+                if (!el || el.checkVisibility?.() === false) return [];
+                const line = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+                return [{ id, top: el.getBoundingClientRect().top, line }];
             });
-            const scrolled = window.scrollY;
-            const remaining = document.documentElement.scrollHeight - window.innerHeight - scrolled;
-            setActiveId((current) =>
-                activeAnchor(positions, { viewport: window.innerHeight, scrolled, remaining, current }) ?? current);
+            setActiveId((current) => activeAnchor(positions, current) ?? current);
         };
         const schedule = () => {
             frame ||= requestAnimationFrame(update);

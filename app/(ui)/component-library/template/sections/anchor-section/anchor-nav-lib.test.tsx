@@ -38,7 +38,7 @@ describe("AnchorNavLib", () => {
             screen.getByText("charger").click();
         });
         placer("s-un", -900);
-        placer("s-deux", 100);
+        placer("s-deux", 10);
     }
 
     it("suit le défilement même quand les sections apparaissent après le montage de la nav", async () => {
