@@ -13,13 +13,15 @@ type BlockFrameProps = {
     children: React.ReactNode | null;
     /** Colonnes de la grille sous 640 px : avec 2, un bloc de `colSpan` ≥ 2 (ou sans) occupe la ligne entière. */
     mobileCols?: 1 | 2;
+    /** Ancre du sommaire, quand le bloc est un sous-thème. */
+    anchorId?: string;
 };
 
 /**
  * Cellule de grille d'un bloc, commune à tous les types : colonnes et rangées
  * occupées, formules de calcul sous le bloc, mention « bientôt ».
  */
-export function BlockFrame({block, children, mobileCols = 1}: BlockFrameProps) {
+export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFrameProps) {
     const pleineLargeurMobile = mobileCols === 2 && block.colSpan !== 1 ? "col-span-2" : "";
     const colSpanClass = [
         pleineLargeurMobile,
@@ -55,7 +57,7 @@ export function BlockFrame({block, children, mobileCols = 1}: BlockFrameProps) {
     // Bloc à venir : le même contenu, flouté sous la mention, dans la même cellule de grille.
     if (block.bientot) {
         return (
-            <div className={colSpanClass}>
+            <div id={anchorId} className={colSpanClass}>
                 <ComingSoonLib label={typeof block.bientot === "string" ? block.bientot : undefined}>
                     <div className={empile}>{contenu}</div>
                 </ComingSoonLib>
@@ -63,7 +65,7 @@ export function BlockFrame({block, children, mobileCols = 1}: BlockFrameProps) {
         );
     }
 
-    return <div className={[colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
+    return <div id={anchorId} className={[colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
 }
 
 /** Type de bloc pour l'outil de perf, précisé pour un graphique (« chart:bar »). */

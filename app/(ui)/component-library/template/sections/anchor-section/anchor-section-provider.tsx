@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState } from "react";
 
 type AnchorSectionContextType = {
     activeId: string;
-    setActiveId: (id: string) => void;
+    setActiveId: React.Dispatch<React.SetStateAction<string>>;
 };
 
 const AnchorSectionContext = createContext<AnchorSectionContextType>({

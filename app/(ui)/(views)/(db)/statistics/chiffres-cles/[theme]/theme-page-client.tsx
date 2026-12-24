@@ -11,6 +11,7 @@ import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinn
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
+import { sommaireSections } from "@/app/(ui)/section-engine";
 import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
 
 /**
@@ -62,11 +63,11 @@ export default function ThemePageClient({ slug }: { slug: string }) {
         );
     }
 
-    // Plusieurs sections = de quoi justifier une nav ancre sticky sur le côté
-    // (même template que la fiche groupe/député, voir AnchorLayout) — une
-    // seule section resterait dans le layout simple ci-dessous, une nav à une
-    // seule entrée n'apportant rien.
-    if (theme.sections.length > 1) {
+    // Nav ancre sticky sur le côté dès qu'il y a plusieurs sections ou sous-thèmes
+    // (même template que la fiche groupe/député, voir AnchorLayout) : à une seule
+    // entrée, elle n'apporterait rien.
+    const sommaire = sommaireSections(theme.sections);
+    if (sommaire.length > 1 || sommaire[0]?.children?.length) {
         return (
             <AnchorLayout
                 header={
@@ -74,12 +75,12 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                         <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
                     </div>
                 }
-                sections={theme.sections}
+                sections={sommaire}
             >
                 <PageContentLib>
                     {notices}
                     {sectionsReady ? theme.sections.map((section) => (
-                        <SectionBlockLoader key={section.id} section={section} params={params} />
+                        <SectionBlockLoader key={section.id} section={section} params={params} hideHeader={theme.sections.length === 1} />
                     )) : sectionsSpinner}
                 </PageContentLib>
             </AnchorLayout>

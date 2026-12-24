@@ -54,7 +54,7 @@ export const AnchorLayout: React.FC<AnchorLayoutProps> = ({
 
                 {/* ── Two-column : nav ancre sticky + contenu ── */}
                 <div className="flex gap-8 items-start">
-                    <aside className="hidden xl:block w-52 shrink-0 sticky top-8 self-start">
+                    <aside className="hidden xl:block w-52 shrink-0 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
                         <AnchorNavLib sections={sections} label={navLabel} />
                     </aside>
 

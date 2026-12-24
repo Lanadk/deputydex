@@ -27,11 +27,22 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
 
     useEffect(() => {
         const observed = new Map<string, Element>();
+        const ids = sections.flatMap(({ id, children }) => [id, ...(children ?? []).map((child) => child.id)]);
+        const visible = new Set<string>();
+        const top = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? 0;
         const intersection = new IntersectionObserver(
             (entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) setActiveId(entry.target.id);
+                for (const { isIntersecting, target } of entries) {
+                    if (isIntersecting) visible.add(target.id);
+                    else visible.delete(target.id);
                 }
+                // L'entrée commencée le plus bas l'emporte (une sous-entrée sur sa section) ;
+                // côte à côte, celle déjà active le reste, sinon la première.
+                const shown = ids.filter((id) => visible.has(id));
+                if (shown.length === 0) return;
+                const lowest = Math.max(...shown.map(top));
+                const level = shown.filter((id) => top(id) === lowest);
+                setActiveId((active) => (level.includes(active) ? active : level[0]!));
             },
             { rootMargin: "-20% 0px -70% 0px", threshold: 0 }
         );
@@ -42,7 +53,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
         // (ré)attache l'observateur à chaque changement du DOM plutôt qu'une
         // seule fois, sinon la nav ne suit jamais le défilement.
         const attach = () => {
-            for (const { id } of sections) {
+            for (const id of ids) {
                 const el = document.getElementById(id);
                 if (!el || observed.get(id) === el) continue;
                 const previous = observed.get(id);
@@ -70,6 +81,31 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
         setActiveId(id);
     };
 
+    const link = (id: string, content: React.ReactNode) => {
+        const isActive = activeId === id;
+        return (
+            <a
+                href={`#${id}`}
+                onClick={(e) => handleClick(e, id)}
+                className={`
+                    flex items-center gap-2.5 px-2.5 py-2 rounded-lg
+                    text-sm font-medium transition-transform duration-150
+                    sidebar-link
+                    ${isActive ? "sidebar-link--active" : ""}
+                `}
+            >
+                <span
+                    className="w-0.5 h-4 rounded-full shrink-0 transition-transform duration-200"
+                    style={{
+                        backgroundColor: isActive ? "var(--lana-accent)" : "transparent",
+                        opacity: isActive ? 1 : 0,
+                    }}
+                />
+                {content}
+            </a>
+        );
+    };
+
     return (
         <nav aria-label={l.navAriaLabel(label)} className={className}>
             <p
@@ -80,33 +116,20 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
             </p>
 
             <ul className="flex flex-col gap-0.5">
-                {sections.map(({ id, label: sectionLabel, icon: Icon }) => {
-                    const isActive = activeId === id;
-                    return (
-                        <li key={id}>
-                            <a
-                                href={`#${id}`}
-                                onClick={(e) => handleClick(e, id)}
-                                className={`
-                                    flex items-center gap-2.5 px-2.5 py-2 rounded-lg
-                                    text-sm font-medium transition-transform duration-150
-                                    sidebar-link
-                                    ${isActive ? "sidebar-link--active" : ""}
-                                `}
-                            >
-                                <span
-                                    className="w-0.5 h-4 rounded-full shrink-0 transition-transform duration-200"
-                                    style={{
-                                        backgroundColor: isActive ? "var(--lana-accent)" : "transparent",
-                                        opacity: isActive ? 1 : 0,
-                                    }}
-                                />
-                                <Icon className="w-4 h-4 shrink-0" />
-                                <span className="leading-tight">{sectionLabel}</span>
-                            </a>
-                        </li>
-                    );
-                })}
+                {sections.map(({ id, label: sectionLabel, icon: Icon, children }) => (
+                    <li key={id}>
+                        {link(id, <><Icon className="w-4 h-4 shrink-0" /><span className="leading-tight">{sectionLabel}</span></>)}
+                        {children && children.length > 0 && (
+                            <ul className="flex flex-col gap-0.5 ml-5">
+                                {children.map((child) => (
+                                    <li key={child.id}>
+                                        {link(child.id, <span className="leading-tight text-xs">{child.label}</span>)}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </li>
+                ))}
             </ul>
         </nav>
     );
