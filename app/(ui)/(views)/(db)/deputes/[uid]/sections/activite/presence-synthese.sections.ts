@@ -42,7 +42,7 @@ const chart = makeRegistryHelper(CHARTS, "ChartConfig");
 
 export const DEPUTE_PRESENCE_SYNTHESE_SECTION = defineSection({
     id: "presence-synthese",
-    label: "Synthèse",
+    label: "Présence : synthèse",
     icon: Gauge,
     description: "En séance, en commission et aux scrutins sur cette législature, comparé à son groupe et à l'ensemble des députés",
     cols: 4,

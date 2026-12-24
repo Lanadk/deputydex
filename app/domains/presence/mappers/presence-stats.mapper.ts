@@ -63,6 +63,35 @@ export function mapDeputeMensuelleJoursToDTO(rows: DeputePresenceMoisRow[]): Pre
     return { points: rows.map((r) => ({ label: moisLabel(r.mois), value: r.jours_presence })) };
 }
 
+/** Participation aux scrutins (votes en personne), mois par mois : député, groupe ou Assemblée. */
+export function mapParticipationMensuelleToDTO(rows: { mois: Date; taux_participation_scrutins: number | null }[]): PresenceStatPointsDTO {
+    return { points: rows.flatMap((r) => item(moisLabel(r.mois), r.taux_participation_scrutins)) };
+}
+
+/** Votes d'un député, mois par mois : en personne et par délégation (deux séries). */
+export function mapDeputeVotesMensuelsToDTO(rows: DeputePresenceMoisRow[]): PresenceStatSeriesDTO {
+    return {
+        series: [
+            { name: "Votes en personne", items: rows.map((r) => ({ label: moisLabel(r.mois), value: r.votes_personnels })) },
+            { name: "Votes par délégation", items: rows.map((r) => ({ label: moisLabel(r.mois), value: r.votes_par_delegation })) },
+        ],
+    };
+}
+
+/** Scrutins et votes d'un député, une série par législature. */
+export function mapDeputeScrutinsVolumesToDTO(rows: DeputePresenceLegislatureRow[]): PresenceStatSeriesDTO {
+    return {
+        series: rows.map((r) => ({
+            name: legislatureLabel(r.legislature),
+            items: [
+                { label: "1 · Scrutins publics", value: r.scrutins },
+                { label: "2 · Votes en personne", value: r.votes_personnels },
+                { label: "3 · Votes par délégation", value: r.votes_par_delegation },
+            ],
+        })),
+    };
+}
+
 /** Jours de présence par mois, une période annuelle par item (« 17ᵉ · 2025-2026 »). */
 export function mapAnneesToDTO(rows: PresenceAnneeRow[], type: PresenceTypePeriode): PresenceStatItemsDTO {
     return { items: rows.flatMap((r) => item(periodeLabel(r.legislature, r.periode, type), r.jours_presence_par_mois)) };

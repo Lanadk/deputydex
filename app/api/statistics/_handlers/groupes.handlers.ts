@@ -18,6 +18,7 @@ import { PresenceComposante } from "@/app/domains/presence/entities/presence-sta
 import {
     getGroupesPresenceComposantesUseCase,
     getGroupesPresenceComposanteUseCase,
+    getGroupeParticipationEvolutionUseCase,
     getGroupePresenceAnnuelleUseCase,
     getGroupePresenceComposantesUseCase,
     getGroupePresenceEvolutionUseCase,
@@ -240,6 +241,7 @@ export const GROUPES_STAT_HANDLERS: Record<string, StatHandler> = {
     "presence-evolution-groupes": parPerimetre((p) => getGroupesPresenceEvolutionUseCase(presenceRepo, p), series, "mois"),
     // Un groupe précis : par législature seulement (son code ne désigne pas le même groupe d'une législature à l'autre).
     "presence-evolution": parEntiteEtLegislature((code, leg) => getGroupePresenceEvolutionUseCase(presenceRepo, code, leg), courbe),
+    "presence-scrutins-evolution": parEntiteEtLegislature((code, leg) => getGroupeParticipationEvolutionUseCase(presenceRepo, code, leg), courbe),
     "presence-seance": groupesPresenceComposante("seance"),
     "presence-commission": groupesPresenceComposante("commission"),
     "presence-excuses-commission": groupesPresenceComposante("excuses"),

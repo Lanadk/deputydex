@@ -8,6 +8,26 @@ const PRESENCE_ANNEES =
     "actifs de la période (mois avec une séance ou un jour attendu : août exclu) — comparable d'une année complète " +
     "à une année entamée. Libellé préfixé par la législature (2024 relève de la 16ᵉ puis de la 17ᵉ).";
 
+/** Participation aux scrutins d'un député ; `methodology` complète la méthode commune de la présence. */
+function scrutinsDepute(
+    slug: string,
+    dataShape: StatDefinition["dataShape"],
+    unit: string,
+    textes: Pick<StatDefinition, "title" | "description" | "methodology">,
+): StatDefinition {
+    return defineStat("acteurs", slug, {
+        ...textes,
+        methodology: PRESENCE_METHODOLOGIE + textes.methodology,
+        scope: "entity",
+        allLegislatures: true,
+        category: "Présence",
+        keywords: ["participation", "scrutins", "votes", "délégation", "mensuel", "député"],
+        dataShape,
+        unit,
+        entityIdLabel: "Choisir un député",
+    });
+}
+
 export const ACTEURS_STATS: StatDefinition[] = [
     defineStat("acteurs", "remuneration-mensuelle", {
         scope: "entity",
@@ -169,6 +189,21 @@ export const ACTEURS_STATS: StatDefinition[] = [
         dataShape: "multi-series",
         unit: "%",
         entityIdLabel: "Choisir un député",
+    }),
+    scrutinsDepute("presence-scrutins-evolution", "timeseries", "%", {
+        title: "Participation aux scrutins, mois par mois",
+        description: "Mois par mois, la part des scrutins publics auxquels ce député a voté en personne.",
+        methodology: " Participation : votes en personne parmi les scrutins publics (hors motions de censure) de ses jours de mandat où il pouvait voter.",
+    }),
+    scrutinsDepute("presence-scrutins-votes-mensuels", "multi-series", "votes", {
+        title: "Votes en personne et par délégation, par mois",
+        description: "Nombre de votes de ce député chaque mois, selon qu'il a voté lui-même ou délégué son vote à un collègue.",
+        methodology: " Volume de votes (pour, contre, abstention) sur les scrutins publics hors motions de censure.",
+    }),
+    scrutinsDepute("presence-scrutins-volumes", "multi-series", "votes", {
+        title: "Scrutins publics et votes",
+        description: "Les scrutins publics tenus pendant le mandat de ce député, ses votes en personne et ses votes par délégation — une série par législature.",
+        methodology: " Scrutins publics hors motions de censure, y compris ceux où le député ne pouvait pas voter (présidence, Gouvernement).",
     }),
     defineStat("acteurs", "presence-annee-civile", {
         scope: "entity",

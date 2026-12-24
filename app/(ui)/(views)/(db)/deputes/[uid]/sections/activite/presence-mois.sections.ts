@@ -25,7 +25,7 @@ const chart = makeRegistryHelper(CHARTS, "ChartConfig");
 
 export const DEPUTE_PRESENCE_MOIS_SECTION = defineSection({
     id: "presence-mois",
-    label: "Mois par mois",
+    label: "Présence : mois par mois",
     icon: TrendingUp,
     description: "Taux de présence et jours de présence, mois après mois, sur cette législature",
     cols: 4,

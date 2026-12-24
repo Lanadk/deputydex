@@ -26,7 +26,7 @@ const chart = makeRegistryHelper(CHARTS, "ChartConfig");
 
 export const DEPUTE_PRESENCE_SOURCES_SECTION = defineSection({
     id: "presence-sources",
-    label: "Sources et années de mandat",
+    label: "Présence : sources et années",
     icon: CalendarRange,
     description: "Ce qui atteste sa présence (vote, prise de parole, commission) et son rythme d'une année de mandat à l'autre",
     cols: 4,

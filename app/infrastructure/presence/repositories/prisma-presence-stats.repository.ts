@@ -64,7 +64,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
                    taux_presence::float, taux_presence_seance::float, taux_presence_commission::float,
                    taux_excuses_commission::float, taux_participation_scrutins::float,
                    jours_presence, jours_vote, jours_debat, jours_commission,
-                   jours_presence_par_mois::float
+                   jours_presence_par_mois::float,
+                   scrutins, votes_personnels, votes_par_delegation
             FROM agg_deputes_presence
             WHERE acteur_uid = ${acteurUid}
               ${perimetreFiltre(perimetre)}
@@ -73,7 +74,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
 
     async getDeputeMensuelle(acteurUid: string, perimetre?: PerimetreLegislature): Promise<DeputePresenceMoisRow[]> {
         return prisma.$queryRaw<DeputePresenceMoisRow[]>`
-            SELECT legislature, mois, taux_presence::float, jours_presence
+            SELECT legislature, mois, taux_presence::float, jours_presence,
+                   taux_participation_scrutins::float, votes_personnels, votes_par_delegation
             FROM agg_deputes_presence_mensuelle
             WHERE acteur_uid = ${acteurUid}
               ${perimetreFiltre(perimetre)}
@@ -132,7 +134,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
 
     async getGroupesMensuelle(perimetre: PerimetreLegislature): Promise<GroupePresenceMoisRow[]> {
         return prisma.$queryRaw<GroupePresenceMoisRow[]>`
-            SELECT g.legislature, rg.code AS groupe_code, rg.libelle AS groupe_label, g.mois, g.taux_presence::float
+            SELECT g.legislature, rg.code AS groupe_code, rg.libelle AS groupe_label, g.mois, g.taux_presence::float,
+                   g.taux_participation_scrutins::float
             FROM agg_groupes_presence_mensuelle g
             JOIN ref_groupes rg
                 ON rg.groupe_id = g.groupe_uid
@@ -144,7 +147,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
 
     async getGroupeMensuelle(code: string, legislature: number): Promise<GroupePresenceMoisRow[]> {
         return prisma.$queryRaw<GroupePresenceMoisRow[]>`
-            SELECT g.legislature, rg.code AS groupe_code, rg.libelle AS groupe_label, g.mois, g.taux_presence::float
+            SELECT g.legislature, rg.code AS groupe_code, rg.libelle AS groupe_label, g.mois, g.taux_presence::float,
+                   g.taux_participation_scrutins::float
             FROM agg_groupes_presence_mensuelle g
             JOIN ref_groupes rg
                 ON rg.groupe_id = g.groupe_uid
@@ -181,7 +185,8 @@ export const prismaPresenceStatsRepository: IPresenceStatsRepository = {
 
     async getAssembleeMensuelle(perimetre?: PerimetreLegislature): Promise<AssembleePresenceMoisRow[]> {
         return prisma.$queryRaw<AssembleePresenceMoisRow[]>`
-            SELECT legislature, mois, taux_presence::float, jours_presence_par_depute::float
+            SELECT legislature, mois, taux_presence::float, taux_participation_scrutins::float,
+                   jours_presence_par_depute::float
             FROM agg_assemblee_presence_mensuelle
             WHERE TRUE ${perimetreFiltre(perimetre)}
         `;

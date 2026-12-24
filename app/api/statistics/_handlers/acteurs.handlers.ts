@@ -7,7 +7,10 @@ import { getActeursProfessionFamilleDistributionUseCase } from "@/app/domains/ac
 import { prismaActeursStatsRepository } from "@/app/infrastructure/acteurs/repositories/prisma-acteurs-stats.repository";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import {
+    getDeputeParticipationEvolutionUseCase,
     getDeputePresenceAnnuelleUseCase,
+    getDeputeScrutinsVolumesUseCase,
+    getDeputeVotesMensuelsUseCase,
     getDeputePresenceComposantesUseCase,
     getDeputePresenceContexteUseCase,
     getDeputePresenceEvolutionUseCase,
@@ -106,6 +109,9 @@ export const ACTEURS_STAT_HANDLERS: Record<string, StatHandler> = {
     // Taux de présence = la courbe mensuelle.
     presence: avecContexteDepute(parEntite((uid, p) => getDeputePresenceEvolutionUseCase(presenceRepo, uid, p), courbe, "mois")),
     "presence-jours-mensuels": avecContexteDepute(parEntite((uid, p) => getDeputePresenceJoursMensuelsUseCase(presenceRepo, uid, p), courbe, "mois")),
+    "presence-scrutins-evolution": avecContexteDepute(parEntite((uid, p) => getDeputeParticipationEvolutionUseCase(presenceRepo, uid, p), courbe, "mois")),
+    "presence-scrutins-votes-mensuels": avecContexteDepute(parEntite((uid, p) => getDeputeVotesMensuelsUseCase(presenceRepo, uid, p), series, "mois")),
+    "presence-scrutins-volumes": avecContexteDepute(parEntite((uid, p) => getDeputeScrutinsVolumesUseCase(presenceRepo, uid, p), series)),
     "presence-annee-civile": deputePresenceAnnuelle("civile"),
     "presence-annee-parlementaire": deputePresenceAnnuelle("parlementaire"),
     "presence-annee-mandat": deputePresenceAnnuelle("mandat"),

@@ -1,5 +1,6 @@
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import {
+    getAssembleeParticipationEvolutionUseCase,
     getAssembleePresenceAnnuelleUseCase,
     getAssembleePresenceComposantesUseCase,
     getAssembleePresenceDeputesPresentsUseCase,
@@ -34,6 +35,7 @@ function annuelle(type: PresenceTypePeriode, mesure: "jours" | "taux"): StatHand
 export const PRESENCE_MOYENNE_STAT_HANDLERS: Record<string, StatHandler> = {
     "presence-moyenne": parPerimetre((p) => getAssembleePresenceComposantesUseCase(repo, p), series),
     "presence-moyenne-evolution": parPerimetre((p) => getAssembleePresenceEvolutionUseCase(repo, p), courbe, "mois"),
+    "presence-moyenne-scrutins-evolution": parPerimetre((p) => getAssembleeParticipationEvolutionUseCase(repo, p), courbe, "mois"),
     "presence-moyenne-jours-mensuels": parPerimetre((p) => getAssembleePresenceJoursMensuelsUseCase(repo, p), courbe, "mois"),
     "presence-moyenne-journaliere": parPerimetre((p) => getAssembleePresenceJournaliereUseCase(repo, p), series, "jour"),
     "presence-moyenne-deputes-presents": parPerimetre((p) => getAssembleePresenceDeputesPresentsUseCase(repo, p), courbe, "jour"),

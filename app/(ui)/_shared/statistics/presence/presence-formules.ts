@@ -64,6 +64,15 @@ export const F_PRESENCE_SCRUTINS: FormulaLibProps = {
     note: NOTE_CENSURE,
 };
 
+export const F_PRESENCE_SCRUTINS_MOIS: FormulaLibProps = {
+    ...F_PRESENCE_SCRUTINS,
+    label: "participation aux scrutins, par mois",
+    result: "τ^{scrutins}_{m}",
+    numerator: "Σ_{d} Σ_{j ∈ m} VP_{d,j}",
+    denominator: "Σ_{d} Σ_{j ∈ m} 𝟙[M_{d,j}] · n_{j}",
+    note: "Un mois qui ne compte que quelques scrutins peut faire un pic ou un creux. " + NOTE_CENSURE,
+};
+
 export const F_PRESENCE_TAUX_MOIS: FormulaLibProps = {
     ...F_PRESENCE_TAUX,
     label: "taux de présence, par mois",

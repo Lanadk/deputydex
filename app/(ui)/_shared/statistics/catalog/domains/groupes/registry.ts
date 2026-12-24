@@ -372,6 +372,18 @@ export const GROUPES_STATS: StatDefinition[] = [
         entityIdLabel: "Choisir un groupe",
         chartVariant: "parliament-group",
     }),
+    defineStat("groupes", "presence-scrutins-evolution", {
+        scope: "entity",
+        title: "Évolution de la participation aux scrutins",
+        category: "Présence",
+        keywords: ["participation", "scrutins", "votes", "évolution", "mensuel", "groupe"],
+        description: "Mois par mois, la part des scrutins publics auxquels les député·es de ce groupe ont voté en personne.",
+        methodology: GROUPES_PRESENCE_METHODOLOGIE,
+        dataShape: "timeseries",
+        unit: "%",
+        entityIdLabel: "Choisir un groupe",
+        chartVariant: "parliament-group",
+    }),
     defineStat("groupes", "presence-composantes-groupe", {
         scope: "entity",
         title: "Présence du groupe : séance, commission, scrutins",
