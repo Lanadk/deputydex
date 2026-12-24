@@ -10,7 +10,7 @@ import {
     seriesOf,
     valeursComposantes,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
-import { F_DEPUTE_SCRUTINS, F_DEPUTE_SCRUTINS_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
+import { F_DEPUTE_SCRUTINS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import { statDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/stat-depute";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, CardConfig, ChartConfig } from "@/app/(ui)/section-engine";
@@ -93,7 +93,7 @@ export const DEPUTE_PARTICIPATION_SECTION = defineSection({
         { type: "card", colSpan: 1, config: card("kpi-participation-delegation") },
         { type: "card", colSpan: 1, config: card("kpi-participation-scrutins") },
         { type: "formulas", colSpan: 4, formulas: [F_DEPUTE_SCRUTINS] },
-        { type: "chart", colSpan: 4, config: chart("chart-participation-evolution"), formulas: [F_DEPUTE_SCRUTINS_MOIS] },
-        { type: "chart", colSpan: 4, config: chart("chart-participation-votes") },
+        { type: "chart", colSpan: 4, config: chart("chart-participation-evolution"), comprendre: "participation-par-mois" },
+        { type: "chart", colSpan: 4, config: chart("chart-participation-votes"), comprendre: "votes-par-mois" },
     ],
 });

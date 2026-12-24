@@ -10,7 +10,6 @@ import {
     valeursGroupe,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import {
-    F_COMPARAISON,
     F_DEPUTE_COMMISSION,
     F_DEPUTE_SCRUTINS,
     F_DEPUTE_SEANCE,
@@ -88,6 +87,6 @@ export const DEPUTE_PRESENCE_SYNTHESE_SECTION = defineSection({
         { type: "card", colSpan: 1, config: card("kpi-presence-scrutins") },
         // Rangée de 4 KPI : un seul accordéon sur toute la largeur.
         { type: "formulas", colSpan: 4, formulas: [F_DEPUTE_TAUX, F_DEPUTE_SEANCE, F_DEPUTE_COMMISSION, F_DEPUTE_SCRUTINS] },
-        { type: "chart", colSpan: 4, config: chart("chart-presence-comparaison"), formulas: [F_COMPARAISON] },
+        { type: "chart", colSpan: 4, config: chart("chart-presence-comparaison"), comprendre: "presence-comparaison" },
     ],
 });

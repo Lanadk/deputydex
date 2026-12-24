@@ -8,6 +8,8 @@ import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/a
 import { METHODOLOGIE_QUESTIONS, METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
 import { MethodologieFicheContent } from "@/app/(ui)/(views)/methodologie/methodologie-fiche-content";
 import { Parcours } from "@/app/(ui)/(views)/methodologie/parcours";
+import { Bloc } from "@/app/(ui)/(views)/methodologie/bloc";
+import { LienGraphiques } from "@/app/(ui)/(views)/methodologie/liste-graphiques";
 import { CoinAudit } from "@/app/(ui)/(views)/methodologie/coin-audit";
 import { CalculDepute } from "@/app/(ui)/(views)/methodologie/calculs/calcul-depute";
 import { JourneePresence } from "@/app/(ui)/(views)/methodologie/ateliers/journee-presence";
@@ -30,18 +32,6 @@ function subscribeToHash(onChange: () => void) {
 
 const readHash = () => globalThis.location.hash.slice(1);
 const readHashOnServer = () => "";
-
-function Bloc({ id, titre, sousTitre, children }: Readonly<{ id?: string; titre: string; sousTitre?: string; children: React.ReactNode }>) {
-    return (
-        <section id={id} className="chart-lib scroll-mt-20">
-            <div className="chart-lib__header">
-                <h3 className="chart-lib__title">{titre}</h3>
-                {sousTitre && <div className="chart-lib__subtitle">{sousTitre}</div>}
-            </div>
-            <div className="chart-lib__body">{children}</div>
-        </section>
-    );
-}
 
 export default function MethodologieClient() {
     // Le thème et la fiche ouverte vivent dans l'ancre (`/methodologie#presence/le-taux`) : lien direct possible.
@@ -106,6 +96,8 @@ export default function MethodologieClient() {
                             }))}
                         />
                     </Bloc>
+
+                    {theme.id === "presence" && <LienGraphiques />}
 
                     <CoinAudit />
                 </div>

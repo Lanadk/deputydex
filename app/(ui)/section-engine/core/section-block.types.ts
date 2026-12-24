@@ -1,3 +1,4 @@
+import type {GraphiqueId} from "@/app/(ui)/components/methodologie/explication.types";
 import type {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import type {ChartConfig, ChartDataWrapper} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
@@ -50,7 +51,13 @@ export type BlockRowSpan = { rowSpan?: 1 | 2 };
  */
 export type BlockBientot = { bientot?: boolean | string };
 
-export type SectionBlock<TRow = unknown> = BlockFormulas & BlockRowSpan & BlockBientot & (
+/**
+ * Commun à tous les blocs : lien « Comprendre ce graphique » sous le bloc, vers
+ * sa page de méthodologie (qui porte alors les formules).
+ */
+export type BlockComprendre = { comprendre?: GraphiqueId };
+
+export type SectionBlock<TRow = unknown> = BlockFormulas & BlockComprendre & BlockRowSpan & BlockBientot & (
     | {
     type: "chart";
     /** Occupe 2 colonnes dans la grille (défaut: 1) */

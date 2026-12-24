@@ -1,6 +1,7 @@
 import { PageSection, SectionActions } from "@/app/(ui)/section-engine/core/page-section.types";
 import {
     BlockBientot,
+    BlockComprendre,
     BlockFormulas,
     BlockRowSpan,
     ColSpan,
@@ -94,7 +95,7 @@ type DisplayTypesFor<D, TByType> = { [T in keyof TByType]: [D] extends [TByType[
 /** Ids de `TData` dont la donnée a la forme `TShape`. */
 type IdsOfShape<TData, TShape> = { [K in Ids<TData>]: [TData[K]] extends [TShape] ? K : never }[Ids<TData>];
 
-type BlockCommon = BlockFormulas & BlockRowSpan & BlockBientot & { colSpan?: ColSpan };
+type BlockCommon = BlockFormulas & BlockComprendre & BlockRowSpan & BlockBientot & { colSpan?: ColSpan };
 
 type DataBlock<TData, TParams> =
     | { [K in Ids<TData>]: {

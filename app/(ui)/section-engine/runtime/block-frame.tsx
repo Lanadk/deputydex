@@ -5,6 +5,7 @@ import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import {LienComprendre} from "@/app/(ui)/components/methodologie/lien-comprendre";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 
 type BlockFrameProps = {
@@ -41,6 +42,7 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
         <>
             {/* Outil de perf (dev seulement) : temps de rendu React de chaque bloc. Sans l'outil, rendu direct. */}
             {children !== null && <DevPerfProfiler type={profiledBlockType(block)} id={profiledBlockId(block)}>{children}</DevPerfProfiler>}
+            {block.comprendre && <LienComprendre id={block.comprendre} />}
             {formulas.length > 0 && (
                 <AccordionLib
                     items={formulas.map(({ label, ...formula }, i) => ({
@@ -52,7 +54,7 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
             )}
         </>
     );
-    const empile = formulas.length > 0 ? "flex flex-col gap-2" : "";
+    const empile = block.comprendre || formulas.length > 0 ? "flex flex-col gap-2" : "";
 
     // Bloc à venir : le même contenu, flouté sous la mention, dans la même cellule de grille.
     if (block.bientot) {
