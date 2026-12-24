@@ -2,6 +2,9 @@
 
 import React, { useRef, useState } from "react";
 import { ChevronDown, ListTree, X } from "lucide-react";
+import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
+import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
 import { useAnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-provider";
@@ -38,14 +41,14 @@ export function AnchorMenuLib({ sections, label, className }: { sections: Anchor
 
     return (
         <div className={cn("anchor-menu xl:hidden", className)}>
-            <button type="button" className="anchor-menu__bouton" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+            <BareButtonLib className="anchor-menu__bouton" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
                 <ListTree className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span className="anchor-menu__ou">
-                    <span className="anchor-menu__surtitre">{parent ?? title}</span>
-                    <span className="anchor-menu__titre">{current?.label ?? title}</span>
-                </span>
+                <SpanLib className="anchor-menu__ou">
+                    <SpanLib className="anchor-menu__surtitre">{parent ?? title}</SpanLib>
+                    <SpanLib className="anchor-menu__titre">{current?.label ?? title}</SpanLib>
+                </SpanLib>
                 <ChevronDown className="w-5 h-5 shrink-0" aria-hidden="true" />
-            </button>
+            </BareButtonLib>
 
             <dialog
                 ref={dialog}
@@ -56,9 +59,7 @@ export function AnchorMenuLib({ sections, label, className }: { sections: Anchor
             >
                 {open && (
                     <div className="anchor-menu__contenu">
-                        <button type="button" className="anchor-menu__fermer" aria-label={labels.common.close} onClick={close}>
-                            <X className="w-5 h-5" aria-hidden="true" />
-                        </button>
+                        <ButtonLib variant="tertiary" size="small" icon={X} ariaLabel={labels.common.close} className="anchor-menu__fermer" onClick={close} />
                         <AnchorNavLib sections={sections} label={title} onNavigate={close} />
                     </div>
                 )}
