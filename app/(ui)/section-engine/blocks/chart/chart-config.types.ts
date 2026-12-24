@@ -45,6 +45,8 @@ export type RadarData = {
     height?: number;
     /** Libellés d'axes dans la couleur de leur série / groupe. */
     coloredAxes?: boolean;
+    /** Angle du premier axe en degrés, dans le sens horaire depuis le haut. */
+    startAngle?: number;
 };
 
 export type ChartDataWrapper =

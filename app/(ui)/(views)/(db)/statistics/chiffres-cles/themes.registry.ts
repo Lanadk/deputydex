@@ -1,4 +1,5 @@
-import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion } from "lucide-react";
+import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FilePenLine, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion } from "lucide-react";
+import { AMENDEMENTS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/config";
 import { QUESTIONS_GOUVERNEMENT_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/config";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
 import type { PageSection } from "@/app/(ui)/section-engine";
@@ -317,6 +318,15 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         icon: MessageCircleQuestion,
         category: "activite",
         sections: QUESTIONS_GOUVERNEMENT_SECTIONS,
+    },
+    {
+        slug: "amendements",
+        color: "rouge",
+        title: "Les amendements",
+        teaser: "Combien sont adoptés ou rejetés, quels groupes et député·es les font passer, et sur quels textes.",
+        icon: FilePenLine,
+        category: "activite",
+        sections: AMENDEMENTS_SECTIONS,
     },
     {
         slug: "textes-de-loi",

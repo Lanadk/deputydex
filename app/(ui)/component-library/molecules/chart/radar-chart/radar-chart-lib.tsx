@@ -58,6 +58,8 @@ type RadarChartLibProps = {
      * `colorByLabel` donne au libellé de l'axe.
      */
     coloredAxes?: boolean;
+    /** Angle du premier axe en degrés, dans le sens horaire depuis le haut (défaut : 0). */
+    startAngle?: number;
     /** Locale du formatage des valeurs. */
     locale?: string;
 };
@@ -138,6 +140,7 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                                                                 maxSelected = 3,
                                                                 selectLabel,
                                                                 coloredAxes = false,
+                                                                startAngle,
                                                                 locale,
                                                             }) => {
     const labels = useLanaLabels().chart;
@@ -211,6 +214,7 @@ export const RadarChartLib: React.FC<RadarChartLibProps> = ({
                 radar={{
                     metrics: axes,
                     max,
+                    startAngle,
                     // Libellés colorés : on vide ceux de MUI, ColoredMetricLabels les redessine.
                     ...(axisColors ? { labelFormatter: (name: string, { location }: { location: "tick" | "tooltip" }) => (location === "tick" ? "" : name) } : {}),
                 }}

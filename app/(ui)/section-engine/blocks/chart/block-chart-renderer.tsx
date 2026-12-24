@@ -114,6 +114,7 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
                     selectLabel={d.selectLabel}
                     height={d.height}
                     coloredAxes={d.coloredAxes}
+                    startAngle={d.startAngle}
                     colorByLabel={chartColorByLabel(config.variant)}
                 />
             );

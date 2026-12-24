@@ -6,7 +6,8 @@ import { fetchProximite, ProximiteRecitData } from "@/app/(ui)/(views)/(db)/stat
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
 import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
-import { maxBy } from "@/app/_shared/utils/max-by";
+import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.adapter";
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
 /**
@@ -103,16 +104,9 @@ function isSamePaire(a: GroupeProximitePaireDTO | null, b: GroupeProximitePaireD
 }
 
 /**
- * Radar de proximité : un axe par groupe, une série par groupe (sa proximité
- * avec chacun des autres, 100 % sur son propre axe ; 0 si la paire n'a aucun
- * scrutin comparable).
- *
- * Ordre des axes : sans ordre politique de référence, on enchaîne les
- * groupes de proche en proche — on part du groupe le plus isolé (proximité
- * moyenne la plus basse), puis on prend chaque fois le groupe le plus proche
- * du dernier placé. Des voisins sur le cercle votent donc souvent pareil, et
- * le polygone d'un groupe garde une forme lisible (un « côté » du radar)
- * plutôt qu'une étoile en dents de scie.
+ * Radar de proximité : un axe par groupe, de gauche à droite de l'hémicycle, et
+ * une série par groupe (sa proximité avec chacun des autres, 100 % sur son
+ * propre axe ; 0 si la paire n'a aucun scrutin comparable).
  */
 export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: string[]; series: RadarSeriesLib[] } {
     const taux = new Map<string, number>();
@@ -124,21 +118,7 @@ export function buildProximiteRadar(paires: GroupeProximitePaireDTO[]): { axes: 
         taux.set(`${p.groupeBCode}|${p.groupeACode}`, p.tauxProximite);
     }
     const proximite = (a: string, b: string) => (a === b ? 100 : taux.get(`${a}|${b}`) ?? 0);
-
-    const restants = [...codes].sort((a, b) => a.localeCompare(b));
-    const moyenne = (code: string) =>
-        restants.filter((c) => c !== code).reduce((s, c) => s + proximite(code, c), 0) / Math.max(1, restants.length - 1);
-
-    const axes: string[] = [];
-    while (restants.length > 0) {
-        const dernier = axes[axes.length - 1];
-        // Sans axe précédent, le groupe le moins proche des autres en moyenne ; sinon le plus proche du précédent.
-        const score = (code: string) => (dernier === undefined ? -moyenne(code) : proximite(dernier, code));
-        const meilleur = maxBy(restants, score);
-        if (meilleur === undefined) break;
-        axes.push(meilleur);
-        restants.splice(restants.indexOf(meilleur), 1);
-    }
+    const axes = [...codes].sort(compareGroupesGaucheDroite);
 
     return {
         axes,
@@ -202,6 +182,7 @@ export const PROXIMITE_ENTRE_GROUPES_PAIRES_SECTION = defineSection({
             selectLabel: "Groupe(s) affiché(s) — cliquez pour en ajouter ou en retirer",
             height: 460,
             coloredAxes: true,
+            startAngle: startAngleHemicycle(radarData.axes.length),
         };
 
         return {

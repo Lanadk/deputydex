@@ -23,6 +23,26 @@ function suiviStat(
     });
 }
 
+/** Une stat tirée des amendements de la législature choisie. */
+function amendementsStat(
+    id: string,
+    title: string,
+    description: string,
+    methodology: string,
+    forme: Pick<StatDefinition, "unit" | "excludedDisplayTypes">,
+): StatDefinition {
+    return defineStat("legislatures", id, {
+        scope: "aggregate",
+        category: "Amendements",
+        keywords: ["amendements", "adoption", "groupes", "députés", "textes"],
+        dataShape: "distribution",
+        title,
+        description,
+        methodology,
+        ...forme,
+    });
+}
+
 // Branché sur agg_groupes_stats_parite, sommé par législature — voir
 // STAT_HANDLERS dans app/api/statistics/[domain]/[statId]/route.ts.
 export const LEGISLATURES_STATS: StatDefinition[] = [
@@ -106,6 +126,46 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         "Les 15 ministères qui reçoivent le plus de questions écrites, avec leur taux de réponse.",
         "Un ministère est son intitulé exact, qui change d'un gouvernement à l'autre : un intitulé récent a eu moins de temps pour répondre.",
         { excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-issues", "Que deviennent les amendements",
+        "Adoptés, rejetés, tombés, retirés, irrecevables ou en cours.",
+        "Tous auteurs confondus, en commission et en séance.",
+        { unit: "amendements" }),
+    amendementsStat("amendements-adoption-auteurs", "Taux d'adoption des amendements selon l'auteur",
+        "Député·es en leur nom, rapporteurs et Gouvernement.",
+        "Adoptés ÷ amendements dont l'issue est connue.",
+        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-groupes", "Amendements déposés par groupe",
+        "Les amendements que les membres de chaque groupe déposent en leur nom.",
+        "Hors amendements de rapporteur et du Gouvernement.",
+        { unit: "amendements" }),
+    amendementsStat("amendements-groupes-adoption", "Taux d'adoption des amendements par groupe",
+        "La part adoptée des amendements déposés en leur nom.",
+        "Adoptés ÷ amendements dont l'issue est connue. Hors amendements de rapporteur.",
+        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-groupes-rapporteurs", "Taux d'adoption des rapporteurs, par groupe",
+        "La part adoptée des amendements déposés comme rapporteur.",
+        "Seulement les amendements de rapporteur : ils ne se comparent pas à ceux déposés en son nom.",
+        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-deputes-plus", "Les député·es qui déposent le plus d'amendements",
+        "Les 15 premiers, en leur nom.",
+        "Hors amendements de rapporteur.",
+        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-deputes-adoptes", "Les député·es qui font adopter le plus d'amendements",
+        "Les 15 premiers, en leur nom.",
+        "Hors amendements de rapporteur.",
+        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-rapporteurs-adoptes", "Les rapporteurs qui font adopter le plus d'amendements",
+        "Les 15 premiers, comme rapporteur.",
+        "Seulement les amendements de rapporteur.",
+        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-dossiers", "Les textes les plus amendés",
+        "Les 15 dossiers législatifs qui reçoivent le plus d'amendements.",
+        "Tous auteurs confondus, en commission et en séance.",
+        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+    amendementsStat("amendements-cosignatures", "Les co-signatures d'un groupe à l'autre",
+        "Les 15 paires les plus fortes : part des amendements d'un groupe co-signés par un autre.",
+        "Au moins un co-signataire de l'autre groupe, à la date du dépôt. Hors amendements de rapporteur.",
+        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
     defineStat("legislatures", "questions-deputes-plus", {
         scope: "aggregate",
         title: "Les député·es qui posent le plus de questions",
