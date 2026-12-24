@@ -18,9 +18,7 @@ type Mesure = "deposes" | "adoptes" | "tauxAdoption";
 
 const groupes = (lire: (dto: AmendementsDTO) => AmendementsGroupeDTO[], mesure: Mesure) => amendements((dto) => ({
     shape: "distribution",
-    items: lire(dto)
-        .map((g) => ({ label: g.groupeCode ?? "—", value: g[mesure] }))
-        .sort((a, b) => b.value - a.value),
+    items: lire(dto).map((g) => ({ label: g.groupeCode ?? "—", value: g[mesure] })),
 }));
 
 const deputes = (lire: (dto: AmendementsDTO) => AmendementsDeputeDTO[], mesure: Mesure) => amendements((dto) => ({

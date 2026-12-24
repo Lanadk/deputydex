@@ -4,12 +4,14 @@ import type { ChartConfig, RadarData, RegistryEntry, TableConfig } from "@/app/(
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { nombre, pourcent } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
+import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.adapter";
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 import { maxBy } from "@/app/_shared/utils/max-by";
 import { CosignatureDTO } from "@/app/domains/amendements/dto/amendements.dto";
 
 const groupesPresents = (codes: (string | null)[]) => Array.from(new Set(codes.filter((c): c is string => !!c)))
-    .sort((a, b) => a.localeCompare(b, "fr"))
+    .sort(compareGroupesGaucheDroite)
     .map((c) => ({ value: c, label: c }));
 
 const CHARTS = {
@@ -40,6 +42,7 @@ export function buildCosignaturesRadar(paires: CosignatureDTO[], codes: string[]
         selectLabel: "Amendements du groupe (jusqu'à 4)",
         height: 460,
         coloredAxes: true,
+        startAngle: startAngleHemicycle(codes.length),
     };
 }
 

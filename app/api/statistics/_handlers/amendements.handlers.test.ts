@@ -33,10 +33,10 @@ describe("statistiques des amendements", () => {
         expect(result).toMatchObject({ data: { shape: "distribution", items: expect.arrayContaining([expect.anything()]) } });
     });
 
-    it("classe les groupes selon la mesure demandée", async () => {
+    it("garde l'ordre des groupes et lit la mesure demandée", async () => {
         const result = await AMENDEMENTS_STAT_HANDLERS["amendements-groupes-adoption"]!({ filters: { legislature: "17" } } as never);
 
-        expect(result).toMatchObject({ data: { items: [{ label: "RN", value: 40 }, { label: "SOC", value: 25 }] } });
+        expect(result).toMatchObject({ data: { items: [{ label: "SOC", value: 25 }, { label: "RN", value: 40 }] } });
     });
 
     it("exigent une législature", async () => {

@@ -1,6 +1,7 @@
 import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { IAmendementsRepository } from "@/app/domains/amendements/repositories/IAmendementsRepository";
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { AmendementsDTO, CosignatureDTO, IssuesAmendementsDTO, ParRole } from "@/app/domains/amendements/dto/amendements.dto";
 import {
     mapEntityToAmendementsDeputeDTO,
@@ -13,6 +14,11 @@ import {
 /** Le plus de dépôts d'abord, puis le plus d'adoptés. */
 export function sortParDepots<T extends IssuesAmendementsDTO>(lignes: readonly T[]): T[] {
     return [...lignes].sort((a, b) => b.deposes - a.deposes || b.adoptes - a.adoptes);
+}
+
+/** Ordre de l'hémicycle, de gauche à droite. */
+export function sortGroupes<T extends { groupeCode: string | null }>(groupes: readonly T[]): T[] {
+    return [...groupes].sort((a, b) => compareGroupesGaucheDroite(a.groupeCode ?? "", b.groupeCode ?? ""));
 }
 
 export function sortCosignatures(paires: readonly CosignatureDTO[]): CosignatureDTO[] {
@@ -42,7 +48,10 @@ export async function getAmendementsUseCase(
     return ok({
         legislature,
         total: total ? mapEntityToAmendementsTotalDTO(total) : null,
-        groupes: parRole(groupes, mapEntityToAmendementsGroupeDTO),
+        groupes: {
+            enSonNom: sortGroupes(parRole(groupes, mapEntityToAmendementsGroupeDTO).enSonNom),
+            rapporteurs: sortGroupes(parRole(groupes, mapEntityToAmendementsGroupeDTO).rapporteurs),
+        },
         deputes: parRole(deputes, mapEntityToAmendementsDeputeDTO),
         dossiers: sortParDepots(dossiers.map(mapEntityToAmendementsDossierDTO)),
         cosignatures: sortCosignatures(cosignatures.map(mapEntityToCosignatureDTO)),

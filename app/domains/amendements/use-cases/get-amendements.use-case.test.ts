@@ -17,9 +17,9 @@ const repository = (surcharges: Partial<IAmendementsRepository> = {}): IAmendeme
 });
 
 describe("getAmendementsUseCase", () => {
-    it("sépare les rapporteurs et classe par volume", async () => {
+    it("sépare les rapporteurs et range les groupes de gauche à droite", async () => {
         const result = await getAmendementsUseCase(repository({
-            getGroupes: jest.fn().mockResolvedValue([groupe("A", 2, false), groupe("B", 9, false), groupe("A", 1, true)]),
+            getGroupes: jest.fn().mockResolvedValue([groupe("RN", 9, false), groupe("SOC", 2, false), groupe("RN", 1, true)]),
             getCosignatures: jest.fn().mockResolvedValue([
                 { groupe_code: "A", cosignataire_code: "B", nb_amendements: 1, part: 5 },
                 { groupe_code: "B", cosignataire_code: "A", nb_amendements: 1, part: 20 },
@@ -29,7 +29,7 @@ describe("getAmendementsUseCase", () => {
         expect(result).toMatchObject({
             data: {
                 total: null,
-                groupes: { enSonNom: [{ groupeCode: "B" }, { groupeCode: "A" }], rapporteurs: [{ groupeCode: "A", deposes: 1 }] },
+                groupes: { enSonNom: [{ groupeCode: "SOC" }, { groupeCode: "RN" }], rapporteurs: [{ groupeCode: "RN", deposes: 1 }] },
                 cosignatures: [{ part: 20 }, { part: 5 }],
             },
         });

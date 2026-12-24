@@ -5,6 +5,7 @@ import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { colonnesIssues, csvIssues, TRIS_ISSUES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 import { AmendementsDeputeDTO } from "@/app/domains/amendements/dto/amendements.dto";
 
@@ -28,7 +29,7 @@ const tableDeputes = {
         filterFields: [{ field: "groupeCode", label: "Groupe", type: "select" as const }],
         selectOptionsFromRows: {
             groupeCode: (rows: AmendementsDeputeDTO[]) => Array.from(new Set(rows.map((r) => r.groupeCode).filter((c): c is string => !!c)))
-                .sort((a, b) => a.localeCompare(b, "fr"))
+                .sort(compareGroupesGaucheDroite)
                 .map((c) => ({ value: c, label: c })),
         },
         applyMode: "auto" as const,

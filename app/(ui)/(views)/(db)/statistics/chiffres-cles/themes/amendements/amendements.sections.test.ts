@@ -38,7 +38,7 @@ describe("thème des amendements", () => {
     it("trace un radar des co-signatures, à l'échelle de la plus forte part", () => {
         const radar = buildCosignaturesRadar([{ groupeCode: "A", cosignataireCode: "B", amendements: 3, part: 21 }], ["A", "B"]);
 
-        expect(radar).toMatchObject({ axes: ["A", "B"], max: 25, series: [{ id: "A", data: [0, 21] }, { id: "B", data: [0, 0] }] });
+        expect(radar).toMatchObject({ axes: ["A", "B"], max: 25, startAngle: 270, series: [{ id: "A", data: [0, 21] }, { id: "B", data: [0, 0] }] });
     });
 
     it("le dit quand il n'y a aucun amendement", async () => {
