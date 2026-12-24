@@ -27,13 +27,13 @@ describe("dispositionThemes", () => {
     });
 
     it("une disposition propre à chaque effectif", () => {
-        expect(dispositionThemes(1)).toEqual([{ colSpan: 4, rowSpan: 1, sommaire: true }]); // bandeau
-        expect(dispositionThemes(5)[0]).toEqual({ colSpan: 2, rowSpan: 2, sommaire: true }); // grande 2 × 2
+        expect(dispositionThemes(1)).toEqual([{ colSpan: 4, rowSpan: 1 }]); // bandeau
+        expect(dispositionThemes(5)[0]).toEqual({ colSpan: 2, rowSpan: 2 }); // grande 2 × 2
         expect(dispositionThemes(5).slice(1).every((t) => t.colSpan === 1 && t.rowSpan === 1)).toBe(true);
     });
 
     it("à partir de 6 thèmes, la première tuile reste grande, avec son sommaire", () => {
-        for (let n = 6; n <= 12; n++) expect(dispositionThemes(n)[0]).toEqual({ colSpan: 2, rowSpan: 2, sommaire: true });
+        for (let n = 6; n <= 12; n++) expect(dispositionThemes(n)[0]).toEqual({ colSpan: 2, rowSpan: 2 });
         expect(dispositionThemes(6).map((t) => t.colSpan)).toEqual([2, 2, 2, 2, 1, 1]);
         expect(dispositionThemes(7).map((t) => t.colSpan)).toEqual([2, 2, 2, 1, 1, 1, 1]);
     });
@@ -67,7 +67,7 @@ describe("KeyFigureThemeTile", () => {
                 { id: "b", label: "L'évolution", icon: Icone, cols: 1, blocks: [] },
             ],
         } as unknown as KeyFigureTheme;
-        render(<KeyFigureThemeTile theme={avecSections} taille={{ colSpan: 2, rowSpan: 2, sommaire: true }} aDroite />);
+        render(<KeyFigureThemeTile theme={avecSections} taille={{ colSpan: 2, rowSpan: 2 }} aDroite />);
 
         const lien = screen.getByRole("link");
         expect(lien).toHaveTextContent("Au sommaire · 2 sous-thèmes");
@@ -81,7 +81,7 @@ describe("KeyFigureThemeTile", () => {
             ...THEME,
             sections: [{ id: "a", label: "Les femmes à l'Assemblée", icon: Icone, cols: 1, blocks: [] }],
         } as unknown as KeyFigureTheme;
-        render(<KeyFigureThemeTile theme={uneSection} taille={{ colSpan: 2, rowSpan: 2, sommaire: true }} />);
+        render(<KeyFigureThemeTile theme={uneSection} taille={{ colSpan: 2, rowSpan: 2 }} />);
 
         expect(screen.getByRole("link")).not.toHaveTextContent("Au sommaire");
     });

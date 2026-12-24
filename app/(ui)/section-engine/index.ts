@@ -8,6 +8,7 @@
 
 export { defineSection } from "@/app/(ui)/section-engine/core/define-section";
 export { makeRegistryHelper } from "@/app/(ui)/section-engine/core/registry.helper";
+export { sommaireSections } from "@/app/(ui)/section-engine/core/sommaire";
 
 export type { PageSection, SectionActions } from "@/app/(ui)/section-engine/core/page-section.types";
 export type { RegistryEntry } from "@/app/(ui)/section-engine/core/registry.helper";

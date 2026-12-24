@@ -1,10 +1,12 @@
 "use client";
 
+import {AnchorSpacer} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import React from "react";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import {AnchorSectionProvider} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-provider";
 import {AnchorSection} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
 import {AnchorNavLib} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-nav-lib";
+import {AnchorMenuLib} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-menu-lib";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 
 interface AnchorLayoutProps {
@@ -18,6 +20,8 @@ interface AnchorLayoutProps {
     sections: AnchorSection[];
     /** Label au-dessus de la nav (défaut : "Sections") */
     navLabel?: string;
+    /** Sous xl, où la nav latérale disparaît : un sommaire en barre collante. */
+    mobileMenu?: boolean;
     children: React.ReactNode;
 }
 
@@ -40,6 +44,7 @@ export const AnchorLayout: React.FC<AnchorLayoutProps> = ({
                                                                     sections,
                                                                     header,
                                                                     navLabel,
+                                                                    mobileMenu = false,
                                                                     children,
                                                                 }: AnchorLayoutProps) => {
     return (
@@ -52,14 +57,17 @@ export const AnchorLayout: React.FC<AnchorLayoutProps> = ({
                     </div>
                 )}
 
+                {mobileMenu && <AnchorMenuLib sections={sections} label={navLabel} />}
+
                 {/* ── Two-column : nav ancre sticky + contenu ── */}
                 <div className="flex gap-8 items-start">
-                    <aside className="hidden xl:block w-52 shrink-0 sticky top-8 self-start">
+                    <aside className="hidden xl:block w-52 shrink-0 sticky top-8 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
                         <AnchorNavLib sections={sections} label={navLabel} />
                     </aside>
 
                     <div className="flex-1 min-w-0">
                         {children}
+                        <AnchorSpacer sections={sections} />
                     </div>
                 </div>
             </BaseLayout>

@@ -1,6 +1,7 @@
 import React from "react";
 import { BarChart3, Users, Vote } from "lucide-react";
 import {WireBox, WireLabel} from "@/app/(ui)/component-library/template/debug/wireframe/wire-frame.utils";
+import { AnchorMenuLib } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-menu-lib";
 import { AnchorNavLib } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-nav-lib";
 import { AnchorSectionProvider } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-provider";
 import { AnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
@@ -16,6 +17,28 @@ const AnchorNavDemo = () => (
     <div className="w-52">
         <AnchorSectionProvider initialId={DEMO_NAV_SECTIONS[0]?.id}>
             <AnchorNavLib sections={DEMO_NAV_SECTIONS} label="Sections" />
+        </AnchorSectionProvider>
+    </div>
+);
+
+const DEMO_MENU_SECTIONS: AnchorSection[] = [
+    { id: "menu-demographie", label: "Démographie", icon: Users },
+    {
+        id: "menu-votes",
+        label: "Votes",
+        icon: Vote,
+        children: [
+            { id: "menu-votes-groupes", label: "Par groupe" },
+            { id: "menu-votes-mois", label: "Mois par mois" },
+        ],
+    },
+];
+
+// Forcé visible sur grand écran, où il est normalement masqué.
+const AnchorMenuDemo = () => (
+    <div className="w-full max-w-sm">
+        <AnchorSectionProvider initialId="menu-votes-groupes">
+            <AnchorMenuLib sections={DEMO_MENU_SECTIONS} className="xl:block static" />
         </AnchorSectionProvider>
     </div>
 );
@@ -164,6 +187,11 @@ const CODE_ANCHOR_NAV = `
     <AnchorNavLib sections={sections} label="Sections" />
 </AnchorSectionProvider>`;
 
+const CODE_ANCHOR_MENU = `
+<AnchorLayout sections={sections} mobileMenu>
+    {children}
+</AnchorLayout>`;
+
 const CODE_ANCHOR_LAYOUT_FIX_HEADER = `
 <AnchorLayoutFixHeader
     header={<MonHeader />}
@@ -192,6 +220,12 @@ export const getAnchorSectionLibSections = () => [
         description: "Rendu réel. Sur une page, la section visible devient active au défilement et un clic fait défiler jusqu'à la section. Doit être dans un AnchorSectionProvider (fourni par les layouts).",
         code: CODE_ANCHOR_NAV,
         component: <AnchorNavDemo />,
+    },
+    {
+        title: "AnchorMenuLib — Sommaire sur petit écran",
+        description: "Sous xl, où la nav latérale disparaît : une barre collante dit où l'on est et ouvre le sommaire en bas d'écran. S'active avec l'option mobileMenu d'AnchorLayout.",
+        code: CODE_ANCHOR_MENU,
+        component: <AnchorMenuDemo />,
     },
     {
         title: "AnchorLayoutFixHeader — Variante avec header custom et barre fixe",

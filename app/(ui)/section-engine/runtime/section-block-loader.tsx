@@ -6,6 +6,7 @@ import {AnchorSectionBlockLib, gridColsClass} from "@/app/(ui)/component-library
 import {BlockSectionRenderer} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
 import {useFetchSectionData} from "@/app/(ui)/section-engine/runtime/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
+import {blockAnchors} from "@/app/(ui)/section-engine/core/sommaire";
 import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
@@ -28,6 +29,7 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
         () => section.gatewayFn && measureSection(section.id, section.gatewayFn),
         [section]
     );
+    const anchors = blockAnchors(section);
     const { ref, near } = useNearViewport<HTMLDivElement>(Boolean(section.lazy));
     const { dataMap, loading, error, retry } = useFetchSectionData(gatewayFn, params, near);
 
@@ -40,6 +42,7 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
     ) : section.blocks.map((block, i) => (
         <BlockSectionRenderer
             key={i}
+            anchorId={anchors.find((anchor) => anchor.index === i)?.id}
             block={block}
             dataMap={dataMap}
             loading={loading}

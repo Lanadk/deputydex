@@ -171,6 +171,80 @@
         color: var(--lana-accent);
     }
 
+    /* AnchorMenuLib : barre collante sous le bandeau mobile, et panneau en bas d'écran. */
+    .anchor-menu {
+        position: sticky;
+        top: var(--barre-mobile-hauteur, 0px);
+        z-index: 30;
+        margin-bottom: 16px;
+        padding-block: 8px;
+        background-color: var(--lana-background);
+    }
+
+    .bare-button-lib.anchor-menu__bouton {
+        display: flex;
+        width: 100%;
+        min-height: 48px;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 14px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+        background-color: var(--lana-surface-2);
+        color: var(--lana-accent);
+        text-align: left;
+    }
+
+    .span-lib.anchor-menu__ou { display: flex; align-items: stretch; gap: 0; min-width: 0; flex: 1; flex-direction: column; }
+    .anchor-menu__ou > .span-lib { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .span-lib.anchor-menu__surtitre { font-size: 12px; color: var(--lana-subtitle-accent); }
+    .span-lib.anchor-menu__titre { font-size: 14px; font-weight: 700; color: var(--lana-foreground); }
+
+    .anchor-menu__panneau {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        max-width: 560px;
+        max-height: 75dvh;
+        margin: 0 auto;
+        padding: 0;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 20px 20px 0 0;
+        background-color: var(--lana-surface-2);
+        color: var(--lana-foreground);
+        overscroll-behavior: contain;
+    }
+
+    .anchor-menu__panneau::backdrop { background-color: rgb(0 0 0 / .45); }
+    .anchor-menu__contenu { padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); }
+    .btn-lib.anchor-menu__fermer { float: right; display: grid; padding: 0; border: 0; background: transparent; width: 44px; height: 44px; margin-top: -10px; place-items: center; }
+
+    /* AnchorNavLib : une entrée qui a des sous-entrées, et celles-ci en arbre sous elle. */
+    .anchor-nav__parent:not(.sidebar-link--active):not(:hover) { color: var(--lana-foreground); }
+
+    .anchor-nav__sous-liste {
+        margin: 2px 0 10px 18px;
+    }
+
+    .anchor-nav__sous-liste > li {
+        position: relative;
+        padding-left: 12px;
+    }
+
+    /* Le trait vertical s'arrête à la dernière sous-entrée, chacune a son embranchement. */
+    .anchor-nav__sous-liste > li::before,
+    .anchor-nav__sous-liste > li::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        background-color: var(--lana-subtitle-accent);
+        opacity: .45;
+    }
+
+    .anchor-nav__sous-liste > li::before { top: 0; bottom: 0; width: 2px; }
+    .anchor-nav__sous-liste > li:last-child::before { bottom: 50%; }
+    .anchor-nav__sous-liste > li::after { top: 50%; width: 10px; height: 2px; }
+
     /* Barre d'onglets de TabLayout (TabBarLib) : mêmes couleurs que la nav
        latérale d'AnchorLayout. Sur petit écran, elle défile horizontalement
        (doigt, trackpad, Maj + molette) sans barre de défilement visible. Rien ne

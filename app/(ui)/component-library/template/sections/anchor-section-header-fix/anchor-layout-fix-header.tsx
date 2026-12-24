@@ -1,5 +1,6 @@
 "use client";
 
+import {AnchorSpacer} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import React from "react";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { AnchorSectionProvider } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-provider";
@@ -60,6 +61,7 @@ export const AnchorLayoutFixHeader: React.FC<AnchorLayoutFixHeaderProps> = ({
                             </div>
                         )}
                         {children}
+                        <AnchorSpacer sections={sections} />
                     </div>
                 </div>
             </BaseLayout>
