@@ -82,6 +82,7 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
             <div className="message-lib__column">
                 {first && (
                     <span className="message-lib__author">
+                        <span className="message-lib__author-avatar"><Avatar message={message} /></span>
                         {message.href
                             ? <Lien href={message.href} className="message-lib__link">{message.author}</Lien>
                             : message.author}
