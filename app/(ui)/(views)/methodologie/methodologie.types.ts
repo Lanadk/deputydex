@@ -1,34 +1,45 @@
+import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+
+export type MethodologieThemeId = "presence" | "score" | "remuneration";
+
 /**
- * Une fiche de méthodologie explique un indicateur ou un mécanisme à plusieurs niveaux,
- * du plus accessible (`resume`) au plus fin (`technique`). Un niveau absent n'est pas affiché.
+ * Une fiche répond à une question à plusieurs niveaux, du plus accessible (`resume`)
+ * au plus fin (`formules`, `technique`). Un niveau absent n'est pas affiché.
  */
 export interface MethodologieFiche {
-    /** Identifiant stable : sert d'ancre (`/methodologie#<theme>-<fiche>`) pour lier un graphique à sa fiche. */
+    /** Identifiant stable : sert d'ancre (`/methodologie#<theme>/<fiche>`). */
     id: string;
     title: string;
-    /** `redige` : la fiche est complète. `a-completer` : le squelette existe, le contenu reste à écrire. */
-    statut: "redige" | "a-completer";
-    /** Niveau 1 : ce que mesure l'indicateur, en langage courant. */
-    resume?: string;
-    /** Niveau 2 : la formule et les règles retenues, avec leurs cas limites. */
-    formule?: string;
+    resume: string;
     regles?: string[];
     /** Pourquoi ce choix de calcul plutôt qu'un autre. */
     justification?: string;
-    /** Ce que l'indicateur ne dit pas, ou dit mal. */
+    /** Ce que le chiffre ne dit pas, ou dit mal. */
     limites?: string[];
-    /** Niveau 3 : où le calcul vit (vues SQL, jobs, documents du dépôt de données). */
-    technique?: {
-        vues?: string[];
-        documents?: string[];
-    };
+    formules?: FormulaLibProps[];
+    /** Fichiers SQL de `deputydex-data` qui appliquent la règle (chemin sous `src/sql/scripts`). */
+    technique?: string[];
     sources?: { label: string; href?: string }[];
 }
 
+/** Une tournure à éviter et sa version juste. */
+export interface PhrasePresse {
+    aEviter: string;
+    juste: string;
+}
+
 export interface MethodologieTheme {
-    /** Identifiant stable, ancre de la section. */
-    id: string;
+    id: MethodologieThemeId;
     title: string;
-    description: string;
+    /** Le thème en une phrase, pour qui ne lira que cela. */
+    enBref: string;
+    phrases: PhrasePresse[];
     fiches: MethodologieFiche[];
+}
+
+/** Une question de l'entrée de page, qui mène à la fiche qui y répond. */
+export interface MethodologieQuestion {
+    question: string;
+    themeId: MethodologieThemeId;
+    ficheId: string;
 }

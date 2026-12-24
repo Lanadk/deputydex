@@ -41,6 +41,13 @@ export function seuilsParticipation(votes: number): { sansRetenue: number; reten
     };
 }
 
+/** Palier qu'entraînent `participations` votes sur `votes` scrutins solennels où le député pouvait voter. */
+export function palierSelonParticipation(participations: number, votes: number): PalierRetenue {
+    const { sansRetenue, retenueTiers } = seuilsParticipation(votes);
+    if (participations >= sansRetenue) return "aucune";
+    return participations >= retenueTiers ? "tiers" : "deux_tiers";
+}
+
 /** Marge (en votes au-dessus du seuil des 2/3) sous laquelle un député est « juste au-dessus ». */
 export const MARGE_JUSTE_AU_DESSUS = 2;
 

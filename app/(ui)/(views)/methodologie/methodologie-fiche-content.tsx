@@ -1,7 +1,10 @@
 import React from "react";
+import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import type { MethodologieFiche } from "@/app/(ui)/(views)/methodologie/methodologie.types";
 
-function Niveau({ titre, children }: { titre: string; children: React.ReactNode }) {
+const SQL_BASE = "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/";
+
+function Niveau({ titre, children }: Readonly<{ titre: string; children: React.ReactNode }>) {
     return (
         <div className="flex flex-col gap-1">
             <div className="text-xs font-semibold uppercase tracking-wide text-subtitle-accent">{titre}</div>
@@ -10,40 +13,50 @@ function Niveau({ titre, children }: { titre: string; children: React.ReactNode 
     );
 }
 
-function Liste({ items, mono = false }: { items: string[]; mono?: boolean }) {
+function Liste({ items }: Readonly<{ items: string[] }>) {
     return (
         <ul className="list-disc pl-5 space-y-1 text-sm">
-            {items.map((item) => (
-                <li key={item} className={mono ? "font-mono break-all" : undefined}>{item}</li>
-            ))}
+            {items.map((item) => <li key={item}>{item}</li>)}
         </ul>
     );
 }
 
-/** Contenu d'une fiche, du niveau le plus accessible au plus technique. Un niveau absent n'est pas affiché. */
+function Lien({ href, children }: Readonly<{ href: string; children: React.ReactNode }>) {
+    const externe = href.startsWith("http");
+    return (
+        <a href={href} target={externe ? "_blank" : undefined} rel={externe ? "noopener noreferrer" : undefined} className="text-accent hover:underline break-all">
+            {children}
+        </a>
+    );
+}
+
+/** Contenu d'une fiche, du niveau le plus accessible au plus technique. */
 export function MethodologieFicheContent({ fiche }: Readonly<{ fiche: MethodologieFiche }>) {
-    const { technique } = fiche;
     return (
         <div className="flex flex-col gap-4 pt-1">
-            {fiche.statut === "a-completer" && (
-                <p className="text-sm text-subtitle-accent">Fiche à rédiger.</p>
-            )}
-            {fiche.resume && <Niveau titre="En bref"><p className="text-sm">{fiche.resume}</p></Niveau>}
-            {fiche.formule && <Niveau titre="Formule"><p className="text-sm font-mono">{fiche.formule}</p></Niveau>}
-            {fiche.regles && fiche.regles.length > 0 && <Niveau titre="Règles retenues"><Liste items={fiche.regles} /></Niveau>}
+            <p className="text-base">{fiche.resume}</p>
+            {fiche.regles && <Niveau titre="Les règles"><Liste items={fiche.regles} /></Niveau>}
             {fiche.justification && <Niveau titre="Pourquoi ce choix"><p className="text-sm">{fiche.justification}</p></Niveau>}
-            {fiche.limites && fiche.limites.length > 0 && <Niveau titre="Limites"><Liste items={fiche.limites} /></Niveau>}
-            {technique?.vues && technique.vues.length > 0 && <Niveau titre="Vues SQL"><Liste items={technique.vues} mono /></Niveau>}
-            {technique?.documents && technique.documents.length > 0 && <Niveau titre="Documentation technique"><Liste items={technique.documents} /></Niveau>}
-            {fiche.sources && fiche.sources.length > 0 && (
+            {fiche.limites && <Niveau titre="Limites"><Liste items={fiche.limites} /></Niveau>}
+            {fiche.formules && (
+                <Niveau titre="Pour auditer : formules exactes">
+                    <div className="flex flex-col gap-2">
+                        {fiche.formules.map((formule) => <FormulaLib key={formule.label} {...formule} />)}
+                    </div>
+                </Niveau>
+            )}
+            {fiche.technique && (
+                <Niveau titre="Pour auditer : le code SQL">
+                    <ul className="space-y-1 text-sm font-mono">
+                        {fiche.technique.map((chemin) => <li key={chemin}><Lien href={`${SQL_BASE}${chemin}`}>{chemin}</Lien></li>)}
+                    </ul>
+                </Niveau>
+            )}
+            {fiche.sources && (
                 <Niveau titre="Sources">
                     <ul className="list-disc pl-5 space-y-1 text-sm">
                         {fiche.sources.map((source) => (
-                            <li key={source.label}>
-                                {source.href
-                                    ? <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{source.label}</a>
-                                    : source.label}
-                            </li>
+                            <li key={source.label}>{source.href ? <Lien href={source.href}>{source.label}</Lien> : source.label}</li>
                         ))}
                     </ul>
                 </Niveau>
