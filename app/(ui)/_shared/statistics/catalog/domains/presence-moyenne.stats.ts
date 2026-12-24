@@ -29,6 +29,23 @@ const MOYENNE_ANNEES =
     "dans le mandat de CHAQUE député, depuis sa propre prise de fonction (un remplaçant arrivé en cours de route " +
     "compte dans « année 1 » pour ses 12 premiers mois).";
 
+/** Courbe mensuelle d'une moyenne, sur une législature ou toutes. */
+function courbeMoyenne(
+    domain: StatDomain,
+    slug: string,
+    unit: string,
+    textes: Pick<StatDefinition, "title" | "keywords" | "description" | "methodology">,
+): StatDefinition {
+    return defineStat(domain, slug, {
+        ...textes,
+        scope: "aggregate",
+        allLegislatures: true,
+        category: "Présence",
+        dataShape: "timeseries",
+        unit,
+    });
+}
+
 type TypeAnnee = "civile" | "parlementaire" | "mandat";
 
 function annee(domain: StatDomain, type: TypeAnnee, mesure: "taux" | "jours"): StatDefinition {
@@ -71,38 +88,23 @@ export function presenceMoyenneStats(domain: StatDomain): StatDefinition[] {
             dataShape: "multi-series",
             unit: "%",
         }),
-        defineStat(domain, "presence-moyenne-evolution", {
-            scope: "aggregate",
-            allLegislatures: true,
+        courbeMoyenne(domain, "presence-moyenne-evolution", "%", {
             title: "Taux de présence moyen, mois par mois",
-            category: "Présence",
             keywords: ["présence", "moyenne", "évolution", "mensuel", "députés"],
             description: "Mois par mois, la part des jours attendus où les député·es ont été présent·es.",
             methodology: MOYENNE_METHODOLOGIE + " Un mois sans séance avec vote ne reflète que les commissions.",
-            dataShape: "timeseries",
-            unit: "%",
         }),
-        defineStat(domain, "presence-moyenne-scrutins-evolution", {
-            scope: "aggregate",
-            allLegislatures: true,
+        courbeMoyenne(domain, "presence-moyenne-scrutins-evolution", "%", {
             title: "Participation moyenne aux scrutins, mois par mois",
-            category: "Présence",
             keywords: ["participation", "scrutins", "votes", "moyenne", "évolution", "mensuel", "députés"],
             description: "Mois par mois, la part des scrutins publics auxquels les député·es ont voté en personne.",
             methodology: MOYENNE_METHODOLOGIE + " Participation : votes en personne parmi les scrutins publics (hors motions de censure) des jours de mandat où les député·es pouvaient voter.",
-            dataShape: "timeseries",
-            unit: "%",
         }),
-        defineStat(domain, "presence-moyenne-jours-mensuels", {
-            scope: "aggregate",
-            allLegislatures: true,
+        courbeMoyenne(domain, "presence-moyenne-jours-mensuels", "jours", {
             title: "Jours de présence moyens, mois par mois",
-            category: "Présence",
             keywords: ["présence", "moyenne", "jours", "volume", "mensuel", "députés"],
             description: "Jours de présence d'un·e député·e, en moyenne, mois par mois — toutes sources confondues : vote, prise de parole, commission.",
             methodology: MOYENNE_METHODOLOGIE + " Jours de présence (attendus ou non, un jour compté une fois) ÷ députés actifs du mois.",
-            dataShape: "timeseries",
-            unit: "jours",
         }),
         defineStat(domain, "presence-moyenne-journaliere", {
             scope: "aggregate",

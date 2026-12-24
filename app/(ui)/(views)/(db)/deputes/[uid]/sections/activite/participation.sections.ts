@@ -16,11 +16,12 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, CardConfig, ChartConfig } from "@/app/(ui)/section-engine";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
+const KPI = { displayType: "kpi-card" } as const;
 const CARDS = {
-    "kpi-participation-taux": { displayType: "kpi-card" },
-    "kpi-participation-personnels": { displayType: "kpi-card" },
-    "kpi-participation-delegation": { displayType: "kpi-card" },
-    "kpi-participation-scrutins": { displayType: "kpi-card" },
+    "kpi-participation-taux": KPI,
+    "kpi-participation-personnels": KPI,
+    "kpi-participation-delegation": KPI,
+    "kpi-participation-scrutins": KPI,
 } satisfies Record<string, RegistryEntry<CardConfig>>;
 
 const CHARTS = {
