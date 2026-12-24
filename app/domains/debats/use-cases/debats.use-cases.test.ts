@@ -33,7 +33,7 @@ describe("débats", () => {
         expect(result).toMatchObject({ data: [{ id: "neuf" }, { id: "vieux" }] });
     });
 
-    it("réunit les paragraphes d'un même orateur, puis garde ceux du député demandé", async () => {
+    it("réunit les paragraphes qui se suivent d'un même orateur", async () => {
         const repo = repository({
             getParagraphes: jest.fn().mockResolvedValue([
                 paragraphe("1", "PA1", "un"),
@@ -43,8 +43,8 @@ describe("débats", () => {
             ]),
         });
 
-        expect(await getParolesUseCase(repo, 17, "d", "PA1")).toMatchObject({
-            data: [{ id: "1", texte: "un\ndeux" }, { id: "4", texte: "trois" }],
+        expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
+            data: [{ id: "1", texte: "un\ndeux" }, { id: "3", texte: "réponse" }, { id: "4", texte: "trois" }],
         });
     });
 
@@ -76,16 +76,16 @@ describe("débats", () => {
         });
     });
 
-    it("garde le nom quand le compte rendu passe à « M. le ministre », et les seconds orateurs", async () => {
+    it("garde le nom quand le compte rendu passe à « M. le ministre »", async () => {
         const repo = repository({
             getParagraphes: jest.fn().mockResolvedValue([
-                { ...paragraphe("1", "PA1", "un"), orateurs_libelle: "M. Jean Dupont, ministre", orateur_uids: ["PA1", "PA2"] },
+                { ...paragraphe("1", "PA1", "un"), orateurs_libelle: "M. Jean Dupont, ministre" },
                 { ...paragraphe("2", "PA1", "deux"), orateurs_libelle: "M. le ministre" },
             ]),
         });
 
-        expect(await getParolesUseCase(repo, 17, "d", "PA2")).toMatchObject({
-            data: [{ orateur: "M. Jean Dupont, ministre", texte: "un\ndeux", autresOrateurs: ["PA2"] }],
+        expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
+            data: [{ orateur: "M. Jean Dupont, ministre", texte: "un\ndeux" }],
         });
     });
 

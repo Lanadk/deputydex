@@ -5,8 +5,8 @@ import { echangeDeQuestion } from "@/app/domains/questions/echange";
 import type { TypeQuestion } from "@/app/domains/questions/question-type";
 import { IQuestionsListeRepository } from "@/app/domains/questions/repositories/IQuestionsListeRepository";
 import { QuestionsListeFilters, QUESTIONS_PAGE_SIZE } from "@/app/domains/questions/filters/questions-liste.filters";
-import { QuestionItemDTO, QuestionTexteDTO, QuestionDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
-import { mapEntityToQuestionItemDTO, mapEntityToQuestionTexteDTO, mapEntityToThemeQuestionsDTO } from "@/app/domains/questions/mappers/questions-liste.mapper";
+import { QuestionItemDTO, QuestionDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { mapEntityToQuestionItemDTO, mapEntityToThemeQuestionsDTO } from "@/app/domains/questions/mappers/questions-liste.mapper";
 
 /** De la plus récente à la plus ancienne. */
 export function sortQuestions(questions: QuestionItemDTO[]): QuestionItemDTO[] {
@@ -64,13 +64,4 @@ export async function getQuestionUseCase(
     if (!read.data) return err("NOT_FOUND");
     const question = mapEntityToQuestionItemDTO(read.data);
     return ok({ ...question, echange: echangeDeQuestion(question, read.data.texte_question, read.data.texte_reponse) });
-}
-
-export async function getQuestionTexteUseCase(
-    repository: IQuestionsListeRepository,
-    uid: string
-): Promise<Result<QuestionTexteDTO, "NOT_FOUND" | "DB_ERROR">> {
-    const read = await fromRepository(() => repository.getTexte(uid));
-    if (isErr(read)) return read;
-    return read.data ? ok(mapEntityToQuestionTexteDTO(read.data)) : err("NOT_FOUND");
 }

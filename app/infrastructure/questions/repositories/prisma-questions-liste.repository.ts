@@ -111,17 +111,4 @@ export const prismaQuestionsListeRepository: IQuestionsListeRepository = {
             throw new Error("Failed to fetch question", { cause: error });
         }
     },
-
-    async getTexte(uid: string): Promise<QuestionTexteEntity | null> {
-        try {
-            const rows = await prisma.$queryRaw<QuestionTexteEntity[]>`
-                SELECT texte_question, texte_reponse
-                FROM questions
-                WHERE uid = ${uid}
-            `;
-            return rows[0] ?? null;
-        } catch (error) {
-            throw new Error("Failed to fetch question text", { cause: error });
-        }
-    },
 };

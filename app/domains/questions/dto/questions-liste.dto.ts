@@ -27,8 +27,3 @@ export interface QuestionDTO extends QuestionItemDTO {
     echange: ParoleDTO[];
 }
 
-export interface QuestionTexteDTO {
-    /** null pour une question au Gouvernement : posée à l'oral, elle est dans le compte rendu. */
-    question: string | null;
-    reponse: string | null;
-}

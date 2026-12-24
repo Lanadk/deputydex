@@ -10,8 +10,6 @@ export interface DebatEntity {
 export interface ParagrapheEntity {
     id: string;
     acteur_uid: string | null;
-    /** Tous les orateurs du paragraphe, le premier compris. */
-    orateur_uids: string[] | null;
     orateurs_libelle: string;
     /** Qualités imprimées de ses orateurs (« ministre », « rapporteur »…). */
     qualite: string | null;

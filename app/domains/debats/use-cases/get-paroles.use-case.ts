@@ -12,9 +12,6 @@ export function regrouperParoles(paragraphes: ParoleDTO[]): ParoleDTO[] {
         const precedente = paroles.at(-1);
         if (precedente && precedente.orateur === paragraphe.orateur && precedente.rubrique === paragraphe.rubrique) {
             precedente.texte += `\n${paragraphe.texte}`;
-            if (paragraphe.autresOrateurs) {
-                precedente.autresOrateurs = [...new Set([...(precedente.autresOrateurs ?? []), ...paragraphe.autresOrateurs])];
-            }
         } else {
             paroles.push({ ...paragraphe });
         }
@@ -49,15 +46,11 @@ export function reporterGouvernement(paroles: ParoleDTO[]): ParoleDTO[] {
     return paroles.map((p) => (p.acteurUid && membres.has(p.acteurUid) ? { ...p, gouvernement: true } : p));
 }
 
-/**
- * Prises de parole d'un débat ; avec `uid`, seulement celles de ce député.
- * Le regroupement porte sur le débat entier, avant de filtrer.
- */
+/** Prises de parole d'un débat. */
 export async function getParolesUseCase(
     repository: IDebatsRepository,
     legislature: number,
-    debatId: string,
-    uid?: string
+    debatId: string
 ): Promise<Result<ParoleDTO[], "NOT_FOUND" | "DB_ERROR">> {
     const read = await fromRepository(() => repository.getParagraphes(legislature, debatId));
     if (isErr(read)) return read;
@@ -65,5 +58,5 @@ export async function getParolesUseCase(
 
     const paragraphes = read.data.map(mapEntityToParoleDTO);
     const paroles = regrouperParoles(reporterNoms(reporterGouvernement(reporterRubriques(paragraphes))));
-    return ok(uid ? paroles.filter((p) => p.acteurUid === uid || p.autresOrateurs?.includes(uid)) : paroles);
+    return ok(paroles);
 }

@@ -3,11 +3,11 @@
  */
 
 jest.mock("@/app/infrastructure/debats/repositories/prisma-debats.repository", () => ({
-    prismaDebatsRepository: { getDebatsPage: jest.fn(), getDeputeDebats: jest.fn(), getParagraphes: jest.fn() },
+    prismaDebatsRepository: { getDebatsPage: jest.fn(), getDeputeDebats: jest.fn() },
 }));
 jest.mock("@/app/infrastructure/questions/repositories/prisma-questions-liste.repository", () => ({
     prismaQuestionsListeRepository: {
-        getQuestionsPage: jest.fn(), getDeputeQuestionsListe: jest.fn(), getThemesParType: jest.fn(), getTexte: jest.fn(),
+        getQuestionsPage: jest.fn(), getDeputeQuestionsListe: jest.fn(), getThemesParType: jest.fn(),
     },
 }));
 jest.mock("@/app/infrastructure/questions/repositories/prisma-questions.repository", () => ({
@@ -18,14 +18,12 @@ jest.mock("@/app/infrastructure/questions/repositories/prisma-questions.reposito
 }));
 
 import { GET as debats } from "@/app/api/debats/[legislature]/route";
-import { GET as deputeParoles } from "@/app/api/deputes/[uid]/debats/[legislature]/[debatId]/route";
 import { GET as deputeDebats } from "@/app/api/deputes/[uid]/debats/[legislature]/route";
 import { GET as deputeQuestionsListe } from "@/app/api/deputes/[uid]/questions/[legislature]/liste/route";
 import { GET as deputeQuestions } from "@/app/api/deputes/[uid]/questions/[legislature]/route";
 import { GET as questionsListe } from "@/app/api/questions/[legislature]/liste/route";
 import { GET as questions } from "@/app/api/questions/[legislature]/route";
 import { GET as themes } from "@/app/api/questions/[legislature]/themes/route";
-import { GET as texte } from "@/app/api/questions/texte/[uid]/route";
 import { prismaDebatsRepository } from "@/app/infrastructure/debats/repositories/prisma-debats.repository";
 import { prismaQuestionsListeRepository } from "@/app/infrastructure/questions/repositories/prisma-questions-liste.repository";
 import { prismaQuestionsRepository } from "@/app/infrastructure/questions/repositories/prisma-questions.repository";
@@ -38,11 +36,9 @@ describe("routes des débats et des questions", () => {
         jest.spyOn(console, "error").mockImplementation(() => {});
         (prismaDebatsRepository.getDebatsPage as jest.Mock).mockResolvedValue({ rows: [], total: 0 });
         (prismaDebatsRepository.getDeputeDebats as jest.Mock).mockResolvedValue([]);
-        (prismaDebatsRepository.getParagraphes as jest.Mock).mockResolvedValue([]);
         (prismaQuestionsListeRepository.getQuestionsPage as jest.Mock).mockResolvedValue({ rows: [], total: 0 });
         (prismaQuestionsListeRepository.getDeputeQuestionsListe as jest.Mock).mockResolvedValue([]);
         (prismaQuestionsListeRepository.getThemesParType as jest.Mock).mockResolvedValue([]);
-        (prismaQuestionsListeRepository.getTexte as jest.Mock).mockResolvedValue(null);
         (prismaQuestionsRepository.getTotal as jest.Mock).mockResolvedValue(null);
         (prismaQuestionsRepository.getDeputeTotal as jest.Mock).mockResolvedValue(null);
         (prismaQuestionsRepository.getThemes as jest.Mock).mockResolvedValue([]);
@@ -68,8 +64,6 @@ describe("routes des débats et des questions", () => {
         expect((await appel(themes, legislature, "?type=QG")).status).toBe(200);
         expect((await appel(deputeDebats, depute)).status).toBe(200);
         expect((await appel(deputeQuestionsListe, depute)).status).toBe(200);
-        expect((await appel(deputeParoles, { ...depute, debatId: "d1" })).status).toBe(404);
-        expect((await appel(texte, { uid: "Q1" })).status).toBe(404);
         expect((await appel(questions, legislature)).status).toBeLessThan(500);
         expect((await appel(deputeQuestions, depute)).status).toBeLessThan(500);
     });

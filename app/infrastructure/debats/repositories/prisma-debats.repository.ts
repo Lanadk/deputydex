@@ -93,9 +93,6 @@ export const prismaDebatsRepository: IDebatsRepository = {
                        (SELECT string_agg(o.qualite, ', ' ORDER BY o.ordre)
                         FROM debats_interventions_orateurs o
                         WHERE o.intervention_id = i.id) AS qualite,
-                       (SELECT array_agg(o.acteur_uid ORDER BY o.ordre)
-                        FROM debats_interventions_orateurs o
-                        WHERE o.intervention_id = i.id AND o.acteur_uid IS NOT NULL) AS orateur_uids,
                        NULLIF(NULLIF(btrim(p.titre), ''), d.titre) AS rubrique
                 FROM agg_debats d
                 JOIN debats_interventions i ON i.id = ANY(d.intervention_ids)

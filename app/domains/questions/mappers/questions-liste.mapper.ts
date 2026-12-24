@@ -1,7 +1,6 @@
 import { toISODateOnly } from "@/app/_shared/utils/date";
-import { htmlToParagraphs } from "@/app/_shared/utils/string";
-import { QuestionItemEntity, QuestionTexteEntity, ThemeQuestionsEntity } from "@/app/domains/questions/entities/questions-liste.entity";
-import { QuestionItemDTO, QuestionTexteDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { QuestionItemEntity, ThemeQuestionsEntity } from "@/app/domains/questions/entities/questions-liste.entity";
+import { QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 export function mapEntityToQuestionItemDTO(entity: QuestionItemEntity): QuestionItemDTO {
     return {
@@ -23,11 +22,4 @@ export function mapEntityToQuestionItemDTO(entity: QuestionItemEntity): Question
 
 export function mapEntityToThemeQuestionsDTO(entity: ThemeQuestionsEntity): ThemeQuestionsDTO {
     return { theme: entity.theme, questions: entity.nb_questions };
-}
-
-export function mapEntityToQuestionTexteDTO(entity: QuestionTexteEntity): QuestionTexteDTO {
-    return {
-        question: htmlToParagraphs(entity.texte_question ?? "") || null,
-        reponse: htmlToParagraphs(entity.texte_reponse ?? "") || null,
-    };
 }

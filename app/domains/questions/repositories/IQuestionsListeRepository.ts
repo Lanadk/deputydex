@@ -11,6 +11,4 @@ export interface IQuestionsListeRepository {
     getThemesParType(legislature: number, type: TypeQuestion): Promise<ThemeQuestionsEntity[]>;
     /** null : question inconnue. */
     getQuestion(uid: string): Promise<(QuestionItemEntity & QuestionTexteEntity) | null>;
-    /** null : question inconnue. */
-    getTexte(uid: string): Promise<QuestionTexteEntity | null>;
 }

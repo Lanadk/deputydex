@@ -69,7 +69,7 @@ describe("page d'un débat", () => {
     const params = Promise.resolve({ legislature: "17", debatId: "d1" });
     const DEBAT = { debat_id: "d1", jour: new Date("2026-12-02"), titre: "Budget", prises_de_parole: 1, orateurs: 1, principaux_orateurs: null };
     const PARAGRAPHE = {
-        id: "1", acteur_uid: "PA1", orateur_uids: ["PA1"], orateurs_libelle: "M. Jean Dupont", qualite: null,
+        id: "1", acteur_uid: "PA1", orateurs_libelle: "M. Jean Dupont", qualite: null,
         photo_path: null, groupe_code: "SOC", rubrique: null, texte: "Bonjour.",
     };
 

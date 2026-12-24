@@ -26,7 +26,6 @@ const LECTURES: [string, () => Promise<unknown>][] = [
     ["getDeputeQuestionsListe", () => prismaQuestionsListeRepository.getDeputeQuestionsListe("PA1", 17)],
     ["getThemesParType", () => prismaQuestionsListeRepository.getThemesParType(17, "QG")],
     ["getQuestion", () => prismaQuestionsListeRepository.getQuestion("Q1")],
-    ["getTexte", () => prismaQuestionsListeRepository.getTexte("Q1")],
     ["getTotal", () => prismaQuestionsRepository.getTotal(17)],
     ["getThemes", () => prismaQuestionsRepository.getThemes(17)],
     ["getDeputes", () => prismaQuestionsRepository.getDeputes(17)],

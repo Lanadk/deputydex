@@ -3,7 +3,7 @@ import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/qu
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { QuestionItemDTO, QuestionTexteDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 export const questionsGateway: IQuestionsGateway = {
     getQuestions: (legislature) =>
@@ -26,9 +26,5 @@ export const questionsGateway: IQuestionsGateway = {
     getThemesQuestions: (legislature, type) =>
         getJson<ThemeQuestionsDTO[]>(`/api/questions/${legislature}/themes?type=${type}`, {
             errorMessage: `Failed to get questions themes of legislature ${legislature}`,
-        }),
-    getQuestionTexte: (uid) =>
-        getJson<QuestionTexteDTO>(`/api/questions/texte/${uid}`, {
-            errorMessage: `Failed to get text of question ${uid}`,
         }),
 };

@@ -1,11 +1,10 @@
 import { IQuestionsListeRepository } from "@/app/domains/questions/repositories/IQuestionsListeRepository";
-import { getDeputeQuestionsListeUseCase, getQuestionTexteUseCase } from "@/app/domains/questions/use-cases/get-questions-liste.use-case";
+import { getDeputeQuestionsListeUseCase, getQuestionUseCase } from "@/app/domains/questions/use-cases/get-questions-liste.use-case";
 import { parseQuestionsListeFilters } from "@/app/domains/questions/filters/questions-liste.filters";
 
 const repository = (over: Partial<IQuestionsListeRepository> = {}): IQuestionsListeRepository => ({
     getQuestionsPage: jest.fn(),
     getDeputeQuestionsListe: jest.fn().mockResolvedValue([]),
-    getTexte: jest.fn().mockResolvedValue(null),
     getThemesParType: jest.fn().mockResolvedValue([]),
     getQuestion: jest.fn().mockResolvedValue(null),
     ...over,
@@ -25,16 +24,16 @@ describe("liste des questions", () => {
         expect(result).toMatchObject({ data: [{ uid: "neuve", auteur: "A B" }, { uid: "vieille" }] });
     });
 
-    it("rend le texte en paragraphes, sans balises", async () => {
-        const result = await getQuestionTexteUseCase(repository({
-            getTexte: jest.fn().mockResolvedValue({ texte_question: "<p>Un</p><p>l&#x2019;autre</p>", texte_reponse: null }),
+    it("rend le texte de la question en paragraphes, sans balises", async () => {
+        const result = await getQuestionUseCase(repository({
+            getQuestion: jest.fn().mockResolvedValue({ ...question("Q1", "2026-01-01"), texte_question: "<p>Un</p><p>l&#x2019;autre</p>", texte_reponse: null }),
         }), "Q1");
 
-        expect(result).toMatchObject({ data: { question: "Un\nl’autre", reponse: null } });
+        expect(result).toMatchObject({ data: { echange: [{ texte: "Un\nl’autre" }] } });
     });
 
     it("question inconnue : NOT_FOUND", async () => {
-        expect(await getQuestionTexteUseCase(repository(), "x")).toMatchObject({ error: "NOT_FOUND" });
+        expect(await getQuestionUseCase(repository(), "x")).toMatchObject({ error: "NOT_FOUND" });
     });
 
     it("ignore un type inconnu", () => {
