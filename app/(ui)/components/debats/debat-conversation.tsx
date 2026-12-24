@@ -33,7 +33,7 @@ function segmentsParCamp(paroles: ParoleDTO[]) {
         value: total,
         color: camp === CAMP_GOUVERNEMENT ? "var(--message-envoye)" : getCanonicalGroupTheme(camp).chart,
     }));
-    return autres > 0 ? [...segments, { id: "autres", label: "Autres", value: autres, color: "var(--chart-5)" }] : segments;
+    return autres > 0 ? [...segments, { id: "autres", label: "Autres", value: autres, color: "var(--p1-steel-2)" }] : segments;
 }
 
 /** Un débat : ses chiffres, ses filtres et la conversation. */

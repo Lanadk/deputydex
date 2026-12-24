@@ -15,7 +15,7 @@
     --message-ecran: #ffffff;
     --message-recu: #e9e9eb;
     --message-recu-texte: #000000;
-    --message-envoye: #0a78ea;
+    --message-envoye: #2c2c2e;
     --message-envoye-texte: #ffffff;
     --lana-activity-calendar-0: var(--activity-calendar-0);
     --lana-activity-calendar-1: var(--activity-calendar-1);
@@ -390,8 +390,8 @@
     --message-ecran: #000000;
     --message-recu: #26252a;
     --message-recu-texte: #ffffff;
-    --message-envoye: #0a78ea;
-    --message-envoye-texte: #ffffff;
+    --message-envoye: #e5e5ea;
+    --message-envoye-texte: #1c1c1e;
 
     /* P1 */
     --p1-red-1: #fde8e7;
@@ -634,7 +634,7 @@
     --message-ecran: #ffffff;
     --message-recu: #e3e3e6;
     --message-recu-texte: #000000;
-    --message-envoye: #00418f;
+    --message-envoye: #1c1c1e;
     --message-envoye-texte: #ffffff;
 
     /* P1 */
