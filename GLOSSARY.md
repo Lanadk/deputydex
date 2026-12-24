@@ -56,6 +56,12 @@ Se dit d'un dossier législatif qui n'a pas abouti avant la fin de la législatu
 **Amendement**:
 Proposition de modification d'un texte, déposée par un député (ou le Gouvernement, une commission).
 
+**Issue d'un amendement**:
+Son sort en discussion (adopté, rejeté, tombé, non soutenu, retiré), sinon retiré ou irrecevable avant discussion, sinon en cours. Le taux d'adoption rapporte les adoptés aux amendements dont l'issue est connue.
+
+**Amendement de rapporteur**:
+Amendement déposé au nom d'une commission par son rapporteur. Bien plus souvent adopté : ne se compare pas aux amendements déposés en son nom.
+
 ## Débats et questions
 
 **Débat**:

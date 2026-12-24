@@ -10,21 +10,12 @@ import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponse
 import { etatsReponses, libelleMinistereAvecTaux, tranchesDelais } from "@/app/domains/questions/reponses-repartitions";
 import { prismaQuestionsReponsesRepository } from "@/app/infrastructure/questions/repositories/prisma-questions-reponses.repository";
 import { AppError } from "@/app/_shared/result-pattern/app-error";
+import { parLegislature } from "@/app/api/statistics/_handlers/par-legislature";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 
 const NB_DEPUTES = 15;
 const NB_MINISTERES = 15;
-
-/** Une stat lue dans ce que rend un use-case pour la législature choisie, qui est obligatoire. */
-function parLegislature<T>(lire: (legislature: number) => Promise<Result<T, AppError>>) {
-    return (versStat: (dto: T) => RawStatData): StatHandler => async ({ filters }) => {
-        const legislature = Number(filters?.legislature);
-        if (!Number.isInteger(legislature) || legislature <= 0) return err("INVALID_INPUT");
-        const result = await lire(legislature);
-        return isErr(result) ? result : ok(versStat(result.data));
-    };
-}
 
 const questions = parLegislature<QuestionsDTO>((l) => getQuestionsUseCase(prismaQuestionsRepository, l));
 const suivi = parLegislature<QuestionsSuiviDTO>((l) => getQuestionsSuiviUseCase(prismaQuestionsReponsesRepository, l));
