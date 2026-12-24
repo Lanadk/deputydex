@@ -63,7 +63,7 @@ describe("DebatConversation", () => {
     };
 
     it("surligne le mot cherché sans retirer de message", () => {
-        render(<DebatConversation paroles={PAROLES} />);
+        render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} />);
 
         fireEvent.change(screen.getByPlaceholderText("retraites, logement…"), { target: { value: "sante" } });
 
@@ -73,7 +73,7 @@ describe("DebatConversation", () => {
     });
 
     it("filtre par chapitre et par camp, et efface tout", () => {
-        render(<DebatConversation paroles={PAROLES} />);
+        render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} />);
         expect(screen.getByRole("link", { name: "Jean Dupont" })).toHaveAttribute("href", "/deputes/PA1");
 
         choisir("Chapitre", "Santé");
@@ -88,7 +88,7 @@ describe("DebatConversation", () => {
 
     it("réunit les groupes au-delà des premiers", () => {
         const codes = ["SOC", "RN", "DR", "EPR", "DEM", "GDR", "UDR", "LIOT"];
-        render(<DebatConversation paroles={codes.map((code, i) => parole(String(i), { groupeCode: code, orateur: `M. Nom ${i}`, acteurUid: null }))} />);
+        render(<DebatConversation titre="Budget" seance="Séance" paroles={codes.map((code, i) => parole(String(i), { groupeCode: code, orateur: `M. Nom ${i}`, acteurUid: null }))} />);
 
         expect(screen.getByText("Autres")).toBeInTheDocument();
     });

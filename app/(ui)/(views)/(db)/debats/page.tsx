@@ -15,11 +15,12 @@ export const metadata: Metadata = buildPageMetadata({
 export default function DebatsPage() {
     return (
         <BaseLayout>
-            <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
+            {/* Sur téléphone, la barre du haut porte déjà ce titre. */}
+            <div className="debats-entete debats-entete--accueil">
                 <PageHeaderLib title="Débats publics" subtitle="Qui a dit quoi à l'Assemblée ? Choisis par où commencer." />
             </div>
 
-            <BentoGridLib columns={2} rowMinHeight={200} ariaLabel="Choisir ce que consulter">
+            <BentoGridLib className="debats-hub" columns={2} rowMinHeight={200} ariaLabel="Choisir ce que consulter">
                 {DEBATS_VUES.map(({ slug, titre, resume, icon: Icon, couleur }) => (
                     <BentoTileLib key={slug} href={`/debats/${slug}`} variant="solid" color={couleur}>
                         <span className="debats-tuile">
@@ -27,7 +28,7 @@ export default function DebatsPage() {
                             <span className="debats-tuile__titre">{titre}</span>
                             <span className="debats-tuile__resume">{resume}</span>
                             <span className="debats-tuile__action">
-                                Consulter <ArrowRight aria-hidden="true" size={16} />
+                                <span className="debats-tuile__consulter">Consulter</span> <ArrowRight aria-hidden="true" size={16} />
                             </span>
                         </span>
                     </BentoTileLib>

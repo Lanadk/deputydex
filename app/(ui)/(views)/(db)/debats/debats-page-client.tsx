@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
+import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
 import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
@@ -186,13 +186,15 @@ function Questions({ legislature, type, theme }: Readonly<{ legislature: number;
 
 function Explications({ vue }: Readonly<{ vue: DebatsVue }>) {
     return (
-        <AccordionLib
-            items={[{
-                id: "explications",
-                title: "Comment ça marche ?",
-                content: <div className="flex flex-col gap-2 text-sm">{vue.explications.map((texte) => <p key={texte}>{texte}</p>)}</div>,
-            }]}
-        />
+        <div className="debats-explications">
+            <AccordionLib
+                items={[{
+                    id: "explications",
+                    title: "Comment ça marche ?",
+                    content: <div className="flex flex-col gap-2 text-sm">{vue.explications.map((texte) => <p key={texte}>{texte}</p>)}</div>,
+                }]}
+            />
+        </div>
     );
 }
 
@@ -204,12 +206,11 @@ export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string
 
     return (
         <BaseLayout>
-            <div className="mb-4 border-b border-main pb-2 sm:mb-6 sm:pb-4">
-                <PageHeaderLib collapsible title={vue.titre} subtitle={vue.resume} />
-            </div>
-
             <div className="flex flex-col gap-4 w-full">
-                <Explications vue={vue} />
+                <HeroPanelLib eyebrow="Débats publics" icon={vue.icon} title={vue.titre} color={vue.couleur}>
+                    <p className="debats-hero__resume">{vue.resume}</p>
+                    <Explications vue={vue} />
+                </HeroPanelLib>
                 {!legislature && <SkeletonCardsLib count={4} />}
                 {legislature && vue.type === null && <Seances key={legislature.number} legislature={legislature} />}
                 {legislature && vue.type !== null && theme === null && (

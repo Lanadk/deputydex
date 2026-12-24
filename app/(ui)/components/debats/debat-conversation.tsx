@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { Mic } from "lucide-react";
+import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
@@ -35,7 +37,7 @@ function segmentsParCamp(paroles: ParoleDTO[]) {
 }
 
 /** Un débat : ses chiffres, ses filtres et la conversation. */
-export function DebatConversation({ paroles }: Readonly<{ paroles: ParoleDTO[] }>) {
+export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: string; seance: string; paroles: ParoleDTO[] }>) {
     const [mot, setMot] = useState("");
     const [chapitre, setChapitre] = useState(TOUS);
     const [camp, setCamp] = useState(TOUS);
@@ -59,12 +61,14 @@ export function DebatConversation({ paroles }: Readonly<{ paroles: ParoleDTO[] }
 
     return (
         <div className="debat">
+            <HeroPanelLib eyebrow={seance} icon={Mic} title={titre} color="var(--chart-1)">
             <div className="debat__chiffres">
                 <KpiCardLib kpiValue={orateurs.length} kpiLabel={orateurs.length > 1 ? "orateurs" : "orateur"} />
                 <KpiCardLib kpiValue={paroles.length} kpiLabel="prises de parole" />
                 {chapitres.length > 1 && <KpiCardLib kpiValue={chapitres.length} kpiLabel="chapitres" />}
             </div>
             <ProportionBarLib segments={segmentsParCamp(paroles)} ariaLabel="Prises de parole par groupe" />
+            </HeroPanelLib>
 
             <div className="debat__outils">
                 <InputLib label="Chercher un mot" placeholder="retraites, logement…" value={mot} onChange={setMot} />
@@ -78,7 +82,7 @@ export function DebatConversation({ paroles }: Readonly<{ paroles: ParoleDTO[] }
             </div>
 
             <p className="debat__compte" aria-live="polite">
-                {compter(retenues.length, "intervention")} · députés à gauche, Gouvernement à droite
+                {compter(retenues.length, "intervention")} <span className="debat__legende">· députés à gauche, Gouvernement à droite</span>
                 {trouvees !== null && <strong>Mot trouvé dans {compter(trouvees, "intervention")}</strong>}
                 {(actifs > 0 || mot) && <ButtonLib variant="tertiary" size="small" text="Tout effacer" onClick={effacer} />}
             </p>

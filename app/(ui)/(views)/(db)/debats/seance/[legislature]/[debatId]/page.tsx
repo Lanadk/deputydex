@@ -44,9 +44,11 @@ export default async function DebatPage({ params }: Props) {
     return (
         <BaseLayout>
             <article className="question-page">
-                <p className="question-page__type">Séance du {formatJourLongFr(jour)}</p>
-                <h1>{titre ?? "Séance, hors ordre du jour"}</h1>
-                <DebatConversation paroles={paroles} />
+                <DebatConversation
+                    titre={titre ?? "Séance, hors ordre du jour"}
+                    seance={`Séance du ${formatJourLongFr(jour)}`}
+                    paroles={paroles}
+                />
             </article>
         </BaseLayout>
     );

@@ -1,9 +1,11 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircleQuestion } from "lucide-react";
 import { notFound } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { PersonLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
@@ -43,9 +45,12 @@ export default async function QuestionPage({ params }: Props) {
     return (
         <BaseLayout>
             <article className="question-page">
-                <p className="question-page__type">{TYPE_QUESTION_LABELS[question.type]}{question.numero ? ` n° ${question.numero}` : ""}</p>
-                <h1>{questionTitre(question)}</h1>
-
+                <HeroPanelLib
+                    eyebrow={`${TYPE_QUESTION_LABELS[question.type]}${question.numero ? ` n° ${question.numero}` : ""}`}
+                    icon={MessageCircleQuestion}
+                    title={questionTitre(question)}
+                    color="var(--chart-2)"
+                >
                 {question.auteur && (
                     <Link href={`/deputes/${question.auteurUid}`} className="question-page__auteur">
                         <PersonLib {...personneProps({ nom: question.auteur, photo: question.auteurPhoto, groupeCode: question.groupeCode })} />
@@ -61,6 +66,7 @@ export default async function QuestionPage({ params }: Props) {
                     </div>
                     {question.rubrique && <div><dt>Thème</dt><dd>{capitalizeFirst(question.rubrique)}</dd></div>}
                 </dl>
+                </HeroPanelLib>
 
                 {question.echange.length > 0
                     ? <ConversationParoles
