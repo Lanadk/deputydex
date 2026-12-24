@@ -73,8 +73,8 @@ type BubbleProps = Readonly<{
 function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) {
     const labels = useLanaLabels().conversation;
     // null : pas encore choisi, le message est ouvert le temps d'une recherche.
-    const [choice, setChoice] = useState<boolean | null>(null);
-    const open = choice ?? highlight.trim() !== "";
+    const [choice, setChoice] = useState<{ highlight: string; open: boolean } | null>(null);
+    const open = choice?.highlight === highlight ? choice.open : highlight.trim() !== "";
     const [texte, long] = useDepasseLignes(LIGNES_REPLIEES);
 
     return (
@@ -95,7 +95,7 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
                     </span>
                 )}
                 <div className="message-lib__bubble">
-                    <p ref={texte} className={cn("message-lib__text", !open && "message-lib__text--clamped")}>
+                    <p ref={texte} data-match-folded={long && !open ? "" : undefined} className={cn("message-lib__text", !open && "message-lib__text--clamped")}>
                         {(message.segments ?? [{ text: message.text, aside: false }]).map((s, i) => (
                             <span key={i} className={s.aside ? "message-lib__aside" : undefined}>
                                 <Highlighted text={s.text} query={highlight} />
@@ -103,7 +103,7 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
                         ))}
                     </p>
                     {long && (
-                        <BareButtonLib className="message-lib__more" aria-expanded={open} onClick={() => setChoice(!open)}>
+                        <BareButtonLib className="message-lib__more" aria-expanded={open} onClick={() => setChoice({ highlight, open: !open })}>
                             {open ? labels.readLess : labels.readMore}
                         </BareButtonLib>
                     )}

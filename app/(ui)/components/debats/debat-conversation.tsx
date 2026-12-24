@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
+import { MatchNavigatorLib } from "@/app/(ui)/component-library/molecules/match-navigator/match-navigator-lib";
 import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proportion-bar/proportion-bar-lib";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
@@ -39,6 +40,7 @@ function segmentsParCamp(paroles: ParoleDTO[]) {
 /** Un débat : ses chiffres, ses filtres et la conversation. */
 export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: string; seance: string; paroles: ParoleDTO[] }>) {
     const [mot, setMot] = useState("");
+    const fil = useRef<HTMLDivElement>(null);
     const [chapitre, setChapitre] = useState(TOUS);
     const [camp, setCamp] = useState(TOUS);
     const [orateur, setOrateur] = useState(TOUS);
@@ -88,7 +90,12 @@ export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: 
             </p>
             {retenues.length === 0
                 ? <p className="expandable-card-list__empty">Aucune intervention ne correspond.</p>
-                : <ConversationParoles key={`${chapitre}|${camp}|${orateur}`} paroles={retenues} recherche={mot} sansEntete />}
+                : (
+                    <div ref={fil}>
+                        <ConversationParoles key={`${chapitre}|${camp}|${orateur}`} paroles={retenues} recherche={mot} sansEntete />
+                    </div>
+                )}
+            <MatchNavigatorLib targetRef={fil} query={mot} />
         </div>
     );
 }

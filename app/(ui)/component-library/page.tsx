@@ -65,6 +65,7 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'ExpandableCard', description: 'Carte dépliable', path: '/component-library/molecules/expandable-card' },
                 { name: 'SkeletonCards', description: 'Cartes en attente de chargement', path: '/component-library/molecules/skeleton-cards' },
                 { name: 'HeroPanel', description: 'En-tête de page détaché du contenu', path: '/component-library/molecules/hero-panel' },
+                { name: 'MatchNavigator', description: 'Saut entre les occurrences d\'un mot', path: '/component-library/molecules/match-navigator' },
                 { name: 'LinkCard', description: 'Carte entièrement cliquable', path: '/component-library/molecules/link-card' },
                 { name: 'Person', description: 'Photo, nom et appartenance', path: '/component-library/molecules/person' },
                 { name: 'Conversation', description: 'Échange présenté comme une messagerie', path: '/component-library/molecules/conversation' },

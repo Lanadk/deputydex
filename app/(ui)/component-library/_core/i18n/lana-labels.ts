@@ -33,6 +33,12 @@ export interface LanaLabels {
         showMore: (remaining: number) => string;
     };
     errorState: { message: string; retry: string };
+    matchNavigator: {
+        previous: string;
+        next: string;
+        total: (count: number) => string;
+        position: (current: number, count: number) => string;
+    };
     expandableCard: {
         empty: string;
         loadError: string;
@@ -125,6 +131,10 @@ export const LANA_LABELS_FR: LanaLabels = {
         showMore: (n) => `Afficher la suite (${n})`,
     },
     errorState: { message: "Impossible de charger ces données pour le moment.", retry: "Réessayer" },
+    matchNavigator: {
+        previous: "Occurrence précédente", next: "Occurrence suivante",
+        total: (n) => `${n} occurrence${n > 1 ? "s" : ""}`, position: (i, n) => `${i} sur ${n}`,
+    },
     expandableCard: { empty: "Aucun élément à afficher.", loadError: "Impossible de charger le détail.",
         readMore: "Lire la suite", readLess: "Réduire", showMore: (n) => `Afficher la suite (${n})`,
     },
@@ -222,6 +232,10 @@ export const LANA_LABELS_EN: LanaLabels = {
         showMore: (n) => `Show more (${n})`,
     },
     errorState: { message: "This data cannot be loaded right now.", retry: "Retry" },
+    matchNavigator: {
+        previous: "Previous match", next: "Next match",
+        total: (n) => `${n} match${n > 1 ? "es" : ""}`, position: (i, n) => `${i} of ${n}`,
+    },
     expandableCard: {
         empty: "Nothing to show.", loadError: "Could not load the details.",
         readMore: "Read more", readLess: "Show less", showMore: (n) => `Show more (${n})`,

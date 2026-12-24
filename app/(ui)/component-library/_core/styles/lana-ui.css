@@ -2005,6 +2005,7 @@
     .message-lib__link { display: inline-block; padding-block: 6px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
     /* Noir sur jaune quel que soit le thème et la couleur de la bulle. */
     .message-lib__mark { border-radius: 3px; background: var(--lana-highlight); color: var(--lana-highlight-text); padding: 0 2px; font-weight: 700; }
+    .message-lib__mark.is-current-match { box-shadow: 0 0 0 2px var(--lana-surface-2), 0 0 0 5px var(--lana-accent); }
     .message-lib__aside { font-size: 13px; font-style: italic; opacity: 0.75; }
     @media (max-width: 639px) {
         .conversation-lib__header, .message-lib__avatar { display: none; }
@@ -2047,6 +2048,30 @@
         /* Bord à bord : annule la marge de BaseLayout. */
         .hero-panel-lib { width: auto; align-self: stretch; margin: -24px -16px 0; border-width: 0 0 1px; border-radius: 0 0 24px 24px; padding: 16px; gap: 10px; }
     }
+
+    /* -------------------------------------------------------
+     MatchNavigatorLib
+     ------------------------------------------------------- */
+    .match-navigator-lib {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transform: translateX(-50%);
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+        box-shadow: var(--lana-card-shadow-hover);
+        padding: 4px 4px 4px 16px;
+        white-space: nowrap;
+    }
+    .match-navigator-lib__count { min-width: 8ch; margin-right: 8px; color: var(--lana-foreground); font-size: 14px; font-weight: 700; }
+    .match-navigator-lib__button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; color: var(--lana-foreground); cursor: pointer; }
+    .match-navigator-lib__button:hover { background: var(--lana-surface-1); }
+    .match-navigator-lib__button:disabled { opacity: 0.4; cursor: default; }
 
     /* -------------------------------------------------------
      SkeletonCardsLib
