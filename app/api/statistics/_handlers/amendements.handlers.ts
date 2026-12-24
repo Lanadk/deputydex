@@ -1,4 +1,4 @@
-import { getAmendementsUseCase } from "@/app/domains/amendements/use-cases/get-amendements.use-case";
+import { getAmendementsUseCase, premiersPar } from "@/app/domains/amendements/use-cases/get-amendements.use-case";
 import { AmendementsDeputeDTO, AmendementsDTO, AmendementsGroupeDTO } from "@/app/domains/amendements/dto/amendements.dto";
 import {
     adoptionParAuteur,
@@ -23,10 +23,7 @@ const groupes = (lire: (dto: AmendementsDTO) => AmendementsGroupeDTO[], mesure: 
 
 const deputes = (lire: (dto: AmendementsDTO) => AmendementsDeputeDTO[], mesure: Mesure) => amendements((dto) => ({
     shape: "distribution",
-    items: [...lire(dto)]
-        .sort((a, b) => b[mesure] - a[mesure])
-        .slice(0, NB_LIGNES)
-        .map((d) => ({ label: nomAmendeur(d), value: d[mesure] })),
+    items: premiersPar(lire(dto), mesure, NB_LIGNES).map((d) => ({ label: nomAmendeur(d), value: d[mesure] })),
 }));
 
 export const AMENDEMENTS_STAT_HANDLERS: Record<string, StatHandler> = {

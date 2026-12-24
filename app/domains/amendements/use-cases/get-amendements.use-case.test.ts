@@ -1,4 +1,4 @@
-import { getAmendementsUseCase } from "@/app/domains/amendements/use-cases/get-amendements.use-case";
+import { premiersPar, getAmendementsUseCase } from "@/app/domains/amendements/use-cases/get-amendements.use-case";
 import { IAmendementsRepository } from "@/app/domains/amendements/repositories/IAmendementsRepository";
 
 const issues = (nb_deposes: number) => ({
@@ -40,5 +40,13 @@ describe("getAmendementsUseCase", () => {
         const result = await getAmendementsUseCase(repository({ getTotal: jest.fn().mockRejectedValue(new Error("panne")) }), 17);
 
         expect(result).toMatchObject({ error: "DB_ERROR" });
+    });
+});
+
+describe("premiersPar", () => {
+    it("garde les premières lignes selon la mesure demandée", () => {
+        const lignes = [{ adoptes: 1 }, { adoptes: 5 }, { adoptes: 3 }] as unknown as Parameters<typeof premiersPar>[0];
+
+        expect(premiersPar(lignes, "adoptes", 2)).toEqual([{ adoptes: 5 }, { adoptes: 3 }]);
     });
 });

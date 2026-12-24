@@ -16,6 +16,11 @@ export function sortParDepots<T extends IssuesAmendementsDTO>(lignes: readonly T
     return [...lignes].sort((a, b) => b.deposes - a.deposes || b.adoptes - a.adoptes);
 }
 
+/** Les premières lignes selon une mesure, de la plus forte à la plus faible. */
+export function premiersPar<T extends IssuesAmendementsDTO>(lignes: readonly T[], mesure: keyof IssuesAmendementsDTO, nombre: number): T[] {
+    return [...lignes].sort((a, b) => b[mesure] - a[mesure]).slice(0, nombre);
+}
+
 /** Ordre de l'hémicycle, de gauche à droite. */
 export function sortGroupes<T extends { groupeCode: string | null }>(groupes: readonly T[]): T[] {
     return [...groupes].sort((a, b) => compareGroupesGaucheDroite(a.groupeCode ?? "", b.groupeCode ?? ""));
@@ -45,12 +50,14 @@ export async function getAmendementsUseCase(
     if (isErr(read)) return read;
     const [total, groupes, deputes, dossiers, cosignatures] = read.data;
 
+    const parGroupe = parRole(groupes, mapEntityToAmendementsGroupeDTO);
+
     return ok({
         legislature,
         total: total ? mapEntityToAmendementsTotalDTO(total) : null,
         groupes: {
-            enSonNom: sortGroupes(parRole(groupes, mapEntityToAmendementsGroupeDTO).enSonNom),
-            rapporteurs: sortGroupes(parRole(groupes, mapEntityToAmendementsGroupeDTO).rapporteurs),
+            enSonNom: sortGroupes(parGroupe.enSonNom),
+            rapporteurs: sortGroupes(parGroupe.rapporteurs),
         },
         deputes: parRole(deputes, mapEntityToAmendementsDeputeDTO),
         dossiers: sortParDepots(dossiers.map(mapEntityToAmendementsDossierDTO)),

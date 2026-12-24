@@ -2,7 +2,10 @@
  * @jest-environment node
  */
 
-jest.mock("@/app/domains/amendements/use-cases/get-amendements.use-case", () => ({ getAmendementsUseCase: jest.fn() }));
+jest.mock("@/app/domains/amendements/use-cases/get-amendements.use-case", () => ({
+    ...jest.requireActual("@/app/domains/amendements/use-cases/get-amendements.use-case"),
+    getAmendementsUseCase: jest.fn(),
+}));
 jest.mock("@/app/infrastructure/amendements/repositories/prisma-amendements.repository", () => ({ prismaAmendementsRepository: {} }));
 
 import { AMENDEMENTS_STAT_HANDLERS } from "@/app/api/statistics/_handlers/amendements.handlers";

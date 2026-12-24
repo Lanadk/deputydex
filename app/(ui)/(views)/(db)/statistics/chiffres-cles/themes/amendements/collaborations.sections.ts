@@ -2,17 +2,13 @@ import { Handshake } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ChartConfig, RadarData, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
-import { nombre, pourcent } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
+import { nombre, optionsGroupes, pourcent } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
 import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.adapter";
-import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
+import { isNonInscrit } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 import { maxBy } from "@/app/_shared/utils/max-by";
 import { CosignatureDTO } from "@/app/domains/amendements/dto/amendements.dto";
-
-const groupesPresents = (codes: (string | null)[]) => Array.from(new Set(codes.filter((c): c is string => !!c)))
-    .sort(compareGroupesGaucheDroite)
-    .map((c) => ({ value: c, label: c }));
 
 const CHARTS = {
     "chart-amendements-cosignatures": {
@@ -30,7 +26,7 @@ export function buildCosignaturesRadar(paires: CosignatureDTO[], codes: string[]
     const series = codes.map((code) => ({ id: code, label: code, data: codes.map((axe) => part.get(`${code}|${axe}`) ?? 0) }));
     // Affiché d'abord : le groupe le plus co-signé par les autres, dont la forme se lit (les non-inscrits ne sont pas un groupe).
     const total = (serie: { data: number[] }) => serie.data.reduce((somme, v) => somme + v, 0);
-    const ouvert = maxBy(series.filter((s) => !s.id.startsWith("NI")), total);
+    const ouvert = maxBy(series.filter((s) => !isNonInscrit(s.id)), total);
     return {
         axes: codes,
         series,
@@ -68,8 +64,8 @@ const TABLES = {
                 { field: "cosignataireCode", label: "Co-signataire", type: "select" },
             ],
             selectOptionsFromRows: {
-                groupeCode: (rows) => groupesPresents(rows.map((r) => r.groupeCode)),
-                cosignataireCode: (rows) => groupesPresents(rows.map((r) => r.cosignataireCode)),
+                groupeCode: (rows) => optionsGroupes(rows.map((r) => r.groupeCode)),
+                cosignataireCode: (rows) => optionsGroupes(rows.map((r) => r.cosignataireCode)),
             },
             applyMode: "auto",
         },

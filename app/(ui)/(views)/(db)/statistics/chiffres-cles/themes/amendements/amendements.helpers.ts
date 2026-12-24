@@ -1,4 +1,11 @@
+import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { IssuesAmendementsDTO } from "@/app/domains/amendements/dto/amendements.dto";
+
+/** Options d'un filtre « Groupe » : les groupes présents, de gauche à droite. */
+export const optionsGroupes = (codes: (string | null)[]) =>
+    Array.from(new Set(codes.filter((c): c is string => !!c)))
+        .sort(compareGroupesGaucheDroite)
+        .map((c) => ({ value: c, label: c }));
 
 export const nombre = (n: number) => n.toLocaleString("fr-FR");
 export const pourcent = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
