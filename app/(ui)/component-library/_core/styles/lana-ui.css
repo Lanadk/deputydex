@@ -171,6 +171,32 @@
         color: var(--lana-accent);
     }
 
+    /* AnchorNavLib : une entrée qui a des sous-entrées, et celles-ci en arbre sous elle. */
+    .anchor-nav__parent:not(.sidebar-link--active):not(:hover) { color: var(--lana-foreground); }
+
+    .anchor-nav__sous-liste {
+        margin: 2px 0 10px 18px;
+    }
+
+    .anchor-nav__sous-liste > li {
+        position: relative;
+        padding-left: 12px;
+    }
+
+    /* Le trait vertical s'arrête à la dernière sous-entrée, chacune a son embranchement. */
+    .anchor-nav__sous-liste > li::before,
+    .anchor-nav__sous-liste > li::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        background-color: var(--lana-subtitle-accent);
+        opacity: .45;
+    }
+
+    .anchor-nav__sous-liste > li::before { top: 0; bottom: 0; width: 2px; }
+    .anchor-nav__sous-liste > li:last-child::before { bottom: 50%; }
+    .anchor-nav__sous-liste > li::after { top: 50%; width: 10px; height: 2px; }
+
     /* Barre d'onglets de TabLayout (TabBarLib) : mêmes couleurs que la nav
        latérale d'AnchorLayout. Sur petit écran, elle défile horizontalement
        (doigt, trackpad, Maj + molette) sans barre de défilement visible. Rien ne

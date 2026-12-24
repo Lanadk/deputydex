@@ -81,7 +81,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
         setActiveId(id);
     };
 
-    const link = (id: string, content: React.ReactNode) => {
+    const link = (id: string, content: React.ReactNode, textClass = "text-sm font-medium") => {
         const isActive = activeId === id;
         return (
             <a
@@ -89,7 +89,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
                 onClick={(e) => handleClick(e, id)}
                 className={`
                     flex items-center gap-2.5 px-2.5 py-2 rounded-lg
-                    text-sm font-medium transition-transform duration-150
+                    ${textClass} transition-transform duration-150
                     sidebar-link
                     ${isActive ? "sidebar-link--active" : ""}
                 `}
@@ -118,12 +118,16 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
             <ul className="flex flex-col gap-0.5">
                 {sections.map(({ id, label: sectionLabel, icon: Icon, children }) => (
                     <li key={id}>
-                        {link(id, <><Icon className="w-4 h-4 shrink-0" /><span className="leading-tight">{sectionLabel}</span></>)}
+                        {link(
+                            id,
+                            <><Icon className="w-4 h-4 shrink-0" /><span className="leading-tight">{sectionLabel}</span></>,
+                            children?.length ? "text-sm font-bold anchor-nav__parent" : undefined,
+                        )}
                         {children && children.length > 0 && (
-                            <ul className="flex flex-col gap-0.5 ml-5">
+                            <ul className="anchor-nav__sous-liste">
                                 {children.map((child) => (
                                     <li key={child.id}>
-                                        {link(child.id, <span className="leading-tight text-xs">{child.label}</span>)}
+                                        {link(child.id, <span className="leading-tight">{child.label}</span>, "text-xs font-normal")}
                                     </li>
                                 ))}
                             </ul>
