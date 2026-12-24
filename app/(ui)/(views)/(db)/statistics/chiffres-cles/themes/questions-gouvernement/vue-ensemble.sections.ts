@@ -4,10 +4,17 @@ import type { ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/a
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { QuestionsDTO, QuestionsThemeDTO } from "@/app/domains/questions/dto/questions.dto";
+import { partsThemes } from "@/app/domains/questions/parts-themes";
 
 const CHARTS = {
     "chart-questions-types": {
         title: "Nombre de questions par type",
+        theme: "questions",
+        displayType: "donut",
+    },
+    "chart-questions-parts-themes": {
+        title: "Part des thèmes dans les questions",
+        subtitle: "Les thèmes les plus fréquents, tous les autres réunis",
         theme: "questions",
         displayType: "donut",
     },
@@ -81,12 +88,14 @@ export const QUESTIONS_VUE_ENSEMBLE_SECTION = defineSection({
                     ]
                     : [],
             },
+            "chart-questions-parts-themes": { data: partsThemes(themes) },
             "table-questions-themes": themes,
         };
     },
     blocks: [
         { type: "paragraph", colSpan: 4, dataId: "questions-recit", render: buildQuestionsRecit },
-        { type: "chart", colSpan: 4, config: chart("chart-questions-types") },
+        { type: "chart", colSpan: 2, config: chart("chart-questions-types") },
+        { type: "chart", colSpan: 2, config: chart("chart-questions-parts-themes") },
         {
             type: "table",
             colSpan: 4,

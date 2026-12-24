@@ -56,6 +56,16 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         unit: "questions",
         excludedDisplayTypes: ["pie", "donut"],
     }),
+    defineStat("legislatures", "questions-parts-themes", {
+        scope: "aggregate",
+        title: "Part des thèmes dans les questions des députés",
+        category: "Questions",
+        keywords: ["questions", "thèmes", "rubriques", "part", "répartition"],
+        description: "La part des thèmes les plus fréquents, tous les autres réunis.",
+        methodology: "Thème : rubrique attribuée par l'Assemblée à la question. Tous types confondus ; les questions sans rubrique ne comptent pas.",
+        dataShape: "distribution",
+        unit: "questions",
+    }),
     defineStat("legislatures", "questions-deputes-plus", {
         scope: "aggregate",
         title: "Les député·es qui posent le plus de questions",

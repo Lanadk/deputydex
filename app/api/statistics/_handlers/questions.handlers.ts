@@ -2,6 +2,7 @@ import { err, isErr, ok } from "@/app/_shared/result-pattern/result";
 import { getQuestionsUseCase } from "@/app/domains/questions/use-cases/get-questions.use-case";
 import { getDeputeQuestionsUseCase } from "@/app/domains/questions/use-cases/get-depute-questions.use-case";
 import { parEntiteEtLegislature } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
+import { partsThemes } from "@/app/domains/questions/parts-themes";
 import { DeputeQuestionsDTO, QuestionsDeputeDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
 import { prismaQuestionsRepository } from "@/app/infrastructure/questions/repositories/prisma-questions.repository";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
@@ -39,6 +40,7 @@ export const QUESTIONS_STAT_HANDLERS: Record<string, StatHandler> = {
         shape: "distribution",
         items: themes.map((t) => ({ label: t.theme, value: t.questions })),
     })),
+    "questions-parts-themes": questions(({ themes }) => ({ shape: "distribution", items: partsThemes(themes) })),
     "questions-deputes-plus": questions(({ deputes }) => ({
         shape: "distribution",
         items: deputes.slice(0, NB_DEPUTES).map(barre),
