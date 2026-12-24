@@ -26,8 +26,26 @@ export interface LanaLabels {
         levels: [string, string, string, string, string];
         ariaLabel: (label: string, level: number) => string;
     };
+    conversation: {
+        participants: (count: number) => string;
+        readMore: string;
+        readLess: string;
+        showMore: (remaining: number) => string;
+    };
     errorState: { message: string; retry: string };
-    expandableCard: { empty: string; loadError: string };
+    matchNavigator: {
+        previous: string;
+        next: string;
+        total: (count: number) => string;
+        position: (current: number, count: number) => string;
+    };
+    expandableCard: {
+        empty: string;
+        loadError: string;
+        readMore: string;
+        readLess: string;
+        showMore: (remaining: number) => string;
+    };
     filterBar: {
         sortTitle: string;
         filtersTitle: string;
@@ -106,8 +124,20 @@ export const LANA_LABELS_FR: LanaLabels = {
         levels: ["Facile", "Accessible", "Modéré", "Avancé", "Expert"],
         ariaLabel: (label, level) => `Difficulté : ${label} (${level}/5)`,
     },
+    conversation: {
+        participants: (n) => `${n} participant${n > 1 ? "s" : ""}`,
+        readMore: "Lire la suite",
+        readLess: "Réduire",
+        showMore: (n) => `Afficher la suite (${n})`,
+    },
     errorState: { message: "Impossible de charger ces données pour le moment.", retry: "Réessayer" },
-    expandableCard: { empty: "Aucun élément à afficher.", loadError: "Impossible de charger le détail." },
+    matchNavigator: {
+        previous: "Occurrence précédente", next: "Occurrence suivante",
+        total: (n) => `${n} occurrence${n > 1 ? "s" : ""}`, position: (i, n) => `${i} sur ${n}`,
+    },
+    expandableCard: { empty: "Aucun élément à afficher.", loadError: "Impossible de charger le détail.",
+        readMore: "Lire la suite", readLess: "Réduire", showMore: (n) => `Afficher la suite (${n})`,
+    },
     filterBar: {
         sortTitle: "Tri",
         filtersTitle: "Filtres",
@@ -195,8 +225,21 @@ export const LANA_LABELS_EN: LanaLabels = {
         levels: ["Easy", "Accessible", "Moderate", "Advanced", "Expert"],
         ariaLabel: (label, level) => `Difficulty: ${label} (${level}/5)`,
     },
+    conversation: {
+        participants: (n) => `${n} participant${n > 1 ? "s" : ""}`,
+        readMore: "Read more",
+        readLess: "Show less",
+        showMore: (n) => `Show more (${n})`,
+    },
     errorState: { message: "This data cannot be loaded right now.", retry: "Retry" },
-    expandableCard: { empty: "Nothing to show.", loadError: "Could not load the details." },
+    matchNavigator: {
+        previous: "Previous match", next: "Next match",
+        total: (n) => `${n} match${n > 1 ? "es" : ""}`, position: (i, n) => `${i} of ${n}`,
+    },
+    expandableCard: {
+        empty: "Nothing to show.", loadError: "Could not load the details.",
+        readMore: "Read more", readLess: "Show less", showMore: (n) => `Show more (${n})`,
+    },
     filterBar: {
         sortTitle: "Sort",
         filtersTitle: "Filters",

@@ -1,4 +1,5 @@
-import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet } from "lucide-react";
+import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion } from "lucide-react";
+import { QUESTIONS_GOUVERNEMENT_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/config";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { TypeStat } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
@@ -308,6 +309,15 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
     },
 
     // ── Activité législative ──────────────────────────────────────────────
+    {
+        slug: "questions-gouvernement",
+        color: "bleu",
+        title: "Les questions des députés",
+        teaser: "Combien de questions, sur quels thèmes, et quels député·es en posent le plus ou le moins.",
+        icon: MessageCircleQuestion,
+        category: "activite",
+        sections: QUESTIONS_GOUVERNEMENT_SECTIONS,
+    },
     {
         slug: "textes-de-loi",
         color: "blanc",

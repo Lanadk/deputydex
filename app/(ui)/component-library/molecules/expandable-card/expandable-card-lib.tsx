@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useLanaLabels } from "@/app/(ui)/component-library/_core/i18n/lana-ui-provider";
+import { useDepasseLignes } from "@/app/(ui)/component-library/_core/hooks/use-depasse-lignes";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 
@@ -23,10 +24,16 @@ export type ExpandableCardItem = {
     tone?: ExpandableCardItemTone;
     date?: string | null;
     summary?: string | null;
+    /** Remplace `label` en tête d'élément (ex. un portrait et un nom). */
+    media?: React.ReactNode;
+    /** Long `summary` : replié, avec « Lire la suite » ; les sauts de ligne sont gardés. */
+    expandableSummary?: boolean;
     href?: string;
 };
 
 export type ExpandableCardLibProps = {
+    /** Bandeau sous le titre et la ligne secondaire (ex. des portraits). */
+    media?: React.ReactNode;
     /** Titre de la carte */
     title: string;
     /** Lien externe du titre (ouvert dans un nouvel onglet) */
@@ -47,6 +54,7 @@ export type ExpandableCardLibProps = {
 };
 
 export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
+    media,
     title,
     href,
     subtitle,
@@ -93,6 +101,7 @@ export const ExpandableCardLib: React.FC<ExpandableCardLibProps> = ({
                     <span className="expandable-card-lib__title">{title}</span>
                 )}
                 {subtitle && <span className="expandable-card-lib__subtitle">{subtitle}</span>}
+                {media}
                 {badges.length > 0 && (
                     <div className="expandable-card-lib__badges">
                         {badges.map((badge) => (
@@ -159,17 +168,51 @@ function groupItems(items: ExpandableCardItem[]): { group: string | undefined; i
     return groups;
 }
 
-function ItemList({ items }: { items: ExpandableCardItem[] }) {
+/** Au-delà, les éléments du détail s'affichent par paquets. */
+const PAQUET = 10;
+/** Lignes d'un texte replié (voir `.expandable-card-lib__item-summary--lines`). */
+const LIGNES_REPLIEES = 3;
+
+function Summary({ item }: { item: ExpandableCardItem }) {
+    const labels = useLanaLabels().expandableCard;
+    const [open, setOpen] = useState(false);
+    const [texte, depasse] = useDepasseLignes(LIGNES_REPLIEES);
+    if (!item.summary) return null;
+    const long = !!item.expandableSummary && depasse;
     return (
+        <>
+            <p ref={texte} className={cn(
+                "expandable-card-lib__item-summary",
+                item.expandableSummary && "expandable-card-lib__item-summary--lines",
+                open && "expandable-card-lib__item-summary--open"
+            )}>
+                {item.summary}
+            </p>
+            {long && (
+                <button type="button" className="expandable-card-lib__more" aria-expanded={open} onClick={() => setOpen(!open)}>
+                    {open ? labels.readLess : labels.readMore}
+                </button>
+            )}
+        </>
+    );
+}
+
+function ItemList({ items: all }: { items: ExpandableCardItem[] }) {
+    const labels = useLanaLabels().expandableCard;
+    const [visible, setVisible] = useState(PAQUET);
+    const items = all.slice(0, visible);
+    const restants = all.length - items.length;
+    return (
+        <>
         <ul className="expandable-card-lib__items">
             {items.map((item) => (
                 <li key={item.id} className="expandable-card-lib__item">
                     <div className="expandable-card-lib__item-head">
-                        {item.href ? (
+                        {item.media ?? (item.href ? (
                             <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
                         ) : (
                             <span>{item.label}</span>
-                        )}
+                        ))}
                         {item.context && <span className="expandable-card-lib__item-context">{item.context}</span>}
                         {item.status && (
                             <span className={`expandable-card-lib__item-status expandable-card-lib__item-status--${item.tone ?? "neutral"}`}>
@@ -178,9 +221,15 @@ function ItemList({ items }: { items: ExpandableCardItem[] }) {
                         )}
                         {item.date && <span className="expandable-card-lib__item-date">{item.date}</span>}
                     </div>
-                    {item.summary && <p className="expandable-card-lib__item-summary">{item.summary}</p>}
+                    <Summary item={item} />
                 </li>
             ))}
         </ul>
+        {restants > 0 && (
+            <button type="button" className="expandable-card-lib__more" onClick={() => setVisible(visible + PAQUET)}>
+                {labels.showMore(restants)}
+            </button>
+        )}
+        </>
     );
 }

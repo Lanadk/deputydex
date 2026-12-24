@@ -39,8 +39,10 @@ export type ExpandableCardListConfig<TRow = unknown> = {
     sortOptions?: ExpandableCardListSortOption<TRow>[];
     toggles?: ExpandableCardListToggle<TRow>[];
     getRowKey: (row: TRow) => string;
-    /** Props de la carte, hors chargement du détail */
-    toCard: (row: TRow) => Omit<ExpandableCardLibProps, "loadItems">;
+    /** Carte d'une ligne sans détail à déplier (un lien vers sa page) ; remplace `toCard` et `loadItems` */
+    renderCard?: (row: TRow, params: Record<string, unknown>) => React.ReactNode;
+    /** Props de la carte dépliable, hors chargement du détail */
+    toCard?: (row: TRow) => Omit<ExpandableCardLibProps, "loadItems">;
     /** Charge le détail d'une carte au dépliage ; reçoit les params de la page (uid, legislature…) */
-    loadItems: (row: TRow, params: Record<string, unknown>) => Promise<ExpandableCardItem[]>;
+    loadItems?: (row: TRow, params: Record<string, unknown>) => Promise<ExpandableCardItem[]>;
 };

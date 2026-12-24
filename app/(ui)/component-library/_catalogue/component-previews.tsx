@@ -31,6 +31,12 @@ import { getProportionBarSections } from "@/app/(ui)/component-library/molecules
 import { getErrorStateSections } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib.constants";
 import { getFormulaSections } from "@/app/(ui)/component-library/molecules/formula/formula-lib.constants";
 import { getAccordionSections } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib.constants";
+import { getConversationSections } from "@/app/(ui)/component-library/molecules/conversation/conversation-lib.constants";
+import { getLinkCardSections } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib.constants";
+import { getSkeletonCardsSections } from "@/app/(ui)/component-library/molecules/skeleton-cards/skeleton-cards-lib.constants";
+import { getMatchNavigatorSections } from "@/app/(ui)/component-library/molecules/match-navigator/match-navigator-lib.constants";
+import { getHeroPanelSections } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib.constants";
+import { getPersonSections } from "@/app/(ui)/component-library/molecules/person/person-lib.constants";
 import { getCalloutSections } from "@/app/(ui)/component-library/molecules/callout/callout-lib.constants";
 import { getInstallPromptSections } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib.constants";
 import { getComingSoonSections } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib.constants";
@@ -62,6 +68,12 @@ const noop = () => {};
 // `width` : largeur de rendu du composant (l'aperçu fait au moins 560 px de large).
 export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Atoms
+    '/component-library/molecules/conversation': { width: 520, render: () => getConversationSections()[0]?.component },
+    '/component-library/molecules/link-card': { width: 440, render: () => getLinkCardSections()[1]?.component },
+    '/component-library/molecules/skeleton-cards': { width: 440, render: () => getSkeletonCardsSections()[0]?.component },
+    '/component-library/molecules/match-navigator': { width: 440, render: () => getMatchNavigatorSections()[0]?.component },
+    '/component-library/molecules/hero-panel': { width: 440, render: () => getHeroPanelSections()[0]?.component },
+    '/component-library/molecules/person': { width: 520, render: () => getPersonSections()[1]?.component },
     '/component-library/atoms/button': { width: 440, render: () => getButtonSections("", noop)[0]?.component },
     '/component-library/atoms/bare-button': { width: 440, render: () => getBareButtonSections()[1]?.component },
     '/component-library/atoms/span': { width: 440, render: () => getSpanSections(0, noop)[2]?.component },

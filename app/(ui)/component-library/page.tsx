@@ -63,6 +63,12 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'KpiCards', description: 'Cartes KPI, barre et liste résumée', path: '/component-library/molecules/cards' },
                 { name: 'ExpandableCard', description: 'Carte dépliable', path: '/component-library/molecules/expandable-card' },
+                { name: 'SkeletonCards', description: 'Cartes en attente de chargement', path: '/component-library/molecules/skeleton-cards' },
+                { name: 'HeroPanel', description: 'En-tête de page détaché du contenu', path: '/component-library/molecules/hero-panel' },
+                { name: 'MatchNavigator', description: 'Saut entre les occurrences d\'un mot', path: '/component-library/molecules/match-navigator' },
+                { name: 'LinkCard', description: 'Carte entièrement cliquable', path: '/component-library/molecules/link-card' },
+                { name: 'Person', description: 'Photo, nom et appartenance', path: '/component-library/molecules/person' },
+                { name: 'Conversation', description: 'Échange présenté comme une messagerie', path: '/component-library/molecules/conversation' },
                 { name: 'Bento', description: 'Grille de tuiles de tailles variées', path: '/component-library/molecules/bento' },
                 { name: 'ScrollHint', description: 'Invitation animée à faire défiler', path: '/component-library/molecules/scroll-hint' },
                 { name: 'ScrollProgress', description: 'Barre de progression dans la page, un point par section', path: '/component-library/molecules/scroll-progress' },

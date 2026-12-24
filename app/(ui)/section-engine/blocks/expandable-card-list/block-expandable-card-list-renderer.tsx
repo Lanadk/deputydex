@@ -110,13 +110,12 @@ export function BlockExpandableCardListRenderer<TRow>({ config, data, loading, p
 
             <div className="flex flex-col gap-3">
                 {pageRows.length === 0 && <p className="expandable-card-list__empty">{config.noMatchLabel ?? "Aucun résultat ne correspond à ces critères."}</p>}
-                {pageRows.map((row) => (
-                    <ExpandableCardLib
-                        key={config.getRowKey(row)}
-                        {...config.toCard(row)}
-                        loadItems={() => config.loadItems(row, params)}
-                    />
-                ))}
+                {pageRows.map((row) => {
+                    const key = config.getRowKey(row);
+                    if (config.renderCard) return <React.Fragment key={key}>{config.renderCard(row, params)}</React.Fragment>;
+                    const { toCard, loadItems } = config;
+                    return toCard && loadItems && <ExpandableCardLib key={key} {...toCard(row)} loadItems={() => loadItems(row, params)} />;
+                })}
             </div>
 
             <TablePaginationLib

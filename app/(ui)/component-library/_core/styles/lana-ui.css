@@ -1881,6 +1881,206 @@
         @apply text-4xl;
     }
 
+
+    /* -------------------------------------------------------
+     PersonLib
+     ------------------------------------------------------- */
+    .person-lib { display: inline-flex; align-items: center; gap: 8px; }
+    .person-lib__identity { display: flex; flex-direction: column; text-align: left; }
+    .person-lib__name { font-size: 14px; font-weight: 700; }
+    .person-lib__tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+    .person-lib__tag::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--person-tag-color, currentColor); }
+    .person-list-lib { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .person-list-lib__more { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 999px; background: var(--lana-surface-3); padding: 0 10px; font-size: 13px; font-weight: 700; }
+    /* Fond neutre : une photo détourée laisse voir ce qui est derrière elle. */
+    .person-lib .avatar-lib, .conversation-lib .avatar-lib { background: var(--lana-surface-3); }
+    .person-lib .avatar-lib { width: 44px; height: 44px; }
+    .person-lib .avatar-lib__image, .conversation-lib .avatar-lib__image { object-position: top; }
+    .person-lib .avatar-lib__initials, .conversation-lib .avatar-lib__initials { color: var(--lana-foreground); }
+
+    /* Téléphone : les personnes d'une liste côte à côte, portrait au-dessus du nom. */
+    @media (max-width: 639px) {
+        .person-list-lib { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; gap: 6px; width: 100%; }
+        .person-list-lib .person-lib { display: flex; flex-direction: column; gap: 4px; }
+        .person-list-lib .person-lib__identity { align-items: center; text-align: center; }
+        .person-list-lib .person-lib__name { font-size: var(--text-caption); line-height: 1.25; }
+        /* Le groupe reste lu et visible par sa pastille. */
+        .person-list-lib .person-lib__tag { gap: 0; font-size: 0; }
+        .person-list-lib__more { justify-self: center; }
+    }
+
+    /* -------------------------------------------------------
+     LinkCardLib
+     ------------------------------------------------------- */
+    .link-card-lib {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        height: 100%;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        background: var(--lana-surface-2);
+        padding: 14px 16px;
+    }
+    .link-card-lib { border-radius: 16px; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .link-card-lib:hover { border-color: var(--lana-accent); transform: translateY(-2px); box-shadow: var(--lana-card-shadow-hover); }
+    .link-card-lib:focus-visible { outline: 3px solid var(--lana-accent); outline-offset: 2px; }
+    .link-card-lib--accent { border-left: 6px solid var(--link-card-color); }
+    .link-card-lib--accent:hover { border-left-color: var(--link-card-color); }
+    @media (prefers-reduced-motion: reduce) { .link-card-lib { transition: none; } .link-card-lib:hover { transform: none; } }
+    .link-card-lib__subtitle, .link-card-lib__description { font-size: 13px; }
+    .link-card-lib__title { font-size: 16px; font-weight: 700; }
+    .link-card-lib__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: auto; font-size: 13px; }
+    .link-card-lib__action { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+
+    /* -------------------------------------------------------
+     ConversationLib
+     ------------------------------------------------------- */
+    .conversation-lib {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 32px;
+        background: var(--lana-message-screen);
+        padding: 0 16px 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .conversation-lib__header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin: 0 -16px;
+        border-bottom: 1px solid var(--lana-border-main);
+        background: color-mix(in srgb, currentColor 4%, var(--lana-message-screen));
+        padding: 12px 16px 8px;
+        font-size: 12px;
+    }
+    .conversation-lib__avatars { display: flex; gap: 6px; }
+    .conversation-lib__caption { text-align: center; font-size: var(--text-caption); font-weight: 600; opacity: 0.6; }
+    .conversation-lib__thread { display: flex; flex-direction: column; gap: 2px; }
+    .conversation-lib__next { align-self: center; font-size: 13px; font-weight: 600; color: var(--lana-message-outgoing); cursor: pointer; }
+    .message-lib { display: flex; align-items: flex-end; gap: 8px; max-width: 75%; }
+    .message-lib--last:not(:last-child) { margin-bottom: 12px; }
+    .message-lib__author-avatar { display: none; }
+    .message-lib--outgoing { flex-direction: row-reverse; align-self: flex-end; }
+    .message-lib__avatar { flex: none; width: 32px; }
+    .message-lib__column { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+    .message-lib--outgoing .message-lib__column { align-items: flex-end; }
+    .message-lib__author { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 12px; font-size: var(--text-caption); opacity: 0.7; }
+    .message-lib__author .person-lib__tag { font-size: var(--text-caption); }
+    .message-lib--outgoing .message-lib__author { justify-content: flex-end; text-align: right; }
+    .message-lib__bubble {
+        position: relative;
+        border-radius: 18px;
+        background: var(--lana-message-incoming);
+        color: var(--lana-message-incoming-text);
+        padding: 8px 13px;
+    }
+    .message-lib--outgoing .message-lib__bubble { background: var(--lana-message-outgoing); color: var(--lana-message-outgoing-text); }
+    /* La queue de la bulle, sur le dernier message d'un auteur. */
+    .message-lib--last .message-lib__bubble::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -6px;
+        width: 16px;
+        height: 17px;
+        background: inherit;
+        clip-path: path("M 7 0 C 7 9 5 14 0 17 C 7 18 12 16 16 13 L 16 0 Z");
+        z-index: 0;
+    }
+    .message-lib--outgoing.message-lib--last .message-lib__bubble::after { left: auto; right: -6px; transform: scaleX(-1); }
+    .message-lib__text, .message-lib__more { position: relative; z-index: 1; }
+    .message-lib__text { color: inherit; font-size: 15px; line-height: 1.38; white-space: pre-line; }
+    .message-lib__text--clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+    .message-lib__more { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .conversation-lib--bare { padding-top: 16px; }
+    .conversation-lib__section { display: flex; justify-content: center; margin: 18px 0 10px; }
+    .conversation-lib__section h2 { border-radius: 999px; background: var(--lana-surface-3); padding: 6px 14px; text-align: center; font-size: 13px; font-weight: 800; color: var(--lana-foreground); }
+    .message-lib__link { display: inline-block; padding-block: 6px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    /* Noir sur jaune quel que soit le thème et la couleur de la bulle. */
+    .message-lib__mark { border-radius: 3px; background: var(--lana-highlight); color: var(--lana-highlight-text); padding: 0 2px; font-weight: 700; }
+    .message-lib__mark.is-current-match { box-shadow: 0 0 0 2px var(--lana-surface-2), 0 0 0 5px var(--lana-accent); }
+    .message-lib__aside { font-size: 13px; font-style: italic; opacity: 0.75; }
+    @media (max-width: 639px) {
+        .conversation-lib__header, .message-lib__avatar { display: none; }
+        .message-lib__author-avatar { display: inline-flex; }
+        .message-lib__author { padding: 0 2px; opacity: 1; }
+    }
+    /* Mobile et tablette : les bulles à même la page, sans cadre. */
+    @media (max-width: 1180px), (pointer: coarse) {
+        .conversation-lib { overflow: visible; border: 0; border-radius: 0; background: transparent; padding: 0; }
+        .conversation-lib__header { margin: 0; border-bottom: 0; background: transparent; padding: 4px 0; }
+        /* Sur le fond de la page, la bulle reçue a besoin d'être un peu plus marquée. */
+        .message-lib:not(.message-lib--outgoing) .message-lib__bubble { background: color-mix(in srgb, var(--lana-message-incoming) 93%, var(--lana-message-incoming-text)); }
+        .message-lib { max-width: 85%; }
+    }
+    @media (max-width: 600px) { .message-lib { max-width: 94%; } }
+
+    @media (max-width: 639px) {
+        .message-lib { max-width: 92%; }
+    }
+
+    /* -------------------------------------------------------
+     HeroPanelLib
+     ------------------------------------------------------- */
+    .hero-panel-lib {
+        --hero-color: var(--lana-accent);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 24px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--hero-color) 18%, var(--lana-surface-2)), var(--lana-surface-2) 120px);
+        box-shadow: var(--lana-card-shadow-hover);
+        padding: 24px;
+    }
+    .hero-panel-lib__eyebrow { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: color-mix(in srgb, var(--hero-color) 22%, var(--lana-surface-2)); color: var(--lana-foreground); padding: 5px 12px; font-size: var(--text-caption); font-weight: 800; }
+    .hero-panel-lib__title { font-size: clamp(22px, 4vw, 34px); font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+    @media (max-width: 639px) {
+        /* Bord à bord : annule la marge de BaseLayout. */
+        .hero-panel-lib { width: auto; align-self: stretch; margin: -24px -16px 0; border-width: 0 0 1px; border-radius: 0 0 24px 24px; padding: 16px; gap: 10px; }
+    }
+
+    /* -------------------------------------------------------
+     MatchNavigatorLib
+     ------------------------------------------------------- */
+    .match-navigator-lib {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transform: translateX(-50%);
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+        box-shadow: var(--lana-card-shadow-hover);
+        padding: 4px 4px 4px 16px;
+        white-space: nowrap;
+    }
+    .match-navigator-lib__count { min-width: 8ch; margin-right: 8px; color: var(--lana-foreground); font-size: 14px; font-weight: 700; }
+    .match-navigator-lib__button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; color: var(--lana-foreground); cursor: pointer; }
+    .match-navigator-lib__button:hover { background: var(--lana-surface-1); }
+    .match-navigator-lib__button:disabled { opacity: 0.4; cursor: default; }
+
+    /* -------------------------------------------------------
+     SkeletonCardsLib
+     ------------------------------------------------------- */
+    .skeleton-cards-lib { display: flex; flex-direction: column; gap: 12px; }
+    .skeleton-cards-lib__card { height: 132px; border-radius: 16px; background: var(--lana-surface-3); animation: skeleton-cards-pulse 1.4s ease-in-out infinite; }
+    @keyframes skeleton-cards-pulse { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton-cards-lib__card { animation: none; } }
+
     /* -------------------------------------------------------
      Filter group (label générique au-dessus d'un groupe de contrôles —
      boutons de choix, select... — utilisé hors FilterBarLib, ex: les
@@ -2612,6 +2812,24 @@
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+
+    .expandable-card-lib__item-summary--lines {
+        white-space: pre-line;
+    }
+
+    .expandable-card-lib__item-summary--open {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+
+    .expandable-card-lib__more {
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
     }
 
     /* -------------------------------------------------------
@@ -3475,6 +3693,13 @@
     --lana-field-surface: #f7f9fc;
     --lana-foreground: #223244;
     --lana-highlight: #ffde00;
+    /* Texte posé sur la surbrillance. */
+    --lana-highlight-text: #000000;
+    --lana-message-incoming: #e9e9eb;
+    --lana-message-incoming-text: #000000;
+    --lana-message-outgoing: #0a78ea;
+    --lana-message-outgoing-text: #ffffff;
+    --lana-message-screen: #ffffff;
     --lana-overlay: color-mix(in srgb, #223244 45%, transparent);
     --lana-span-clickable: #2b5aa6;
     --lana-subtitle-accent: #4d6176;
@@ -3500,6 +3725,9 @@
 }
 
 .dark {
+    --lana-message-incoming: #26252a;
+    --lana-message-incoming-text: #ffffff;
+    --lana-message-screen: #000000;
     --lana-activity-calendar-0: #4d6176;
     --lana-accent: #bfe3ff;
     --lana-accent-danger: #f6b7b3;

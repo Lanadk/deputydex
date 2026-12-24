@@ -56,6 +56,26 @@ Se dit d'un dossier législatif qui n'a pas abouti avant la fin de la législatu
 **Amendement**:
 Proposition de modification d'un texte, déposée par un député (ou le Gouvernement, une commission).
 
+## Débats et questions
+
+**Débat**:
+Un point de l'ordre du jour d'une séance publique, tel que le retranscrit le compte rendu.
+_Avoid_: Séance (qui en réunit plusieurs)
+
+**Prise de parole**:
+Les paragraphes qui se suivent d'un même orateur dans un débat. Les interruptions et la présidence de séance n'en font pas partie.
+_Avoid_: Contribution (qui désigne un amendement ou un texte)
+
+**Chapitre**:
+Une partie d'un débat annoncée par un intertitre du compte rendu : une question, la discussion générale, un article.
+
+**Question**:
+L'interrogation qu'un député adresse au Gouvernement, de l'un des trois types : question au Gouvernement, question orale sans débat, question écrite. L'ensemble se nomme « les questions des députés ».
+_Avoid_: « Questions au Gouvernement » pour désigner les trois types
+
+**Question au Gouvernement**:
+Le seul type posé en séance avec réponse immédiate (QG).
+
 ## Scrutins et votes
 
 **Scrutin**:

@@ -41,6 +41,15 @@ export function htmlToPlainText(html: string): string {
         .trim();
 }
 
+/** `htmlToPlainText` en gardant les paragraphes (`<br>`, `</p>`…), un par ligne. */
+export function htmlToParagraphs(html: string): string {
+    return html
+        .split(/<br\s*\/?>|<\/(?:p|div|li)>/i)
+        .map(htmlToPlainText)
+        .filter(Boolean)
+        .join("\n");
+}
+
 /** Met en majuscule la première lettre (ex. "rapporteur pour avis" → "Rapporteur pour avis"). */
 export function capitalizeFirst(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);

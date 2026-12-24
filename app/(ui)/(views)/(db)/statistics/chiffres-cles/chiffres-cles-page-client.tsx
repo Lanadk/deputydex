@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { chiffresClesTitle } from "@/app/(ui)/(views)/(db)/statistics/statistics-seo";
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
@@ -43,14 +42,11 @@ export default function ChiffresClesPageClient({ themes }: {
     return (
         <BaseLayout>
             <div className="mb-8 border-b border-main pb-6">
-                <Link href="/statistics" className="text-sm text-subtitle-accent hover:text-accent">
-                    ← Retour au hub Statistiques
-                </Link>
                 <PageHeaderLib
                     title={chiffresClesTitle(themes)}
                     subtitle="Les grands chiffres de l'Assemblée nationale, expliqués : profil des député·es,
                     votes des groupes et évolutions."
-                    className="mt-3 mb-0"
+                    className="mb-0"
                 />
             </div>
 

@@ -56,8 +56,8 @@ const TABLES = {
         pagination: { pageSize: 15 },
         filter: {
             sortOptions: [
-                { id: "plus-proches", label: "Plus proches d'abord", field: "tauxProximite", direction: "desc" },
-                { id: "plus-eloignes", label: "Plus éloignés d'abord", field: "tauxProximite", direction: "asc" },
+                { id: "plus-proches", label: "Plus proches", field: "tauxProximite", direction: "desc" },
+                { id: "plus-eloignes", label: "Plus éloignés", field: "tauxProximite", direction: "asc" },
             ],
             filterFields: [{ field: "groupes", label: "Groupe", type: "select" }],
             selectOptionsFromRows: { groupes: groupeOptionsFromPaires },

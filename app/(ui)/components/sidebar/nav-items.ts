@@ -1,4 +1,4 @@
-import {Armchair, BarChart3, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy} from "lucide-react";
+import {Armchair, BarChart3, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy, Mic} from "lucide-react";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {SITE_NAME} from "@/app/_shared/seo/seo.config";
 
@@ -13,6 +13,7 @@ export const NAVITEMS = [
     {label: "Hémicycle", href: "/hemicycle", icon: Armchair, section: "principal"},
     {label: "Groupes", href: "/groupes", icon: Layers, section: "principal"},
     {label: "Scrutins", href: "/scrutins", icon: Vote, section: "principal"},
+    {label: "Débats publics", href: "/debats", icon: Mic, section: "principal"},
     {label: "Législatures", href: "/legislatures", icon: Landmark, section: "principal"},
     {label: "Classement", href: "/classement", icon: Trophy, section: "principal"},
     {label: "Statistiques", href: "/statistics", icon: BarChart3, section: "principal"},

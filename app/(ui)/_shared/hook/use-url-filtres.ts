@@ -1,0 +1,37 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+
+/**
+ * Filtres gardés dans l'adresse : le retour du navigateur les retrouve et le lien se partage.
+ * Changer un filtre ramène à la première page.
+ */
+export function useUrlFiltres() {
+    const params = useSearchParams();
+    const lire = (cle: string) => params.get(cle) ?? "";
+    const ecrire = useCallback((changements: Record<string, string>) => {
+        const suivants = new URLSearchParams(window.location.search);
+        if (!("page" in changements)) suivants.delete("page");
+        for (const [cle, valeur] of Object.entries(changements)) {
+            if (valeur) suivants.set(cle, valeur);
+            else suivants.delete(cle);
+        }
+        const requete = suivants.toString();
+        window.history.replaceState(null, "", requete ? `?${requete}` : window.location.pathname);
+    }, []);
+    return [lire, ecrire] as const;
+}
+
+/** Retire de l'adresse les filtres liés à `valeur` (la législature) quand elle change. */
+export function useEffacerAuChangement(valeur: number | undefined, cles: readonly string[]) {
+    const [, ecrire] = useUrlFiltres();
+    const precedente = useRef(valeur);
+    const aEffacer = useRef(cles);
+    useEffect(() => {
+        if (precedente.current !== undefined && valeur !== precedente.current) {
+            ecrire(Object.fromEntries(aEffacer.current.map((cle) => [cle, ""])));
+        }
+        precedente.current = valeur;
+    }, [valeur, ecrire]);
+}

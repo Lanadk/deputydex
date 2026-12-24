@@ -20,7 +20,7 @@ import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/badges";
-import {verdictScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
+import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
@@ -115,7 +115,7 @@ export default function GroupePageClient({code}: { code: string }) {
                             title="Score"
                             badge={perso ? "Votre barème" : undefined}
                             score={global?.score ?? null}
-                            verdict={global ? verdictScore(global.score) : undefined}
+                            verdict={global ? mentionSansScore(global.score) : undefined}
                             caption={global ? legendeScoreGroupe(global.score, perso) : undefined}
                             classement={{
                                 label: global ? libelleRangGroupe(formatRang(global.rang, global.effectif)) : null,
