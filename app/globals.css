@@ -2844,6 +2844,22 @@
     /* Catégorie sans thème prêt : cadre en pointillés, pas de lien, mais lisible. */
     .stat-tile--a-venir { border-style: dashed; cursor: not-allowed; }
 
+    /* Page d'un thème « Chiffres clés » : la section se voit comme un titre, ses
+       graphiques et tableaux comme ses sous-parties (en retrait, titres plus petits). */
+    .theme-chiffres section[aria-labelledby] h3[id^="section-title-"] { font-size: 22px; font-weight: 800; }
+    .theme-chiffres .chart-lib__title {
+        font-size: 14px;
+        font-weight: 600;
+        padding-left: 10px;
+        border-left: 3px solid var(--accent);
+    }
+    @media (min-width: 640px) {
+        .theme-chiffres section[aria-labelledby] > div:last-child {
+            padding-left: 18px;
+            border-left: 2px solid var(--border-main);
+        }
+    }
+
     /* Section d'une catégorie (page Chiffres clés) ; cible des tuiles du hub (#categorie-…). */
     .stat-categorie { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
 

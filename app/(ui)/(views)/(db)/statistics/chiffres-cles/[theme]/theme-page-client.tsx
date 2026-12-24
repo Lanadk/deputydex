@@ -77,7 +77,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                 }
                 sections={sommaire}
             >
-                <PageContentLib>
+                <PageContentLib className="theme-chiffres">
                     {notices}
                     {sectionsReady ? theme.sections.map((section) => (
                         <SectionBlockLoader key={section.id} section={section} params={params} hideHeader={theme.sections.length === 1} />
@@ -93,7 +93,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                 <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
             </div>
 
-            <PageContentLib>
+            <PageContentLib className="theme-chiffres">
                 {notices}
                 {sectionsReady ? theme.sections.map((section) => (
                     <SectionBlockLoader
