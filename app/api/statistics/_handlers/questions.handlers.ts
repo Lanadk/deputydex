@@ -1,4 +1,4 @@
-import { err, isErr, ok } from "@/app/_shared/result-pattern/result";
+import { err, isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { getQuestionsUseCase } from "@/app/domains/questions/use-cases/get-questions.use-case";
 import { getDeputeQuestionsUseCase } from "@/app/domains/questions/use-cases/get-depute-questions.use-case";
 import { parEntiteEtLegislature } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
@@ -9,32 +9,25 @@ import { getQuestionsSuiviUseCase } from "@/app/domains/questions/use-cases/get-
 import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
 import { etatsReponses, libelleMinistereAvecTaux, tranchesDelais } from "@/app/domains/questions/reponses-repartitions";
 import { prismaQuestionsReponsesRepository } from "@/app/infrastructure/questions/repositories/prisma-questions-reponses.repository";
+import { AppError } from "@/app/_shared/result-pattern/app-error";
 import { StatHandler } from "@/app/api/statistics/_handlers/stat-handler.types";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 
 const NB_DEPUTES = 15;
 const NB_MINISTERES = 15;
 
-/** Une stat lue dans les questions de la législature choisie, qui est obligatoire. */
-function questions(versStat: (dto: QuestionsDTO) => RawStatData): StatHandler {
-    return async ({ filters }) => {
+/** Une stat lue dans ce que rend un use-case pour la législature choisie, qui est obligatoire. */
+function parLegislature<T>(lire: (legislature: number) => Promise<Result<T, AppError>>) {
+    return (versStat: (dto: T) => RawStatData): StatHandler => async ({ filters }) => {
         const legislature = Number(filters?.legislature);
         if (!Number.isInteger(legislature) || legislature <= 0) return err("INVALID_INPUT");
-        const result = await getQuestionsUseCase(prismaQuestionsRepository, legislature);
+        const result = await lire(legislature);
         return isErr(result) ? result : ok(versStat(result.data));
     };
 }
 
-/** Une stat lue dans le suivi des réponses de la législature choisie, qui est obligatoire. */
-function suivi(versStat: (dto: QuestionsSuiviDTO) => RawStatData): StatHandler {
-    return async ({ filters }) => {
-        const legislature = Number(filters?.legislature);
-        if (!Number.isInteger(legislature) || legislature <= 0) return err("INVALID_INPUT");
-        const result = await getQuestionsSuiviUseCase(prismaQuestionsReponsesRepository, legislature);
-        return isErr(result) ? result : ok(versStat(result.data));
-    };
-}
-
+const questions = parLegislature<QuestionsDTO>((l) => getQuestionsUseCase(prismaQuestionsRepository, l));
+const suivi = parLegislature<QuestionsSuiviDTO>((l) => getQuestionsSuiviUseCase(prismaQuestionsReponsesRepository, l));
 const barre = (d: QuestionsDeputeDTO) => ({
     label: `${d.prenom ?? ""} ${d.nom ?? ""}`.trim() + (d.groupeCode ? ` (${d.groupeCode})` : ""),
     value: d.questionsParMois,
