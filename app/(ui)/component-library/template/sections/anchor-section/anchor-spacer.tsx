@@ -17,7 +17,7 @@ export function AnchorSpacer({ sections }: { sections: AnchorSection[] }) {
         const measure = () => {
             const target = id ? document.getElementById(id) : null;
             if (!target || !spacer.current) return;
-            const line = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+            const line = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
             const below = document.documentElement.scrollHeight - spacer.current.offsetHeight
                 - (target.getBoundingClientRect().top + window.scrollY);
             setHeight(Math.max(0, Math.ceil(window.innerHeight - line - below)));

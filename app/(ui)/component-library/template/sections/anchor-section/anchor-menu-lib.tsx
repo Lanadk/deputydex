@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, ListTree, X } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
@@ -31,13 +31,23 @@ export function AnchorMenuLib({ sections, label, className }: { sections: Anchor
     const show = () => {
         setOpen(true);
         dialog.current?.showModal();
-        document.body.style.overflow = "hidden";
     };
     const close = () => dialog.current?.close();
-    const onClose = () => {
-        setOpen(false);
-        document.body.style.overflow = "";
-    };
+
+    // La page ne défile pas sous le panneau ; le verrou tombe aussi si la barre disparaît ouverte.
+    useEffect(() => {
+        if (!open) return;
+        const node = dialog.current;
+        // La barre est masquée sur grand écran : le panneau modal ne doit pas y rester ouvert.
+        const large = window.matchMedia?.("(min-width: 1280px)");
+        const onLarge = () => large?.matches && node?.close();
+        large?.addEventListener("change", onLarge);
+        document.body.style.overflow = "hidden";
+        return () => {
+            large?.removeEventListener("change", onLarge);
+            document.body.style.overflow = "";
+        };
+    }, [open]);
 
     return (
         <div className={cn("anchor-menu xl:hidden", className)}>
@@ -54,7 +64,7 @@ export function AnchorMenuLib({ sections, label, className }: { sections: Anchor
                 ref={dialog}
                 className="anchor-menu__panneau"
                 aria-label={title}
-                onClose={onClose}
+                onClose={() => setOpen(false)}
                 onClick={(e) => e.target === e.currentTarget && close()}
             >
                 {open && (

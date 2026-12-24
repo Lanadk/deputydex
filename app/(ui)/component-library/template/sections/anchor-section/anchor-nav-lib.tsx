@@ -17,7 +17,7 @@ interface AnchorNavLibProps {
 
 /**
  * AnchorNavLib
- * Nav latérale sticky générique, qui suit le défilement (ctiveAnchor).
+ * Nav latérale sticky générique, qui suit le défilement (`activeAnchor`).
  * Utilisable sur n'importe quelle page via AnchorLayoutLib.
  */
 export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
@@ -39,7 +39,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
             const positions = ids.flatMap((id) => {
                 const el = document.getElementById(id);
                 if (!el || el.checkVisibility?.() === false) return [];
-                const line = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+                const line = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
                 return [{ id, top: el.getBoundingClientRect().top, line }];
             });
             setActiveId((current) => activeAnchor(positions, current) ?? current);
@@ -54,6 +54,8 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
 
         window.addEventListener("scroll", schedule, { capture: true, passive: true });
         window.addEventListener("resize", schedule);
+        // Fin du défilement de la page déclenché par le clic (sans capture : pas celui du sommaire).
+        window.addEventListener("scrollend", unpin);
         for (const gesture of gestures) window.addEventListener(gesture, unpin, { capture: true, passive: true });
         // Les sections arrivent et grandissent après le montage de la nav (données chargées).
         const mutations = new MutationObserver(schedule);
@@ -65,6 +67,7 @@ export const AnchorNavLib: React.FC<AnchorNavLibProps> = ({ className,
             frame = 0;
             window.removeEventListener("scroll", schedule, { capture: true });
             window.removeEventListener("resize", schedule);
+            window.removeEventListener("scrollend", unpin);
             for (const gesture of gestures) window.removeEventListener(gesture, unpin, { capture: true });
             mutations.disconnect();
         };
