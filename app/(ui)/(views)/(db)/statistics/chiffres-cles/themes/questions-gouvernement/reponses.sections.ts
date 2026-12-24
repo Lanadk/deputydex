@@ -48,6 +48,8 @@ const TABLES = {
                 { id: "plus", label: "Les plus interrogés", field: "questions", direction: "desc" },
                 { id: "taux-haut", label: "Meilleur taux", field: "tauxReponse", direction: "desc" },
                 { id: "taux-bas", label: "Taux le plus bas", field: "tauxReponse", direction: "asc" },
+                { id: "delai-long", label: "Délai le plus long", field: "delaiMedianJours", direction: "desc" },
+                { id: "delai-court", label: "Délai le plus court", field: "delaiMedianJours", direction: "asc" },
             ],
             filterFields: [{ field: "ministere", label: "Ministère", type: "string" }],
             applyMode: "auto",
