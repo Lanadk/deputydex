@@ -76,6 +76,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                     </div>
                 }
                 sections={sommaire}
+                mobileMenu
             >
                 <PageContentLib className="theme-chiffres">
                     {notices}

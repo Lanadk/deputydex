@@ -2844,6 +2844,13 @@
     /* Catégorie sans thème prêt : cadre en pointillés, pas de lien, mais lisible. */
     .stat-tile--a-venir { border-style: dashed; cursor: not-allowed; }
 
+    /* Les ancres s'arrêtent sous la barre de la législature, et sous xl sous celle
+       du sommaire (AnchorMenuLib). */
+    .theme-chiffres { --sticky-offset: calc(var(--barre-mobile-hauteur) + 1rem); }
+    @media (max-width: 1279px) {
+        .theme-chiffres { --sticky-offset: calc(var(--barre-mobile-hauteur) + 4.5rem); }
+    }
+
     /* Page d'un thème « Chiffres clés » : la section se voit à son bandeau de
        titre, ses graphiques et tableaux ont des titres plus petits. */
     .theme-chiffres section[aria-labelledby] > div:first-child {

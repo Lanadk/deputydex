@@ -65,7 +65,7 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
         );
     }
 
-    return <div id={anchorId} className={[colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
+    return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
 }
 
 /** Type de bloc pour l'outil de perf, précisé pour un graphique (« chart:bar »). */
