@@ -24,6 +24,8 @@ import { getScrollProgressSections } from "@/app/(ui)/component-library/molecule
 import { getDeviceFrameSections } from "@/app/(ui)/component-library/molecules/device-frame/device-frame-lib.constants";
 import { getPageStateSections } from "@/app/(ui)/component-library/molecules/page-state/page-state-lib.constants";
 import { getTimelineSections } from "@/app/(ui)/component-library/molecules/timeline/timeline-lib.constants";
+import { getStepPathSections } from "@/app/(ui)/component-library/molecules/step-path/step-path-lib.constants";
+import { getQuizSections } from "@/app/(ui)/component-library/molecules/quiz/quiz-lib.constants";
 import { getOrgChartSections } from "@/app/(ui)/component-library/molecules/org-chart/org-chart-lib.constants";
 import { getInfoTipSections } from "@/app/(ui)/component-library/molecules/info-tip/info-tip-lib.constants";
 import { getTooltipSections } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib.constants";
@@ -103,6 +105,8 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/scroll-hint': { width: 440, render: () => getScrollHintSections()[0]?.component },
     '/component-library/molecules/scroll-progress': { width: 440, render: () => getScrollProgressSections()[0]?.component },
     '/component-library/molecules/device-frame': { width: 600, render: () => getDeviceFrameSections()[0]?.component },
+    '/component-library/molecules/step-path': { width: 700, render: () => getStepPathSections()[0]?.component },
+    '/component-library/molecules/quiz': { width: 560, render: () => getQuizSections()[0]?.component },
     '/component-library/molecules/timeline': { width: 1000, render: () => getTimelineSections()[0]?.component },
     '/component-library/molecules/org-chart': { width: 700, render: () => getOrgChartSections()[0]?.component },
     '/component-library/molecules/info-tip': { width: 560, render: () => getInfoTipSections()[1]?.component },

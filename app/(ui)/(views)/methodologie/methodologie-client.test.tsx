@@ -21,6 +21,7 @@ const getLastUpdate = datasetsGateway.getLastUpdate as jest.Mock;
 const getRemuneration = remunerationGateway.getDeputeRemuneration as jest.Mock;
 
 async function choisirDepute() {
+    fireEvent.click(screen.getByRole("button", { name: "Voir un vrai cas" }));
     await screen.findByRole("option", { name: /Martin Camille/ });
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "PA1" } });
 }
@@ -92,14 +93,33 @@ describe("MethodologieClient", () => {
     it("affiche une erreur avec nouvel essai si la liste ne se charge pas", async () => {
         getDeputesList.mockRejectedValue(new Error("réseau"));
         render(<MethodologieClient />);
+        fireEvent.click(screen.getByRole("button", { name: "Voir un vrai cas" }));
 
         expect(await screen.findByRole("button", { name: "Réessayer" })).toBeInTheDocument();
     });
 
-    it("affiche un onglet par thème et le premier thème par défaut", () => {
+    const sujetOuvert = () => screen.getAllByRole("link").find((l) => l.getAttribute("aria-current") === "true");
+
+    it("propose un sujet par thème, le premier ouvert à sa première étape", () => {
         render(<MethodologieClient />);
-        expect(screen.getAllByRole("tab")).toHaveLength(METHODOLOGIE_THEMES.length);
-        expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(METHODOLOGIE_THEMES[0].title);
+        expect(sujetOuvert()).toHaveTextContent(METHODOLOGIE_THEMES[0].title);
+        expect(screen.getByText(METHODOLOGIE_THEMES[0].enBref)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Comprendre l'idée" })).toHaveAttribute("aria-current", "step");
+    });
+
+    it("guide d'étape en étape jusqu'au quiz, puis donne le résultat", () => {
+        render(<MethodologieClient />);
+        const phrases = METHODOLOGIE_THEMES[0].phrases;
+
+        fireEvent.click(screen.getByRole("button", { name: "Essayer la règle →" }));
+        fireEvent.click(screen.getByRole("button", { name: "Voir un vrai cas →" }));
+        fireEvent.click(screen.getByRole("button", { name: "Tester ma lecture →" }));
+        phrases.forEach((_, i) => {
+            fireEvent.click(screen.getByRole("button", { name: "C'est trompeur" }));
+            fireEvent.click(screen.getByRole("button", { name: i + 1 < phrases.length ? "Question suivante" : "Voir mon résultat" }));
+        });
+
+        expect(screen.getByText(`2 sur ${phrases.length}`)).toBeInTheDocument();
     });
 
     it("n'affiche que les fiches du thème sélectionné", async () => {
@@ -109,7 +129,7 @@ describe("MethodologieClient", () => {
         const ficheDuSecond = second!.fiches[0]!.title;
         expect(screen.queryByText(ficheDuSecond)).not.toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("tab", { name: new RegExp(second!.title) }));
+        fireEvent.click(screen.getByRole("link", { name: new RegExp(`^${second!.title}`) }));
 
         expect(await screen.findByText(ficheDuSecond)).toBeInTheDocument();
         expect(screen.queryByText(premier.fiches[0]!.title)).not.toBeInTheDocument();
@@ -122,7 +142,7 @@ describe("MethodologieClient", () => {
 
         render(<MethodologieClient />);
 
-        expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(cible.title);
+        expect(sujetOuvert()).toHaveTextContent(cible.title);
         expect(screen.getByRole("button", { name: /retenue sur l'indemnité/ })).toHaveAttribute("aria-expanded", "true");
     });
 });

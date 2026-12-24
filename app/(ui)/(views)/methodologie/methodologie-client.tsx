@@ -5,10 +5,9 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
 import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 import { METHODOLOGIE_QUESTIONS, METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
 import { MethodologieFicheContent } from "@/app/(ui)/(views)/methodologie/methodologie-fiche-content";
-import { PhrasesPresse } from "@/app/(ui)/(views)/methodologie/phrases-presse";
+import { Parcours } from "@/app/(ui)/(views)/methodologie/parcours";
 import { CoinAudit } from "@/app/(ui)/(views)/methodologie/coin-audit";
 import { CalculDepute } from "@/app/(ui)/(views)/methodologie/calculs/calcul-depute";
 import { JourneePresence } from "@/app/(ui)/(views)/methodologie/ateliers/journee-presence";
@@ -16,7 +15,6 @@ import { ScoreSurCent } from "@/app/(ui)/(views)/methodologie/ateliers/score-sur
 import { SeuilRetenue } from "@/app/(ui)/(views)/methodologie/ateliers/seuil-retenue";
 import type { MethodologieThemeId } from "@/app/(ui)/(views)/methodologie/methodologie.types";
 
-const ID_PREFIX = "methodologie";
 const [PREMIER_THEME] = METHODOLOGIE_THEMES;
 
 const ATELIERS: Record<MethodologieThemeId, { titre: string; contenu: React.ReactNode }> = {
@@ -32,10 +30,6 @@ function subscribeToHash(onChange: () => void) {
 
 const readHash = () => globalThis.location.hash.slice(1);
 const readHashOnServer = () => "";
-
-const allerA = (ancre: string) => {
-    globalThis.location.hash = ancre;
-};
 
 function Bloc({ id, titre, sousTitre, children }: Readonly<{ id?: string; titre: string; sousTitre?: string; children: React.ReactNode }>) {
     return (
@@ -72,58 +66,46 @@ export default function MethodologieClient() {
 
             <PageContentLib>
                 <div className="flex flex-col gap-8">
-                    <nav aria-labelledby="methodologie-questions" className="flex flex-col gap-3">
-                        <h2 id="methodologie-questions" className="text-lg font-semibold">Vous vous demandez…</h2>
-                        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                            {METHODOLOGIE_QUESTIONS.map((q) => (
-                                <li key={q.ficheId}>
+                    <nav aria-labelledby="methodologie-sujets" className="flex flex-col gap-3">
+                        <h2 id="methodologie-sujets" className="text-lg font-semibold">Que voulez-vous comprendre ?</h2>
+                        <ul className="grid gap-3 sm:grid-cols-3">
+                            {METHODOLOGIE_THEMES.map((t) => (
+                                <li key={t.id}>
                                     <a
-                                        href={`#${q.themeId}/${q.ficheId}`}
-                                        className="flex h-full items-center rounded-lg border border-main bg-surface-2 p-4 text-sm font-medium hover:bg-surface-3"
+                                        href={`#${t.id}`}
+                                        aria-current={t.id === theme.id ? "true" : undefined}
+                                        className={`flex h-full flex-col gap-1 rounded-lg border-2 p-4 ${t.id === theme.id ? "border-accent bg-surface-1" : "border-main bg-surface-2 hover:bg-surface-3"}`}
                                     >
-                                        {q.question}
+                                        <span className="text-base font-bold">{t.title}</span>
+                                        <span className="text-sm text-subtitle-accent">
+                                            {METHODOLOGIE_QUESTIONS.find((q) => q.themeId === t.id)?.question}
+                                        </span>
                                     </a>
                                 </li>
                             ))}
                         </ul>
                     </nav>
 
-                    <div className="flex flex-col gap-6">
-                        <TabsLib
-                            tabs={METHODOLOGIE_THEMES.map((t) => ({ id: t.id, label: t.title }))}
-                            activeId={theme.id}
-                            onChange={allerA}
-                            ariaLabel="Thèmes de la méthodologie"
-                            idPrefix={ID_PREFIX}
+                    <h2 className="sr-only">{theme.title}</h2>
+                    <Parcours
+                        key={theme.id}
+                        theme={theme}
+                        questions={METHODOLOGIE_QUESTIONS.filter((q) => q.themeId === theme.id)}
+                        atelier={atelier}
+                        calcul={<CalculDepute themeId={theme.id} uid={uid} onChoisir={setUid} />}
+                    />
+
+                    <Bloc id="methodologie-fiches" titre="Pour aller plus loin : toutes les règles">
+                        <AccordionLib
+                            key={`${theme.id}/${ficheId ?? ""}`}
+                            defaultOpenIds={ficheId ? [ficheId] : []}
+                            items={theme.fiches.map((fiche) => ({
+                                id: fiche.id,
+                                title: fiche.title,
+                                content: <MethodologieFicheContent fiche={fiche} />,
+                            }))}
                         />
-
-                        <div {...tabPanelProps(ID_PREFIX, theme.id)} className="flex flex-col gap-6">
-                            <h2 className="sr-only">{theme.title}</h2>
-                            <p className="text-lg leading-relaxed">{theme.enBref}</p>
-
-                            <Bloc titre={atelier.titre}>{atelier.contenu}</Bloc>
-
-                            <Bloc titre="Refaites le calcul" sousTitre="Avec les vrais chiffres d'un député, et une phrase datée à reprendre.">
-                                <CalculDepute themeId={theme.id} uid={uid} onChoisir={setUid} />
-                            </Bloc>
-
-                            <Bloc titre="Ce qu'on peut écrire" sousTitre="Les raccourcis qui trompent, et leur version juste.">
-                                <PhrasesPresse phrases={theme.phrases} />
-                            </Bloc>
-
-                            <Bloc id="methodologie-fiches" titre="Les règles en détail">
-                                <AccordionLib
-                                    key={`${theme.id}/${ficheId ?? ""}`}
-                                    defaultOpenIds={ficheId ? [ficheId] : []}
-                                    items={theme.fiches.map((fiche) => ({
-                                        id: fiche.id,
-                                        title: fiche.title,
-                                        content: <MethodologieFicheContent fiche={fiche} />,
-                                    }))}
-                                />
-                            </Bloc>
-                        </div>
-                    </div>
+                    </Bloc>
 
                     <CoinAudit />
                 </div>
