@@ -5,7 +5,7 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 import { pct, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { F_PRESENCE_COMMISSION, F_PRESENCE_JOURS_MOIS, F_PRESENCE_SCRUTINS, F_PRESENCE_SEANCE, F_PRESENCE_TAUX, F_PRESENCE_TAUX_MOIS } from "@/app/(ui)/_shared/statistics/presence/presence-formules";
+import { F_PRESENCE_COMMISSION, F_PRESENCE_JOURS_MOIS, F_PRESENCE_SCRUTINS, F_PRESENCE_SCRUTINS_MOIS, F_PRESENCE_SEANCE, F_PRESENCE_TAUX, F_PRESENCE_TAUX_MOIS } from "@/app/(ui)/_shared/statistics/presence/presence-formules";
 
 const CARDS = {
     "kpi-presence-taux": { displayType: "kpi-card" },
@@ -22,6 +22,12 @@ const CHARTS = {
     },
     "chart-presence-evolution": {
         title: "Évolution mensuelle du taux de présence",
+        theme: "presence",
+        displayType: "line",
+    },
+    "chart-presence-scrutins-evolution": {
+        title: "Évolution mensuelle de la participation aux scrutins",
+        subtitle: "Votes en personne, en %",
         theme: "presence",
         displayType: "line",
     },
@@ -52,10 +58,11 @@ export const PRESENCE_VUE_ENSEMBLE_SECTION = defineSection({
     lazy: false,
     fetch: async ({ legislature: leg }: ThemeParams) => {
         const filters = { filters: { legislature: leg } };
-        const [composantes, evolution, jours] = await Promise.all([
+        const [composantes, evolution, jours, scrutins] = await Promise.all([
             statisticsGateway.fetchStat("acteurs", "presence-moyenne", filters),
             statisticsGateway.fetchStat("acteurs", "presence-moyenne-evolution", filters),
             statisticsGateway.fetchStat("acteurs", "presence-moyenne-jours-mensuels", filters),
+            statisticsGateway.fetchStat("acteurs", "presence-moyenne-scrutins-evolution", filters),
         ]);
 
         const series = seriesOf(composantes).map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, label: sansPrefixe(i.label) })) }));
@@ -73,6 +80,7 @@ export const PRESENCE_VUE_ENSEMBLE_SECTION = defineSection({
             "chart-presence-composantes": toMultiSeriesDataset(series),
             "chart-presence-evolution": { data: pointsOf(evolution) },
             "chart-presence-jours-mensuels": { data: joursPoints },
+            "chart-presence-scrutins-evolution": { data: pointsOf(scrutins) },
         };
     },
     blocks: [
@@ -84,6 +92,7 @@ export const PRESENCE_VUE_ENSEMBLE_SECTION = defineSection({
         { type: "formulas", colSpan: 4, formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_JOURS_MOIS] },
         { type: "chart", colSpan: 4, config: chart("chart-presence-composantes"), formulas: [F_PRESENCE_TAUX, F_PRESENCE_SEANCE, F_PRESENCE_COMMISSION, F_PRESENCE_SCRUTINS] },
         { type: "chart", colSpan: 4, config: chart("chart-presence-evolution"), formulas: [F_PRESENCE_TAUX_MOIS] },
+        { type: "chart", colSpan: 4, config: chart("chart-presence-scrutins-evolution"), formulas: [F_PRESENCE_SCRUTINS_MOIS] },
         { type: "chart", colSpan: 4, config: chart("chart-presence-jours-mensuels"), formulas: [F_PRESENCE_JOURS_MOIS] },
     ],
 });

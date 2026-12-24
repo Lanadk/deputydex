@@ -82,6 +82,17 @@ export function presenceMoyenneStats(domain: StatDomain): StatDefinition[] {
             dataShape: "timeseries",
             unit: "%",
         }),
+        defineStat(domain, "presence-moyenne-scrutins-evolution", {
+            scope: "aggregate",
+            allLegislatures: true,
+            title: "Participation moyenne aux scrutins, mois par mois",
+            category: "Présence",
+            keywords: ["participation", "scrutins", "votes", "moyenne", "évolution", "mensuel", "députés"],
+            description: "Mois par mois, la part des scrutins publics auxquels les député·es ont voté en personne.",
+            methodology: MOYENNE_METHODOLOGIE + " Participation : votes en personne parmi les scrutins publics (hors motions de censure) des jours de mandat où les député·es pouvaient voter.",
+            dataShape: "timeseries",
+            unit: "%",
+        }),
         defineStat(domain, "presence-moyenne-jours-mensuels", {
             scope: "aggregate",
             allLegislatures: true,

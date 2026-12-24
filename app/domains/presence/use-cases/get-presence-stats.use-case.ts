@@ -24,6 +24,9 @@ import {
     mapAssembleeTauxParLegislatureToDTO,
     mapDeputeMensuelleJoursToDTO,
     mapDeputeMensuelleTauxToDTO,
+    mapDeputeScrutinsVolumesToDTO,
+    mapDeputeVotesMensuelsToDTO,
+    mapParticipationMensuelleToDTO,
     mapDeputeSourcesToDTO,
     mapGroupeMensuelleToDTO,
     mapGroupesComposantesToDTO,
@@ -89,6 +92,18 @@ export function getDeputePresenceEvolutionUseCase(repo: IPresenceStatsRepository
 
 export function getDeputePresenceJoursMensuelsUseCase(repo: IPresenceStatsRepository, acteurUid: string, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatPointsDTO> {
     return lire(() => repo.getDeputeMensuelle(acteurUid, perimetre), (rows) => points(mapDeputeMensuelleJoursToDTO(rows)));
+}
+
+export function getDeputeParticipationEvolutionUseCase(repo: IPresenceStatsRepository, acteurUid: string, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatPointsDTO> {
+    return lire(() => repo.getDeputeMensuelle(acteurUid, perimetre), (rows) => points(mapParticipationMensuelleToDTO(rows)));
+}
+
+export function getDeputeVotesMensuelsUseCase(repo: IPresenceStatsRepository, acteurUid: string, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatSeriesDTO> {
+    return lire(() => repo.getDeputeMensuelle(acteurUid, perimetre), (rows) => sortSeries(mapDeputeVotesMensuelsToDTO(rows)));
+}
+
+export function getDeputeScrutinsVolumesUseCase(repo: IPresenceStatsRepository, acteurUid: string, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatSeriesDTO> {
+    return lire(() => repo.getDeputeParLegislature(acteurUid, perimetre), (rows) => sortSeries(mapDeputeScrutinsVolumesToDTO(rows)));
 }
 
 export function getDeputePresenceAnnuelleUseCase(repo: IPresenceStatsRepository, acteurUid: string, type: PresenceTypePeriode, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatItemsDTO> {
@@ -168,6 +183,10 @@ export function getGroupePresenceEvolutionUseCase(repo: IPresenceStatsRepository
     return lire(() => repo.getGroupeMensuelle(code, legislature), (rows) => points(mapGroupeMensuelleToDTO(rows)));
 }
 
+export function getGroupeParticipationEvolutionUseCase(repo: IPresenceStatsRepository, code: string, legislature: number): PresenceResult<PresenceStatPointsDTO> {
+    return lire(() => repo.getGroupeMensuelle(code, legislature), (rows) => points(mapParticipationMensuelleToDTO(rows)));
+}
+
 export function getGroupesPresenceAnnuelleUseCase(repo: IPresenceStatsRepository, perimetre: PerimetreLegislature, type: Annee): PresenceResult<PresenceStatSeriesDTO> {
     return lire(() => repo.getGroupesAnnuelle(perimetre, type), (rows) => sortSeries(mapGroupesAnnuelleToDTO(rows, perimetre === TOUTES_LEGISLATURES)));
 }
@@ -220,6 +239,10 @@ export function getAssembleePresenceEvolutionUseCase(repo: IPresenceStatsReposit
 
 export function getAssembleePresenceJoursMensuelsUseCase(repo: IPresenceStatsRepository, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatPointsDTO> {
     return lire(() => repo.getAssembleeMensuelle(perimetre), (rows) => points(mapAssembleeMensuelleJoursToDTO(rows)));
+}
+
+export function getAssembleeParticipationEvolutionUseCase(repo: IPresenceStatsRepository, perimetre?: PerimetreLegislature): PresenceResult<PresenceStatPointsDTO> {
+    return lire(() => repo.getAssembleeMensuelle(perimetre), (rows) => points(mapParticipationMensuelleToDTO(rows)));
 }
 
 /** Jours de présence par mois, par année (civile, parlementaire ou de mandat — cette dernière par rang). */

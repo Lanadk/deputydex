@@ -23,6 +23,10 @@ export interface DeputePresenceLegislatureRow {
     jours_debat: number;
     jours_commission: number;
     jours_presence_par_mois: number | null;
+    /** Scrutins publics de ses jours de mandat, hors motions de censure. */
+    scrutins: number;
+    votes_personnels: number;
+    votes_par_delegation: number;
 }
 
 /**
@@ -51,6 +55,9 @@ export interface DeputePresenceMoisRow {
     mois: Date;
     taux_presence: number | null;
     jours_presence: number;
+    taux_participation_scrutins: number | null;
+    votes_personnels: number;
+    votes_par_delegation: number;
 }
 
 /** Une année d'un député (`agg_deputes_presence_annuelle`). */
@@ -85,6 +92,7 @@ export interface GroupePresenceMoisRow {
     groupe_label: string | null;
     mois: Date;
     taux_presence: number | null;
+    taux_participation_scrutins: number | null;
 }
 
 /** Une année d'un groupe (`agg_groupes_presence_annuelle`). */
@@ -113,6 +121,7 @@ export interface AssembleePresenceMoisRow {
     legislature: number | null;
     mois: Date;
     taux_presence: number | null;
+    taux_participation_scrutins: number | null;
     jours_presence_par_depute: number | null;
 }
 
