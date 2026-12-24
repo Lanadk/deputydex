@@ -1,4 +1,5 @@
 import { Wallet } from "lucide-react";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import {
@@ -30,7 +31,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-remuneration-mois": {
-        title: "Brut estimé, mois par mois (en €)",
+        title: `${TITRES_GRAPHIQUES["remuneration-par-mois"]} (en €)`,
         subtitle: "Un mois partiel de mandat est proratisé",
         theme: "remuneration",
         displayType: "bar",
@@ -155,7 +156,7 @@ export const DEPUTE_REMUNERATION_SECTION = defineSection({
         { type: "formulas", colSpan: 4, formulas: [F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE] },
         { type: "card", colSpan: 2, config: card("kpi-remuneration-composition") },
         { type: "chart", colSpan: 2, config: chart("chart-remuneration-comparaison") },
-        { type: "chart", colSpan: 4, config: chart("chart-remuneration-mois") },
+        { type: "chart", colSpan: 4, config: chart("chart-remuneration-mois"), comprendre: "remuneration-par-mois" },
         {
             type: "paragraph",
             colSpan: 4,

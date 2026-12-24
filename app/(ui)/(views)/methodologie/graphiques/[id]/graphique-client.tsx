@@ -5,7 +5,9 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul-pas-a-pas";
-import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications/presence-depute";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { ReglesGraphique } from "@/app/(ui)/components/methodologie/regles-graphique";
+import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
 import { AnchorSpacer } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import { NavigationGraphique, PARTIES } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/navigation-graphique";
 import { FigureGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/figure-graphique";
@@ -30,12 +32,14 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
     return (
         <BaseLayout>
             <article className="mx-auto flex max-w-6xl flex-col gap-10">
-                <NavigationGraphique id={graphique.id} parcours={graphique.parcours} />
+                <NavigationGraphique titre={graphique.titre} theme={graphique.theme} />
 
                 <header className="flex flex-col gap-4">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">{graphique.titre}</p>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">{METHODOLOGIE_THEMES.find((t) => t.id === graphique.theme)?.title}</p>
                     <h1 className="max-w-3xl text-2xl font-bold leading-tight sm:text-4xl">{graphique.montre}</h1>
-                    <p className="text-sm text-subtitle-accent">Données ouvertes de l&apos;Assemblée nationale · Calcul public en SQL · Validé le 8 décembre 2026 par des tests et un recoupement avec le site de l&apos;Assemblée</p>
+                    <p className="text-sm text-subtitle-accent">
+                        Données ouvertes de l&apos;Assemblée nationale · Calcul public{graphique.validation && ` · ${graphique.validation}`}
+                    </p>
                 </header>
 
                 <Partie rang={0}>
@@ -67,7 +71,11 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                     )}
                 </Partie>
 
-                <Partie rang={2} titre="Pourquoi ces choix">
+                <Partie rang={2} titre="Les règles appliquées">
+                    <ReglesGraphique regles={graphique.regles} />
+                </Partie>
+
+                <Partie rang={3} titre="Pourquoi ces choix">
                     <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {graphique.choix.map((choix) => (
                             <li key={choix.question} className="rounded-lg border border-main bg-surface-2">
@@ -89,7 +97,7 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                     </ul>
                 </Partie>
 
-                <Partie rang={3} titre="Ce que le graphique ne dit pas">
+                <Partie rang={4} titre="Ce que le graphique ne dit pas">
                     <ul className="grid gap-4 sm:grid-cols-3">
                         {graphique.limites.map((limite) => (
                             <li key={limite} className="rounded-lg border-t-4 border-accent bg-surface-2 p-4 text-sm">{limite}</li>

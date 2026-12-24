@@ -4,10 +4,12 @@ import { votePositionLabel } from "@/app/domains/votes/vote-position";
 
 const POSITIONS: readonly ScrutinSiegePosition[] = ["pour", "contre", "abstention", "non_votant", "absent"];
 
+// [etape:position-affichee]
 function siegePosition(position: string | null): ScrutinSiegePosition {
     if (position === null) return "absent";
     return (POSITIONS as readonly string[]).includes(position) ? (position as ScrutinSiegePosition) : "non_votant";
 }
+// [/etape:position-affichee]
 
 /**
  * Hémicycle d'un scrutin, à partir des sièges réels des députés en mandat ce jour-là :
@@ -19,6 +21,7 @@ function siegePosition(position: string | null): ScrutinSiegePosition {
  * - un député sans vote enregistré est « absent ».
  */
 export function buildScrutinHemicycle(entities: ScrutinSiegeEntity[]): ScrutinHemicycleDTO {
+    // [etape:un-siege-par-numero]
     const parPlace = new Map<number, ScrutinSiegeEntity>();
     for (const entity of entities) {
         const current = parPlace.get(entity.place);
@@ -28,8 +31,11 @@ export function buildScrutinHemicycle(entities: ScrutinSiegeEntity[]): ScrutinHe
             ((entity.position !== null) === (current.position !== null) && entity.depute_uid < current.depute_uid);
         if (prefere) parPlace.set(entity.place, entity);
     }
+    // [/etape:un-siege-par-numero]
 
+    // [etape:ordre-dans-la-salle]
     const retenus = [...parPlace.values()].sort((a, b) => b.place - a.place);
+    // [/etape:ordre-dans-la-salle]
 
     const sieges: ScrutinSiegeDTO[] = retenus.map((e) => {
         const position = siegePosition(e.position);

@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CalendarRange } from "lucide-react";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { lireStat, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
@@ -8,13 +9,13 @@ import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/section
 
 const CHARTS = {
     "chart-presence-sources": {
-        title: "Jours de présence par source",
+        title: TITRES_GRAPHIQUES["jours-de-presence-par-source"],
         subtitle: "Un même jour peut cumuler plusieurs sources",
         theme: "presence",
         displayType: "bar",
     },
     "chart-presence-annee-mandat": {
-        title: "Jours de présence par mois, par année de mandat",
+        title: TITRES_GRAPHIQUES["presence-par-annee-de-mandat"],
         subtitle: "Depuis sa prise de fonction dans la législature",
         theme: "presence",
         displayType: "bar",

@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Users2 } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, EntityChartConfig } from "@/app/(ui)/section-engine";
@@ -6,7 +7,7 @@ import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
 const ENTITY_CHARTS = {
     "entity-chart-cohesion-groupe": {
-        title: "Part des votes alignés sur le groupe, mois par mois (en %)",
+        title: `${TITRES_GRAPHIQUES["cohesion-par-mois"]} (en %)`,
         subtitle: "Cliquez un groupe pour retirer/remettre sa courbe — la liste inclut les Non inscrits et les groupes renommés/dissous en cours de législature (ex: UDR → UDDPLR), chacun avec sa propre période.",
         statDomain: "groupes",
         statSlug: "cohesion-evolution-groupes",
@@ -35,6 +36,6 @@ export const COHESION_GROUPES_EVOLUTION_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "entity-chart", colSpan: 4, config: entityChart("entity-chart-cohesion-groupe") },
+        { type: "entity-chart", colSpan: 4, config: entityChart("entity-chart-cohesion-groupe"), comprendre: "cohesion-par-mois" },
     ],
 });

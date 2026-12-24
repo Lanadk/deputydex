@@ -1,6 +1,6 @@
 import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 
-export type MethodologieThemeId = "presence" | "score" | "remuneration";
+export type MethodologieThemeId = "presence" | "votes" | "groupes" | "remuneration" | "score";
 
 /**
  * Une fiche répond à une question à plusieurs niveaux, du plus accessible (`resume`)
@@ -22,24 +22,11 @@ export interface MethodologieFiche {
     sources?: { label: string; href?: string }[];
 }
 
-/** Une tournure à éviter et sa version juste. */
-export interface PhrasePresse {
-    aEviter: string;
-    juste: string;
-}
-
 export interface MethodologieTheme {
     id: MethodologieThemeId;
     title: string;
     /** Le thème en une phrase, pour qui ne lira que cela. */
     enBref: string;
-    phrases: PhrasePresse[];
-    fiches: MethodologieFiche[];
-}
-
-/** Une question de l'entrée de page, qui mène à la fiche qui y répond. */
-export interface MethodologieQuestion {
-    question: string;
-    themeId: MethodologieThemeId;
-    ficheId: string;
+    /** Variable de couleur du thème, pour le repérer dans la bibliothèque. */
+    couleur: `--${string}`;
 }

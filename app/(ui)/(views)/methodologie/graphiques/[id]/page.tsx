@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
-import { GRAPHIQUES_PRESENCE_DEPUTE, trouverGraphique } from "@/app/(ui)/components/methodologie/explications/presence-depute";
+import { GRAPHIQUES, trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
 import GraphiqueClient from "@/app/(ui)/(views)/methodologie/graphiques/[id]/graphique-client";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => GRAPHIQUES_PRESENCE_DEPUTE.map(({ id }) => ({ id }));
+export const generateStaticParams = () => GRAPHIQUES.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const graphique = trouverGraphique((await params).id);

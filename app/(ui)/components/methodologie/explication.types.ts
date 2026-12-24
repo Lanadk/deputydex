@@ -1,3 +1,4 @@
+import type { MethodologieFiche, MethodologieThemeId } from "@/app/(ui)/(views)/methodologie/methodologie.types";
 import type { CalculSqlFile } from "@/app/domains/datasets/calcul-sql";
 import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 
@@ -8,12 +9,31 @@ export type GraphiqueId =
     | "jours-de-presence-par-source"
     | "presence-par-annee-de-mandat"
     | "participation-par-mois"
-    | "votes-par-mois";
+    | "votes-par-mois"
+    | "fidelite-au-groupe"
+    | "repartition-des-votes"
+    | "calendrier-activite"
+    | "proximite-entre-groupes"
+    | "cohesion-par-mois"
+    | "participation-autour-du-seuil"
+    | "hemicycle-d-un-scrutin"
+    | "score-d-activite"
+    | "remuneration-par-mois";
+
+/** Forme de ce qui est affiché : sert à ranger les explications. */
+export type FormeGraphique = "Barres" | "Courbes" | "Anneau" | "Radar" | "Nuage de points" | "Calendrier" | "Hémicycle" | "Chiffre clé";
+
+/** Couleur d'un élément d'une figure d'exemple. */
+export type Ton = "fort" | "second" | "troisieme" | "manque" | "neutre" | "vide" | "efface";
 
 /** Ce que la figure animée met en évidence à une étape du calcul. */
 export type VueFigure =
     | { type: "jours"; vue: "calendrier" | "seances" | "attendus" | "presents" | "sources" | "taux" }
-    | { type: "scrutins"; vue: "tous" | "hors-censure" | "possibles" | "delegations" | "taux" };
+    | { type: "scrutins"; vue: "tous" | "hors-censure" | "possibles" | "delegations" | "taux" }
+    /** Des cases identiques, par paquets de même couleur : « combien sur combien ». */
+    | { type: "cases"; groupes: { nombre: number; ton: Ton; nom: string }[]; legende: string }
+    /** Des barres horizontales, avec au besoin un seuil : des quantités à comparer. */
+    | { type: "barres"; barres: { nom: string; valeur: number; affiche?: string; ton: Ton }[]; seuil?: { valeur: number; nom: string }; legende: string };
 
 export interface EtapeCalcul {
     titre: string;
@@ -33,16 +53,21 @@ export interface Choix {
 /** Tout ce qu'il faut pour comprendre un graphique : sa page sous `/methodologie/graphiques`. */
 export interface ExplicationGraphique {
     id: GraphiqueId;
+    forme: FormeGraphique;
     /** Titre du graphique tel qu'il est affiché sur le site. */
     titre: string;
     /** La question à laquelle le graphique répond, en une phrase. */
     montre: string;
     /** Ce que chaque barre, courbe ou couleur compte. */
     elements: { nom: string; definition: string }[];
+    /** Les règles qui s'appliquent, rappelées sur sa page (`regles/`). */
+    regles: MethodologieFiche[];
     etapes: EtapeCalcul[];
     choix: Choix[];
     limites: string[];
     formules: FormulaLibProps[];
-    /** Thème de la page Méthodologie qui propose le parcours complet. */
-    parcours: "presence" | "score" | "remuneration";
+    /** Rayon de la bibliothèque où il est rangé. */
+    theme: MethodologieThemeId;
+    /** Comment le calcul a été vérifié ; absent tant qu'il ne l'a pas été. */
+    validation?: string;
 }

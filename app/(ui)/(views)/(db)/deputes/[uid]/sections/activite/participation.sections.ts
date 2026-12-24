@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Vote } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -26,13 +27,13 @@ const CARDS = {
 
 const CHARTS = {
     "chart-participation-evolution": {
-        title: "Participation aux scrutins, mois par mois (en %)",
+        title: `${TITRES_GRAPHIQUES["participation-par-mois"]} (en %)`,
         subtitle: "Votes en personne, comparés à son groupe et à l'Assemblée",
         theme: "presence",
         displayType: "line-multi",
     },
     "chart-participation-votes": {
-        title: "Nombre de votes par mois",
+        title: TITRES_GRAPHIQUES["votes-par-mois"],
         subtitle: "En personne ou par délégation",
         theme: "presence",
         displayType: "stacked-bar",

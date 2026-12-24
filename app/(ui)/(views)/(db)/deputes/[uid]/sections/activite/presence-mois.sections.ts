@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { TrendingUp } from "lucide-react";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { lireStat, pointsOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
@@ -8,12 +9,12 @@ import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/section
 
 const CHARTS = {
     "chart-presence-evolution": {
-        title: "Taux de présence, mois par mois (en %)",
+        title: `${TITRES_GRAPHIQUES["presence-par-mois"]} (en %)`,
         theme: "presence",
         displayType: "line",
     },
     "chart-presence-jours-mensuels": {
-        title: "Jours de présence par mois",
+        title: TITRES_GRAPHIQUES["jours-de-presence-par-mois"],
         subtitle: "Toutes sources : vote, prise de parole, commission",
         theme: "presence",
         displayType: "bar",

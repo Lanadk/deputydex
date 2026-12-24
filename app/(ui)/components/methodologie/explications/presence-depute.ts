@@ -1,3 +1,6 @@
+import { REGLES_PRESENCE } from "@/app/(ui)/components/methodologie/regles/presence";
+import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { Choix, EtapeCalcul, ExplicationGraphique, VueFigure } from "@/app/(ui)/components/methodologie/explication.types";
 import {
@@ -21,6 +24,8 @@ import {
 
 const jours = (vue: Extract<VueFigure, { type: "jours" }>["vue"]): VueFigure => ({ type: "jours", vue });
 const scrutins = (vue: Extract<VueFigure, { type: "scrutins" }>["vue"]): VueFigure => ({ type: "scrutins", vue });
+
+const VALIDATION = "Validé le 8 décembre 2026 par des tests et un recoupement avec le site de l'Assemblée";
 
 // ── Étapes communes ──────────────────────────────────────────────────────────
 
@@ -99,7 +104,11 @@ const CIRCONSCRIPTION = "Le travail en circonscription n'est pas mesuré.";
 export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
     {
         id: "presence-comparaison",
-        titre: "Comparé à son groupe et à l'Assemblée",
+        theme: "presence",
+        forme: "Barres",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["presence-comparaison"],
+        regles: [REGLES_PRESENCE.jourAttendu, REGLES_PRESENCE.preuveDePresence, REGLES_PRESENCE.seancesSansVote, REGLES_PRESENCE.leTaux, REGLES_PRESENCE.ordresDeGrandeur],
         montre: "Ce député est-il plus ou moins présent que son groupe et que l'ensemble de l'Assemblée ?",
         elements: [
             { nom: "Présence", definition: "Jours présents parmi les jours attendus." },
@@ -142,11 +151,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: [BORNE_BASSE, CIRCONSCRIPTION, "Une barre « excusé » haute n'est pas une absence injustifiée."],
         formules: [F_DEPUTE_TAUX, F_DEPUTE_SEANCE, F_DEPUTE_COMMISSION, F_DEPUTE_SCRUTINS, F_COMPARAISON],
-        parcours: "presence",
     },
     {
         id: "presence-par-mois",
-        titre: "Taux de présence, mois par mois",
+        theme: "presence",
+        forme: "Courbes",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["presence-par-mois"],
+        regles: [REGLES_PRESENCE.jourAttendu, REGLES_PRESENCE.preuveDePresence, REGLES_PRESENCE.seancesSansVote, REGLES_PRESENCE.leTaux],
         montre: "Chaque mois, à quelle part des jours attendus a-t-il été présent ?",
         elements: [{ nom: "Un point", definition: "Jours présents parmi les jours attendus du mois. 50 % : un jour attendu sur deux." }],
         etapes: [
@@ -161,11 +173,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         choix: [SEANCES_SANS_VOTE, SANS_DELEGATION, PAS_L_AGENDA, EN_JOURS, GOUVERNEMENT, REUNIONS],
         limites: [BORNE_BASSE, "Avec deux ou trois jours attendus, un seul jour fait varier beaucoup le mois.", CIRCONSCRIPTION],
         formules: [F_DEPUTE_TAUX_MOIS],
-        parcours: "presence",
     },
     {
         id: "jours-de-presence-par-mois",
-        titre: "Jours de présence par mois",
+        theme: "presence",
+        forme: "Barres",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["jours-de-presence-par-mois"],
+        regles: [REGLES_PRESENCE.preuveDePresence],
         montre: "Combien de jours par mois les données gardent-elles une trace de sa présence ?",
         elements: [{ nom: "Une barre", definition: "Jours du mois avec au moins une trace, qu'il ait été attendu ou non." }],
         etapes: [
@@ -188,11 +203,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: [BORNE_BASSE, "Un mois court ou de vacances donne une petite barre.", CIRCONSCRIPTION],
         formules: [F_DEPUTE_JOURS_MOIS],
-        parcours: "presence",
     },
     {
         id: "jours-de-presence-par-source",
-        titre: "Jours de présence par source",
+        theme: "presence",
+        forme: "Barres",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["jours-de-presence-par-source"],
+        regles: [REGLES_PRESENCE.preuveDePresence],
         montre: "Qu'est-ce qui atteste sa présence : ses votes, ses prises de parole, ses réunions ?",
         elements: [
             { nom: "Tous jours de présence", definition: "Jours avec au moins une trace, comptés une fois." },
@@ -219,11 +237,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: ["Une barre basse ne dit pas que le travail manque, seulement qu'il laisse peu de traces de ce type.", BORNE_BASSE, CIRCONSCRIPTION],
         formules: [F_DEPUTE_SOURCES],
-        parcours: "presence",
     },
     {
         id: "presence-par-annee-de-mandat",
-        titre: "Jours de présence par mois, par année de mandat",
+        theme: "presence",
+        forme: "Barres",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["presence-par-annee-de-mandat"],
+        regles: [REGLES_PRESENCE.preuveDePresence],
         montre: "Son rythme de présence change-t-il d'une année de mandat à l'autre ?",
         elements: [{ nom: "Une barre", definition: "Nombre moyen de jours de présence par mois. « Année 1 » commence à sa prise de fonction." }],
         etapes: [
@@ -257,11 +278,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: ["L'année en cours est provisoire.", BORNE_BASSE, CIRCONSCRIPTION],
         formules: [F_DEPUTE_ANNEE_MANDAT],
-        parcours: "presence",
     },
     {
         id: "participation-par-mois",
-        titre: "Participation aux scrutins, mois par mois",
+        theme: "presence",
+        forme: "Courbes",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["participation-par-mois"],
+        regles: [REGLES_PRESENCE.troisParticipations, REGLES_VOTES.motionsDeCensure],
         montre: "À quelle part des scrutins publics a-t-il voté en personne, face à son groupe et à l'Assemblée ?",
         elements: [
             { nom: "Ce député", definition: "Ses votes en personne parmi les scrutins où il pouvait voter." },
@@ -295,11 +319,14 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: ["Un mois avec très peu de scrutins peut faire un pic ou un creux.", "Ne pas voter ne veut pas dire être absent : il peut siéger en commission au même moment."],
         formules: [F_DEPUTE_SCRUTINS_MOIS],
-        parcours: "presence",
     },
     {
         id: "votes-par-mois",
-        titre: "Nombre de votes par mois",
+        theme: "presence",
+        forme: "Barres",
+        validation: VALIDATION,
+        titre: TITRES_GRAPHIQUES["votes-par-mois"],
+        regles: [REGLES_PRESENCE.troisParticipations, REGLES_VOTES.motionsDeCensure],
         montre: "Combien de fois a-t-il voté chaque mois, lui-même ou par délégation ?",
         elements: [
             { nom: "En personne", definition: "Pour, contre ou abstention, émis par le député." },
@@ -324,8 +351,6 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         limites: ["Un nombre de votes n'est pas un taux : une journée de budget peut en compter des centaines."],
         formules: [],
-        parcours: "presence",
     },
 ];
 
-export const trouverGraphique = (id: string) => GRAPHIQUES_PRESENCE_DEPUTE.find((g) => g.id === id);

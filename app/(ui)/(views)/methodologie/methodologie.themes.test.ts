@@ -1,4 +1,5 @@
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 
 describe("METHODOLOGIE_THEMES", () => {
     it("a des identifiants de thème uniques", () => {
@@ -6,12 +7,13 @@ describe("METHODOLOGIE_THEMES", () => {
         expect(new Set(ids).size).toBe(ids.length);
     });
 
-    it("a des identifiants de fiche uniques sur toute la page (ancres)", () => {
-        const ids = METHODOLOGIE_THEMES.flatMap((theme) => theme.fiches.map((fiche) => `${theme.id}-${fiche.id}`));
-        expect(new Set(ids).size).toBe(ids.length);
+    it("n'a aucun rayon vide", () => {
+        for (const theme of METHODOLOGIE_THEMES) {
+            expect([theme.id, GRAPHIQUES.some((g) => g.theme === theme.id)]).toEqual([theme.id, true]);
+        }
     });
 
-    it("n'a aucun thème vide", () => {
-        for (const theme of METHODOLOGIE_THEMES) expect(theme.fiches.length).toBeGreaterThan(0);
+    it("rappelle au moins une règle sur chaque graphique", () => {
+        for (const { id, regles } of GRAPHIQUES) expect([id, regles.length > 0]).toEqual([id, true]);
     });
 });

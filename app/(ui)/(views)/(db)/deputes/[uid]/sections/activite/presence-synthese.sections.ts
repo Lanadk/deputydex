@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Gauge } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -29,7 +30,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-presence-comparaison": {
-        title: "Comparé à son groupe et à l'Assemblée (en %)",
+        title: `${TITRES_GRAPHIQUES["presence-comparaison"]} (en %)`,
         subtitle: "Taux de présence et ses composantes, sur la législature affichée",
         theme: "presence",
         displayType: "bar-multi",
