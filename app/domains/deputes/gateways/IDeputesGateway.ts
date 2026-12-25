@@ -16,11 +16,7 @@ import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-d
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
 
-import { DeputePresenceBilanDTO } from "@/app/domains/presence/dto/depute-presence-bilan.dto";
-
 export interface IDeputesGateway {
-    /** null : aucune présence mesurée sur la législature. */
-    getDeputePresenceBilan(uid: string, legislature: number): Promise<DeputePresenceBilanDTO | null>;
     getDeputesList(legislature: number): Promise<DeputeListItemDTO[]>;
     getDeputesCards(legislature: number): Promise<DeputesCardDTO[]>;
     getDeputesCardsSample(legislature: number): Promise<DeputesCardDTO[]>;

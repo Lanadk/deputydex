@@ -1,7 +1,6 @@
 import {
     palierRetenue,
     palierRetenueLabel,
-    palierSelonParticipation,
     seuilsParticipation,
     sortDeputesRemuneration,
     sortGroupesRemuneration,
@@ -40,14 +39,5 @@ describe("règles de la rémunération estimée", () => {
     it("groupes du mieux au moins bien payé", () => {
         expect(sortGroupesRemuneration([groupe("RN", 7649.63), groupe("EPR", 7811.18), groupe("GDR", 7613.9)]).map((g) => g.groupeCode))
             .toEqual(["EPR", "RN", "GDR"]);
-    });
-});
-
-describe("palierSelonParticipation", () => {
-    it("suit les seuils stricts de l'art. 159", () => {
-        expect(palierSelonParticipation(8, 12)).toBe("aucune");
-        expect(palierSelonParticipation(7, 12)).toBe("tiers");
-        expect(palierSelonParticipation(6, 12)).toBe("tiers");
-        expect(palierSelonParticipation(5, 12)).toBe("deux_tiers");
     });
 });

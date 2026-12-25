@@ -16,12 +16,9 @@ import { DeputesTendancesDTO } from "@/app/domains/deputes/dto/deputes-tendances
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
-import { DeputePresenceBilanDTO } from "@/app/domains/presence/dto/depute-presence-bilan.dto";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 
 export const deputesGateway: IDeputesGateway = {
-    getDeputePresenceBilan: (uid, legislature) =>
-        getJsonOrNull<DeputePresenceBilanDTO>(`/api/deputes/${uid}/presence/${legislature}`, { errorMessage: "Failed to get depute presence" }),
 
     getDeputesList: (legislature) =>
         getJson<DeputeListItemDTO[]>(`/api/deputes/list/${legislature}`, { errorMessage: "Failed to get deputes list" }),
