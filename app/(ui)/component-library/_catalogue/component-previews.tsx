@@ -38,6 +38,12 @@ import { getMatchNavigatorSections } from "@/app/(ui)/component-library/molecule
 import { getHeroPanelSections } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib.constants";
 import { getPersonSections } from "@/app/(ui)/component-library/molecules/person/person-lib.constants";
 import { getCalloutSections } from "@/app/(ui)/component-library/molecules/callout/callout-lib.constants";
+import { getCodeViewerSections } from "@/app/(ui)/component-library/molecules/code-viewer/code-viewer-lib.constants";
+import { getTileGridSections } from "@/app/(ui)/component-library/molecules/tile-grid/tile-grid-lib.constants";
+import { getThresholdBarsSections } from "@/app/(ui)/component-library/molecules/threshold-bars/threshold-bars-lib.constants";
+import { getStepperSections } from "@/app/(ui)/component-library/molecules/stepper/stepper-lib.constants";
+import { getStepListSections } from "@/app/(ui)/component-library/molecules/step-list/step-list-lib.constants";
+import { getMobileDisclosureSections } from "@/app/(ui)/component-library/molecules/mobile-disclosure/mobile-disclosure-lib.constants";
 import { getInstallPromptSections } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib.constants";
 import { getComingSoonSections } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib.constants";
 import { getNotificationSections } from "@/app/(ui)/component-library/molecules/notification/notification-lib.constants";
@@ -113,6 +119,12 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/page-state': { width: 700, render: () => getPageStateSections()[0]?.component },
     '/component-library/molecules/error-state': { width: 560, render: () => getErrorStateSections()[1]?.component },
     '/component-library/molecules/callout': { width: 560, render: () => getCalloutSections()[0]?.component },
+    '/component-library/molecules/code-viewer': { width: 600, render: () => getCodeViewerSections()[0]?.component },
+    '/component-library/molecules/tile-grid': { width: 440, render: () => getTileGridSections()[0]?.component },
+    '/component-library/molecules/threshold-bars': { width: 440, render: () => getThresholdBarsSections()[0]?.component },
+    '/component-library/molecules/stepper': { width: 440, render: () => getStepperSections()[0]?.component },
+    '/component-library/molecules/step-list': { width: 440, render: () => getStepListSections()[0]?.component },
+    '/component-library/molecules/mobile-disclosure': { width: 440, render: () => getMobileDisclosureSections()[0]?.component },
     '/component-library/molecules/coming-soon': { width: 320, render: () => getComingSoonSections()[0]?.component },
     '/component-library/molecules/notification': { width: 440, render: () => getNotificationSections()[1]?.component },
     '/component-library/molecules/install-prompt': { width: 440, render: () => getInstallPromptSections()[0]?.component },

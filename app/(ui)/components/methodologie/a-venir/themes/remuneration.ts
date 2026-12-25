@@ -1,0 +1,48 @@
+import {
+    DEPUTE,
+    GROUPES,
+    ASSEMBLEE,
+    type ListeDuTheme,
+} from "@/app/(ui)/components/methodologie/a-venir/commun";
+
+export const LISTE_REMUNERATION: ListeDuTheme = {
+    [DEPUTE]: [
+        ["Brut par mois", "depute:kpi-remuneration-mensuel"],
+        ["Brut par an", "depute:kpi-remuneration-annuel"],
+        ["Brut mensuel moyen", "depute:kpi-remuneration-moyen"],
+        ["Brut cumulé", "depute:kpi-remuneration-cumul"],
+        ["Indemnité de fonction", "depute:kpi-remuneration-fonctions"],
+        ["Retenue par mois, dernière session", "depute:kpi-remuneration-retenue"],
+        ["Retenues cumulées", "depute:kpi-remuneration-retenues-cumul"],
+        ["Sessions avec retenue", "depute:kpi-remuneration-sessions"],
+        ["Composition du brut mensuel", "depute:kpi-remuneration-composition"],
+        ["Brut mensuel moyen comparé", "depute:chart-remuneration-comparaison"],
+        ["Votes solennels et retenues par session", "depute:depute-remuneration-sessions-table"],
+    ],
+    [GROUPES]: [
+        ["Brut mensuel moyen par groupe", "stats:chart-remuneration-groupes", "stats:table-remuneration-groupes", "groupes.remuneration"],
+        ["Retenues pour absence, par groupe", "groupes.remuneration-retenues"],
+    ],
+    [ASSEMBLEE]: [
+        ["Brut mensuel moyen d'un député", "stats:kpi-remuneration-moyenne"],
+        ["Brut mensuel médian", "stats:kpi-remuneration-mediane"],
+        ["Brut mensuel moyen le plus élevé", "stats:kpi-remuneration-max"],
+        ["Brut mensuel moyen le plus bas", "stats:kpi-remuneration-min"],
+        ["Députés avec une fonction rémunérée", "stats:kpi-remuneration-fonctions"],
+        ["Députés avec au moins une retenue", "stats:kpi-remuneration-avec-retenue"],
+        ["Retenue moyenne par député et par mois", "stats:kpi-remuneration-retenue-moyenne"],
+        ["Brut total versé sur la législature", "stats:kpi-remuneration-total"],
+        ["Rémunération de chaque député", "stats:table-remuneration-deputes"],
+        ["Retenues par session", "stats:chart-remuneration-sessions", "stats:table-remuneration-sessions"],
+        ["Sous le seuil des 2/3", "stats:kpi-seuil-dessous"],
+        ["Juste au-dessus du seuil", "stats:kpi-seuil-limite"],
+        ["Pile au seuil", "stats:kpi-seuil-pile"],
+        ["Marge confortable au-dessus du seuil", "stats:kpi-seuil-marge"],
+        ["Simulation : cas sous les 2/3", "stats:kpi-simulation-cas"],
+        ["Simulation : cas sous la moitié", "stats:kpi-simulation-deux-tiers"],
+        ["Simulation : députés avec une retenue", "stats:kpi-simulation-deputes"],
+        ["Simulation : montant des retenues", "stats:kpi-simulation-montant", "acteurs.remuneration-simulation-retenues"],
+        ["Votes solennels ou tous les scrutins", "stats:chart-remuneration-simulation-comparaison"],
+        ["Participation à tous les scrutins, par session", "stats:chart-remuneration-simulation-sessions", "acteurs.remuneration-simulation-participation"],
+    ],
+};

@@ -20,3 +20,5 @@ export const barres = (legende: string, liste: [string, number, Ton, string?][],
     seuil,
     barres: liste.map(([nom, valeur, ton, affiche]) => ({ nom, valeur, ton, affiche })),
 });
+
+export const VALIDE_8_DECEMBRE = "Validé le 8 décembre 2026 par des tests automatiques et des contrôles sur la base";

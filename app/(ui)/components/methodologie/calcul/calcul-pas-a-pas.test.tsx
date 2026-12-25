@@ -1,10 +1,10 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul-pas-a-pas";
+import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul/calcul-pas-a-pas";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 
-jest.mock("@/app/(ui)/components/methodologie/panneau-sql", () => ({ PanneauSql: () => null }));
+jest.mock("@/app/(ui)/components/methodologie/calcul/panneau-sql", () => ({ PanneauSql: () => null }));
 
 describe("CalculPasAPas", () => {
     it("amène l'étape cliquée à la ligne de lecture, pour que le défilement reparte d'elle", () => {
@@ -25,7 +25,7 @@ describe("CalculPasAPas", () => {
         window.matchMedia = jest.fn((requete: string) => ({ matches: requete.includes("min-width") })) as unknown as typeof window.matchMedia;
         Element.prototype.scrollIntoView = jest.fn();
         const { container } = render(<CalculPasAPas etapes={GRAPHIQUES[0]!.etapes} />);
-        const items = [...container.querySelectorAll<HTMLElement>("[data-etape]")];
+        const items = [...container.querySelectorAll<HTMLElement>("[data-step]")];
         const placer = (premier: number) => items.forEach((el, i) => {
             el.getBoundingClientRect = () => ({ top: premier + i * 256 }) as DOMRect;
         });
@@ -47,7 +47,7 @@ describe("CalculPasAPas", () => {
         window.matchMedia = jest.fn().mockReturnValue({ matches: true });
         const etapes = GRAPHIQUES[0]!.etapes;
         const { container } = render(<CalculPasAPas etapes={etapes} />);
-        const items = [...container.querySelectorAll<HTMLElement>("[data-etape]")];
+        const items = [...container.querySelectorAll<HTMLElement>("[data-step]")];
         const placer = (premier: number) => items.forEach((el, i) => {
             el.getBoundingClientRect = () => ({ top: premier + i * 256 }) as DOMRect;
         });

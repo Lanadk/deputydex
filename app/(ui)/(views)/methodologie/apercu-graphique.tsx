@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
-import { FigureCalcul } from "@/app/(ui)/components/methodologie/figure-calcul";
+import { FigureCalcul } from "@/app/(ui)/components/methodologie/figures/figure-calcul";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
 
 /** Ce qu'on trouvera sur la page d'un graphique, sans quitter la bibliothèque (grand écran). */

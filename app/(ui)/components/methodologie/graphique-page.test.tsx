@@ -6,8 +6,8 @@ import { sectionDuGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import { estFichierDuSite } from "@/app/domains/datasets/calcul-sql";
 import { readFileSync } from "fs";
-import { GRAPHIQUES_PRESENCE_DEPUTE } from "@/app/(ui)/components/methodologie/explications/presence-depute";
-import { lignesDuPassage } from "@/app/(ui)/components/methodologie/panneau-sql";
+import { GRAPHIQUES_PRESENCE } from "@/app/(ui)/components/methodologie/explications/presence";
+import { lignesDuPassage } from "@/app/(ui)/components/methodologie/calcul/balises";
 import { datasetsGateway } from "@/app/(ui)/gateways/datasets/datasets.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
@@ -26,7 +26,7 @@ jest.mock("@/app/(ui)/component-library/template/base-layout/base-layout-lib", (
 }));
 
 describe("page d'un graphique", () => {
-    const graphique = GRAPHIQUES_PRESENCE_DEPUTE[0]!;
+    const graphique = GRAPHIQUES_PRESENCE[0]!;
     const [premiere, seconde] = graphique.etapes;
     afterEach(() => jest.restoreAllMocks());
 
@@ -40,10 +40,10 @@ describe("page d'un graphique", () => {
         await screen.findAllByLabelText(premiere!.code.fichier);
 
         expect(lire).toHaveBeenCalledWith(premiere!.code.fichier);
-        expect(container.querySelector("[data-surligne]")).toHaveAttribute("data-ligne", "3");
+        expect(container.querySelector("[data-highlighted]")).toHaveAttribute("data-line", "3");
 
         fireEvent.click(screen.getByRole("button", { name: new RegExp(seconde!.titre) }));
-        expect(container.querySelector("[data-surligne]")).toHaveAttribute("data-ligne", "6");
+        expect(container.querySelector("[data-highlighted]")).toHaveAttribute("data-line", "6");
         // Chaque fichier des étapes est demandé une fois, d'avance.
         expect(lire).toHaveBeenCalledTimes(new Set(graphique.etapes.map((e) => e.code.fichier)).size);
     });

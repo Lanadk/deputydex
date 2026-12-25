@@ -1,0 +1,46 @@
+import {
+    DEPUTE,
+    GROUPES,
+    ASSEMBLEE,
+    type ListeDuTheme,
+} from "@/app/(ui)/components/methodologie/a-venir/commun";
+
+export const LISTE_TRAVAIL: ListeDuTheme = {
+    [DEPUTE]: [
+        ["Amendements déposés", "depute:kpi-amendements-deposes"],
+        ["Amendements adoptés", "depute:kpi-amendements-adoptes"],
+        ["Taux d'adoption de ses amendements", "depute:kpi-amendements-taux"],
+        ["Questions écrites", "depute:kpi-questions-ecrites"],
+        ["Questions au Gouvernement", "depute:kpi-questions-gouvernement"],
+        ["Questions orales sans débat", "depute:kpi-questions-orales"],
+        ["Questions par mois de mandat", "depute:kpi-questions-par-mois"],
+        ["Questions par type", "acteurs.questions-depute-types"],
+        ["Thèmes des questions", "depute:table-questions-depute-themes", "acteurs.questions-depute-themes"],
+    ],
+    [GROUPES]: [
+        ["Amendements déposés par groupe", "stats:table-amendements-groupes", "legislatures.amendements-groupes"],
+        ["Taux d'adoption des amendements par groupe", "legislatures.amendements-groupes-adoption"],
+        ["Amendements des rapporteurs, par groupe", "stats:table-amendements-groupes-rapporteurs", "legislatures.amendements-groupes-rapporteurs"],
+        ["Co-signatures d'amendements entre groupes", "stats:chart-amendements-cosignatures", "stats:table-amendements-cosignatures", "legislatures.amendements-cosignatures"],
+    ],
+    [ASSEMBLEE]: [
+        ["Amendements déposés au total", "stats:kpi-amendements-deposes"],
+        ["Taux d'adoption des amendements de députés", "stats:kpi-amendements-taux-deputes"],
+        ["Taux d'adoption des amendements de rapporteurs", "stats:kpi-amendements-taux-rapporteurs"],
+        ["Issue des amendements", "stats:chart-amendements-issues", "legislatures.amendements-issues"],
+        ["Taux d'adoption selon l'auteur", "stats:chart-amendements-auteurs", "legislatures.amendements-adoption-auteurs"],
+        ["Députés qui déposent le plus d'amendements", "stats:table-amendements-deputes", "legislatures.amendements-deputes-plus"],
+        ["Députés qui font adopter le plus d'amendements", "legislatures.amendements-deputes-adoptes"],
+        ["Rapporteurs qui font adopter le plus d'amendements", "stats:table-amendements-deputes-rapporteurs", "legislatures.amendements-rapporteurs-adoptes"],
+        ["Textes les plus amendés", "stats:table-amendements-dossiers", "legislatures.amendements-dossiers"],
+        ["Nombre de questions par type", "stats:chart-questions-types", "legislatures.questions-types"],
+        ["Thèmes des questions des députés", "stats:table-questions-themes", "legislatures.questions-themes"],
+        ["Part des thèmes dans les questions", "stats:chart-questions-parts-themes", "legislatures.questions-parts-themes"],
+        ["Classement des députés par questions posées", "stats:table-questions-deputes", "legislatures.questions-deputes-plus", "legislatures.questions-deputes-moins"],
+        ["Délai médian de réponse", "stats:kpi-questions-delai-median", "legislatures.questions-delai-median"],
+        ["Questions en attente depuis plus de 2 mois", "stats:kpi-questions-attente", "legislatures.questions-attente"],
+        ["Où en sont les questions écrites", "stats:chart-questions-etats", "legislatures.questions-reponses-etats"],
+        ["Délais de réponse aux questions", "stats:chart-questions-delais", "legislatures.questions-reponses-delais"],
+        ["Ministères les plus interrogés", "stats:table-questions-ministeres", "legislatures.questions-ministeres"],
+    ],
+};
