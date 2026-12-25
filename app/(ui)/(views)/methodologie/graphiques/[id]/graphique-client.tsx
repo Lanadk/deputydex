@@ -19,7 +19,7 @@ import { FigureGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]
 function Partie({ rang, titre, children }: Readonly<{ rang: number; titre?: string; children: React.ReactNode }>) {
     const partie = PARTIES[rang]!;
     return (
-        <section id={partie.id} aria-labelledby={`${partie.id}-titre`} className="flex scroll-mt-44 flex-col lg:scroll-mt-20 gap-4 border-t border-main pt-8">
+        <section id={partie.id} aria-labelledby={`${partie.id}-titre`} className="flex scroll-mt-44 flex-col lg:scroll-mt-32 gap-4 border-t border-main pt-8">
             <h2 id={`${partie.id}-titre`} className="text-2xl font-bold">
                 <span aria-hidden="true" className="mr-3 text-subtitle-accent">{rang + 1}.</span>
                 {titre ?? partie.titre}
@@ -39,7 +39,7 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
     return (
         <BaseLayout>
             <article className="mx-auto flex max-w-6xl flex-col gap-10">
-                <NavigationGraphique titre={graphique.titre} theme={graphique.theme} />
+                <NavigationGraphique titre={graphique.titre} />
 
                 <header className="flex flex-col gap-4">
                     <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">{METHODOLOGIE_THEMES.find((t) => t.id === graphique.theme)?.title}</p>

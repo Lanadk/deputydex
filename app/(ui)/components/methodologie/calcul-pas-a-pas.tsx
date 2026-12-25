@@ -124,7 +124,7 @@ export function CalculPasAPas({ etapes }: Readonly<{ etapes: EtapeCalcul[] }>) {
                 ))}
             </ol>
             <div>
-                <div className="sticky top-20 flex flex-col gap-3">
+                <div className="sticky top-[calc(var(--barre-mobile-hauteur)+5rem)] flex flex-col gap-3">
                     {/* D'une étape à l'autre les cases changent de couleur ; un autre genre de figure apparaît en fondu. */}
                     <div key={etape.figure.type} className="motion-safe:animate-[fadeIn_450ms_ease-out]">
                         <FigureCalcul figure={etape.figure} />

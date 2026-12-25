@@ -81,7 +81,6 @@ describe("page d'un graphique", () => {
         render(<GraphiqueClient id={graphique.id} />);
 
         expect(screen.getByText(graphique.titre)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Méthodologie/ })).toHaveAttribute("href", `/methodologie#${graphique.theme}`);
     });
 
     it("propose de réessayer si le code ne se charge pas", async () => {

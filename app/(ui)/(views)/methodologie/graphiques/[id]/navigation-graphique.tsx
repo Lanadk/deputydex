@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { BarChart3, Calculator, HelpCircle, ListChecks, TriangleAlert } from "lucide-react";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { activeAnchor } from "@/app/(ui)/component-library/template/sections/anchor-section/active-anchor";
-import type { MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 export const PARTIES = [
     { id: "graphique", titre: "Le graphique", label: "Graphique", icon: BarChart3 },
@@ -38,18 +36,13 @@ function usePartieActive() {
     return active;
 }
 
-/** Barre toujours visible : de quel graphique on parle, revenir à son rayon, et se situer dans la page. */
-export function NavigationGraphique({ titre, theme }: Readonly<{ titre: string; theme: MethodologieThemeId }>) {
+/** Barre toujours visible : de quel graphique on parle, et se situer dans la page. */
+export function NavigationGraphique({ titre }: Readonly<{ titre: string }>) {
     const active = usePartieActive();
 
     return (
-        <div className="sticky top-[var(--barre-mobile-hauteur)] z-30 -mx-4 flex flex-col gap-2 border-b border-main bg-main px-4 py-2 sm:-mx-6 sm:px-6 lg:top-0 lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-0">
-            <div className="flex min-w-0 items-baseline gap-3">
-                <Link href={`/methodologie#${theme}`} className="shrink-0 text-sm font-medium text-accent hover:underline">
-                    ← <span className="sr-only sm:not-sr-only">Méthodologie</span>
-                </Link>
-                <p className="min-w-0 text-sm font-semibold leading-snug">{titre}</p>
-            </div>
+        <div className="sticky top-[var(--barre-mobile-hauteur)] z-30 -mx-4 flex flex-col gap-2 border-b border-main bg-main px-4 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-0">
+            <p className="min-w-0 text-sm font-semibold leading-snug">{titre}</p>
             <nav aria-label="Parties de la page" className="shrink-0">
                 <ol className="grid grid-cols-5 gap-1 text-sm lg:flex">
                     {PARTIES.map((partie) => (
