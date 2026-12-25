@@ -3,7 +3,7 @@ import type { ArenaBadgeCaseCardItem } from "@/app/(ui)/section-engine";
 // Badges du groupe : APERÇU. Badges, règles et dates fictifs, pour voir l'étui
 // sur la fiche ; les vrais succès seront calculés dans deputydex-data (une vue
 // par législature) puis lus ici, sans changer la forme. Même étui que le
-// député (voir deputes/[uid]/badges.ts), avec des règles de groupe.
+// député, avec des règles de groupe.
 
 const BADGES_APERCU: ArenaBadgeCaseCardItem[] = [
     { id: "bloc-soude", variant: "bouclier", label: "Bloc soudé", description: "Au moins 95 % des votes de ses membres suivent la position majoritaire du groupe.", earnedOn: "14 novembre 2024" },

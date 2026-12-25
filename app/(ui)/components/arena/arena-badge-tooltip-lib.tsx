@@ -5,6 +5,7 @@ import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/ba
 import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/components/arena/arena-badge-lib";
 import { ARENA_BADGE_STYLES } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import { ArenaBadgeLabeledLib } from "@/app/(ui)/components/arena/arena-badge-labeled-lib";
+import { ArenaBadgeProgressBarLib } from "@/app/(ui)/components/arena/arena-badge-progress-bar-lib";
 import { TooltipLib, TooltipPlacement } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 
 export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
@@ -14,6 +15,8 @@ export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
     description?: React.ReactNode;
     /** Date d'obtention déjà formatée (ex. « 12 mars 2025 ») ; ignorée si `locked` */
     earnedOn?: string;
+    /** Où l'on en est d'un badge pas encore obtenu : texte et part du chemin (0 à 1) ; ignoré sans `locked` */
+    progress?: { label: string; ratio: number };
     /** Côté de la bulle (défaut : `top`) */
     placement?: TooltipPlacement;
 };
@@ -21,11 +24,13 @@ export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
 /**
  * Badge d'arène (avec son nom dessous, ou seul avec `hideLabel`) dont la bulle
  * (au survol et au focus clavier) donne le nom du succès, sa règle et son état :
- * obtenu (et quand) ou pas encore.
+ * obtenu (et quand) ou pas encore. Avec `progress`, un badge pas encore obtenu
+ * porte aussi sa barre d'avancement, visible sans survol.
  */
 export function ArenaBadgeTooltipLib({
     description,
     earnedOn,
+    progress,
     placement = "top",
     hideLabel = false,
     ...badge
@@ -42,6 +47,12 @@ export function ArenaBadgeTooltipLib({
             <span className={`arena-badge-tooltip-lib__status${badge.locked ? ' arena-badge-tooltip-lib__status--locked' : ''}`}>
                 {status}
             </span>
+            {badge.locked && progress && (
+                <span className="arena-badge-tooltip-lib__progress">
+                    <span>{progress.label}</span>
+                    <ArenaBadgeProgressBarLib ratio={progress.ratio} />
+                </span>
+            )}
         </span>
     );
 
@@ -50,6 +61,7 @@ export function ArenaBadgeTooltipLib({
             {/* Bouton : atteint au clavier (Tab), la bulle s'ouvre au focus. */}
             <BareButtonLib className="arena-badge-tooltip-lib">
                 {hideLabel ? <ArenaBadgeLib {...badge} /> : <ArenaBadgeLabeledLib {...badge} />}
+                {badge.locked && progress && <ArenaBadgeProgressBarLib ratio={progress.ratio} />}
             </BareButtonLib>
         </TooltipLib>
     );

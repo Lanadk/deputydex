@@ -1,4 +1,5 @@
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
 import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
@@ -26,6 +27,7 @@ export interface IDeputesGateway {
     getDeputeIdentity(uid: string, legislature: number): Promise<DeputeIdentityDTO>;
     getDeputeLegislatures(uid: string): Promise<number[]>;
     getDeputeMandats(uid: string): Promise<DeputeMandatDTO[]>;
+    getDeputeBadges(uid: string): Promise<DeputeBadgeDTO[]>;
     getDeputeVoteStats(uid: string, legislature: number): Promise<DeputeVoteStatsDTO>;
     /** Score d'activité et ses thèmes ; score vide (null, sans thème) sans donnée sur la législature. */
     getDeputeScore(uid: string, legislature: number): Promise<DeputeScoreDTO>;

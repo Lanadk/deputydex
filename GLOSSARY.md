@@ -117,3 +117,9 @@ Un député chargé par une commission, à une étape donnée d'un dossier légi
 
 **Législature d'une contribution**:
 La législature pendant laquelle la contribution a eu lieu, indépendamment de celle où le dossier législatif a été ouvert.
+
+## Badges
+
+**Badge**:
+Un succès attribué à un député quand une condition est remplie dans son activité, sur l'ensemble des législatures couvertes. Une fois obtenu, il reste acquis ; sa date est celle où la condition a été remplie pour la première fois.
+_Avoid_: Trophée, récompense

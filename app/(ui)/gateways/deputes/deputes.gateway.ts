@@ -1,5 +1,6 @@
 import { IDeputesGateway } from "@/app/domains/deputes/gateways/IDeputesGateway";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
 import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
 import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
@@ -48,6 +49,9 @@ export const deputesGateway: IDeputesGateway = {
 
     getDeputeMandats: (uid) =>
         getJson<DeputeMandatDTO[]>(`/api/deputes/${uid}/mandats`, { errorMessage: "Failed to get depute mandats" }),
+
+    getDeputeBadges: (uid) =>
+        getJson<DeputeBadgeDTO[]>(`/api/deputes/${uid}/badges`, { errorMessage: "Failed to get depute badges" }),
 
     getDeputeVoteStats: (uid, legislature) =>
         getJson<DeputeVoteStatsDTO>(`/api/deputes/${uid}/vote-stats/${legislature}`, { errorMessage: "Failed to get depute vote stats" }),
