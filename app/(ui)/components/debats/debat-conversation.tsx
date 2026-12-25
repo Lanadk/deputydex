@@ -13,33 +13,32 @@ import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proport
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { choix, TOUS } from "@/app/(ui)/components/debats/filtres-options";
-import { getCanonicalGroupTheme, getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { libelleCamp, segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { compter } from "@/app/_shared/utils/compter";
 import {
-    CAMP_GOUVERNEMENT, campsDe, compterParolesAvec, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
+    campsDe, compterParolesAvec, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
 } from "@/app/domains/debats/debat-paroles";
 import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 
 /** Groupes détaillés dans la répartition ; les suivants sont réunis. */
 const GROUPES_AFFICHES = 6;
 
-const libelleCamp = (camp: string) => (camp === CAMP_GOUVERNEMENT ? "Gouvernement" : getGroupFullLabel(camp));
 const options = (tous: string, valeurs: string[], libelle: (v: string) => string = (v) => v) =>
     [{ value: TOUS, label: tous }, ...valeurs.map((value) => ({ value, label: libelle(value) }))];
 
-function segmentsParCamp(paroles: ParoleDTO[]) {
-    const { camps, autres } = repartirParCamp(paroles, GROUPES_AFFICHES);
-    const segments = camps.map(({ camp, total }) => ({
-        id: camp,
-        label: libelleCamp(camp),
-        value: total,
-        color: camp === CAMP_GOUVERNEMENT ? "var(--message-envoye)" : getCanonicalGroupTheme(camp).chart,
-    }));
-    return autres > 0 ? [...segments, { id: "autres", label: "Autres", value: autres, color: "var(--p1-steel-2)" }] : segments;
+/** Sans les statistiques de la base : la répartition des prises de parole chargées avec la page. */
+function repartitionDesParoles(paroles: ParoleDTO[]) {
+    const { camps } = repartirParCamp(paroles, Number.MAX_SAFE_INTEGER);
+    return segmentsCamps(camps, (c) => c.total, GROUPES_AFFICHES);
 }
 
 /** Un débat : ses chiffres, ses filtres et la conversation. */
-export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: string; seance: string; paroles: ParoleDTO[] }>) {
+export function DebatConversation({ titre, seance, paroles, repartition }: Readonly<{
+    titre: string;
+    seance: string;
+    paroles: ParoleDTO[];
+    repartition?: React.ReactNode;
+}>) {
     const [mot, setMot] = useState("");
     const fil = useRef<HTMLDivElement>(null);
     const [chapitre, setChapitre] = useState(TOUS);
@@ -70,7 +69,7 @@ export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: 
                 <KpiCardLib kpiValue={paroles.length} kpiLabel="prises de parole" />
                 {chapitres.length > 1 && <KpiCardLib kpiValue={chapitres.length} kpiLabel="chapitres" />}
             </div>
-            <ProportionBarLib segments={segmentsParCamp(paroles)} ariaLabel="Prises de parole par groupe" />
+            {repartition ?? <ProportionBarLib segments={repartitionDesParoles(paroles)} ariaLabel="Prises de parole par groupe" />}
             <div className="flex justify-end"><IconeMethodologie href="/methodologie#presence" /></div>
             </HeroPanelLib>
 

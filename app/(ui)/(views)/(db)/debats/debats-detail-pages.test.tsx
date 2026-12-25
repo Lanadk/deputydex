@@ -5,7 +5,9 @@ import { prismaDebatsRepository } from "@/app/infrastructure/debats/repositories
 import { prismaQuestionsListeRepository } from "@/app/infrastructure/questions/repositories/prisma-questions-liste.repository";
 
 jest.mock("@/app/infrastructure/debats/repositories/prisma-debats.repository", () => ({
-    prismaDebatsRepository: { getDebat: jest.fn(), getParagraphes: jest.fn() },
+    prismaDebatsRepository: {
+        getDebat: jest.fn(), getParagraphes: jest.fn(), getPrisesDeParoleCamps: jest.fn(), getPrisesDeParoleOrateurs: jest.fn(),
+    },
 }));
 jest.mock("@/app/infrastructure/questions/repositories/prisma-questions-liste.repository", () => ({
     prismaQuestionsListeRepository: { getQuestion: jest.fn() },
@@ -16,6 +18,8 @@ jest.mock("react", () => ({ ...jest.requireActual<typeof import("react")>("react
 
 const getDebat = prismaDebatsRepository.getDebat as jest.Mock;
 const getParagraphes = prismaDebatsRepository.getParagraphes as jest.Mock;
+const getCamps = prismaDebatsRepository.getPrisesDeParoleCamps as jest.Mock;
+const getOrateurs = prismaDebatsRepository.getPrisesDeParoleOrateurs as jest.Mock;
 const getQuestion = prismaQuestionsListeRepository.getQuestion as jest.Mock;
 
 const QUESTION = {
@@ -30,7 +34,11 @@ beforeAll(() => {
         matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {},
     }) as unknown as MediaQueryList;
 });
-beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
+beforeEach(() => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    getCamps.mockResolvedValue([]);
+    getOrateurs.mockResolvedValue([]);
+});
 afterEach(() => jest.resetAllMocks());
 
 describe("page d'une question", () => {
@@ -81,6 +89,20 @@ describe("page d'un débat", () => {
         expect(screen.getByRole("heading", { name: "Budget" })).toBeInTheDocument();
         expect(screen.getByText("Bonjour.")).toBeInTheDocument();
         expect(await metadataDebat({ params })).toHaveProperty("title");
+    });
+
+    it("répartit la parole du débat ou de la séance", async () => {
+        const mesures = { nb_prises_de_parole: 3, nb_mots: 200, nb_mots_chronometres: 180, temps_de_parole_secondes: 90 };
+        getDebat.mockResolvedValue(DEBAT);
+        getParagraphes.mockResolvedValue([PARAGRAPHE]);
+        getCamps.mockResolvedValue([{ camp: "gouvernement", nb_orateurs: 1, ...mesures }]);
+        getOrateurs.mockResolvedValue([{ orateur_key: "PA9", acteur_uid: "PA9", orateur_nom: "Anne Martin", camp: "gouvernement", ...mesures }]);
+        render(await DebatPage({ params }));
+
+        expect(screen.getByRole("tab", { name: "Toute la séance" })).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: "Temps de parole" })).toBeInTheDocument();
+        expect(screen.getByText(/sur 90 % des mots/)).toBeInTheDocument();
+        expect(screen.getByText("Anne Martin")).toBeInTheDocument();
     });
 
     it("404 si inconnu ou législature invalide, message d'erreur si la base échoue", async () => {

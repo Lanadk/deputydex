@@ -1,4 +1,5 @@
-import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FilePenLine, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion } from "lucide-react";
+import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FilePenLine, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion, Mic } from "lucide-react";
+import { PRISES_DE_PAROLE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/prises-de-parole/config";
 import { AMENDEMENTS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/config";
 import { QUESTIONS_GOUVERNEMENT_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/config";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
@@ -336,6 +337,15 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         icon: FileText,
         category: "activite",
         sections: [],
+    },
+    {
+        slug: "prises-de-parole",
+        color: "blanc",
+        title: "La parole en séance",
+        teaser: "Mots, prises de parole et temps de parole de chaque groupe, du Gouvernement et de chaque orateur.",
+        icon: Mic,
+        category: "activite",
+        sections: PRISES_DE_PAROLE_SECTIONS,
     },
 ];
 

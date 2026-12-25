@@ -1,4 +1,5 @@
 import { DebatEntity, DebatsPageEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
+import { PrisesDeParoleCampEntity, PrisesDeParoleOrateurEntity } from "@/app/domains/debats/entities/prises-de-parole.entity";
 import { DebatsFilters } from "@/app/domains/debats/filters/debats.filters";
 
 export interface IDebatsRepository {
@@ -9,4 +10,7 @@ export interface IDebatsRepository {
     /** Les paragraphes d'un débat, dans l'ordre de la séance. */
     getParagraphes(legislature: number, debatId: string): Promise<ParagrapheEntity[]>;
     getDeputeDebats(uid: string, legislature: number): Promise<DebatEntity[]>;
+    /** `perimetre` : un débat, une séance ou la législature (voir `prises-de-parole-perimetre.ts`). */
+    getPrisesDeParoleCamps(legislature: number, perimetre: string): Promise<PrisesDeParoleCampEntity[]>;
+    getPrisesDeParoleOrateurs(legislature: number, perimetre: string): Promise<PrisesDeParoleOrateurEntity[]>;
 }

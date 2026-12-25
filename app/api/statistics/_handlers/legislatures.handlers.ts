@@ -6,6 +6,7 @@ import { getAssembleePresenceParLegislatureUseCase } from "@/app/domains/presenc
 import { prismaPresenceStatsRepository } from "@/app/infrastructure/presence/repositories/prisma-presence-stats.repository";
 import { PRESENCE_MOYENNE_STAT_HANDLERS } from "@/app/api/statistics/_handlers/presence-moyenne.handlers";
 import { QUESTIONS_STAT_HANDLERS } from "@/app/api/statistics/_handlers/questions.handlers";
+import { PAROLES_STAT_HANDLERS } from "@/app/api/statistics/_handlers/paroles.handlers";
 import { AMENDEMENTS_STAT_HANDLERS } from "@/app/api/statistics/_handlers/amendements.handlers";
 
 /**
@@ -34,5 +35,6 @@ export const LEGISLATURES_STAT_HANDLERS: Record<string, StatHandler> = {
     },
     ...PRESENCE_MOYENNE_STAT_HANDLERS,
     ...QUESTIONS_STAT_HANDLERS,
+    ...PAROLES_STAT_HANDLERS,
     ...AMENDEMENTS_STAT_HANDLERS,
 };

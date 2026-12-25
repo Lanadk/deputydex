@@ -6,6 +6,7 @@ import {
     DeputeQuestionsMensuellesEntity,
     DeputeQuestionsTotalEntity,
     QuestionsDeputeEntity,
+    QuestionsGroupeEntity,
     QuestionsThemeEntity,
     QuestionsTotalEntity,
 } from "@/app/domains/questions/entities/questions.entity";
@@ -36,6 +37,19 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
         }
     },
 
+    async getGroupes(legislature: number): Promise<QuestionsGroupeEntity[]> {
+        try {
+            return await prisma.$queryRaw<QuestionsGroupeEntity[]>`
+                SELECT groupe_code, nb_auteurs, nb_questions, nb_qg, nb_qosd, nb_qe, nb_repondues, nb_qe_repondues,
+                       nb_mots_questions_ecrites, nb_mots_reponses_ecrites
+                FROM agg_groupes_questions
+                WHERE legislature = ${legislature}
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch questions by group", { cause: error });
+        }
+    },
+
     // Qui est classé (mandat assez long, hors présidence de l'Assemblée) et la
     // mesure par mois viennent du score d'activité, comme la page Classement.
     async getDeputes(legislature: number): Promise<QuestionsDeputeEntity[]> {
@@ -46,6 +60,7 @@ export const prismaQuestionsRepository: IQuestionsRepository = {
                        a.nom,
                        rg.code                          AS groupe_code,
                        COALESCE(q.nb_questions, 0)::int AS nb_questions,
+                       COALESCE(q.nb_repondues, 0)::int AS nb_repondues,
                        s.valeur::float8                 AS questions_par_mois
                 FROM agg_deputes_score_themes s
                 JOIN acteurs a ON a.uid = s.acteur_uid

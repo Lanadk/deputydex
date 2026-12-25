@@ -11,7 +11,7 @@ describe("ThemePageClient", () => {
     it("ouvre un sommaire, petit écran compris, quand le thème a plusieurs sections", () => {
         render(<ThemePageClient slug="questions-gouvernement" />);
 
-        expect(screen.getAllByTestId("section")).toHaveLength(3);
+        expect(screen.getAllByTestId("section")).toHaveLength(4);
         expect(screen.getByRole("navigation", { name: /Sections/i })).toBeInTheDocument();
         expect(document.querySelector(".anchor-menu")).toBeInTheDocument();
     });

@@ -6,6 +6,19 @@ export interface QuestionsTotalEntity {
     nb_auteurs: number;
 }
 
+export interface QuestionsGroupeEntity {
+    groupe_code: string;
+    nb_auteurs: number;
+    nb_questions: number;
+    nb_qg: number;
+    nb_qosd: number;
+    nb_qe: number;
+    nb_repondues: number;
+    nb_qe_repondues: number;
+    nb_mots_questions_ecrites: number;
+    nb_mots_reponses_ecrites: number;
+}
+
 export interface QuestionsThemeEntity {
     theme: string;
     nb_questions: number;
@@ -18,6 +31,7 @@ export interface QuestionsDeputeEntity {
     nom: string | null;
     groupe_code: string | null;
     nb_questions: number;
+    nb_repondues: number;
     questions_par_mois: number;
 }
 

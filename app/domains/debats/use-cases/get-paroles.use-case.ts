@@ -5,12 +5,16 @@ import { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 import { estLibelleGenerique } from "@/app/domains/debats/orateur-nom";
 import { mapEntityToParoleDTO } from "@/app/domains/debats/mappers/debats.mapper";
 
+/** Le nom imprimé varie d'un paragraphe à l'autre : la fiche de l'acteur fait foi quand il en a une. */
+const memeOrateur = (a: ParoleDTO, b: ParoleDTO) =>
+    a.acteurUid && b.acteurUid ? a.acteurUid === b.acteurUid : a.orateur === b.orateur;
+
 /** Réunit les paragraphes qui se suivent d'un même orateur en une seule prise de parole. */
 export function regrouperParoles(paragraphes: ParoleDTO[]): ParoleDTO[] {
     const paroles: ParoleDTO[] = [];
     for (const paragraphe of paragraphes) {
         const precedente = paroles.at(-1);
-        if (precedente && precedente.orateur === paragraphe.orateur && precedente.rubrique === paragraphe.rubrique) {
+        if (precedente && memeOrateur(precedente, paragraphe) && precedente.rubrique === paragraphe.rubrique) {
             precedente.texte += `\n${paragraphe.texte}`;
         } else {
             paroles.push({ ...paragraphe });

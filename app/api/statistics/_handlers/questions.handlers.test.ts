@@ -25,7 +25,7 @@ describe("statistiques des questions", () => {
     beforeEach(() => {
         (getQuestionsUseCase as jest.Mock).mockResolvedValue({
             success: true, ok: true,
-            data: { total: { qe: 1, qg: 2, qosd: 3 }, themes: THEMES, deputes: [depute("Un", 4), depute("Deux", 0)] },
+            data: { total: { qe: 1, qg: 2, qosd: 3 }, themes: THEMES, groupes: [{ groupeCode: "SOC", questions: 4 }], deputes: [depute("Un", 4), depute("Deux", 0)] },
         });
         (getQuestionsSuiviUseCase as jest.Mock).mockResolvedValue({
             success: true, ok: true,

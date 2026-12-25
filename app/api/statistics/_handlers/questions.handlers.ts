@@ -3,6 +3,7 @@ import { getQuestionsUseCase } from "@/app/domains/questions/use-cases/get-quest
 import { getDeputeQuestionsUseCase } from "@/app/domains/questions/use-cases/get-depute-questions.use-case";
 import { parEntiteEtLegislature } from "@/app/api/statistics/_handlers/presence-handlers.helpers";
 import { partsThemes } from "@/app/domains/questions/parts-themes";
+import { serieParGroupe } from "@/app/domains/questions/groupes-repartitions";
 import { DeputeQuestionsDTO, QuestionsDeputeDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
 import { prismaQuestionsRepository } from "@/app/infrastructure/questions/repositories/prisma-questions.repository";
 import { getQuestionsSuiviUseCase } from "@/app/domains/questions/use-cases/get-questions-suivi.use-case";
@@ -59,6 +60,23 @@ export const QUESTIONS_STAT_HANDLERS: Record<string, StatHandler> = {
     "questions-deputes-plus": questions(({ deputes }) => ({
         shape: "distribution",
         items: deputes.slice(0, NB_DEPUTES).map(barre),
+    })),
+    "questions-groupes": questions(({ groupes }) => ({ shape: "distribution", items: serieParGroupe(groupes, (g) => g.questions) })),
+    "questions-groupes-reponses": questions(({ groupes }) => ({ shape: "distribution", items: serieParGroupe(groupes, (g) => g.reponses) })),
+    "questions-groupes-mots": questions(({ groupes }) => ({
+        shape: "distribution",
+        items: serieParGroupe(groupes, (g) => g.motsQuestionsEcrites),
+    })),
+    "questions-groupes-mots-reponses": questions(({ groupes }) => ({
+        shape: "distribution",
+        items: serieParGroupe(groupes, (g) => g.motsReponsesEcrites),
+    })),
+    "questions-deputes-reponses": questions(({ deputes }) => ({
+        shape: "distribution",
+        items: [...deputes]
+            .sort((a, b) => b.reponses - a.reponses)
+            .slice(0, NB_DEPUTES)
+            .map((d) => ({ label: barre(d).label, value: d.reponses })),
     })),
     // Ceux à zéro question feraient des barres vides : ils sont comptés dans la note.
     "questions-deputes-moins": questions(({ deputes }) => {
