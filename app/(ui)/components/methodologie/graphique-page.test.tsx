@@ -44,7 +44,8 @@ describe("page d'un graphique", () => {
 
         fireEvent.click(screen.getByRole("button", { name: new RegExp(seconde!.titre) }));
         expect(container.querySelector("[data-surligne]")).toHaveAttribute("data-ligne", "6");
-        expect(lire).toHaveBeenCalledTimes(1);
+        // Chaque fichier des étapes est demandé une fois, d'avance.
+        expect(lire).toHaveBeenCalledTimes(new Set(graphique.etapes.map((e) => e.code.fichier)).size);
     });
 
     it("sur petit écran, fait avancer une étape à la fois", () => {

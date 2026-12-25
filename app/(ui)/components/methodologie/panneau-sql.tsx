@@ -67,7 +67,7 @@ export function PanneauSql({ code, charger, extrait = false }: Readonly<{ code: 
                 <a href={`${estFichierDuSite(fichier) ? DEPOT_SITE : DEPOT_CALCULS}${fichier}`} target="_blank" rel="noopener noreferrer" className="shrink-0 hover:underline">Ouvrir sur GitHub ↗</a>
             </div>
             {error && <div className="bg-main p-3"><ErrorStateLib message="Le code n'a pas pu être chargé." onRetry={retry} /></div>}
-            {!error && sql === null && <p className="p-3 text-xs">Chargement du code…</p>}
+            {!error && sql === null && <p className={extrait ? "p-3 text-xs" : "h-80 p-3 text-xs"}>Chargement du code…</p>}
             {sql !== null && passage === null && <p className="border-b border-main px-3 py-2 text-xs text-inherit">Le passage de cette étape n&apos;est pas balisé dans ce fichier : il est affiché en entier.</p>}
             {sql !== null && extrait && passage !== null && (
                 <div aria-label={`Extrait de ${fichier}, lignes ${passage[0]} à ${passage[1]}`}>
@@ -78,7 +78,7 @@ export function PanneauSql({ code, charger, extrait = false }: Readonly<{ code: 
                 </div>
             )}
             {sql !== null && !(extrait && passage !== null) && (
-                <div ref={cadre} tabIndex={0} aria-label={fichier} className="h-80 overflow-auto">
+                <div key={fichier} ref={cadre} tabIndex={0} aria-label={fichier} className="h-80 overflow-auto motion-safe:animate-[fadeIn_450ms_ease-out]">
                     <SyntaxHighlighter
                         language={langage}
                         style={vscDarkPlus}
@@ -89,7 +89,7 @@ export function PanneauSql({ code, charger, extrait = false }: Readonly<{ code: 
                             return {
                                 "data-ligne": numero,
                                 "data-surligne": surligne ? true : undefined,
-                                style: { display: "block", background: surligne ? "color-mix(in srgb, var(--chart-3) 30%, transparent)" : undefined, opacity: passage && !surligne ? 0.5 : 1 },
+                                style: { display: "block", background: surligne ? "color-mix(in srgb, var(--chart-3) 30%, transparent)" : undefined, opacity: passage && !surligne ? 0.5 : 1, transition: "background-color 500ms ease-out, opacity 500ms ease-out" },
                             } as React.HTMLProps<HTMLElement>;
                         }}
                         customStyle={{ margin: 0, fontSize: "0.75rem", background: "transparent", overflow: "visible" }}
