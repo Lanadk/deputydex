@@ -10,6 +10,14 @@ export interface DeputeBadgeProgressDTO {
     legislature: number | null;
 }
 
+export interface BadgeObtentionDTO {
+    legislature: number;
+    /** Jour d'obtention (AAAA-MM-JJ). */
+    earnedOn: string;
+    /** Valeur à la fin de cette législature (ou à ce jour), dans l'unité du badge. */
+    value: number | null;
+}
+
 export interface DeputeBadgeDTO {
     id: string;
     label: string;
@@ -20,5 +28,7 @@ export interface DeputeBadgeDTO {
     earnedOn: string | null;
     /** Nombre d'obtentions (0 : pas encore obtenu). */
     timesEarned: number;
+    /** Chaque obtention d'un taux ou d'un classement ; vide pour un compteur. */
+    history: BadgeObtentionDTO[];
     progress: DeputeBadgeProgressDTO;
 }

@@ -10,6 +10,7 @@ export function mapEntityToDeputeBadgeDTO(entity: DeputeBadgeEntity): DeputeBadg
         shape: entity.shape,
         earnedOn: toISODateOnly(entity.earned_on),
         timesEarned: entity.times_earned ?? 0,
+        history: entity.history ?? [],
         progress: {
             current: entity.current_value,
             target: entity.threshold,

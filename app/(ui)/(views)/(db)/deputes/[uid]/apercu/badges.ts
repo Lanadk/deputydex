@@ -1,7 +1,7 @@
 import type { ArenaBadgeCaseCardItem } from "@/app/(ui)/section-engine";
 import { ARENA_BADGE_STYLES, ArenaBadgeVariant } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
-import { DeputeBadgeDTO, DeputeBadgeProgressDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
+import { BadgeObtentionDTO, BadgeUnit, DeputeBadgeDTO, DeputeBadgeProgressDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
 
 const isBadgeShape = (shape: string): shape is ArenaBadgeVariant => Object.hasOwn(ARENA_BADGE_STYLES, shape);
 
@@ -25,6 +25,27 @@ function toProgress({ current, target, unit, legislature }: DeputeBadgeProgressD
         : { label: `${periode}top ${nombre(current)} % (objectif : top ${nombre(target)} %)`, ratio: target / current };
 }
 
+/** La mesure d'un taux ou d'un classement, dans son unité. */
+function mesure(value: number, unit: BadgeUnit) {
+    if (unit === "percent") return `${nombre(value)} %`;
+    return unit === "rank" ? place(value) : `top ${nombre(value)} %`;
+}
+
+const toObtention = (unit: BadgeUnit) => ({ legislature, earnedOn, value }: BadgeObtentionDTO) =>
+    `${legislature}e législature : le ${formatJourLongFr(earnedOn)}${value === null ? "" : ` (${mesure(value, unit)})`}`;
+
+/** Où en est un badge déjà obtenu : le cumul et le prochain palier, ou la dernière mesure. */
+function toDetail({ current, target, unit, legislature }: DeputeBadgeProgressDTO) {
+    if (current === null) return undefined;
+    if (unit === "count") {
+        const prochain = (Math.floor(current / target) + 1) * target;
+        return `Au total : ${nombre(current)} (prochain palier : ${nombre(prochain)})`;
+    }
+    const periode = legislature === null ? "" : `En ${legislature}e : `;
+    if (unit === "percent") return `${periode}${nombre(current)} %`;
+    return unit === "rank" ? `${periode}${place(current)}` : `${periode}top ${nombre(current)} %`;
+}
+
 /** Étui d'un député ou d'un groupe : les badges lus en base, au format de la carte d'arène. */
 export function toBadgeCaseItems(badges: DeputeBadgeDTO[]): ArenaBadgeCaseCardItem[] {
     return badges.map((badge) => ({
@@ -34,7 +55,9 @@ export function toBadgeCaseItems(badges: DeputeBadgeDTO[]): ArenaBadgeCaseCardIt
         label: badge.label,
         description: badge.description,
         ...(badge.earnedOn
-            ? { earnedOn: formatJourLongFr(badge.earnedOn), ...(badge.timesEarned > 1 && { times: badge.timesEarned }) }
+            ? { earnedOn: formatJourLongFr(badge.earnedOn), ...(badge.history.length > 0
+                ? { history: badge.history.map(toObtention(badge.progress.unit)) }
+                : { detail: toDetail(badge.progress) }), ...(badge.timesEarned > 1 && { times: badge.timesEarned }) }
             : { locked: true, progress: toProgress(badge.progress) }),
     }));
 }

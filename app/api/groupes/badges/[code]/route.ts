@@ -7,5 +7,5 @@ import { prismaGroupeBadgesRepository } from "@/app/infrastructure/groupes/repos
 export const GET = createReadRoute({
     parseParams: (params: { code: string }) => ok(params),
     run: ({ code }) => getGroupeBadgesUseCase(prismaGroupeBadgesRepository, code),
-    cacheKey: ({ code }) => ["groupe-badges-v2", code],
+    cacheKey: ({ code }) => ["groupe-badges-v3", code],
 });

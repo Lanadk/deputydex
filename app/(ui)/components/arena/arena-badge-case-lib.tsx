@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ListOrdered, X } from "lucide-react";
 import {
     ArenaBadgeTooltipLib,
     ArenaBadgeTooltipLibProps,
@@ -55,6 +56,11 @@ export type ArenaBadgeCaseLibProps = {
     scoreDetailsAction?: React.ReactNode;
     /** id du détail du score (cible du bouton qui l'ouvre, via aria-controls) */
     scoreDetailsId?: string;
+    /**
+     * Régles et état de chaque badge : un bouton de la zone des badges les ouvre
+     * sur toute la largeur, à la place du score, des chiffres clés et des badges.
+     */
+    badgesRules?: React.ReactNode;
     /** Zone sous le score et les badges, sur toute la largeur (ex. détail du score). */
     details?: React.ReactNode;
     /** Titre de la zone des badges, quand il y a d'autres zones (défaut : « Badges ») */
@@ -102,6 +108,7 @@ export function ArenaBadgeCaseLib({
     scoreDetailsAction,
     scoreDetailsId,
     highlights,
+    badgesRules,
     details,
     badgesTitle = "Badges",
     comingSoon,
@@ -109,6 +116,7 @@ export function ArenaBadgeCaseLib({
     frame,
     className = "",
 }: ArenaBadgeCaseLibProps) {
+    const [reglesOuvertes, setReglesOuvertes] = React.useState(false);
     const multiZones = score != null || highlights != null || details != null;
     // À la fermeture, le dernier détail reste affiché le temps de l'animation
     // inverse, puis disparaît (fin de l'animation du détail).
@@ -130,12 +138,38 @@ export function ArenaBadgeCaseLib({
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, [detailsOuvert]);
+    }, [detailsOuvert, reglesOuvertes]);
     // Badges obtenus d'abord, non obtenus (grisés) à la fin ; ordre d'origine conservé dans chaque groupe.
     const ordered = [...badges.filter((b) => !b.locked), ...badges.filter((b) => b.locked)];
     const earned = badges.filter((b) => !b.locked).length;
     const total = badges.length;
     const percent = total > 0 ? Math.round((100 * earned) / total) : 0;
+    const reglesId = React.useId();
+    const reglesVisibles = reglesOuvertes && badgesRules != null && total > 0;
+    const libelleRegles = reglesVisibles ? "Fermer les règles des badges" : "Voir les règles des badges";
+    // Le bouton change de place à l'ouverture : le focus le suit.
+    const boutonReglesRef = React.useRef<HTMLButtonElement>(null);
+    const reglesBasculees = React.useRef(false);
+    React.useEffect(() => {
+        if (reglesBasculees.current) boutonReglesRef.current?.focus();
+    }, [reglesOuvertes]);
+    const boutonRegles = badgesRules != null && total > 0 && (
+        <button
+            ref={boutonReglesRef}
+            type="button"
+            className="arena-badge-case-lib__rules-btn"
+            onClick={() => {
+                reglesBasculees.current = true;
+                setReglesOuvertes((ouvert) => !ouvert);
+            }}
+            aria-expanded={reglesVisibles}
+            aria-controls={reglesVisibles ? reglesId : undefined}
+            aria-label={libelleRegles}
+            title={libelleRegles}
+        >
+            {reglesVisibles ? <X aria-hidden="true" size={16} /> : <ListOrdered aria-hidden="true" size={16} />}
+        </button>
+    );
     const flou = (kind: ArenaZoneKind) =>
         comingSoon != null && (comingSoon.zones ?? ["score", "highlights", "badges", "details"]).includes(kind)
             ? { label: comingSoon.label, blur: comingSoon.blur }
@@ -190,7 +224,7 @@ export function ArenaBadgeCaseLib({
             title={title}
             tone={tone}
             headerAside={progression}
-            aside={score != null}
+            aside={score != null && !reglesVisibles}
             className={[
                 "arena-badge-case-lib",
                 detailsOuvert ? "arena-badge-case-lib--score-details" : "",
@@ -198,7 +232,17 @@ export function ArenaBadgeCaseLib({
                 className,
             ].filter(Boolean).join(" ")}
         >
-            {score != null && (
+            {reglesVisibles && (
+                <ArenaFrameZoneLib fullWidth className="arena-badge-case-lib__zone--rules">
+                    <div id={reglesId} className="arena-badge-case-lib__rules">
+                        <h4 className="arena-badge-case-lib__rules-title">{badgesTitle}</h4>
+                        {boutonRegles}
+                        {badgesRules}
+                    </div>
+                </ArenaFrameZoneLib>
+            )}
+
+            {!reglesVisibles && score != null && (
                 <ArenaFrameZoneLib centered comingSoon={flou("score")} className="arena-badge-case-lib__zone--score">
                     <div
                         className="arena-badge-case-lib__score-row"
@@ -228,15 +272,16 @@ export function ArenaBadgeCaseLib({
                 </ArenaFrameZoneLib>
             )}
 
-            {highlights != null ? (
+            {reglesVisibles ? null : highlights != null ? (
                 // Highlights et badges dans la même zone ; chacun flouté à part,
                 // le flou d'une zone entière cacherait aussi l'autre.
                 <ArenaFrameZoneLib className="arena-badge-case-lib__zone--badges arena-badge-case-lib__zone--with-highlights">
                     <div className="arena-badge-case-lib__highlights">{avecFlou("highlights", highlights)}</div>
-                    <div className="arena-badge-case-lib__badges">{avecFlou("badges", grille)}</div>
+                    <div className="arena-badge-case-lib__badges">{boutonRegles}{avecFlou("badges", grille)}</div>
                 </ArenaFrameZoneLib>
             ) : (
                 <ArenaFrameZoneLib title={multiZones ? badgesTitle : undefined} comingSoon={flou("badges")} className="arena-badge-case-lib__zone--badges">
+                    {boutonRegles}
                     {grille}
                 </ArenaFrameZoneLib>
             )}

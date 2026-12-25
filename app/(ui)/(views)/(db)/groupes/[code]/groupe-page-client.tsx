@@ -8,6 +8,7 @@ import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections
 import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
 import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-lib";
+import {ArenaBadgeRulesLib} from "@/app/(ui)/components/arena/arena-badge-rules-lib";
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
 import {KpiCardLib} from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
@@ -108,6 +109,7 @@ export default function GroupePageClient({code}: { code: string }) {
                     frame={{ roofColor: groupe ? getGroupCardTheme(groupe.groupeCode).badgeBg : undefined, roof, emblem: "inline", studs: false }}
                     showProgress={false}
                     badges={toBadgeCaseItems(badges.data ?? [])}
+                    badgesRules={<ArenaBadgeRulesLib badges={toBadgeCaseItems(badges.data ?? [])}/>}
                     emptyLabel={badges.error ? "Impossible de charger les badges pour le moment." : badges.data ? undefined : "Chargement des badges…"}
                     badgeSize={44}
                     score={erreurScore ? (
