@@ -14,6 +14,9 @@ import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { choix, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { libelleCamp, segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
+import { PrisesDeParolePanel, type PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
+import { nomOrateur } from "@/app/domains/debats/orateur-nom";
+import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
 import { compter } from "@/app/_shared/utils/compter";
 import {
     campsDe, compterParolesAvec, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
@@ -33,11 +36,12 @@ function repartitionDesParoles(paroles: ParoleDTO[]) {
 }
 
 /** Un débat : ses chiffres, ses filtres et la conversation. */
-export function DebatConversation({ titre, seance, paroles, repartition }: Readonly<{
+export function DebatConversation({ titre, seance, paroles, perimetres = [] }: Readonly<{
     titre: string;
     seance: string;
     paroles: ParoleDTO[];
-    repartition?: React.ReactNode;
+    /** Statistiques de la base ; sans elles, la répartition des paroles de la page. */
+    perimetres?: PerimetreParole[];
 }>) {
     const [mot, setMot] = useState("");
     const fil = useRef<HTMLDivElement>(null);
@@ -51,9 +55,20 @@ export function DebatConversation({ titre, seance, paroles, repartition }: Reado
     const retenues = filtrerParoles(paroles, {
         rubrique: choix(chapitre) || null, camp: choix(camp) || null, orateur: choix(orateur) || null,
     });
+    const orateursRetenus = orateursDe(retenues).length;
     // Le mot cherché ne retire rien : il est surligné dans le fil.
     const trouvees = compterParolesAvec(retenues, mot);
     const actifs = [chapitre, camp, orateur].filter((v) => v !== TOUS).length;
+    const selection = {
+        camp: choix(camp) || null,
+        orateur: orateur === TOUS
+            ? null
+            : { nom: orateur, acteurUid: paroles.find((p) => nomOrateur(p.orateur) === orateur)?.acteurUid ?? null },
+    };
+    // La base ne découpe pas par chapitre : ses chiffres se calculent alors sur les paroles de la page.
+    const perimetresAffiches = chapitre === TOUS || perimetres.length === 0
+        ? perimetres
+        : [{ id: "chapitre", label: chapitre, stats: prisesDeParoleDepuisEchange(filtrerParoles(paroles, { rubrique: chapitre, camp: null, orateur: null })) }];
     const effacer = () => {
         setMot("");
         setChapitre(TOUS);
@@ -65,11 +80,13 @@ export function DebatConversation({ titre, seance, paroles, repartition }: Reado
         <div className="debat">
             <HeroPanelLib eyebrow={seance} icon={Mic} title={titre} color="var(--chart-1)">
             <div className="debat__chiffres">
-                <KpiCardLib kpiValue={orateurs.length} kpiLabel={orateurs.length > 1 ? "orateurs" : "orateur"} />
-                <KpiCardLib kpiValue={paroles.length} kpiLabel="prises de parole" />
+                <KpiCardLib kpiValue={orateursRetenus} kpiLabel={orateursRetenus > 1 ? "orateurs" : "orateur"} />
+                <KpiCardLib kpiValue={retenues.length} kpiLabel="prises de parole" />
                 {chapitres.length > 1 && <KpiCardLib kpiValue={chapitres.length} kpiLabel="chapitres" />}
             </div>
-            {repartition ?? <ProportionBarLib segments={repartitionDesParoles(paroles)} ariaLabel="Prises de parole par groupe" />}
+            {perimetresAffiches.length > 0
+                ? <PrisesDeParolePanel perimetres={perimetresAffiches} selection={selection} />
+                : <ProportionBarLib segments={repartitionDesParoles(paroles)} ariaLabel="Prises de parole par groupe" />}
             <div className="flex justify-end"><IconeMethodologie href="/methodologie#presence" /></div>
             </HeroPanelLib>
 

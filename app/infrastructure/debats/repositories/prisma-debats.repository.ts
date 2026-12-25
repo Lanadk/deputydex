@@ -124,7 +124,7 @@ export const prismaDebatsRepository: IDebatsRepository = {
     async getPrisesDeParoleCamps(legislature: number, perimetre: string): Promise<PrisesDeParoleCampEntity[]> {
         try {
             return await prisma.$queryRaw<PrisesDeParoleCampEntity[]>`
-                SELECT camp, nb_orateurs, nb_prises_de_parole, nb_mots, nb_mots_chronometres, temps_de_parole_secondes
+                SELECT camp, nb_orateurs, nb_prises_de_parole, nb_mots
                 FROM agg_debats_camps
                 WHERE legislature = ${legislature}
                   AND scope_id = ${perimetre}
@@ -137,8 +137,7 @@ export const prismaDebatsRepository: IDebatsRepository = {
     async getPrisesDeParoleOrateurs(legislature: number, perimetre: string): Promise<PrisesDeParoleOrateurEntity[]> {
         try {
             return await prisma.$queryRaw<PrisesDeParoleOrateurEntity[]>`
-                SELECT orateur_key, acteur_uid, orateur_nom, camp, nb_prises_de_parole, nb_mots,
-                       nb_mots_chronometres, temps_de_parole_secondes
+                SELECT orateur_key, acteur_uid, orateur_nom, camp, nb_prises_de_parole, nb_mots
                 FROM agg_debats_orateurs
                 WHERE legislature = ${legislature}
                   AND scope_id = ${perimetre}

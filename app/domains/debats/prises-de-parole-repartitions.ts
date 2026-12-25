@@ -11,8 +11,6 @@ const serie = (camps: readonly CampParoleDTO[], valeur: (c: CampParoleDTO) => nu
 /** En milliers : au-delà du million, l'axe d'un graphique tronque les nombres. */
 export const milliersDeMotsParCamp = (camps: readonly CampParoleDTO[]) => serie(camps, (c) => Math.round(c.mots / 100) / 10);
 export const prisesDeParoleParCamp = (camps: readonly CampParoleDTO[]) => serie(camps, (c) => c.prisesDeParole);
-/** En heures, à une décimale. */
-export const heuresParCamp = (camps: readonly CampParoleDTO[]) => serie(camps, (c) => Math.round((c.tempsSecondes ?? 0) / 360) / 10);
 
 /** Les `nombre` orateurs au plus grand total ; `gouvernement` ne garde que les membres du Gouvernement. */
 export function orateursEnTete(

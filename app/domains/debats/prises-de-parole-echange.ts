@@ -2,7 +2,7 @@ import { CAMP_AUTRES } from "@/app/domains/debats/camp";
 import { campDe } from "@/app/domains/debats/debat-paroles";
 import { compterMots } from "@/app/domains/debats/compter-mots";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
-import { sortParMots } from "@/app/domains/debats/sort-prises-de-parole";
+import { sortParPrisesDeParole } from "@/app/domains/debats/sort-prises-de-parole";
 import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 import type { CampParoleDTO, OrateurParoleDTO, PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
 
@@ -12,8 +12,8 @@ const ajouter = <T extends CampParoleDTO | OrateurParoleDTO>(lignes: Map<string,
 };
 
 /**
- * Les mêmes mesures qu'un débat, pour l'échange d'une question, déjà chargé avec
- * sa page. Pas de temps de parole : une question écrite n'en a pas.
+ * Les mêmes mesures que la base, calculées sur des paroles déjà chargées : l'échange
+ * d'une question, ou un chapitre d'un débat.
  */
 export function prisesDeParoleDepuisEchange(paroles: ParoleDTO[]): PrisesDeParoleDTO {
     const camps = new Map<string, CampParoleDTO>();
@@ -23,14 +23,13 @@ export function prisesDeParoleDepuisEchange(paroles: ParoleDTO[]): PrisesDeParol
         const nom = nomOrateur(parole.orateur);
         const key = `${camp}|${parole.acteurUid ?? nom}`;
         const mots = compterMots(parole.texte);
-        const vide = { camp, prisesDeParole: 0, mots: 0, tempsSecondes: null };
+        const vide = { camp, prisesDeParole: 0, mots: 0 };
         ajouter(camps, camp, { ...vide, orateurs: 0 }, mots);
         ajouter(orateurs, key, { ...vide, key, acteurUid: parole.acteurUid, nom }, mots);
     }
     const lignes = [...orateurs.values()];
     return {
-        camps: sortParMots([...camps.values()].map((c) => ({ ...c, orateurs: lignes.filter((o) => o.camp === c.camp).length }))),
-        orateurs: sortParMots(lignes),
-        partChronometree: null,
+        camps: sortParPrisesDeParole([...camps.values()].map((c) => ({ ...c, orateurs: lignes.filter((o) => o.camp === c.camp).length }))),
+        orateurs: sortParPrisesDeParole(lignes),
     };
 }

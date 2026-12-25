@@ -2,8 +2,6 @@ export interface MesuresParoleDTO {
     camp: string;
     prisesDeParole: number;
     mots: number;
-    /** Temps de parole estimé, en secondes ; null s'il ne peut pas l'être. */
-    tempsSecondes: number | null;
 }
 
 export interface CampParoleDTO extends MesuresParoleDTO {
@@ -18,10 +16,8 @@ export interface OrateurParoleDTO extends MesuresParoleDTO {
 }
 
 export interface PrisesDeParoleDTO {
-    /** Du camp qui a prononcé le plus de mots à celui qui en a prononcé le moins. */
+    /** Du camp qui prend le plus souvent la parole à celui qui la prend le moins. */
     camps: CampParoleDTO[];
     /** Même ordre. Qui a changé de camp (député puis ministre) a une ligne par camp. */
     orateurs: OrateurParoleDTO[];
-    /** Part des mots sur laquelle porte le temps de parole, en % ; null sans temps estimé. */
-    partChronometree: number | null;
 }

@@ -10,8 +10,8 @@ export const debatsGateway: IDebatsGateway = {
             errorMessage: `Failed to get debates of legislature ${legislature}`,
             signal,
         }),
-    getPrisesDeParole: (legislature) =>
-        getJson<PrisesDeParoleDTO>(`/api/debats/${legislature}/prises-de-parole`, {
+    getPrisesDeParole: (legislature, type) =>
+        getJson<PrisesDeParoleDTO>(`/api/debats/${legislature}/prises-de-parole${type ? `?type=${type}` : ""}`, {
             errorMessage: `Failed to get speeches of legislature ${legislature}`,
         }),
     getDeputeDebats: (uid, legislature) =>

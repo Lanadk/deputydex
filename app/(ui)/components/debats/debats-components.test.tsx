@@ -62,6 +62,20 @@ describe("DebatConversation", () => {
         fireEvent.change(liste, { target: { value: valeur } });
     };
 
+    it("recalcule les chiffres sur le chapitre choisi", () => {
+        const stats = {
+            camps: [{ camp: "SOC", orateurs: 1, prisesDeParole: 40, mots: 400 }],
+            orateurs: [{ key: "PA1", acteurUid: "PA1", nom: "Jean Dupont", camp: "SOC", prisesDeParole: 40, mots: 400 }],
+        };
+        render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} perimetres={[{ id: "debat", label: "Ce débat", stats }]} />);
+        expect(screen.getByRole("figure")).toHaveTextContent("40");
+
+        choisir("Chapitre", "Santé");
+
+        expect(screen.getByRole("figure")).toHaveTextContent("Gouvernement");
+        expect(screen.getByRole("figure")).not.toHaveTextContent("40");
+    });
+
     it("surligne le mot cherché sans retirer de message", () => {
         render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} />);
 

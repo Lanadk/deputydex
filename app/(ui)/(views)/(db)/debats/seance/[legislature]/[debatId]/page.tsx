@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversation";
-import { PrisesDeParolePanel, type PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
+import type { PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
 import { perimetreSeance } from "@/app/domains/debats/prises-de-parole-perimetre";
 import { getPrisesDeParoleUseCase } from "@/app/domains/debats/use-cases/get-prises-de-parole.use-case";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
@@ -63,7 +63,7 @@ export default async function DebatPage({ params }: Props) {
                     titre={titre ?? "Séance, hors ordre du jour"}
                     seance={`Séance du ${formatJourLongFr(jour)}`}
                     paroles={paroles}
-                    repartition={perimetres.length > 0 ? <PrisesDeParolePanel perimetres={perimetres} /> : undefined}
+                    perimetres={perimetres}
                 />
             </article>
         </BaseLayout>

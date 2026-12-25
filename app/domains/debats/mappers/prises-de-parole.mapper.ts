@@ -7,7 +7,6 @@ export function mapEntityToCampParoleDTO(entity: PrisesDeParoleCampEntity): Camp
         orateurs: entity.nb_orateurs,
         prisesDeParole: entity.nb_prises_de_parole,
         mots: entity.nb_mots,
-        tempsSecondes: entity.temps_de_parole_secondes,
     };
 }
 
@@ -19,6 +18,5 @@ export function mapEntityToOrateurParoleDTO(entity: PrisesDeParoleOrateurEntity)
         camp: entity.camp,
         prisesDeParole: entity.nb_prises_de_parole,
         mots: entity.nb_mots,
-        tempsSecondes: entity.temps_de_parole_secondes,
     };
 }

@@ -82,7 +82,12 @@ export function ordreTuilesThemes(themes: KeyFigureTheme[]): KeyFigureTheme[] {
 
 export type KeyFigureCategoryId = (typeof KEY_FIGURE_CATEGORIES)[number]["id"];
 
+import { TYPES_DEBAT } from "@/app/domains/debats/type-debat";
+import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
+
 export interface KeyFigureTheme {
+    /** Listes déroulantes du thème : la valeur choisie est passée aux sections sous `param` (`TOUS` : aucune). */
+    filtres?: { param: "typeDebat"; label: string; options: { value: string; label: string }[] }[];
     /** Segment de route : /statistics/chiffres-cles/<slug> */
     slug: string;
     title: string;
@@ -342,10 +347,18 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         slug: "prises-de-parole",
         color: "blanc",
         title: "La parole en séance",
-        teaser: "Mots, prises de parole et temps de parole de chaque groupe, du Gouvernement et de chaque orateur.",
+        teaser: "Prises de parole et mots de chaque groupe, du Gouvernement et de chaque orateur, par type de débat.",
         icon: Mic,
         category: "activite",
         sections: PRISES_DE_PAROLE_SECTIONS,
+        filtres: [{
+            param: "typeDebat",
+            label: "Type de débat",
+            options: [
+                { value: TOUS, label: "Tous les débats" },
+                ...Object.entries(TYPES_DEBAT).map(([value, label]) => ({ value, label })),
+            ],
+        }],
     },
 ];
 

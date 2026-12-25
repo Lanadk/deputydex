@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps";
-import { formatTemps } from "@/app/(ui)/components/debats/prises-de-parole/mesures";
 import { CAMP_AUTRES, CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";
 import type { CampParoleDTO, MesuresParoleDTO, OrateurParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
 
@@ -11,25 +10,23 @@ import type { CampParoleDTO, MesuresParoleDTO, OrateurParoleDTO } from "@/app/do
 const celluleCamp = (camp: string) =>
     camp === CAMP_GOUVERNEMENT || camp === CAMP_AUTRES ? libelleCamp(camp) : <GroupCell code={camp} label={libelleCamp(camp)} />;
 
-/** Prises de parole, mots et, s'il est demandé, temps de parole estimé. */
-function colonnesMesures<T extends MesuresParoleDTO>(avecTemps: boolean): ColumnDef<T>[] {
-    const colonnes: ColumnDef<T>[] = [
+/** Prises de parole puis mots. */
+function colonnesMesures<T extends MesuresParoleDTO>(): ColumnDef<T>[] {
+    return [
         { id: "prisesDeParole", header: "Prises de parole", align: "right", cell: (l) => l.prisesDeParole.toLocaleString("fr-FR") },
         { id: "mots", header: "Mots", align: "right", cell: (l) => l.mots.toLocaleString("fr-FR") },
     ];
-    if (avecTemps) colonnes.push({ id: "temps", header: "Temps estimé", align: "right", cell: (l) => formatTemps(l.tempsSecondes) });
-    return colonnes;
 }
 
-export function colonnesCamps(avecTemps: boolean): ColumnDef<CampParoleDTO>[] {
+export function colonnesCamps(): ColumnDef<CampParoleDTO>[] {
     return [
         { id: "camp", header: "Camp", align: "left", cell: (c) => celluleCamp(c.camp) },
         { id: "orateurs", header: "Orateurs", align: "right", cell: (c) => c.orateurs.toLocaleString("fr-FR") },
-        ...colonnesMesures<CampParoleDTO>(avecTemps),
+        ...colonnesMesures<CampParoleDTO>(),
     ];
 }
 
-export function colonnesOrateurs(avecTemps: boolean): ColumnDef<OrateurParoleDTO>[] {
+export function colonnesOrateurs(): ColumnDef<OrateurParoleDTO>[] {
     return [
         {
             id: "orateur",
@@ -41,7 +38,7 @@ export function colonnesOrateurs(avecTemps: boolean): ColumnDef<OrateurParoleDTO
                 : o.nom),
         },
         { id: "camp", header: "Camp", align: "left", cell: (o) => celluleCamp(o.camp) },
-        ...colonnesMesures<OrateurParoleDTO>(avecTemps),
+        ...colonnesMesures<OrateurParoleDTO>(),
     ];
 }
 

@@ -8,7 +8,7 @@ jest.mock("@/app/infrastructure/debats/repositories/prisma-debats.repository", (
 import { PAROLES_STAT_HANDLERS } from "@/app/api/statistics/_handlers/paroles.handlers";
 import { getPrisesDeParoleUseCase } from "@/app/domains/debats/use-cases/get-prises-de-parole.use-case";
 
-const mesures = { camp: "gouvernement", prisesDeParole: 2, mots: 10, tempsSecondes: 3600 };
+const mesures = { camp: "gouvernement", prisesDeParole: 2, mots: 10 };
 
 describe("statistiques de prise de parole", () => {
     beforeEach(() => (getPrisesDeParoleUseCase as jest.Mock).mockResolvedValue({

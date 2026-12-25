@@ -35,7 +35,6 @@ export const LISTE_TRAVAIL: ListeDuTheme = {
         ["Textes les plus amendés", "stats:table-amendements-dossiers", "legislatures.amendements-dossiers"],
         ["Mots prononcés par groupe et par le Gouvernement", "stats:chart-paroles-mots", "legislatures.paroles-mots-camps"],
         ["Prises de parole par groupe et par le Gouvernement", "stats:chart-paroles-prises", "legislatures.paroles-prises-camps"],
-        ["Temps de parole estimé par groupe", "stats:chart-paroles-temps", "legislatures.paroles-temps-camps"],
         ["La parole de chaque camp", "stats:table-paroles-camps"],
         ["Orateurs qui parlent le plus", "stats:table-paroles-orateurs", "legislatures.paroles-orateurs-mots", "legislatures.paroles-orateurs-prises", "legislatures.paroles-gouvernement"],
         ["Questions posées par groupe", "stats:chart-questions-groupes", "stats:table-questions-groupes", "legislatures.questions-groupes"],
