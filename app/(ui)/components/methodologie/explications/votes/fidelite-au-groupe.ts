@@ -2,7 +2,7 @@ import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
-import { cases, etape, VALIDE_8_DECEMBRE } from "@/app/(ui)/components/methodologie/explications/outils";
+import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
 
 export const FIDELITE_AU_GROUPE: ExplicationGraphique = {
     id: "fidelite-au-groupe",
@@ -32,5 +32,4 @@ export const FIDELITE_AU_GROUPE: ExplicationGraphique = {
         "Voter comme son groupe ne dit rien des convictions, ni des débats internes.",
     ],
     formules: [],
-    validation: VALIDE_8_DECEMBRE,
 };

@@ -1,8 +1,8 @@
 import React from "react";
+import { MobileDisclosureLib } from "@/app/(ui)/component-library/molecules/mobile-disclosure/mobile-disclosure-lib";
 import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import { DEPOT_CALCULS } from "@/app/domains/datasets/calcul-sql";
 import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
-
 
 function Niveau({ titre, children }: Readonly<{ titre: string; children: React.ReactNode }>) {
     return (
@@ -73,15 +73,7 @@ export function ReglesGraphique({ regles }: Readonly<{ regles: MethodologieFiche
                 <li key={regle.id} className="flex flex-col gap-2 rounded-lg border border-main bg-surface-2 p-5">
                     <h3 className="text-base font-semibold leading-snug">{regle.title}</h3>
                     <p className="text-sm leading-relaxed">{regle.resume}</p>
-                    {aUnDetail(regle) && (
-                        <details className="group">
-                            <summary className="cursor-pointer list-none text-xs font-medium text-accent">
-                                <span className="group-open:hidden">Le détail +</span>
-                                <span className="hidden group-open:inline">Masquer le détail −</span>
-                            </summary>
-                            <Detail regle={regle} />
-                        </details>
-                    )}
+                    {aUnDetail(regle) && <MobileDisclosureLib><Detail regle={regle} /></MobileDisclosureLib>}
                 </li>
             ))}
         </ul>

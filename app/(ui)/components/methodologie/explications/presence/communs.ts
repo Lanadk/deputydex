@@ -7,8 +7,6 @@ export const jours = (vue: Extract<VueFigure, { type: "jours" }>["vue"]): VueFig
 
 export const scrutins = (vue: Extract<VueFigure, { type: "scrutins" }>["vue"]): VueFigure => ({ type: "scrutins", vue });
 
-export const VALIDATION = "Validé le 8 décembre 2026 par des tests et un recoupement avec le site de l'Assemblée";
-
 export const SEANCES: EtapeCalcul = {
     titre: "Repérer les séances tenues",
     texte: "Un compte rendu publié ou un scrutin public prouve qu'une séance a eu lieu.",

@@ -69,6 +69,4 @@ export interface ExplicationGraphique {
     formules: FormulaLibProps[];
     /** Rayon de la bibliothèque où il est rangé. */
     theme: MethodologieThemeId;
-    /** Comment le calcul a été vérifié ; absent tant qu'il ne l'a pas été. */
-    validation?: string;
 }

@@ -5,7 +5,6 @@ import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import {
     scrutins,
-    VALIDATION,
     VOTES,
     SANS_MOC,
     CENSURE,
@@ -15,7 +14,6 @@ export const VOTES_PAR_MOIS: ExplicationGraphique = {
     id: "votes-par-mois",
     theme: "presence",
     forme: "Barres",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["votes-par-mois"],
     regles: [REGLES_PRESENCE.troisParticipations, REGLES_VOTES.motionsDeCensure],
     montre: "Combien de fois a-t-il voté chaque mois, lui-même ou par délégation ?",

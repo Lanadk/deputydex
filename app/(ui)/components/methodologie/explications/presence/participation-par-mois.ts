@@ -6,7 +6,6 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { F_DEPUTE_SCRUTINS_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     scrutins,
-    VALIDATION,
     VOTES,
     SANS_MOC,
     SANS_DELEGATION,
@@ -17,7 +16,6 @@ export const PARTICIPATION_PAR_MOIS: ExplicationGraphique = {
     id: "participation-par-mois",
     theme: "presence",
     forme: "Courbes",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["participation-par-mois"],
     regles: [REGLES_PRESENCE.troisParticipations, REGLES_VOTES.motionsDeCensure],
     montre: "À quelle part des scrutins publics a-t-il voté en personne, face à son groupe et à l'Assemblée ?",

@@ -36,5 +36,4 @@ export const PARTICIPATION_AUTOUR_DU_SEUIL: ExplicationGraphique = {
         "Chaque session extraordinaire est juridiquement distincte ; faute de dates publiées, elle est rattachée à la session ordinaire qui la précède.",
     ],
     formules: [],
-    validation: "Validé le 8 décembre 2026 par des tests automatiques, des contrôles sur la base et le barème de l'Assemblée",
 };

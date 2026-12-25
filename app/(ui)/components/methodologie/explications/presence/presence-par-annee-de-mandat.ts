@@ -5,7 +5,6 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { F_DEPUTE_ANNEE_MANDAT } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     jours,
-    VALIDATION,
     PRESENTS,
     BORNE_BASSE,
     CIRCONSCRIPTION,
@@ -15,7 +14,6 @@ export const PRESENCE_PAR_ANNEE_DE_MANDAT: ExplicationGraphique = {
     id: "presence-par-annee-de-mandat",
     theme: "presence",
     forme: "Barres",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["presence-par-annee-de-mandat"],
     regles: [REGLES_PRESENCE.preuveDePresence],
     montre: "Son rythme de présence change-t-il d'une année de mandat à l'autre ?",

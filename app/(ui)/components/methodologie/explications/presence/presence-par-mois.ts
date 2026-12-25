@@ -5,7 +5,6 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { F_DEPUTE_TAUX_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     jours,
-    VALIDATION,
     COMMUNES,
     EN_JOURS,
     SANS_DELEGATION,
@@ -21,7 +20,6 @@ export const PRESENCE_PAR_MOIS: ExplicationGraphique = {
     id: "presence-par-mois",
     theme: "presence",
     forme: "Courbes",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["presence-par-mois"],
     regles: [REGLES_PRESENCE.jourAttendu, REGLES_PRESENCE.preuveDePresence, REGLES_PRESENCE.seancesSansVote, REGLES_PRESENCE.leTaux],
     montre: "Chaque mois, à quelle part des jours attendus a-t-il été présent ?",

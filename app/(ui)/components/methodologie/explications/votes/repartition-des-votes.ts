@@ -2,7 +2,7 @@ import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
-import { cases, etape, VALIDE_8_DECEMBRE } from "@/app/(ui)/components/methodologie/explications/outils";
+import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
 
 export const REPARTITION_DES_VOTES: ExplicationGraphique = {
     id: "repartition-des-votes",
@@ -29,5 +29,4 @@ export const REPARTITION_DES_VOTES: ExplicationGraphique = {
         "Un vote par délégation est compté comme les autres.",
     ],
     formules: [],
-    validation: VALIDE_8_DECEMBRE,
 };

@@ -32,5 +32,4 @@ export const COHESION_PAR_MOIS: ExplicationGraphique = {
         "Les absents ne comptent pas : un groupe peu présent peut paraître très uni.",
     ],
     formules: [],
-    validation: "Validé le 11 décembre 2026 par des tests automatiques et des contrôles sur la base",
 };

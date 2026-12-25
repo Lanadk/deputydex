@@ -36,5 +36,4 @@ export const REMUNERATION_PAR_MOIS: ExplicationGraphique = {
         "Les retenues en commission et le plafonnement lié aux mandats locaux ne sont pas pris en compte.",
     ],
     formules: [F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE],
-    validation: "Validé le 8 décembre 2026 par des tests automatiques, des contrôles sur la base et le barème de l'Assemblée",
 };

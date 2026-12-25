@@ -6,7 +6,6 @@ import {
     barres,
     cases,
     etape,
-    VALIDE_8_DECEMBRE,
 } from "@/app/(ui)/components/methodologie/explications/outils";
 
 export const PROXIMITE_ENTRE_GROUPES: ExplicationGraphique = {
@@ -39,5 +38,4 @@ export const PROXIMITE_ENTRE_GROUPES: ExplicationGraphique = {
         "Deux groupes sans aucun scrutin comparable apparaissent à 0.",
     ],
     formules: [],
-    validation: VALIDE_8_DECEMBRE,
 };

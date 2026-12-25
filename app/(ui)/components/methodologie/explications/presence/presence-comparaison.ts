@@ -11,7 +11,6 @@ import {
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     jours,
-    VALIDATION,
     COMMUNES,
     EN_JOURS,
     SANS_DELEGATION,
@@ -28,7 +27,6 @@ export const PRESENCE_COMPARAISON: ExplicationGraphique = {
     id: "presence-comparaison",
     theme: "presence",
     forme: "Barres",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["presence-comparaison"],
     regles: [REGLES_PRESENCE.jourAttendu, REGLES_PRESENCE.preuveDePresence, REGLES_PRESENCE.seancesSansVote, REGLES_PRESENCE.leTaux, REGLES_PRESENCE.ordresDeGrandeur],
     montre: "Ce député est-il plus ou moins présent que son groupe et que l'ensemble de l'Assemblée ?",

@@ -5,7 +5,6 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { F_DEPUTE_JOURS_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     jours,
-    VALIDATION,
     PRESENTS,
     EN_JOURS,
     SANS_DELEGATION,
@@ -18,7 +17,6 @@ export const JOURS_DE_PRESENCE_PAR_MOIS: ExplicationGraphique = {
     id: "jours-de-presence-par-mois",
     theme: "presence",
     forme: "Barres",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["jours-de-presence-par-mois"],
     regles: [REGLES_PRESENCE.preuveDePresence],
     montre: "Combien de jours par mois les données gardent-elles une trace de sa présence ?",

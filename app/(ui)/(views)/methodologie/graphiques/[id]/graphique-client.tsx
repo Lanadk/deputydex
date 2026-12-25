@@ -33,7 +33,7 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                     <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">{METHODOLOGIE_THEMES.find((t) => t.id === graphique.theme)?.title}</p>
                     <h1 className="max-w-3xl text-2xl font-bold leading-tight sm:text-4xl">{graphique.montre}</h1>
                     <p className="text-sm text-subtitle-accent">
-                        Données ouvertes de l&apos;Assemblée nationale · Calcul public{graphique.validation && ` · ${graphique.validation}`}
+                        Données ouvertes de l&apos;Assemblée nationale
                     </p>
                 </header>
 

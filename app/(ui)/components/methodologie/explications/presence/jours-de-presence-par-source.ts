@@ -5,7 +5,6 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { F_DEPUTE_SOURCES } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import {
     jours,
-    VALIDATION,
     PRESENTS,
     SANS_DELEGATION,
     REUNIONS,
@@ -17,7 +16,6 @@ export const JOURS_DE_PRESENCE_PAR_SOURCE: ExplicationGraphique = {
     id: "jours-de-presence-par-source",
     theme: "presence",
     forme: "Barres",
-    validation: VALIDATION,
     titre: TITRES_GRAPHIQUES["jours-de-presence-par-source"],
     regles: [REGLES_PRESENCE.preuveDePresence],
     montre: "Qu'est-ce qui atteste sa présence : ses votes, ses prises de parole, ses réunions ?",
