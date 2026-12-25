@@ -1731,9 +1731,19 @@
     .arena-badge-case-lib--score-details-fermeture .arena-badge-case-lib__score-details {
         animation: arena-score-details-replier .25s ease-in forwards;
     }
+    .arena-badge-case-lib__score-details-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
     .arena-badge-case-lib__score-details-title {
-        @apply text-xs font-bold uppercase tracking-wide mb-2;
+        @apply text-xs font-bold uppercase tracking-wide;
         color: var(--subtitle-accent);
+    }
+    /* Marges négatives : l'icône ne grandit pas la ligne du titre. */
+    .arena-badge-case-lib__score-details-action {
+        margin: -5px 0 -5px auto;
     }
     @container arena-frame (min-width: 640px) {
         /* La zone des badges reste dans la grille, invisible, sous la zone du
