@@ -18,6 +18,7 @@ const components: Record<string, ComponentTheme[]> = {
             items: [
                 { name: 'Button', description: 'Bouton et ses variantes', path: '/component-library/atoms/button' },
                 { name: 'BareButton', description: "Bouton sans habillage autour d'un contenu", path: '/component-library/atoms/bare-button' },
+                { name: 'BackLink', description: 'Lien de retour qui nomme sa destination', path: '/component-library/atoms/back-link' },
             ],
         },
         {
