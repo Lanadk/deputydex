@@ -13,7 +13,7 @@ jest.mock("next/navigation", () => ({
 import { NavigationHistoryProvider } from "@/app/(ui)/components/navigation/navigation-history-provider";
 import { PageBackLink } from "@/app/(ui)/components/navigation/page-back-link";
 
-const page = () => <NavigationHistoryProvider><PageBackLink /></NavigationHistoryProvider>;
+const renderTree = () => <NavigationHistoryProvider><PageBackLink /></NavigationHistoryProvider>;
 
 describe("PageBackLink", () => {
     beforeEach(() => {
@@ -25,11 +25,11 @@ describe("PageBackLink", () => {
     it("après une navigation dans le site, revient en arrière", () => {
         window.history.pushState(null, "", "/deputes");
         mockPathname = "/deputes";
-        const { rerender } = render(page());
+        const { rerender } = render(renderTree());
         expect(screen.queryByRole("link")).toBeNull();
 
         mockPathname = "/deputes/PA1";
-        rerender(page());
+        rerender(renderTree());
         fireEvent.click(screen.getByRole("link", { name: "Retour : Députés" }));
 
         expect(mockBack).toHaveBeenCalled();
@@ -37,11 +37,11 @@ describe("PageBackLink", () => {
 
     it("en arrivant directement, mène à la page au-dessus sans toucher à l'historique", () => {
         mockPathname = "/scrutins/VT1";
-        render(page());
+        render(renderTree());
 
-        const lien = screen.getByRole("link", { name: "Retour : Scrutins" });
-        expect(lien).toHaveAttribute("href", "/scrutins");
-        fireEvent.click(lien);
+        const link = screen.getByRole("link", { name: "Retour : Scrutins" });
+        expect(link).toHaveAttribute("href", "/scrutins");
+        fireEvent.click(link);
         expect(mockBack).not.toHaveBeenCalled();
         expect(mockPush).toHaveBeenCalledWith("/scrutins");
     });

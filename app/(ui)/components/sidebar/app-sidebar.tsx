@@ -4,7 +4,7 @@ import {useLayoutEffect, useRef} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {PanelLeftOpen, PanelLeftClose, Menu} from "lucide-react";
-import {isPageInterieure} from "@/app/(ui)/components/navigation/back-navigation";
+import {isInnerPage} from "@/app/(ui)/components/navigation/back-navigation";
 import {PageBackLink} from "@/app/(ui)/components/navigation/page-back-link";
 import {useSidebar} from "@/app/(ui)/providers/sidebar-provider";
 import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
@@ -56,7 +56,7 @@ export default function AppSidebar() {
                     size="small"
                     onClick={toggle}
                 />
-                {isPageInterieure(pathname)
+                {isInnerPage(pathname)
                     ? <PageBackLink/>
                     : <SpanLib className="min-w-0 truncate text-sm font-semibold">{sectionLabel}</SpanLib>}
                 <div className="ml-auto shrink-0">

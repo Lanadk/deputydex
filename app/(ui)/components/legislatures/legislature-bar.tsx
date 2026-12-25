@@ -2,7 +2,7 @@
 
 import React from "react";
 import {usePathname} from "next/navigation";
-import {isPageInterieure} from "@/app/(ui)/components/navigation/back-navigation";
+import {isInnerPage} from "@/app/(ui)/components/navigation/back-navigation";
 import {PageBackLink} from "@/app/(ui)/components/navigation/page-back-link";
 import {
     isLegislatureSelectorHidden,
@@ -19,7 +19,7 @@ import {
  */
 export function LegislatureBar({children}: { children: React.ReactNode }) {
     const pathname = usePathname();
-    if (isLegislatureSelectorHidden(pathname) && !isPageInterieure(pathname)) return <>{children}</>;
+    if (isLegislatureSelectorHidden(pathname) && !isInnerPage(pathname)) return <>{children}</>;
 
     return (
         <div className="barre-legislature">

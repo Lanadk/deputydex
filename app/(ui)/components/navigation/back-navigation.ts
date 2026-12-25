@@ -1,10 +1,10 @@
-export interface PageCible {
+export interface BackTarget {
     href: string;
     label: string;
 }
 
 /** Pages du menu : on y entre directement, elles n'ont pas de retour. */
-const PAGES_RACINES: Record<string, string> = {
+const ROOT_PAGES: Record<string, string> = {
     "/": "Accueil",
     "/deputes": "Députés",
     "/hemicycle": "Hémicycle",
@@ -21,56 +21,56 @@ const PAGES_RACINES: Record<string, string> = {
 };
 
 /** Pages intérieures : leur nom, et la page au-dessus quand il n'y a pas de page précédente. */
-const PAGES_INTERIEURES: { motif: RegExp; label: string; parent: (segments: string[]) => string }[] = [
-    { motif: /^\/deputes\/[^/]+$/, label: "Député", parent: () => "/deputes" },
-    { motif: /^\/groupes\/[^/]+$/, label: "Groupe", parent: () => "/groupes" },
-    { motif: /^\/groupes\/[^/]+\/deputes$/, label: "Députés du groupe", parent: ([, code]) => `/groupes/${code}` },
-    { motif: /^\/scrutins\/[^/]+$/, label: "Scrutin", parent: () => "/scrutins" },
-    { motif: /^\/debats\/seance\/[^/]+\/[^/]+$/, label: "Débat", parent: () => "/debats" },
-    { motif: /^\/debats\/question\/[^/]+$/, label: "Question", parent: () => "/debats" },
-    { motif: /^\/debats\/[^/]+$/, label: "Débats", parent: () => "/debats" },
-    { motif: /^\/statistics\/chiffres-cles$/, label: "Chiffres clés", parent: () => "/statistics" },
-    { motif: /^\/statistics\/chiffres-cles\/[^/]+$/, label: "Thème", parent: () => "/statistics/chiffres-cles" },
-    { motif: /^\/statistics\/avance$/, label: "Statistiques avancées", parent: () => "/statistics" },
+const INNER_PAGES: { pattern: RegExp; label: string; parent: (segments: string[]) => string }[] = [
+    { pattern: /^\/deputes\/[^/]+$/, label: "Député", parent: () => "/deputes" },
+    { pattern: /^\/groupes\/[^/]+$/, label: "Groupe", parent: () => "/groupes" },
+    { pattern: /^\/groupes\/[^/]+\/deputes$/, label: "Députés du groupe", parent: ([, code]) => `/groupes/${code}` },
+    { pattern: /^\/scrutins\/[^/]+$/, label: "Scrutin", parent: () => "/scrutins" },
+    { pattern: /^\/debats\/seance\/[^/]+\/[^/]+$/, label: "Débat", parent: () => "/debats" },
+    { pattern: /^\/debats\/question\/[^/]+$/, label: "Question", parent: () => "/debats" },
+    { pattern: /^\/debats\/[^/]+$/, label: "Débats", parent: () => "/debats" },
+    { pattern: /^\/statistics\/chiffres-cles$/, label: "Chiffres clés", parent: () => "/statistics" },
+    { pattern: /^\/statistics\/chiffres-cles\/[^/]+$/, label: "Thème", parent: () => "/statistics/chiffres-cles" },
+    { pattern: /^\/statistics\/avance$/, label: "Statistiques avancées", parent: () => "/statistics" },
 ];
 
-const pageInterieure = (pathname: string) => PAGES_INTERIEURES.find(({ motif }) => motif.test(pathname));
+const findInnerPage = (pathname: string) => INNER_PAGES.find(({ pattern }) => pattern.test(pathname));
 
-export const isPageInterieure = (pathname: string): boolean => pageInterieure(pathname) !== undefined;
+export const isInnerPage = (pathname: string): boolean => findInnerPage(pathname) !== undefined;
 
-const nomPage = (pathname: string): string | undefined => PAGES_RACINES[pathname] ?? pageInterieure(pathname)?.label;
+const pageName = (pathname: string): string | undefined => ROOT_PAGES[pathname] ?? findInnerPage(pathname)?.label;
 
 /** Où mène le retour depuis `pathname`, ou null sur les pages qui n'en ont pas. */
-export function cibleRetour(pathname: string, precedente: string | null): PageCible | null {
-    const page = pageInterieure(pathname);
+export function getBackTarget(pathname: string, previousPath: string | null): BackTarget | null {
+    const page = findInnerPage(pathname);
     if (!page) return null;
 
-    const labelPrecedente = precedente ? nomPage(precedente) : undefined;
-    if (precedente && labelPrecedente) return { href: precedente, label: labelPrecedente };
+    const previousLabel = previousPath ? pageName(previousPath) : undefined;
+    if (previousPath && previousLabel) return { href: previousPath, label: previousLabel };
 
     const parent = page.parent(pathname.split("/").filter(Boolean));
-    return { href: parent, label: nomPage(parent) ?? "Retour" };
+    return { href: parent, label: pageName(parent) ?? "Retour" };
 }
 
 /**
- * Pages visitées dans cet onglet, la courante en dernier. Un retour du navigateur (`traversee`)
+ * Pages visitées dans cet onglet, la courante en dernier. Un retour du navigateur (`isTraversal`)
  * vers une page déjà vue retire ce qui la suit ; toute autre arrivée s'ajoute.
  */
-export function suivreNavigation(pile: string[], pathname: string, traversee: boolean): string[] {
-    if (pile.at(-1) === pathname) return pile;
-    const dejaVue = traversee ? pile.lastIndexOf(pathname) : -1;
-    return dejaVue >= 0 ? pile.slice(0, dejaVue + 1) : [...pile, pathname].slice(-50);
+export function trackNavigation(stack: string[], pathname: string, isTraversal: boolean): string[] {
+    if (stack.at(-1) === pathname) return stack;
+    const seenIndex = isTraversal ? stack.lastIndexOf(pathname) : -1;
+    return seenIndex >= 0 ? stack.slice(0, seenIndex + 1) : [...stack, pathname].slice(-50);
 }
 
 /** Pile au chargement complet d'une page : celle mémorisée, si la façon d'arriver la prolonge. */
-export function reprendrePile(
-    memorisee: string[],
+export function restoreStack(
+    storedStack: string[],
     pathname: string,
-    arrivee: "navigate" | "reload" | "back_forward" | "prerender",
-    referent: string | null,
+    navigationType: "navigate" | "reload" | "back_forward" | "prerender",
+    referrerPath: string | null,
 ): string[] {
-    if (arrivee === "reload" && memorisee.at(-1) === pathname) return memorisee;
-    if (arrivee === "back_forward") return suivreNavigation(memorisee, pathname, true);
-    if (referent !== null && memorisee.at(-1) === referent) return suivreNavigation(memorisee, pathname, false);
+    if (navigationType === "reload" && storedStack.at(-1) === pathname) return storedStack;
+    if (navigationType === "back_forward") return trackNavigation(storedStack, pathname, true);
+    if (referrerPath !== null && storedStack.at(-1) === referrerPath) return trackNavigation(storedStack, pathname, false);
     return [pathname];
 }
