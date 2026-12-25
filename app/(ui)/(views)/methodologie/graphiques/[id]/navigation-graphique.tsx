@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BarChart3, Calculator, HelpCircle, ListChecks, TriangleAlert } from "lucide-react";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { activeAnchor } from "@/app/(ui)/component-library/template/sections/anchor-section/active-anchor";
-import type { MethodologieThemeId } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 export const PARTIES = [
     { id: "graphique", titre: "Le graphique", label: "Graphique", icon: BarChart3 },

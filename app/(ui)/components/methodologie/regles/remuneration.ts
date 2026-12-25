@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
 import {
     F_REMUNERATION_BRUT,
     F_REMUNERATION_RETENUE,

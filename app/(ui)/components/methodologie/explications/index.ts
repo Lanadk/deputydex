@@ -1,7 +1,7 @@
 import { GRAPHIQUES_AUTRES_FORMES } from "@/app/(ui)/components/methodologie/explications/autres-formes";
 import { GRAPHIQUES_PRESENCE_DEPUTE } from "@/app/(ui)/components/methodologie/explications/presence-depute";
 import { GRAPHIQUES_SCORE_REMUNERATION } from "@/app/(ui)/components/methodologie/explications/score-remuneration";
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 
 const rang = (theme: string) => METHODOLOGIE_THEMES.findIndex((t) => t.id === theme);
 

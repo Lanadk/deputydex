@@ -1,4 +1,4 @@
-import type { MethodologieTheme } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieTheme } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 /** Les rayons de la bibliothèque, dans leur ordre d'affichage. */
 export const METHODOLOGIE_THEMES: MethodologieTheme[] = [

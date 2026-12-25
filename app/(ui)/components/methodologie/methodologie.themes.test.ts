@@ -1,4 +1,4 @@
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { METHODOLOGIES_A_VENIR } from "@/app/(ui)/components/methodologie/a-venir";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 

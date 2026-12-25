@@ -1,4 +1,4 @@
-import type { MethodologieFiche, MethodologieThemeId } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieFiche, MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 import type { CalculSqlFile } from "@/app/domains/datasets/calcul-sql";
 import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 

@@ -1,8 +1,8 @@
 import React from "react";
 import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import type { MethodologieFiche } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import { DEPOT_CALCULS } from "@/app/domains/datasets/calcul-sql";
+import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
 
-const SQL_BASE = "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/";
 
 function Niveau({ titre, children }: Readonly<{ titre: string; children: React.ReactNode }>) {
     return (
@@ -46,7 +46,7 @@ function Detail({ regle }: Readonly<{ regle: MethodologieFiche }>) {
             {regle.technique && (
                 <Niveau titre="Pour auditer : le code SQL">
                     <ul className="space-y-1 text-sm font-mono">
-                        {regle.technique.map((chemin) => <li key={chemin}><Lien href={`${SQL_BASE}${chemin}`}>{chemin}</Lien></li>)}
+                        {regle.technique.map((chemin) => <li key={chemin}><Lien href={`${DEPOT_CALCULS}${chemin}`}>{chemin}</Lien></li>)}
                     </ul>
                 </Niveau>
             )}

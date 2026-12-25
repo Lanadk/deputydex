@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
 import { trouverAVenir } from "@/app/(ui)/components/methodologie/a-venir";
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { PARTIES } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/navigation-graphique";
 
 /** La page d'une méthodologie pas encore écrite : son nom, et la forme qu'elle prendra. */

@@ -5,13 +5,12 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { estFichierDuSite } from "@/app/domains/datasets/calcul-sql";
+import { DEPOT_CALCULS, estFichierDuSite } from "@/app/domains/datasets/calcul-sql";
 import type { EtapeCalcul } from "@/app/(ui)/components/methodologie/explication.types";
 
 // Le code garde son thème sombre quel que soit celui du site : fond et texte viennent du thème du surligneur.
 const FOND = vscDarkPlus['pre[class*="language-"]'];
 
-const DEPOT_DATA = "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/";
 const DEPOT_SITE = "https://github.com/Lanadk/deputydex/blob/main/";
 
 /**
@@ -65,7 +64,7 @@ export function PanneauSql({ code, charger, extrait = false }: Readonly<{ code: 
         <div className="overflow-hidden rounded-lg border border-main" style={{ background: FOND?.background, color: FOND?.color }}>
             <div className="flex items-center justify-between gap-3 border-b border-main px-3 py-2 text-xs">
                 <span className="truncate font-mono">{fichier.split("/").at(-1)}</span>
-                <a href={`${estFichierDuSite(fichier) ? DEPOT_SITE : DEPOT_DATA}${fichier}`} target="_blank" rel="noopener noreferrer" className="shrink-0 hover:underline">Ouvrir sur GitHub ↗</a>
+                <a href={`${estFichierDuSite(fichier) ? DEPOT_SITE : DEPOT_CALCULS}${fichier}`} target="_blank" rel="noopener noreferrer" className="shrink-0 hover:underline">Ouvrir sur GitHub ↗</a>
             </div>
             {error && <div className="bg-main p-3"><ErrorStateLib message="Le code n'a pas pu être chargé." onRetry={retry} /></div>}
             {!error && sql === null && <p className="p-3 text-xs">Chargement du code…</p>}

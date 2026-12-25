@@ -11,8 +11,8 @@ import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-compren
 import { METHODOLOGIES_A_VENIR, type MethodologieAVenir } from "@/app/(ui)/components/methodologie/a-venir";
 import { ListeAVenir } from "@/app/(ui)/(views)/methodologie/liste-a-venir";
 import { ApercuGraphique } from "@/app/(ui)/(views)/methodologie/apercu-graphique";
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
-import type { MethodologieTheme } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
+import type { MethodologieTheme } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 const ICONES: Record<FormeGraphique, LucideIcon> = {
     "Barres": BarChart3,

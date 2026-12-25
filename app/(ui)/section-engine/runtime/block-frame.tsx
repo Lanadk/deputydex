@@ -1,13 +1,11 @@
 "use client";
 
 import React from "react";
-import {usePathname} from "next/navigation";
 import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
-import {LienComprendre, LienMethodologie} from "@/app/(ui)/components/methodologie/lien-comprendre";
-import {cleDuBloc, liaisonDe, requeteDuSujet} from "@/app/(ui)/components/methodologie/liaison";
+import {useLienDuBloc} from "@/app/(ui)/components/methodologie/lien-du-bloc";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 
 type BlockFrameProps = {
@@ -39,20 +37,14 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
     // chacune reste sous son propre graphique. Fermés, les accordéons ont
     // tous la même hauteur (un en-tête), les deux colonnes restent alignées.
     const formulas = block.formulas ?? [];
-
-    // Le lien posé sur le bloc, sinon celui que la liste des méthodologies donne à cet emplacement.
-    const chemin = usePathname();
-    const cle = cleDuBloc(chemin, profiledBlockId(block));
-    const requete = requeteDuSujet(chemin);
-    const lien = block.comprendre
-        ? <LienComprendre id={block.comprendre} requete={requete} />
-        : cle && liaisonDe(cle) ? <LienMethodologie cle={cle} requete={requete} /> : null;
+    const lien = useLienDuBloc(profiledBlockId(block), block.comprendre);
+    const ancrage = lien ? "relative" : "";
 
     const contenu = (
         <>
             {/* Outil de perf (dev seulement) : temps de rendu React de chaque bloc. Sans l'outil, rendu direct. */}
             {children !== null && <DevPerfProfiler type={profiledBlockType(block)} id={profiledBlockId(block)}>{children}</DevPerfProfiler>}
-            {lien && <div className="absolute right-3 top-3 z-10">{lien}</div>}
+            {lien}
             {formulas.length > 0 && (
                 <AccordionLib
                     items={formulas.map(({ label, ...formula }, i) => ({
@@ -65,7 +57,6 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
         </>
     );
     const empile = formulas.length > 0 ? "flex flex-col gap-2" : "";
-    const ancrage = lien ? "relative" : "";
 
     // Bloc à venir : le même contenu, flouté sous la mention, dans la même cellule de grille.
     if (block.bientot) {

@@ -5,7 +5,7 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul-pas-a-pas";
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { ReglesGraphique } from "@/app/(ui)/components/methodologie/regles-graphique";
 import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
 import { AnchorSpacer } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";

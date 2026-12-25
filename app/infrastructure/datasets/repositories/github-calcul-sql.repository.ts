@@ -18,9 +18,9 @@ function dossierLocal(fichier: CalculSqlFile): string | undefined {
 
 export const githubCalculSqlRepository: ICalculSqlRepository = {
     async getSql(fichier) {
-        const dossier = dossierLocal(fichier as CalculSqlFile);
+        const dossier = dossierLocal(fichier);
         if (dossier) return readFile(path.join(/*turbopackIgnore: true*/ dossier, fichier), "utf-8");
-        const response = await fetch(`${estFichierDuSite(fichier as CalculSqlFile) ? BASE_SITE : BASE_DATA}${fichier}`, { next: { revalidate: 3600 } });
+        const response = await fetch(`${estFichierDuSite(fichier) ? BASE_SITE : BASE_DATA}${fichier}`, { next: { revalidate: 3600 } });
         if (response.status === 404) return null;
         if (!response.ok) throw new Error("Failed to fetch calcul SQL", { cause: response.status });
         return response.text();

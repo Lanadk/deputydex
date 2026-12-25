@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import MethodologieClient from "@/app/(ui)/(views)/methodologie/methodologie-client";
-import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
 

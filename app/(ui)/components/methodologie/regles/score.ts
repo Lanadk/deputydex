@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 export const REGLES_SCORE = {
     themes: {

@@ -3,6 +3,9 @@
  * sous `src/sql/scripts`) et quelques règles TypeScript de ce dépôt (chemin
  * depuis sa racine). Liste fermée : on ne lit aucun autre fichier.
  */
+/** Le dossier des calculs sur GitHub, pour les liens vers le code. */
+export const DEPOT_CALCULS = "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/";
+
 export const CALCUL_SQL = {
     votesJour: "scrutins/aggregations/mv_scrutins_presence_jour.sql",
     scrutinsJour: "scrutins/aggregations/mv_scrutins_jours.sql",

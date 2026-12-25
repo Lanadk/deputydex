@@ -1,5 +1,5 @@
 import type { GraphiqueId } from "@/app/(ui)/components/methodologie/explication.types";
-import type { MethodologieThemeId } from "@/app/(ui)/(views)/methodologie/methodologie.types";
+import type { MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 /*
  * Une méthodologie par calcul, quel que soit le nombre d'endroits qui l'affichent.
