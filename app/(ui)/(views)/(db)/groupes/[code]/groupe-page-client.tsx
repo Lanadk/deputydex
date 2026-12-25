@@ -20,7 +20,8 @@ import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {LienAVenir} from "@/app/(ui)/components/methodologie/lien-comprendre";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
-import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/badges";
+import {toBadgeCaseItems} from "@/app/(ui)/_shared/adapter/badge.adapter";
+import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
 import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
@@ -33,8 +34,8 @@ import {composantesDuBareme, scoreGlobalAffiche, useScoreBareme} from "@/app/(ui
 /**
  * Fiche du groupe en carte d'arène (bord à bord en mobile), comme la fiche
  * député : identité sur le toit (couleur du groupe), score à gauche, chiffres
- * clés et badges à droite, onglets dessous. Badges : maquette (badges.ts)
- * en attendant les données de deputydex-data, donc floutés.
+ * clés et badges à droite, onglets dessous. Les badges couvrent toutes les
+ * législatures : ils ne suivent pas le sélecteur.
  */
 export default function GroupePageClient({code}: { code: string }) {
     const {legislature, legislatures, setUnavailableLegislatureNumbers} = useLegislature();
@@ -86,6 +87,7 @@ export default function GroupePageClient({code}: { code: string }) {
         `${code}|${legislatureNum}`
     );
     const score = scoreData.data;
+    const badges = useAsyncData<GroupeBadgeDTO[]>(() => groupesGateway.getGroupeBadges(code), code);
     const scoreBareme = useScoreBareme(legislatureNum);
     const global = scoreGlobalAffiche(scoreBareme, score, (scores) => scores.groupes.get(code));
     const perso = scoreBareme.personnalise;
@@ -105,9 +107,9 @@ export default function GroupePageClient({code}: { code: string }) {
                     className="fiche-arena-page"
                     frame={{ roofColor: groupe ? getGroupCardTheme(groupe.groupeCode).badgeBg : undefined, roof, emblem: "inline", studs: false }}
                     showProgress={false}
-                    badges={badgesGroupeApercu()}
+                    badges={toBadgeCaseItems(badges.data ?? [])}
+                    emptyLabel={badges.error ? "Impossible de charger les badges pour le moment." : badges.data ? undefined : "Chargement des badges…"}
                     badgeSize={44}
-                    comingSoon={{ blur: 3, zones: ["badges"] }}
                     score={erreurScore ? (
                         <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={erreurScore}/>
                     ) : (

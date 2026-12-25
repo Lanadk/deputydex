@@ -14,7 +14,7 @@ const getBadges = prismaDeputeBadgesRepository.getBadges as jest.Mock;
 const call = (uid: string) => GET(new Request("http://localhost"), { params: Promise.resolve({ uid }) });
 
 const badge = (id: string, earned_on: Date | null) => ({
-    badge: id, label: id, description: `règle ${id}`, shape: "etoile", earned_on,
+    badge: id, label: id, description: `règle ${id}`, shape: "etoile", earned_on, times_earned: earned_on ? 2 : null, history: null,
     threshold: 3, unit: "count", current_value: 1, legislature: null,
 });
 
@@ -30,8 +30,8 @@ describe("GET /api/deputes/[uid]/badges", () => {
         expect(res.status).toBe(200);
         const progress = { current: 1, target: 3, unit: "count", legislature: null };
         expect(await res.json()).toEqual([
-            { id: "writer", label: "writer", description: "règle writer", shape: "etoile", earnedOn: "2024-10-03", progress },
-            { id: "veteran", label: "veteran", description: "règle veteran", shape: "etoile", earnedOn: null, progress },
+            { id: "writer", label: "writer", description: "règle writer", shape: "etoile", earnedOn: "2024-10-03", timesEarned: 2, history: [], progress },
+            { id: "veteran", label: "veteran", description: "règle veteran", shape: "etoile", earnedOn: null, timesEarned: 0, history: [], progress },
         ]);
     });
 

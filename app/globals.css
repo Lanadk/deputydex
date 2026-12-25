@@ -1297,12 +1297,18 @@
     }
 
     .arena-badge-tooltip-lib {
-        @apply inline-flex flex-col items-center gap-1.5;
+        @apply relative inline-flex flex-col items-center gap-1.5;
         cursor: default;
     }
 
     .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg {
         transform: translateY(-3px) rotate(-4deg);
+    }
+
+    .arena-badge-tooltip-lib__times {
+        @apply absolute -top-1 -right-2 rounded-full px-1.5 text-xs font-bold leading-5;
+        background: var(--foreground);
+        color: var(--background);
     }
 
     .arena-badge-tooltip-lib__bubble {

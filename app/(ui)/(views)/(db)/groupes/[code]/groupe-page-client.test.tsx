@@ -14,6 +14,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
     groupesGateway: {
         getGroupeInfos: jest.fn(),
         getGroupeLegislatures: jest.fn(),
+        getGroupeBadges: () => Promise.resolve([]),
         getGroupeScore: () => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [] }),
     },
 }));
