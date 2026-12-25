@@ -9,5 +9,11 @@ export function mapEntityToDeputeBadgeDTO(entity: DeputeBadgeEntity): DeputeBadg
         description: entity.description,
         shape: entity.shape,
         earnedOn: toISODateOnly(entity.earned_on),
+        progress: {
+            current: entity.current_value,
+            target: entity.threshold,
+            unit: entity.unit,
+            legislature: entity.legislature,
+        },
     };
 }

@@ -7,5 +7,5 @@ import { prismaDeputeBadgesRepository } from "@/app/infrastructure/deputes/repos
 export const GET = createReadRoute({
     parseParams: (params: { uid: string }) => ok(params),
     run: ({ uid }) => getDeputeBadgesUseCase(prismaDeputeBadgesRepository, uid),
-    cacheKey: ({ uid }) => ["depute-badges", uid],
+    cacheKey: ({ uid }) => ["depute-badges-v2", uid],
 });

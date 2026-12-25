@@ -15,6 +15,7 @@ const call = (uid: string) => GET(new Request("http://localhost"), { params: Pro
 
 const badge = (id: string, earned_on: Date | null) => ({
     badge: id, label: id, description: `règle ${id}`, shape: "etoile", earned_on,
+    threshold: 3, unit: "count", current_value: 1, legislature: null,
 });
 
 describe("GET /api/deputes/[uid]/badges", () => {
@@ -27,9 +28,10 @@ describe("GET /api/deputes/[uid]/badges", () => {
 
         expect(getBadges).toHaveBeenCalledWith("PA1");
         expect(res.status).toBe(200);
+        const progress = { current: 1, target: 3, unit: "count", legislature: null };
         expect(await res.json()).toEqual([
-            { id: "writer", label: "writer", description: "règle writer", shape: "etoile", earnedOn: "2024-10-03" },
-            { id: "veteran", label: "veteran", description: "règle veteran", shape: "etoile", earnedOn: null },
+            { id: "writer", label: "writer", description: "règle writer", shape: "etoile", earnedOn: "2024-10-03", progress },
+            { id: "veteran", label: "veteran", description: "règle veteran", shape: "etoile", earnedOn: null, progress },
         ]);
     });
 

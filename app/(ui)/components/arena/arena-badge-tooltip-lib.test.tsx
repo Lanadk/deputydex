@@ -32,6 +32,27 @@ describe("ArenaBadgeTooltipLib", () => {
         expect(screen.getByRole("tooltip")).not.toHaveTextContent("1 janvier 2025");
     });
 
+    it("shows the progress of a badge still to earn, never of an earned one", () => {
+        const progress = { label: "42 / 100", ratio: 0.42 };
+        const { rerender } = render(<ArenaBadgeTooltipLib variant="eclair" label="Frondeur" progress={progress} locked />);
+
+        hover(screen.getByRole("img", { name: "Frondeur (non obtenu)" }).closest(".arena-badge-tooltip-lib")!);
+        expect(screen.getByRole("tooltip")).toHaveTextContent("42 / 100");
+
+        rerender(<ArenaBadgeTooltipLib variant="eclair" label="Frondeur" progress={progress} />);
+        expect(screen.getByRole("tooltip")).not.toHaveTextContent("42 / 100");
+    });
+
+    it("draws the progress bar under a badge still to earn, without hovering", () => {
+        const progress = { label: "42 / 100", ratio: 0.42 };
+        const bar = () => document.querySelector(".arena-badge-progress-bar-lib__fill");
+        const { rerender } = render(<ArenaBadgeTooltipLib variant="eclair" progress={progress} locked />);
+        expect(bar()).toHaveStyle({ width: "42%" });
+
+        rerender(<ArenaBadgeTooltipLib variant="eclair" progress={progress} />);
+        expect(bar()).toBeNull();
+    });
+
     it("is reachable with the keyboard: a native button named after the badge, the bubble opens on focus", () => {
         render(<ArenaBadgeTooltipLib variant="etoile" description="Règle du badge." />);
 

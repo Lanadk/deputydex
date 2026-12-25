@@ -1,6 +1,8 @@
+import { BadgeUnit } from "@/app/domains/deputes/dto/depute-badge.dto";
+
 /**
- * Un badge de `ref_deputes_badges`, avec la date à laquelle le député l'a
- * obtenu (`agg_deputes_badges`), ou `null`.
+ * Un badge de `ref_deputes_badges`, avec ce que le député en a fait
+ * (`agg_deputes_badges`) : date d'obtention et avancement, `null` à défaut.
  */
 export interface DeputeBadgeEntity {
     badge: string;
@@ -8,4 +10,8 @@ export interface DeputeBadgeEntity {
     description: string;
     shape: string;
     earned_on: Date | null;
+    threshold: number;
+    unit: BadgeUnit;
+    current_value: number | null;
+    legislature: number | null;
 }
