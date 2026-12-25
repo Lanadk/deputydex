@@ -1,0 +1,15 @@
+interface MesuresParoleEntity {
+    camp: string;
+    nb_prises_de_parole: number;
+    nb_mots: number;
+}
+
+export interface PrisesDeParoleCampEntity extends MesuresParoleEntity {
+    nb_orateurs: number;
+}
+
+export interface PrisesDeParoleOrateurEntity extends MesuresParoleEntity {
+    orateur_key: string;
+    acteur_uid: string | null;
+    orateur_nom: string;
+}

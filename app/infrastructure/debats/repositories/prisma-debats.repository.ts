@@ -6,6 +6,7 @@ import { prisma } from "@/app/infrastructure/db/prisma/prisma";
 import { PREFIXE_SEANCE_DE_QUESTIONS } from "@/app/domains/debats/seance-de-questions";
 import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
 import { DebatsFilters, DEBATS_PAGE_SIZE } from "@/app/domains/debats/filters/debats.filters";
+import { PrisesDeParoleCampEntity, PrisesDeParoleOrateurEntity } from "@/app/domains/debats/entities/prises-de-parole.entity";
 import { DebatEntity, DebatsPageEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
 
 /** Titre comparable à `filters.recherche` : minuscules, sans accents ni apostrophe typographique. */
@@ -117,6 +118,32 @@ export const prismaDebatsRepository: IDebatsRepository = {
             `;
         } catch (error) {
             throw new Error("Failed to fetch depute debates", { cause: error });
+        }
+    },
+
+    async getPrisesDeParoleCamps(legislature: number, perimetre: string): Promise<PrisesDeParoleCampEntity[]> {
+        try {
+            return await prisma.$queryRaw<PrisesDeParoleCampEntity[]>`
+                SELECT camp, nb_orateurs, nb_prises_de_parole, nb_mots
+                FROM agg_debats_camps
+                WHERE legislature = ${legislature}
+                  AND scope_id = ${perimetre}
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch speeches by group", { cause: error });
+        }
+    },
+
+    async getPrisesDeParoleOrateurs(legislature: number, perimetre: string): Promise<PrisesDeParoleOrateurEntity[]> {
+        try {
+            return await prisma.$queryRaw<PrisesDeParoleOrateurEntity[]>`
+                SELECT orateur_key, acteur_uid, orateur_nom, camp, nb_prises_de_parole, nb_mots
+                FROM agg_debats_orateurs
+                WHERE legislature = ${legislature}
+                  AND scope_id = ${perimetre}
+            `;
+        } catch (error) {
+            throw new Error("Failed to fetch speeches by speaker", { cause: error });
         }
     },
 };

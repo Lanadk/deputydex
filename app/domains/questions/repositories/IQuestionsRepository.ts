@@ -2,6 +2,7 @@ import {
     DeputeQuestionsMensuellesEntity,
     DeputeQuestionsTotalEntity,
     QuestionsDeputeEntity,
+    QuestionsGroupeEntity,
     QuestionsThemeEntity,
     QuestionsTotalEntity,
 } from "@/app/domains/questions/entities/questions.entity";
@@ -9,6 +10,7 @@ import {
 export interface IQuestionsRepository {
     getTotal(legislature: number): Promise<QuestionsTotalEntity | null>;
     getThemes(legislature: number): Promise<QuestionsThemeEntity[]>;
+    getGroupes(legislature: number): Promise<QuestionsGroupeEntity[]>;
     /** Les députés classés sur les questions par le score d'activité. */
     getDeputes(legislature: number): Promise<QuestionsDeputeEntity[]>;
     /** null : le député n'a posé aucune question. */

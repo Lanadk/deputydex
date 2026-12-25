@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { notFound } from "next/navigation";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
@@ -12,6 +13,7 @@ import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import { sommaireSections } from "@/app/(ui)/section-engine";
+import { ThemeFiltres } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/[theme]/theme-filtres";
 import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
 
 /**
@@ -24,6 +26,7 @@ import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callo
 export default function ThemePageClient({ slug }: { slug: string }) {
     const theme = findKeyFigureTheme(slug);
     const { legislature } = useLegislature();
+    const [choix, setChoix] = useState<Record<string, string>>({});
 
     // Défensif — `page.tsx` (server) appelle déjà `notFound()` pour un slug
     // inconnu ; ce garde-fou ne joue que si le registre changeait entre le
@@ -33,7 +36,9 @@ export default function ThemePageClient({ slug }: { slug: string }) {
     // null tant que la législature courante n'est pas chargée : les sections ne
     // sont montées (donc ne lancent leurs requêtes) qu'une fois elle connue.
     const legislatureNumber = legislature?.number ?? null;
-    const params = { legislature: legislatureNumber };
+    // Un filtre laissé sur « tous » n'est pas transmis.
+    const retenus = Object.fromEntries(Object.entries(choix).filter(([, valeur]) => valeur !== TOUS));
+    const params = { legislature: legislatureNumber, ...retenus };
     const sectionsReady = legislatureNumber !== null;
     const sectionsSpinner = (
         <div className="flex items-center justify-center h-64">
@@ -80,6 +85,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
             >
                 <PageContentLib className="theme-chiffres">
                     {notices}
+                    {theme.filtres && <ThemeFiltres filtres={theme.filtres} choix={choix} onChange={setChoix} />}
                     {sectionsReady ? theme.sections.map((section) => (
                         <SectionBlockLoader key={section.id} section={section} params={params} hideHeader={theme.sections.length === 1} />
                     )) : sectionsSpinner}
@@ -96,6 +102,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
 
             <PageContentLib className="theme-chiffres">
                 {notices}
+                {theme.filtres && <ThemeFiltres filtres={theme.filtres} choix={choix} onChange={setChoix} />}
                 {sectionsReady ? theme.sections.map((section) => (
                     <SectionBlockLoader
                         key={section.id}

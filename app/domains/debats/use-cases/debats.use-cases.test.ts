@@ -9,6 +9,8 @@ const repository = (over: Partial<IDebatsRepository> = {}): IDebatsRepository =>
     getParagraphes: jest.fn().mockResolvedValue([]),
     getDeputeDebats: jest.fn().mockResolvedValue([]),
     getDebat: jest.fn().mockResolvedValue(null),
+    getPrisesDeParoleCamps: jest.fn().mockResolvedValue([]),
+    getPrisesDeParoleOrateurs: jest.fn().mockResolvedValue([]),
     ...over,
 });
 
@@ -87,6 +89,17 @@ describe("débats", () => {
         expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({
             data: [{ orateur: "M. Jean Dupont, ministre", texte: "un\ndeux" }],
         });
+    });
+
+    it("réunit un même orateur dont le nom imprimé change", async () => {
+        const repo = repository({
+            getParagraphes: jest.fn().mockResolvedValue([
+                { ...paragraphe("1", "PA1", "un"), orateurs_libelle: "M. Jean Dupont (SOC)" },
+                { ...paragraphe("2", "PA1", "deux"), orateurs_libelle: "M. Jean Dupont, rapporteur" },
+            ]),
+        });
+
+        expect(await getParolesUseCase(repo, 17, "d")).toMatchObject({ data: [{ texte: "un\ndeux" }] });
     });
 
     it("débat inconnu : NOT_FOUND", async () => {

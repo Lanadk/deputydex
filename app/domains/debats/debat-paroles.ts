@@ -1,10 +1,11 @@
+import { CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
 import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 
-/** Camp d'une parole : le Gouvernement, ou le code du groupe de son député. */
-export const CAMP_GOUVERNEMENT = "gouvernement";
+export { CAMP_GOUVERNEMENT };
 
+/** Camp d'une parole : le Gouvernement, ou le code du groupe de son député. */
 export const campDe = (parole: ParoleDTO) => (parole.gouvernement ? CAMP_GOUVERNEMENT : parole.groupeCode);
 
 const uniques = (valeurs: (string | null)[]) => [...new Set(valeurs.flatMap((v) => v ?? []))];

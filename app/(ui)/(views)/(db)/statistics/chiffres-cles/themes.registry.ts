@@ -1,4 +1,5 @@
-import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FilePenLine, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion } from "lucide-react";
+import { LucideIcon, Venus, CalendarDays, Vote, Handshake, Users, Briefcase, FilePenLine, FileText, History, Map, RefreshCw, Megaphone, Gauge, PieChart, UsersRound, Network, Wallet, MessageCircleQuestion, Mic } from "lucide-react";
+import { PRISES_DE_PAROLE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/prises-de-parole/config";
 import { AMENDEMENTS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/config";
 import { QUESTIONS_GOUVERNEMENT_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/config";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
@@ -81,7 +82,12 @@ export function ordreTuilesThemes(themes: KeyFigureTheme[]): KeyFigureTheme[] {
 
 export type KeyFigureCategoryId = (typeof KEY_FIGURE_CATEGORIES)[number]["id"];
 
+import { TYPES_DEBAT } from "@/app/domains/debats/type-debat";
+import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
+
 export interface KeyFigureTheme {
+    /** Listes déroulantes du thème : la valeur choisie est passée aux sections sous `param` (`TOUS` : aucune). */
+    filtres?: { param: "typeDebat"; label: string; options: { value: string; label: string }[] }[];
     /** Segment de route : /statistics/chiffres-cles/<slug> */
     slug: string;
     title: string;
@@ -336,6 +342,23 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         icon: FileText,
         category: "activite",
         sections: [],
+    },
+    {
+        slug: "prises-de-parole",
+        color: "blanc",
+        title: "La parole en séance",
+        teaser: "Prises de parole et mots de chaque groupe, du Gouvernement et de chaque orateur, par type de débat.",
+        icon: Mic,
+        category: "activite",
+        sections: PRISES_DE_PAROLE_SECTIONS,
+        filtres: [{
+            param: "typeDebat",
+            label: "Type de débat",
+            options: [
+                { value: TOUS, label: "Tous les débats" },
+                ...Object.entries(TYPES_DEBAT).map(([value, label]) => ({ value, label })),
+            ],
+        }],
     },
 ];
 

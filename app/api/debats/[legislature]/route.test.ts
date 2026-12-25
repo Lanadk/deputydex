@@ -12,7 +12,7 @@ jest.mock("@/app/infrastructure/questions/repositories/prisma-questions-liste.re
 }));
 jest.mock("@/app/infrastructure/questions/repositories/prisma-questions.repository", () => ({
     prismaQuestionsRepository: {
-        getTotal: jest.fn(), getThemes: jest.fn(), getDeputes: jest.fn(),
+        getTotal: jest.fn(), getThemes: jest.fn(), getDeputes: jest.fn(), getGroupes: jest.fn(),
         getDeputeTotal: jest.fn(), getDeputeThemes: jest.fn(), getDeputeQuestionsParMois: jest.fn(),
     },
 }));
@@ -43,6 +43,7 @@ describe("routes des débats et des questions", () => {
         (prismaQuestionsRepository.getDeputeTotal as jest.Mock).mockResolvedValue(null);
         (prismaQuestionsRepository.getThemes as jest.Mock).mockResolvedValue([]);
         (prismaQuestionsRepository.getDeputes as jest.Mock).mockResolvedValue([]);
+        (prismaQuestionsRepository.getGroupes as jest.Mock).mockResolvedValue([]);
         (prismaQuestionsRepository.getDeputeThemes as jest.Mock).mockResolvedValue([]);
     });
     afterEach(() => jest.resetAllMocks());

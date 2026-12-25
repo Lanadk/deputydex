@@ -7,6 +7,8 @@ import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/ba
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
+import { PrisesDeParolePanel } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
+import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
 import { PersonLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { questionTitre } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
@@ -66,6 +68,9 @@ export default async function QuestionPage({ params }: Props) {
                     </div>
                     {question.rubrique && <div><dt>Thème</dt><dd>{capitalizeFirst(question.rubrique)}</dd></div>}
                 </dl>
+                {question.echange.length > 0 && (
+                    <PrisesDeParolePanel perimetres={[{ id: "question", label: "Cette question", stats: prisesDeParoleDepuisEchange(question.echange) }]} />
+                )}
                 </HeroPanelLib>
 
                 {question.echange.length > 0
