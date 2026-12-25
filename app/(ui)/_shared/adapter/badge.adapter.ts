@@ -34,30 +34,31 @@ function mesure(value: number, unit: BadgeUnit) {
 const toObtention = (unit: BadgeUnit) => ({ legislature, earnedOn, value }: BadgeObtentionDTO) =>
     `${legislature}e législature : le ${formatJourLongFr(earnedOn)}${value === null ? "" : ` (${mesure(value, unit)})`}`;
 
-/** Où en est un badge déjà obtenu : le cumul et le prochain palier, ou la dernière mesure. */
-function toDetail({ current, target, unit, legislature }: DeputeBadgeProgressDTO) {
-    if (current === null) return undefined;
-    if (unit === "count") {
-        const prochain = (Math.floor(current / target) + 1) * target;
-        return `Au total : ${nombre(current)} (prochain palier : ${nombre(prochain)})`;
-    }
-    const periode = legislature === null ? "" : `En ${legislature}e : `;
-    if (unit === "percent") return `${periode}${nombre(current)} %`;
-    return unit === "rank" ? `${periode}${place(current)}` : `${periode}top ${nombre(current)} %`;
+/** Cumul d'un compteur déjà obtenu et prochain palier. Un taux ou un classement a son historique. */
+function toDetail({ current, target, unit }: DeputeBadgeProgressDTO) {
+    if (unit !== "count" || current === null) return undefined;
+    const prochain = (Math.floor(current / target) + 1) * target;
+    return `Au total : ${nombre(current)} (prochain palier : ${nombre(prochain)})`;
+}
+
+/** Ce que la bulle dit d'un badge obtenu : quand, combien de fois, et où l'on en est. */
+function toEarned({ earnedOn, timesEarned, history, progress }: DeputeBadgeDTO & { earnedOn: string }) {
+    return {
+        earnedOn: formatJourLongFr(earnedOn),
+        ...(history.length > 0 ? { history: history.map(toObtention(progress.unit)) } : { detail: toDetail(progress) }),
+        ...(timesEarned > 1 && { times: timesEarned }),
+    };
 }
 
 /** Étui d'un député ou d'un groupe : les badges lus en base, au format de la carte d'arène. */
 export function toBadgeCaseItems(badges: DeputeBadgeDTO[]): ArenaBadgeCaseCardItem[] {
     return badges.map((badge) => ({
         id: badge.id,
-        // Forme inconnue du front (référentiel en avance) : le badge reste affiché.
         variant: isBadgeShape(badge.shape) ? badge.shape : "etoile",
         label: badge.label,
         description: badge.description,
         ...(badge.earnedOn
-            ? { earnedOn: formatJourLongFr(badge.earnedOn), ...(badge.history.length > 0
-                ? { history: badge.history.map(toObtention(badge.progress.unit)) }
-                : { detail: toDetail(badge.progress) }), ...(badge.timesEarned > 1 && { times: badge.timesEarned }) }
+            ? toEarned({ ...badge, earnedOn: badge.earnedOn })
             : { locked: true, progress: toProgress(badge.progress) }),
     }));
 }

@@ -13,7 +13,6 @@ import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.d
 import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
 import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {GroupesClassementDTO} from "@/app/domains/groupes/dto/groupe-classement.dto";
-
 import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
 
 export interface IGroupesGateway {
@@ -52,8 +51,10 @@ export interface IGroupesGateway {
 
     /** Score d'activité et ses thèmes ; score vide (null, sans thème) pour les non-inscrits. */
     getGroupeScore(code: string, legislature: number): Promise<GroupeScoreDTO>;
+
     /** Badges du groupe, sur toutes les législatures couvertes. */
     getGroupeBadges(code: string): Promise<GroupeBadgeDTO[]>;
+
     /** Classement des groupes sur le score global (`THEME_GLOBAL`) ou un thème. */
     getGroupesClassement(legislature: number, theme: string): Promise<GroupesClassementDTO>;
 }

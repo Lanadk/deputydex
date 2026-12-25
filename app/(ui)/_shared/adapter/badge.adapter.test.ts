@@ -1,5 +1,5 @@
 import { DeputeBadgeProgressDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
-import { toBadgeCaseItems } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
+import { toBadgeCaseItems } from "@/app/(ui)/_shared/adapter/badge.adapter";
 
 const count = (current: number | null) => ({ current, target: 500, unit: "count" as const, legislature: null });
 const badge = (shape: string, earnedOn: string | null, progress: DeputeBadgeProgressDTO = count(null)) =>
@@ -18,14 +18,10 @@ describe("toBadgeCaseItems", () => {
         expect(item?.times).toBe(3);
     });
 
-    it.each<[DeputeBadgeProgressDTO, string]>([
-        [count(1250), "Au total : 1 250 (prochain palier : 1 500)"],
-        [{ current: 11.6, target: 50, unit: "percent", legislature: 17 }, "En 17e : 11,6 %"],
-        [{ current: 3, target: 1, unit: "rank", legislature: 17 }, "En 17e : 3e place"],
-    ])("badge obtenu : où il en est %j", (progress, detail) => {
-        const [item] = toBadgeCaseItems([badge("feuille", "2024-10-03", progress)]);
+    it("compteur obtenu : son cumul et le prochain palier", () => {
+        const [item] = toBadgeCaseItems([badge("feuille", "2024-10-03", count(1250))]);
 
-        expect(item?.detail).toBe(detail);
+        expect(item?.detail).toBe("Au total : 1\u202f250 (prochain palier : 1\u202f500)");
     });
 
     it("taux ou classement obtenu : une ligne par obtention", () => {

@@ -27,7 +27,7 @@ import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adap
 import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
 import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
-import { toBadgeCaseItems } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
+import { toBadgeCaseItems } from "@/app/(ui)/_shared/adapter/badge.adapter";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 

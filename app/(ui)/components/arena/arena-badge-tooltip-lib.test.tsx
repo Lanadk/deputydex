@@ -53,6 +53,36 @@ describe("ArenaBadgeTooltipLib", () => {
         expect(bar()).toBeNull();
     });
 
+    it("shows how many times a badge was earned, on the badge itself, only above one", () => {
+        const { rerender } = render(<ArenaBadgeTooltipLib variant="eclair" times={3} />);
+        expect(screen.getByRole("button")).toHaveTextContent("×3");
+
+        rerender(<ArenaBadgeTooltipLib variant="eclair" times={1} />);
+        expect(screen.getByRole("button")).not.toHaveTextContent("×");
+    });
+
+    it("lists every obtention in the bubble, in place of the first date", () => {
+        render(<ArenaBadgeTooltipLib variant="eclair" label="Soudé" times={2} earnedOn="30 novembre 2022" history={["16e législature", "17e législature"]} />);
+
+        hover(screen.getByRole("img", { name: "Soudé" }).closest(".arena-badge-tooltip-lib")!);
+
+        const tooltip = screen.getByRole("tooltip");
+        expect(tooltip).toHaveTextContent("Obtenu 2 fois");
+        expect(tooltip).toHaveTextContent("16e législature");
+        expect(tooltip).toHaveTextContent("17e législature");
+        expect(tooltip).not.toHaveTextContent("30 novembre 2022");
+    });
+
+    it("dates the first obtention and gives the total of a counter earned several times", () => {
+        render(<ArenaBadgeTooltipLib variant="eclair" label="Plume" times={2} earnedOn="3 mai 2024" detail="Au total : 1 250" />);
+
+        hover(screen.getByRole("img", { name: "Plume" }).closest(".arena-badge-tooltip-lib")!);
+
+        const tooltip = screen.getByRole("tooltip");
+        expect(tooltip).toHaveTextContent("Obtenu 2 fois, la première le 3 mai 2024");
+        expect(tooltip).toHaveTextContent("Au total : 1 250");
+    });
+
     it("is reachable with the keyboard: a native button named after the badge, the bubble opens on focus", () => {
         render(<ArenaBadgeTooltipLib variant="etoile" description="Règle du badge." />);
 

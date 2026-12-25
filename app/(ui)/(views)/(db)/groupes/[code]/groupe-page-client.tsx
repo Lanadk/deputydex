@@ -20,7 +20,7 @@ import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {LienAVenir} from "@/app/(ui)/components/methodologie/lien-comprendre";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
-import {toBadgeCaseItems} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
+import {toBadgeCaseItems} from "@/app/(ui)/_shared/adapter/badge.adapter";
 import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
 import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
