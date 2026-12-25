@@ -27,9 +27,9 @@ const ICONES: Record<FormeGraphique, LucideIcon> = {
 
 const PREUVES = [
     { titre: "Le vrai graphique", texte: "Celui du site, avec le député ou le scrutin de votre choix.", couleur: "--chart-1" },
-    { titre: "Le calcul, pas à pas", texte: "Sur un petit exemple : ce qu'on garde, ce qu'on retire.", couleur: "--chart-2" },
+    { titre: "Le calcul, pas à pas", texte: "Sur un exemple réduit : ce qui est compté, ce qui est écarté.", couleur: "--chart-2" },
     { titre: "Le code exact", texte: "Les lignes qui font chaque étape, surlignées.", couleur: "--chart-3" },
-    { titre: "Les choix et limites", texte: "Pourquoi cette règle, et ce que le chiffre ne dit pas.", couleur: "--chart-5" },
+    { titre: "Les choix et limites", texte: "La raison de chaque règle, et ce que le chiffre ne dit pas.", couleur: "--chart-5" },
 ];
 
 const VERIFIER = [

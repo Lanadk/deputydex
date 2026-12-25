@@ -10,7 +10,10 @@ export const REGLES_REMUNERATION = {
         id: "estimation",
         title: "Comment la rémunération est-elle estimée ?",
         resume: "Indemnité parlementaire du barème officiel, plus les indemnités de certaines fonctions, moins la retenue pour absence.",
-        limites: ["Les frais de mandat et les retenues en commission ne sont pas pris en compte."],
+        limites: [
+            "Les frais de mandat et les retenues en commission ne sont pas pris en compte.",
+            "Les indemnités de fonction particulières (Bureau, présidences…) sont appliquées à leur montant actuel sur toute la période.",
+        ],
         formules: [F_REMUNERATION_BRUT],
         technique: ["remuneration/aggregations/mv_deputes_remuneration_jour.sql", "institutions/referentials/ref_indemnites_parlementaires.sql"],
     },

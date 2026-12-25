@@ -15,15 +15,16 @@ export const REGLES_VOTES = {
         title: "Comment les motions de censure sont-elles traitées ?",
         resume: "Seuls les votes « pour » y sont enregistrés : ne pas voter ne peut pas s'y distinguer d'être contre.",
         regles: [
-            "Elles sont retirées de la présence, de la participation et de la proximité entre groupes.",
-            "La répartition des votes d'un député les garde : elle ne montre que des votes enregistrés.",
+            "Elles sortent du total des scrutins : jours attendus, participation, cohésion, proximité entre groupes, score et retenue.",
+            "Voter une censure en personne reste une preuve de présence.",
+            "La répartition des votes et la fidélité au groupe les conservent : elles portent sur les votes enregistrés.",
         ],
     },
     positionPubliee: {
         id: "position-publiee",
         title: "Quelle position prête-t-on à un groupe ?",
         resume: "La position majoritaire publiée par l'Assemblée pour ce scrutin.",
-        limites: ["Elle contredit parfois le décompte des voix : environ 3 % des cas en 17ᵉ législature."],
+        limites: ["Elle contredit parfois le décompte des voix : {positionsContredites} des cas en {legislature} législature."],
     },
     positionRecalculee: {
         id: "position-recalculee",

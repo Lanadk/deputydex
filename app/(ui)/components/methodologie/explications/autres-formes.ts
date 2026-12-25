@@ -36,7 +36,8 @@ const FIDELITE: ExplicationGraphique = {
         { question: "Pourquoi les absences ne font-elles pas baisser la fidélité ?", reponse: "La fidélité mesure le sens du vote, pas la présence. Ne pas voter n'est ni suivre son groupe ni s'en écarter." },
     ],
     limites: [
-        "La position du groupe est celle publiée par l'Assemblée. Elle contredit parfois le décompte des voix : environ 3 % des cas en 17ᵉ législature.",
+        "La position du groupe est celle publiée par l'Assemblée. Elle contredit parfois le décompte des voix : {positionsContredites} des cas en {legislature} législature.",
+        "Les votes par délégation et les motions de censure sont comptés.",
         "Un taux élevé peut reposer sur très peu de votes si le député vote rarement.",
         "Voter comme son groupe ne dit rien des convictions, ni des débats internes.",
     ],
@@ -126,11 +127,11 @@ const PROXIMITE: ExplicationGraphique = {
             CALCUL_SQL.proximiteGroupes, "taux-de-proximite", barres("La proximité du groupe A avec les autres.", [["Groupe A", 100, "efface", "100 %"], ["Groupe B", 75, "fort", "75 %"], ["Groupe C", 40, "fort", "40 %"]])),
     ],
     choix: [
-        { question: "Pourquoi recalculer la position au lieu de lire celle publiée ?", reponse: "La position publiée vaut « pour » quand aucun membre n'a voté, et contredit parfois le décompte. Exemple : au scrutin 10307, « pour » avec 2 voix pour et 13 contre.", cle: { valeur: "3 %", legende: "des positions publiées contredisent le décompte en 17ᵉ législature" } },
+        { question: "Pourquoi recalculer la position au lieu de lire celle publiée ?", reponse: "La position publiée vaut « pour » quand aucun membre n'a voté, et contredit parfois le décompte. Exemple : au scrutin 10307, « pour » avec 2 voix pour et 13 contre.", cle: { valeur: "{positionsContredites}", legende: "des positions publiées contredisent le décompte en {legislature} législature" } },
         { question: "Pourquoi écarter les motions de censure et le Congrès ?", reponse: "Une motion de censure ne recense que les « pour » : les groupes y paraîtraient tous d'accord. Au Congrès, les groupes du Sénat votent aussi." },
     ],
     limites: [
-        "Voter pareil n'est pas être allié : les raisons peuvent être opposées.",
+        "Voter de la même façon ne signifie pas être allié : les raisons peuvent être opposées.",
         "Un seul vote exprimé suffit à donner la position d'un groupe.",
         "Deux groupes sans aucun scrutin comparable apparaissent à 0.",
     ],
@@ -158,8 +159,8 @@ const COHESION: ExplicationGraphique = {
             CALCUL_SQL.cohesionMensuelle, "moyenne-mensuelle", barres("Trois scrutins à 80, 100 et 60 % : le mois vaut 80 %.", [["Scrutin 1", 80, "neutre", "80 %"], ["Scrutin 2", 100, "neutre", "100 %"], ["Scrutin 3", 60, "neutre", "60 %"], ["Le mois", 80, "fort", "80 %"]])),
     ],
     choix: [
-        { question: "Pourquoi au moins 5 votants ?", reponse: "Avec très peu de votants le chiffre ne dit rien : un seul votant est toujours aligné à 100 %." },
-        { question: "Pourquoi garder les mois où il y a peu de scrutins ?", reponse: "Un scrutin serré isolé est un vrai événement, pas du bruit à filtrer." },
+        { question: "Pourquoi au moins 5 votants ?", reponse: "Avec très peu de votants, le chiffre n'est pas significatif : un votant seul est toujours aligné à 100 %." },
+        { question: "Pourquoi garder les mois où il y a peu de scrutins ?", reponse: "Un scrutin serré isolé est un événement réel, non une anomalie à écarter." },
     ],
     limites: [
         "Avec trois positions possibles, le chiffre ne peut pas descendre sous 33 %.",
@@ -226,7 +227,7 @@ const HEMICYCLE: ExplicationGraphique = {
             CALCUL_SQL.hemicycle, "ordre-dans-la-salle", barres("Du numéro le plus élevé au plus petit.", [["À gauche", 577, "neutre", "n° élevés"], ["À droite", 60, "neutre", "petits n°"]])),
     ],
     choix: [
-        { question: "Pourquoi montrer aussi ceux qui n'ont pas voté ?", reponse: "Une salle avec les seuls votants ferait croire que tout le monde s'est prononcé." },
+        { question: "Pourquoi montrer aussi ceux qui n'ont pas voté ?", reponse: "Afficher les seuls votants laisserait croire que tous les députés se sont prononcés." },
     ],
     limites: [
         "« Absent » veut dire sans vote enregistré, pas forcément hors de l'hémicycle.",

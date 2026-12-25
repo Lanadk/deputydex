@@ -8,6 +8,10 @@ import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul-pas-a-p
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { ReglesGraphique } from "@/app/(ui)/components/methodologie/regles-graphique";
 import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
+import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
+import { datasetsGateway } from "@/app/(ui)/gateways/datasets/datasets.gateway";
+import { avecMesures, valeursDe } from "@/app/(ui)/components/methodologie/mesures";
 import { AnchorSpacer } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import { NavigationGraphique, PARTIES } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/navigation-graphique";
 import { FigureGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/figure-graphique";
@@ -26,8 +30,11 @@ function Partie({ rang, titre, children }: Readonly<{ rang: number; titre?: stri
 }
 
 export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
-    const graphique = trouverGraphique(id);
-    if (!graphique) return null;
+    const explication = trouverGraphique(id);
+    const { data: mesures, error, retry } = useAsyncData(() => datasetsGateway.getMesuresMethodologie(), "mesures-methodologie");
+    if (!explication) return null;
+    // Sans les mesures (chargement ou échec), les phrases qui en citent sont absentes.
+    const graphique = avecMesures(explication, mesures ? valeursDe(mesures) : {});
 
     return (
         <BaseLayout>
@@ -41,6 +48,8 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                         Données ouvertes de l&apos;Assemblée nationale · Calcul public{graphique.validation && ` · ${graphique.validation}`}
                     </p>
                 </header>
+
+                {error && <ErrorStateLib message="Les chiffres cités dans cette page n'ont pas pu être chargés." onRetry={retry} />}
 
                 <Partie rang={0}>
                     <Suspense fallback={null}>

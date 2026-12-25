@@ -10,7 +10,7 @@ export const REGLES_PRESENCE = {
     jourAttendu: {
         id: "jour-attendu",
         title: "Quand un député est-il attendu ?",
-        resume: "Les jours de séance avec au moins un vote public, et les jours où il est convoqué à une réunion dont il est membre.",
+        resume: "Les jours de séance avec au moins un scrutin public (hors motion de censure), et les jours où il est convoqué à la réunion d'un organe dont il est membre.",
         regles: [
             "Seule une séance réellement tenue compte : compte rendu publié ou scrutin public. L'agenda ne suffit pas.",
             "La période commence à la prise de fonction et s'arrête à la fin du mandat.",
@@ -25,7 +25,7 @@ export const REGLES_PRESENCE = {
         title: "Qu'est-ce qui prouve une présence ?",
         resume: "Un vote en personne, une prise de parole, une interruption, la présidence de la séance, ou une présence notée en réunion.",
         regles: [
-            "Un vote par délégation ne compte pas : c'est un collègue qui l'émet. Cela représente 13 % des votes des législatures 16 et 17 (mesure de novembre 2026).",
+            "Un vote par délégation ne compte pas : c'est un collègue qui l'émet. Cela représente {partDelegations} des votes des législatures {legislatures} (données au {donneesAu}).",
             "Une présence un jour où le député n'était pas attendu est enregistrée, mais n'entre pas dans le taux.",
         ],
         limites: ["C'est une borne basse : un député assis en séance qui ne vote pas et ne parle pas n'est pas vu."],
@@ -34,10 +34,10 @@ export const REGLES_PRESENCE = {
     seancesSansVote: {
         id: "seances-sans-vote",
         title: "Pourquoi les questions au Gouvernement ne comptent-elles pas ?",
-        resume: "Sans vote, les données ne montrent que les orateurs. Compter ces jours inventerait des absences.",
+        resume: "Sans vote, les données ne montrent que les orateurs. Les compter créerait des absences artificielles.",
         regles: [
-            "31 jours de séance sans aucun scrutin public en 16ᵉ législature, 40 en 17ᵉ (mesure de novembre 2026).",
-            "Ces jours-là, environ 60 orateurs apparaissent en moyenne sur 576 députés, alors que l'hémicycle est souvent plein.",
+            "Jours de séance sans aucun scrutin public : {joursSansScrutin} (données au {donneesAu}).",
+            "Ces jours-là, en {legislature} législature, {orateurs} orateurs apparaissent en moyenne sur {effectif} députés, alors que l'hémicycle est souvent plein.",
             "Une prise de parole ces jours reste une présence, hors du taux.",
             "Les motions de censure sont traitées de même : seuls les votes « pour » sont enregistrés.",
         ],
@@ -46,7 +46,7 @@ export const REGLES_PRESENCE = {
     leTaux: {
         id: "le-taux",
         title: "Comment le taux est-il calculé ?",
-        resume: "Jours présents parmi les jours attendus, divisés par le nombre de jours attendus.",
+        resume: "Le nombre de jours attendus où il est présent, divisé par le nombre de jours attendus.",
         regles: [
             "Pour un groupe ou l'Assemblée, on additionne les jours de tous les membres avant de diviser : ce n'est pas la moyenne des taux individuels.",
             "Un député qui change de groupe compte dans chacun pour la période où il y siégeait.",
@@ -56,10 +56,11 @@ export const REGLES_PRESENCE = {
     },
     troisParticipations: {
         id: "trois-participations",
-        title: "Pourquoi trois chiffres différents pour « la participation aux votes » ?",
+        title: "Pourquoi plusieurs chiffres de participation aux votes ?",
         resume: "Parce qu'ils ne répondent pas à la même question. Avant de comparer deux chiffres, vérifiez lequel vous lisez.",
         regles: [
             "Présence : « Était-il là ? » Votes en personne seulement, sur tous les scrutins publics hors motions de censure.",
+            "Participation aux votes : « A-t-il pris position ? » Délégations comprises, sur tous les scrutins publics hors motions de censure.",
             "Score d'activité : « S'est-il exprimé ? » Délégations comprises, votes solennels et scrutins ordinaires comptés séparément.",
             "Retenue sur l'indemnité : « Le Règlement le sanctionne-t-il ? » Délégations comprises, votes solennels seulement, session par session.",
         ],
@@ -73,10 +74,10 @@ export const REGLES_PRESENCE = {
     },
     ordresDeGrandeur: {
         id: "ordres-de-grandeur",
-        title: "Un taux de 55 %, est-ce beaucoup ?",
-        resume: "C'est proche du milieu. En 17ᵉ législature, la moitié des députés sont au-dessus d'environ 53 %, l'autre moitié en dessous.",
+        title: "Comment situer un taux de présence ?",
+        resume: "En {legislature} législature, le député médian est présent {mediane} des jours attendus : la moitié des députés font mieux, l'autre moitié moins.",
         regles: [
-            "Les taux vont d'environ 12 % à 82 % parmi les députés ayant au moins 50 jours attendus (mesure de novembre 2026).",
+            "Les taux vont de {presenceMin} à {presenceMax} parmi les députés ayant au moins 50 jours attendus (données au {donneesAu}).",
             "Un taux calculé sur quelques semaines de mandat ne se compare pas à un taux sur plusieurs années.",
         ],
         sources: [{ label: "deputydex-data : démarche et mesures de présence", href: "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/presence/README.md" }],

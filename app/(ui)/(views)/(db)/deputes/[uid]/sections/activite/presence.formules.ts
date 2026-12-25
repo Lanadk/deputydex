@@ -50,7 +50,7 @@ export const F_DEPUTE_SCRUTINS: FormulaLibProps = {
     label: "participation aux scrutins (votes personnels)",
     result: "τ^{scrutins}_{d}",
     numerator: "Σ_{j} VP_{d,j}",
-    denominator: "Σ_{j} 𝟙[M_{d,j}] · n_{j}",
+    denominator: "Σ_{j} 𝟙[M_{d,j}] · n_{d,j}",
     factor: "× 100",
     legend: [
         L_DEPUTE,
@@ -67,7 +67,7 @@ export const F_DEPUTE_SCRUTINS_MOIS: FormulaLibProps = {
     label: "participation aux scrutins, par mois",
     result: "τ^{scrutins}_{d,m}",
     numerator: "Σ_{j ∈ m} VP_{d,j}",
-    denominator: "Σ_{j ∈ m} 𝟙[M_{d,j}] · n_{j}",
+    denominator: "Σ_{j ∈ m} 𝟙[M_{d,j}] · n_{d,j}",
     note: "Un mois qui ne compte que quelques scrutins peut faire un pic ou un creux. " + NOTE_CENSURE,
 };
 

@@ -16,9 +16,9 @@ export const REGLES_SCORE = {
     quiEstClasse: {
         id: "qui-est-classe",
         title: "Pourquoi certains députés n'ont-ils pas de score ?",
-        resume: "Il n'y a pas assez de matière pour les comparer aux autres.",
+        resume: "Leur activité mesurable est insuffisante pour être comparée à celle des autres.",
         regles: [
-            "Un thème ne compte qu'à partir d'un minimum : 5 votes solennels, 100 scrutins ordinaires, 10 convocations en commission, ou 3 mois de mandat.",
+            "Un thème ne compte qu'à partir d'un minimum : {seuil.votes_solennels} votes solennels, {seuil.scrutins_ordinaires} scrutins ordinaires, {seuil.commission} convocations en commission, ou {seuil.interventions} mois de mandat.",
             "Sous ce minimum, le thème est écarté et son poids réparti sur les autres.",
             "Il faut que les thèmes retenus pèsent au moins la moitié du score.",
             "La présidence de l'Assemblée n'est pas classée : qui l'exerce ne vote pas et dirige les séances.",

@@ -37,7 +37,7 @@ export const NOTE_BORNE_BASSE =
 // ── Participation aux scrutins ───────────────────────────────────────────────
 
 export const L_VP: FormulaLegendItem = { symbol: "VP_{d,j}", description: "votes personnels de d le jour j (pour, contre, abstention, hors délégation, hors motions de censure)" };
-export const L_N: FormulaLegendItem = { symbol: "n_{j}", description: "scrutins publics du jour j, hors motions de censure (une journée peut en compter des centaines)" };
+export const L_N: FormulaLegendItem = { symbol: "n_{d,j}", description: "scrutins publics du jour j auxquels d pouvait voter, hors motions de censure (sont retirés ceux où il était membre du Gouvernement ou présidait) ; une journée peut en compter des centaines" };
 
 export const NOTE_CENSURE =
     "Les motions de censure ne comptent pas : seuls les votes « pour » y sont enregistrés (art. 49 de la " +

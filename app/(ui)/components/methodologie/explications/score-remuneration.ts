@@ -50,7 +50,7 @@ const REMUNERATION: ExplicationGraphique = {
     forme: "Barres",
     titre: TITRES_GRAPHIQUES["remuneration-par-mois"],
     regles: [REGLES_REMUNERATION.estimation, REGLES_REMUNERATION.retenue, REGLES_REMUNERATION.simulation],
-    montre: "Combien ce député touche-t-il en brut, mois par mois ?",
+    montre: "Quelle rémunération brute ce député perçoit-il, mois par mois ?",
     elements: [
         { nom: "Une barre", definition: "Un mois." },
         { nom: "La hauteur", definition: "Le montant brut estimé en euros, retenue déduite." },

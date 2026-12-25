@@ -37,7 +37,7 @@ const SEANCES: EtapeCalcul = {
 };
 const ATTENDUS: EtapeCalcul = {
     titre: "Savoir quand il est attendu",
-    texte: "Séance avec au moins un scrutin, ou réunion d'un organe dont il est membre.",
+    texte: "Séance avec au moins un scrutin (hors motion de censure), ou réunion d'un organe dont il est membre.",
     code: { fichier: CALCUL_SQL.presenceJour, passage: "jours-attendus" },
     figure: jours("attendus"),
 };
@@ -69,26 +69,26 @@ const EN_JOURS: Choix = {
     reponse: "Une journée de budget peut compter des centaines de scrutins. En jours, votes, débats et commissions sont à la même échelle.",
 };
 const SANS_DELEGATION: Choix = {
-    question: "Pourquoi une délégation n'est pas une présence ?",
-    reponse: "C'est un collègue qui vote : le député n'est pas en séance. Cela concerne 274 326 votes sur 2,08 millions sur les législatures 16 et 17 (mesure de novembre 2026).",
-    cle: { valeur: "13 %", legende: "des votes sont émis par un collègue" },
+    question: "Pourquoi une délégation n'est-elle pas une présence ?",
+    reponse: "C'est un collègue qui vote : le député n'est pas en séance. Cela concerne {delegations} votes sur {votes} sur les législatures {legislatures} (données au {donneesAu}).",
+    cle: { valeur: "{partDelegations}", legende: "des votes sont émis par un collègue" },
 };
 const SEANCES_SANS_VOTE: Choix = {
-    question: "Pourquoi les questions au Gouvernement ne comptent pas ?",
-    reponse: "Sans scrutin, seuls les orateurs sont visibles, alors que l'hémicycle est souvent plein. Compter ces jours inventerait près de 90 % d'absences. Cela concerne 31 jours en 16ᵉ législature et 40 en 17ᵉ (mesure de novembre 2026).",
-    cle: { valeur: "60 / 576", legende: "députés visibles en moyenne un jour sans vote" },
+    question: "Pourquoi les séances de questions au Gouvernement ne comptent-elles pas ?",
+    reponse: "Sans scrutin, seuls les orateurs sont visibles, alors que l'hémicycle est souvent plein. Compter ces jours reviendrait à déclarer absents, à tort, {partInvisible} des députés. Jours concernés : {joursSansScrutin} (données au {donneesAu}).",
+    cle: { valeur: "{orateurs} / {effectif}", legende: "députés visibles en moyenne un jour sans vote" },
 };
 const PAS_L_AGENDA: Choix = {
     question: "Pourquoi ne pas partir de l'agenda ?",
     reponse: "Il marque « Confirmé » des séances qui n'ont pas eu lieu, comme le 18 décembre 2024 après la censure du Gouvernement, et contient les séances à venir.",
-    cle: { valeur: "9 jours", legende: "annoncés mais jamais tenus en 17ᵉ législature" },
+    cle: { valeur: "{joursNonTenus} jours", legende: "annoncés mais jamais tenus en {legislature} législature (données au {donneesAu})" },
 };
 const CENSURE: Choix = {
-    question: "Pourquoi les motions de censure sont à part ?",
+    question: "Pourquoi les motions de censure sont-elles traitées à part ?",
     reponse: "Seuls les votes « pour » y sont enregistrés (article 49 de la Constitution). Ne pas la voter est un choix politique, pas une absence. La voter reste une preuve de présence.",
 };
 const GOUVERNEMENT: Choix = {
-    question: "Et quand un député devient ministre ?",
+    question: "Que se passe-t-il quand un député devient ministre ?",
     reponse: "Il n'est plus attendu dès sa nomination, même si son mandat ne prend fin qu'un mois plus tard. S'il quitte le Gouvernement avant, il est de nouveau attendu dès le lendemain.",
 };
 const REUNIONS: Choix = {
@@ -142,7 +142,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
             PAS_L_AGENDA,
             EN_JOURS,
             {
-                question: "Dans quel groupe compte un député qui en change ?",
+                question: "Dans quel groupe est compté un député qui en change ?",
                 reponse: "Dans chacun, pour la période où il y siégeait : le groupe retenu est celui du jour.",
             },
             CENSURE,
@@ -187,7 +187,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
             PRESENTS,
             {
                 titre: "Compter chaque jour une fois",
-                texte: "Voter, parler et siéger en commission le même jour fait un seul jour.",
+                texte: "Voter, parler et siéger en commission le même jour compte pour un seul jour.",
                 code: { fichier: CALCUL_SQL.deputePresenceMensuelle, passage: "jours-de-presence" },
                 figure: jours("presents"),
             },
@@ -230,7 +230,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         choix: [
             {
                 question: "Pourquoi compter les réunions d'organes dont il n'est pas membre ?",
-                reponse: "Il y était. Cette présence entre dans le volume, mais pas dans le taux de présence en commission.",
+                reponse: "Sa présence est attestée : elle entre dans le volume, mais pas dans le taux de présence en commission.",
             },
             SANS_DELEGATION,
             REUNIONS,
@@ -269,7 +269,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
             },
             {
                 question: "Pourquoi ne pas diviser par 12 ?",
-                reponse: "Août et les mois hors mandat sont exclus : un député arrivé en cours de route n'est pas pénalisé.",
+                reponse: "Les mois sans séance ni jour attendu, comme août, et les mois hors mandat sont exclus : un député arrivé en cours de route n'est pas pénalisé.",
             },
             {
                 question: "Pourquoi des années de mandat plutôt que civiles ?",
@@ -297,7 +297,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
             SANS_MOC,
             {
                 titre: "Retirer les votes impossibles",
-                texte: "Gouvernement et présidence de séance ne peuvent pas voter : ces scrutins sortent du total.",
+                texte: "Membre du Gouvernement ou président de séance, il ne peut pas voter : ces scrutins sortent du total.",
                 code: { fichier: CALCUL_SQL.votesJour, passage: "votes-impossibles" },
                 figure: scrutins("possibles"),
             },
@@ -310,9 +310,9 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         ],
         choix: [
             {
-                question: "Pourquoi un taux si bas par rapport à la présence ?",
-                reponse: "Être là un jour ne veut pas dire voter chacun des scrutins du jour. En 17ᵉ législature, l'Assemblée est à 21,3 % de participation pour 56,4 % de présence (mesure de novembre 2026).",
-                cle: { valeur: "21,3 %", legende: "de participation aux scrutins en 17ᵉ législature" },
+                question: "Pourquoi ce taux est-il bien inférieur au taux de présence ?",
+                reponse: "Être présent un jour ne signifie pas prendre part à chacun des scrutins de ce jour. En {legislature} législature, l'Assemblée est à {participation} de participation pour {presence} de présence (données au {donneesAu}).",
+                cle: { valeur: "{participation}", legende: "de participation aux scrutins en {legislature} législature" },
             },
             SANS_DELEGATION,
             CENSURE,
@@ -345,7 +345,7 @@ export const GRAPHIQUES_PRESENCE_DEPUTE: ExplicationGraphique[] = [
         choix: [
             {
                 question: "Pourquoi montrer les délégations ici ?",
-                reponse: "Elles disent que sa position a été exprimée, pas qu'il était là. Deux couleurs évitent de confondre.",
+                reponse: "Elles indiquent que sa position a été exprimée, non qu'il était présent. Deux couleurs les distinguent.",
             },
             CENSURE,
         ],
