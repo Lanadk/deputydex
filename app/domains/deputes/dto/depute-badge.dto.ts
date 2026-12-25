@@ -1,5 +1,5 @@
-/** Nombre d'occurrences, taux en %, ou place en « top N % ». */
-export type BadgeUnit = "count" | "percent" | "top_percent";
+/** Nombre d'occurrences, taux en %, place en « top N % », ou place parmi les groupes. */
+export type BadgeUnit = "count" | "percent" | "top_percent" | "rank";
 
 export interface DeputeBadgeProgressDTO {
     /** `null` : rien encore, ou pas assez de matière pour mesurer. */
@@ -18,5 +18,7 @@ export interface DeputeBadgeDTO {
     shape: string;
     /** Jour d'obtention (AAAA-MM-JJ) ; `null` : pas encore obtenu. */
     earnedOn: string | null;
+    /** Nombre d'obtentions (0 : pas encore obtenu). */
+    timesEarned: number;
     progress: DeputeBadgeProgressDTO;
 }

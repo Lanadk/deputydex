@@ -121,5 +121,5 @@ La législature pendant laquelle la contribution a eu lieu, indépendamment de c
 ## Badges
 
 **Badge**:
-Un succès attribué à un député quand une condition est remplie dans son activité, sur l'ensemble des législatures couvertes. Une fois obtenu, il reste acquis ; sa date est celle où la condition a été remplie pour la première fois.
+Un succès attribué à un député ou à un groupe quand une condition est remplie dans son activité, sur l'ensemble des législatures couvertes (un groupe est suivi par son code). Une fois obtenu, il reste acquis ; sa date est celle où la condition a été remplie pour la première fois.
 _Avoid_: Trophée, récompense

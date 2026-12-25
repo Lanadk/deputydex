@@ -120,6 +120,8 @@ export type ArenaBadgeCaseCardItem = {
     description?: string;
     /** Date d'obtention déjà formatée */
     earnedOn?: string;
+    /** Nombre d'obtentions, quand il y en a plusieurs */
+    times?: number;
     locked?: boolean;
     /** Avancement d'un badge à obtenir (bulle) */
     progress?: { label: string; ratio: number };

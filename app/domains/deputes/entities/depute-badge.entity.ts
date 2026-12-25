@@ -10,6 +10,7 @@ export interface DeputeBadgeEntity {
     description: string;
     shape: string;
     earned_on: Date | null;
+    times_earned: number | null;
     threshold: number;
     unit: BadgeUnit;
     current_value: number | null;

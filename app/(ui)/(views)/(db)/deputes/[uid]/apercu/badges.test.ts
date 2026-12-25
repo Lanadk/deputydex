@@ -3,13 +3,19 @@ import { toBadgeCaseItems } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/b
 
 const count = (current: number | null) => ({ current, target: 500, unit: "count" as const, legislature: null });
 const badge = (shape: string, earnedOn: string | null, progress: DeputeBadgeProgressDTO = count(null)) =>
-    ({ id: "writer", label: "Plume", description: "Règle", shape, earnedOn, progress });
+    ({ id: "writer", label: "Plume", description: "Règle", shape, earnedOn, progress, timesEarned: earnedOn ? 1 : 0 });
 
 describe("toBadgeCaseItems", () => {
     it("badge obtenu : sa date en toutes lettres", () => {
         expect(toBadgeCaseItems([badge("feuille", "2024-10-03")])).toEqual([
             { id: "writer", variant: "feuille", label: "Plume", description: "Règle", earnedOn: "3 octobre 2024" },
         ]);
+    });
+
+    it("badge obtenu plusieurs fois : leur nombre", () => {
+        const [item] = toBadgeCaseItems([{ ...badge("feuille", "2024-10-03"), timesEarned: 3 }]);
+
+        expect(item?.times).toBe(3);
     });
 
     it("badge pas encore obtenu : verrouillé ; forme inconnue : étoile", () => {
@@ -22,6 +28,7 @@ describe("toBadgeCaseItems", () => {
         [count(125), "125 / 500", 0.25],
         [{ current: 99, target: 99, unit: "percent", legislature: 17 }, "En 17e : 99 % (objectif : 99 %)", 1],
         [{ current: 40, target: 10, unit: "top_percent", legislature: 16 }, "En 16e : top 40 % (objectif : top 10 %)", 0.25],
+        [{ current: 3, target: 1, unit: "rank", legislature: 17 }, "En 17e : 3e place (objectif : 1re place)", 1 / 3],
         [{ current: null, target: 10, unit: "top_percent", legislature: null }, undefined, undefined],
     ])("avancement %j", (progress, label, ratio) => {
         const [item] = toBadgeCaseItems([badge("feuille", null, progress)]);
