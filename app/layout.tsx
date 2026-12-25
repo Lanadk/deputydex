@@ -10,6 +10,7 @@ import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {DevPerfRecorder} from "@/app/(ui)/_shared/dev-perf/dev-perf-recorder";
 import {APP_BACKGROUND_COLOR, APP_NAME, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
 import {InstallPrompt} from "@/app/(ui)/components/pwa/install-prompt";
+import {NavigationHistoryProvider} from "@/app/(ui)/components/navigation/navigation-history-provider";
 import {ThemeColorSync} from "@/app/(ui)/components/pwa/theme-color-sync";
 
 export const metadata: Metadata = {
@@ -103,6 +104,7 @@ export default function RootLayout({
                     <SidebarProvider>
                         <NotificationProvider>
                         <LegislatureProvider>
+                        <NavigationHistoryProvider>
                         {/* Outil de perf, dev seulement (NEXT_PUBLIC_DEV_PERF=true) : voir app/6.DEV-PERF.md */}
                         {DEV_PERF_ENABLED && <DevPerfRecorder />}
                         {/* Premier élément focusable : saute la sidebar (seul landmark main = celui-ci) */}
@@ -117,6 +119,7 @@ export default function RootLayout({
                         </div>
                         <ThemeColorSync />
                         <InstallPrompt />
+                        </NavigationHistoryProvider>
                         </LegislatureProvider>
                         </NotificationProvider>
                     </SidebarProvider>

@@ -3,6 +3,7 @@
  * défaut ; un projet en fournit un autre (ou une partie) via `LanaUIProvider`.
  */
 export interface LanaLabels {
+    backLink: { ariaLabel: (destination: string) => string };
     common: {
         noData: string;
         loading: string;
@@ -101,6 +102,7 @@ export interface LanaLabels {
 }
 
 export const LANA_LABELS_FR: LanaLabels = {
+    backLink: { ariaLabel: (destination) => `Retour : ${destination}` },
     common: {
         noData: "Aucune donnée",
         loading: "Chargement…",
@@ -202,6 +204,7 @@ export const LANA_LABELS_FR: LanaLabels = {
 };
 
 export const LANA_LABELS_EN: LanaLabels = {
+    backLink: { ariaLabel: (destination) => `Back to ${destination}` },
     common: {
         noData: "No data",
         loading: "Loading…",

@@ -46,6 +46,7 @@ import { getThemeSwitcherSections } from "@/app/(ui)/component-library/molecules
 import { getCodeBlockSections } from "@/app/(ui)/component-library/molecules/code-block/code-block-lib.constants";
 import { getTabsSections } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib.constants";
 import { getBareButtonSections } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib.constants";
+import { getBackLinkSections } from "@/app/(ui)/component-library/atoms/back-link/back-link-lib.constants";
 import { getHeadingInfoSections } from "@/app/(ui)/component-library/molecules/heading-info/heading-info-lib.constants";
 import { getStatusBannerSections } from "@/app/(ui)/component-library/molecules/status-banner/status-banner-lib.constants";
 import { getRadioCardsSections } from "@/app/(ui)/component-library/molecules/radio-cards/radio-cards-lib.constants";
@@ -76,6 +77,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     '/component-library/molecules/person': { width: 520, render: () => getPersonSections()[1]?.component },
     '/component-library/atoms/button': { width: 440, render: () => getButtonSections("", noop)[0]?.component },
     '/component-library/atoms/bare-button': { width: 440, render: () => getBareButtonSections()[1]?.component },
+    '/component-library/atoms/back-link': { width: 440, render: () => getBackLinkSections()[0]?.component },
     '/component-library/atoms/span': { width: 440, render: () => getSpanSections(0, noop)[2]?.component },
     '/component-library/atoms/badge': { width: 440, render: () => getBadgeSections()[3]?.component },
     '/component-library/atoms/badge-avatar': { width: 520, render: () => getAvatarSections()[0]?.component },
