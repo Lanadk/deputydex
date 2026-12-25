@@ -21,6 +21,18 @@ export const METHODOLOGIE_THEMES: MethodologieTheme[] = [
         couleur: "--chart-4",
     },
     {
+        id: "travail",
+        title: "Travail parlementaire",
+        enBref: "Les amendements déposés et les questions posées au Gouvernement.",
+        couleur: "--chart-6",
+    },
+    {
+        id: "composition",
+        title: "Composition de l'Assemblée",
+        enBref: "Qui siège : âge, parité, professions, effectifs des groupes.",
+        couleur: "--chart-8",
+    },
+    {
         id: "remuneration",
         title: "Rémunération",
         enBref: "Une estimation brute à partir du barème officiel. Ce n'est pas un bulletin de paie : l'Assemblée ne publie pas les sommes réellement versées à chacun.",

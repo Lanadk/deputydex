@@ -1,4 +1,5 @@
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
+import { METHODOLOGIES_A_VENIR } from "@/app/(ui)/components/methodologie/a-venir";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 
 describe("METHODOLOGIE_THEMES", () => {
@@ -9,8 +10,13 @@ describe("METHODOLOGIE_THEMES", () => {
 
     it("n'a aucun rayon vide", () => {
         for (const theme of METHODOLOGIE_THEMES) {
-            expect([theme.id, GRAPHIQUES.some((g) => g.theme === theme.id)]).toEqual([theme.id, true]);
+            expect([theme.id, [...GRAPHIQUES, ...METHODOLOGIES_A_VENIR].some((m) => m.theme === theme.id)]).toEqual([theme.id, true]);
         }
+    });
+
+    it("donne une adresse différente à chaque méthodologie, écrite ou à venir", () => {
+        const ids = [...GRAPHIQUES, ...METHODOLOGIES_A_VENIR].map((m) => m.id);
+        expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
     });
 
     it("rappelle au moins une règle sur chaque graphique", () => {

@@ -8,6 +8,8 @@ import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import type { ExplicationGraphique, FormeGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
+import { METHODOLOGIES_A_VENIR, type MethodologieAVenir } from "@/app/(ui)/components/methodologie/a-venir";
+import { ListeAVenir } from "@/app/(ui)/(views)/methodologie/liste-a-venir";
 import { ApercuGraphique } from "@/app/(ui)/(views)/methodologie/apercu-graphique";
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/(views)/methodologie/methodologie.themes";
 import type { MethodologieTheme } from "@/app/(ui)/(views)/methodologie/methodologie.types";
@@ -40,7 +42,7 @@ const VERIFIER = [
 /** Sans accents ni casse : « presence » trouve « Présence ». */
 const normaliser = (texte: string) => texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-type Rayon = { theme: MethodologieTheme; graphiques: ExplicationGraphique[] };
+type Rayon = { theme: MethodologieTheme; graphiques: ExplicationGraphique[]; aVenir: MethodologieAVenir[] };
 
 /** Les thèmes qui répondent à la recherche, avec leurs seuls graphiques concernés. */
 function rayons(recherche: string): Rayon[] {
@@ -53,8 +55,9 @@ function rayons(recherche: string): Rayon[] {
         .map((theme) => ({
             theme,
             graphiques: GRAPHIQUES.filter((g) => g.theme === theme.id && trouve(theme.title, g.titre, g.montre, ...g.regles.map((r) => r.title))),
+            aVenir: METHODOLOGIES_A_VENIR.filter((m) => m.theme === theme.id && trouve(theme.title, m.titre, m.lieu)),
         }))
-        .filter((r) => r.graphiques.length > 0);
+        .filter((r) => r.graphiques.length + r.aVenir.length > 0);
 }
 
 export default function MethodologieClient() {
@@ -116,7 +119,7 @@ export default function MethodologieClient() {
 
                 <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12">
                     <div className="flex flex-col gap-16">
-                        {liste.map(({ theme, graphiques }) => (
+                        {liste.map(({ theme, graphiques, aVenir }) => (
                             <section key={theme.id} id={theme.id} aria-labelledby={`${theme.id}-titre`} className="flex scroll-mt-20 flex-col gap-6">
                                 <div className="flex flex-col gap-2 pl-4" style={{ borderLeft: `4px solid var(${theme.couleur})` }}>
                                     <h2 id={`${theme.id}-titre`} className="text-2xl font-bold">{theme.title}</h2>
@@ -150,6 +153,8 @@ export default function MethodologieClient() {
                                             );
                                         })}
                                     </ul>
+
+                                {aVenir.length > 0 && <ListeAVenir liste={aVenir} ouverte={recherche.trim() !== ""} />}
                             </section>
                         ))}
                     </div>

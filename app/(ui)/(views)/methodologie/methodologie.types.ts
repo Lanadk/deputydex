@@ -1,6 +1,6 @@
 import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 
-export type MethodologieThemeId = "presence" | "votes" | "groupes" | "remuneration" | "score";
+export type MethodologieThemeId = "presence" | "votes" | "groupes" | "remuneration" | "score" | "travail" | "composition";
 
 /**
  * Une fiche répond à une question à plusieurs niveaux, du plus accessible (`resume`)

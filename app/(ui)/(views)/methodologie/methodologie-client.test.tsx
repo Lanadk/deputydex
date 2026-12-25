@@ -47,6 +47,14 @@ describe("bibliothèque des méthodologies", () => {
         expect(screen.getByText(/Aucune méthodologie ne correspond/)).toBeInTheDocument();
     });
 
+    it("liste les méthodologies à venir, avec leur page", () => {
+        render(<MethodologieClient />);
+
+        const lien = within(rayon("Travail parlementaire")).getByRole("link", { name: "Questions écrites", hidden: true });
+
+        expect(lien).toHaveAttribute("href", "/methodologie/graphiques/un-depute-questions-ecrites");
+    });
+
     it("retrouve un graphique par le nom d'une de ses règles", () => {
         render(<MethodologieClient />);
 
