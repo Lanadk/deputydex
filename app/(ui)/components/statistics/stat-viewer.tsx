@@ -18,6 +18,7 @@ import { toExportRows } from "@/app/(ui)/_shared/statistics/data/export-stat-dat
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { TableExportActions } from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
+import { LienMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { exportRows } from "@/app/(ui)/component-library/_core/export/export-rows";
 import { ExportFormat } from "@/app/_shared/export/export.types";
@@ -74,6 +75,9 @@ export const StatViewer: React.FC<StatViewerProps> = ({
             ? ((context.filters?.entityLabel as string | undefined) ?? context.entityId ?? null)
             : null;
 
+    const sujet = definition.domain === "acteurs" && context.entityId ? `?depute=${context.entityId}`
+        : groupChartLabel ? `?groupe=${encodeURIComponent(groupChartLabel)}` : "";
+
     const handleExport = (format: ExportFormat) => {
         if (!data) return;
         const { rows, csvColumns } = toExportRows(data);
@@ -84,7 +88,7 @@ export const StatViewer: React.FC<StatViewerProps> = ({
         <div className="flex flex-col gap-3 rounded-xl border border-main bg-surface-1 p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <h3 className="text-base font-semibold">{definition.title}</h3>
+                    <h3 className="flex items-center gap-1 text-base font-semibold">{definition.title}<LienMethodologie cle={definition.id} requete={sujet} /></h3>
                     {contextLabel && (
                         <SpanLib className="mt-0.5 block text-xs font-semibold uppercase tracking-wide text-accent">
                             {contextLabel}

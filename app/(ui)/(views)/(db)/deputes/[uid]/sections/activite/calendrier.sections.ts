@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CalendarDays } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
@@ -5,7 +6,7 @@ import type { RegistryEntry, ActivityCalendarConfig } from "@/app/(ui)/section-e
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
 const ACTIVITY_CALENDARS = {
-    "depute-activity-calendar": { displayType: "tooltip-and-href", title: "Calendrier d'activité" },
+    "depute-activity-calendar": { displayType: "tooltip-and-href", title: TITRES_GRAPHIQUES["calendrier-activite"] },
 } satisfies Record<string, RegistryEntry<ActivityCalendarConfig>>;
 
 const activityCalendar = makeRegistryHelper(ACTIVITY_CALENDARS, "ActivityCalendarConfig");
@@ -27,6 +28,6 @@ export const DEPUTE_CALENDRIER_ACTIVITE_SECTION = defineSection({
             deputesGateway.getDeputeActivityCalendarDetails(uid, legislature, date),
     },
     blocks: [
-        { type: "activity-calendar", colSpan: 4, config: activityCalendar("depute-activity-calendar") },
+        { type: "activity-calendar", colSpan: 4, config: activityCalendar("depute-activity-calendar"), comprendre: "calendrier-activite" },
     ],
 });

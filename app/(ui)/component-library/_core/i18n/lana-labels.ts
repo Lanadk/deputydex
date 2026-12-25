@@ -4,6 +4,10 @@
  */
 export interface LanaLabels {
     backLink: { ariaLabel: (destination: string) => string };
+    mobileDisclosure: { show: string; hide: string };
+    stepper: { previous: string; next: string; position: (step: number, total: number) => string };
+    thresholdBars: { threshold: (name: string) => string };
+    codeViewer: { loading: string; error: string; lines: (start: number, end: number) => string; excerptOf: (file: string, start: number, end: number) => string };
     common: {
         noData: string;
         loading: string;
@@ -103,6 +107,10 @@ export interface LanaLabels {
 
 export const LANA_LABELS_FR: LanaLabels = {
     backLink: { ariaLabel: (destination) => `Retour : ${destination}` },
+    mobileDisclosure: { show: "Le détail +", hide: "Masquer le détail −" },
+    stepper: { previous: "Étape précédente", next: "Étape suivante", position: (step, total) => `Étape ${step} sur ${total}` },
+    thresholdBars: { threshold: (name) => `Trait en pointillés : ${name}.` },
+    codeViewer: { loading: "Chargement du code…", error: "Le code n'a pas pu être chargé.", lines: (start, end) => `Lignes ${start} à ${end}`, excerptOf: (file, start, end) => `Extrait de ${file}, lignes ${start} à ${end}` },
     common: {
         noData: "Aucune donnée",
         loading: "Chargement…",
@@ -205,6 +213,10 @@ export const LANA_LABELS_FR: LanaLabels = {
 
 export const LANA_LABELS_EN: LanaLabels = {
     backLink: { ariaLabel: (destination) => `Back to ${destination}` },
+    mobileDisclosure: { show: "Details +", hide: "Hide details −" },
+    stepper: { previous: "Previous step", next: "Next step", position: (step, total) => `Step ${step} of ${total}` },
+    thresholdBars: { threshold: (name) => `Dashed line: ${name}.` },
+    codeViewer: { loading: "Loading code…", error: "The code could not be loaded.", lines: (start, end) => `Lines ${start} to ${end}`, excerptOf: (file, start, end) => `Excerpt of ${file}, lines ${start} to ${end}` },
     common: {
         noData: "No data",
         loading: "Loading…",

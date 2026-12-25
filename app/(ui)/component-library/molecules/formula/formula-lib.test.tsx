@@ -44,6 +44,16 @@ describe("FormulaLib", () => {
         expect(formulaToText("Σ_{s ∈ S_{m}} V_{s}")).toBe("Σ indice s ∈ S indice m V indice s");
     });
 
+    it("descriptions et note : les indices sont mis en forme, aucune accolade de la syntaxe ne s'affiche", () => {
+        const { container } = render(
+            <FormulaLib result="τ" numerator="1" legend={[{ symbol: "A", description: "jour attendu : S_{j} ∧ M_{d,j}" }]} note="Présence P_{d,j}, hors {censure}." />
+        );
+
+        expect(container.querySelector("dd")!.textContent).toBe("jour attendu : Sj ∧ Md,j");
+        expect(container.querySelector("dd sub")).toBeInTheDocument();
+        expect(container.querySelector("p")!.textContent).toBe("Présence Pd,j, hors {censure}.");
+    });
+
     it("une accolade sans _ ni ^ devant reste du texte", () => {
         expect(formulaToText("v ∈ {pour, contre}")).toBe("v ∈ {pour, contre}");
     });

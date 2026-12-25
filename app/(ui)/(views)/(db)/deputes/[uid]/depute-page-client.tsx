@@ -20,6 +20,8 @@ import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-head
 import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
+import { LienComprendre } from "@/app/(ui)/components/methodologie/lien-comprendre";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
@@ -108,14 +110,17 @@ export default function DeputePageClient({
                         />
                     )}
                     scoreDetailsId={detailsId}
-                    scoreDetailsTitle="Classement par thème"
+                    scoreDetailsTitle={TITRES_GRAPHIQUES["score-d-activite"]}
                     scoreDetails={detailsOuvert && !horsScorePresidence ? (score ? (
-                        <ScoreBreakdownCardLib
-                            bare
-                            compact
-                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
-                            footer={LECTURE_SCORE_DEPUTE}
-                        />
+                        <div className="flex flex-col gap-3">
+                            <ScoreBreakdownCardLib
+                                bare
+                                compact
+                                items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
+                                footer={LECTURE_SCORE_DEPUTE}
+                            />
+                            <LienComprendre id="score-d-activite" requete={`?depute=${uid}`} />
+                        </div>
                     ) : <SpinnerLib />) : undefined}
                     highlights={
                         id ? (

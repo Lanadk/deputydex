@@ -1,3 +1,4 @@
+import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import React from "react";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proportion-bar/proportion-bar-lib";
@@ -43,6 +44,7 @@ export function LegislatureChiffres({ chiffres }: { chiffres: LegislatureChiffre
                     />
                 </div>
             )}
+            <div className="flex justify-end"><IconeMethodologie href="/methodologie#composition" /></div>
         </div>
     );
 }

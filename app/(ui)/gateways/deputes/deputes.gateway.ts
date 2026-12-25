@@ -19,6 +19,7 @@ import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicate
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const deputesGateway: IDeputesGateway = {
+
     getDeputesList: (legislature) =>
         getJson<DeputeListItemDTO[]>(`/api/deputes/list/${legislature}`, { errorMessage: "Failed to get deputes list" }),
 

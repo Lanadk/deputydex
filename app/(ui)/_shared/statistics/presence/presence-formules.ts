@@ -53,7 +53,7 @@ export const F_PRESENCE_SCRUTINS: FormulaLibProps = {
     label: "participation aux scrutins",
     result: "τ^{scrutins}",
     numerator: "Σ_{d,j} VP_{d,j}",
-    denominator: "Σ_{d,j} 𝟙[M_{d,j}] · n_{j}",
+    denominator: "Σ_{d,j} 𝟙[M_{d,j}] · n_{d,j}",
     factor: "× 100",
     legend: [
         L_D_J,
@@ -69,7 +69,7 @@ export const F_PRESENCE_SCRUTINS_MOIS: FormulaLibProps = {
     label: "participation aux scrutins, par mois",
     result: "τ^{scrutins}_{m}",
     numerator: "Σ_{d} Σ_{j ∈ m} VP_{d,j}",
-    denominator: "Σ_{d} Σ_{j ∈ m} 𝟙[M_{d,j}] · n_{j}",
+    denominator: "Σ_{d} Σ_{j ∈ m} 𝟙[M_{d,j}] · n_{d,j}",
     note: "Un mois qui ne compte que quelques scrutins peut faire un pic ou un creux. " + NOTE_CENSURE,
 };
 
@@ -188,7 +188,7 @@ export const F_PRESENCE_GROUPE_SCRUTINS: FormulaLibProps = {
     label: "participation aux scrutins d'un groupe",
     result: "τ^{scrutins}_{g}",
     numerator: "Σ_{(d,j) : g(d,j) = g} VP_{d,j}",
-    denominator: "Σ_{(d,j) : g(d,j) = g} 𝟙[M_{d,j}] · n_{j}",
+    denominator: "Σ_{(d,j) : g(d,j) = g} 𝟙[M_{d,j}] · n_{d,j}",
     factor: "× 100",
     legend: [
         L_GROUPE,

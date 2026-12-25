@@ -48,4 +48,9 @@ describe("reprendrePile", () => {
     it("repart de zéro en arrivant de l'extérieur", () => {
         expect(restoreStack(stack, "/deputes/PA1", "navigate", null)).toEqual(["/deputes/PA1"]);
     });
+
+    it("une page de méthode ramène à la bibliothèque, ou à la fiche d'où l'on vient", () => {
+        expect(getBackTarget("/methodologie/graphiques/presence-par-mois", null)).toEqual({ href: "/methodologie", label: "Méthodologie" });
+        expect(getBackTarget("/methodologie/graphiques/presence-par-mois", "/deputes/PA1")).toEqual({ href: "/deputes/PA1", label: "Député" });
+    });
 });

@@ -14,7 +14,7 @@ export const F_DEPUTE_PARTICIPATION_VOTES: FormulaLibProps = {
     factor: "× 100",
     legend: [
         { symbol: "d", description: "ce député" },
-        { symbol: "E_{d}", description: "scrutins publics de la législature tenus pendant son mandat (de sa prise de fonction à la fin de son mandat)" },
+        { symbol: "E_{d}", description: "scrutins publics de la législature tenus pendant son mandat (de sa prise de fonction à la fin de son mandat), hors motions de censure et hors fonctions au Gouvernement" },
         { symbol: "v_{d,s}", description: "position de d au scrutin s, votée personnellement ou par délégation ; absente s'il n'a pas voté" },
         { symbol: "N_{d}", description: "scrutins où d ne pouvait pas voter : membre du Gouvernement, présidence de l'Assemblée ou présidence de la séance" },
     ],

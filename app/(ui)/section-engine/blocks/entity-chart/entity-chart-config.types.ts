@@ -24,4 +24,8 @@ export type EntityChartConfig = {
     entityLabel?: string;
 };
 
-export type EntityChartDataWrapper = { entities: EntityChartOption[] };
+export type EntityChartDataWrapper = {
+    entities: EntityChartOption[];
+    /** La seule entité affichée à l'ouverture ; absente, toutes le sont. */
+    seul?: string;
+};

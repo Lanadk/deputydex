@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Gauge } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -10,7 +11,6 @@ import {
     valeursGroupe,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import {
-    F_COMPARAISON,
     F_DEPUTE_COMMISSION,
     F_DEPUTE_SCRUTINS,
     F_DEPUTE_SEANCE,
@@ -30,7 +30,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-presence-comparaison": {
-        title: "Comparé à son groupe et à l'Assemblée (en %)",
+        title: `${TITRES_GRAPHIQUES["presence-comparaison"]} (en %)`,
         subtitle: "Taux de présence et ses composantes, sur la législature affichée",
         theme: "presence",
         displayType: "bar-multi",
@@ -88,6 +88,6 @@ export const DEPUTE_PRESENCE_SYNTHESE_SECTION = defineSection({
         { type: "card", colSpan: 1, config: card("kpi-presence-scrutins") },
         // Rangée de 4 KPI : un seul accordéon sur toute la largeur.
         { type: "formulas", colSpan: 4, formulas: [F_DEPUTE_TAUX, F_DEPUTE_SEANCE, F_DEPUTE_COMMISSION, F_DEPUTE_SCRUTINS] },
-        { type: "chart", colSpan: 4, config: chart("chart-presence-comparaison"), formulas: [F_COMPARAISON] },
+        { type: "chart", colSpan: 4, config: chart("chart-presence-comparaison"), comprendre: "presence-comparaison" },
     ],
 });

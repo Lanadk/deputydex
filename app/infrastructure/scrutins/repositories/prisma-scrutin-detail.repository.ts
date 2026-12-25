@@ -104,6 +104,7 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
                 COALESCE(rgv.libelle, grp.libelle)              AS groupe_label,
                 vd.position,
                 photo.photo_path
+            -- [etape:deputes-en-mandat]
             FROM s
             JOIN mandats m
                 ON m.legislature = s.legislature
@@ -111,6 +112,7 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
                AND m.date_debut <= s.date_scrutin
                AND (m.date_fin IS NULL OR m.date_fin >= s.date_scrutin)
                AND m.mandature_place_hemicycle ~ '^[0-9]+$'
+            -- [/etape:deputes-en-mandat]
             JOIN acteurs a
                 ON a.uid = m.acteur_uid
             LEFT JOIN votes_deputes vd

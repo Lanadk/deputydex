@@ -5,6 +5,7 @@ import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import {useLienDuBloc} from "@/app/(ui)/components/methodologie/lien-du-bloc";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 
 type BlockFrameProps = {
@@ -36,11 +37,14 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
     // chacune reste sous son propre graphique. Fermés, les accordéons ont
     // tous la même hauteur (un en-tête), les deux colonnes restent alignées.
     const formulas = block.formulas ?? [];
+    const lien = useLienDuBloc(profiledBlockId(block), block.comprendre);
+    const ancrage = lien ? "relative" : "";
 
     const contenu = (
         <>
             {/* Outil de perf (dev seulement) : temps de rendu React de chaque bloc. Sans l'outil, rendu direct. */}
             {children !== null && <DevPerfProfiler type={profiledBlockType(block)} id={profiledBlockId(block)}>{children}</DevPerfProfiler>}
+            {lien}
             {formulas.length > 0 && (
                 <AccordionLib
                     items={formulas.map(({ label, ...formula }, i) => ({
@@ -59,13 +63,13 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
         return (
             <div id={anchorId} className={colSpanClass}>
                 <ComingSoonLib label={typeof block.bientot === "string" ? block.bientot : undefined}>
-                    <div className={empile}>{contenu}</div>
+                    <div className={[ancrage, empile].filter(Boolean).join(" ")}>{contenu}</div>
                 </ComingSoonLib>
             </div>
         );
     }
 
-    return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
+    return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, ancrage, empile].filter(Boolean).join(" ")}>{contenu}</div>;
 }
 
 /** Type de bloc pour l'outil de perf, précisé pour un graphique (« chart:bar »). */

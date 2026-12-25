@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Network } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, GroupCardData, RadarData, RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
@@ -35,7 +36,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-proximite-radar": {
-        title: "Avec qui vote chaque groupe ?",
+        title: TITRES_GRAPHIQUES["proximite-entre-groupes"],
         subtitle: "Un axe par groupe : plus la pointe s'approche du bord, plus le groupe choisi vote comme lui (0 % au centre, 100 % au bord). Sur son propre axe, un groupe est à 100 %.",
         theme: "proximite",
         displayType: "radar",
@@ -206,7 +207,7 @@ export const PROXIMITE_ENTRE_GROUPES_PAIRES_SECTION = defineSection({
             dataId: "proximite-paires-recit",
             render: buildPairesRecit,
         },
-        { type: "chart", colSpan: 4, config: chart("chart-proximite-radar") },
+        { type: "chart", colSpan: 4, config: chart("chart-proximite-radar"), comprendre: "proximite-entre-groupes" },
         {
             type: "table",
             colSpan: 4,

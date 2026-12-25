@@ -40,7 +40,13 @@ type BlockEntityChartRendererProps = {
  * `GroupCell`/les charts "parliament-group"), sinon un style neutre.
  */
 export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> = ({ config, data, legislature }) => {
-    const [hiddenCodes, setHiddenCodes] = useState<Set<string>>(new Set());
+    const [choix, setHiddenCodes] = useState<Set<string> | null>(null);
+    // Avant tout clic : tout est affiché, ou la seule entité demandée.
+    const hiddenCodes = useMemo(() => {
+        if (choix) return choix;
+        const connue = data?.entities.some((e) => e.code === data.seul);
+        return new Set(connue ? data!.entities.filter((e) => e.code !== data!.seul).map((e) => e.code) : []);
+    }, [choix, data]);
 
     const definition = STATS_CATALOG
         .flatMap((module) => module.stats)
@@ -69,8 +75,8 @@ export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> =
     const colored = isParliamentGroupVariant(config.variant);
 
     const toggle = (code: string) => {
-        setHiddenCodes((prev) => {
-            const next = new Set(prev);
+        setHiddenCodes(() => {
+            const next = new Set(hiddenCodes);
             if (next.has(code)) next.delete(code);
             else next.add(code);
             return next;

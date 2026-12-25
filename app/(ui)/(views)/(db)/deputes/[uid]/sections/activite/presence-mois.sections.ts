@@ -1,7 +1,7 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { TrendingUp } from "lucide-react";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { lireStat, pointsOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
-import { F_DEPUTE_JOURS_MOIS, F_DEPUTE_TAUX_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import { statDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/stat-depute";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, ChartConfig } from "@/app/(ui)/section-engine";
@@ -9,12 +9,12 @@ import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/section
 
 const CHARTS = {
     "chart-presence-evolution": {
-        title: "Taux de présence, mois par mois (en %)",
+        title: `${TITRES_GRAPHIQUES["presence-par-mois"]} (en %)`,
         theme: "presence",
         displayType: "line",
     },
     "chart-presence-jours-mensuels": {
-        title: "Jours de présence par mois",
+        title: TITRES_GRAPHIQUES["jours-de-presence-par-mois"],
         subtitle: "Toutes sources : vote, prise de parole, commission",
         theme: "presence",
         displayType: "bar",
@@ -41,7 +41,7 @@ export const DEPUTE_PRESENCE_MOIS_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "chart", colSpan: 2, config: chart("chart-presence-evolution"), formulas: [F_DEPUTE_TAUX_MOIS] },
-        { type: "chart", colSpan: 2, config: chart("chart-presence-jours-mensuels"), formulas: [F_DEPUTE_JOURS_MOIS] },
+        { type: "chart", colSpan: 2, config: chart("chart-presence-evolution"), comprendre: "presence-par-mois" },
+        { type: "chart", colSpan: 2, config: chart("chart-presence-jours-mensuels"), comprendre: "jours-de-presence-par-mois" },
     ],
 });

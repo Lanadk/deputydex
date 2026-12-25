@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Armchair, ChartPie, Users, Vote } from "lucide-react";
 import { card, chart, table } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/registry";
 import { defineSection } from "@/app/(ui)/section-engine";
@@ -55,9 +56,10 @@ export const SCRUTIN_SECTIONS: PageSection[] = [
             {
                 type: "hemicycle",
                 colSpan: 4,
+                comprendre: "hemicycle-d-un-scrutin",
                 config: {
                     id: "scrutin-hemicycle",
-                    title: "Répartition des votes dans l'hémicycle",
+                    title: TITRES_GRAPHIQUES["hemicycle-d-un-scrutin"],
                     subtitle: "Chaque député à son siège, coloré selon son vote",
                 },
             },

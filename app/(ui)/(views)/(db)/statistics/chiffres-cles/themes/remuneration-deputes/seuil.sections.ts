@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Target } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
@@ -20,7 +21,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-remuneration-seuil": {
-        title: "Participation de chaque député aux votes solennels, session par session",
+        title: TITRES_GRAPHIQUES["participation-autour-du-seuil"],
         subtitle: "Un point = un député sur une session terminée ; lignes : seuils de la moitié et des 2/3",
         theme: "remuneration",
         displayType: "scatter",
@@ -155,7 +156,7 @@ export const REMUNERATION_SEUIL_SECTION = defineSection({
                     "doublée à gauche de la ligne de la moitié. Survolez un point pour voir le député et ses votes.",
             }],
         },
-        { type: "chart", colSpan: 4, config: chart("chart-remuneration-seuil") },
+        { type: "chart", colSpan: 4, config: chart("chart-remuneration-seuil"), comprendre: "participation-autour-du-seuil" },
         {
             type: "table",
             colSpan: 4,

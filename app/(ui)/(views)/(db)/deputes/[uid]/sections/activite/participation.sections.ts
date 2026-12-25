@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Vote } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
@@ -10,7 +11,7 @@ import {
     seriesOf,
     valeursComposantes,
 } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
-import { F_DEPUTE_SCRUTINS, F_DEPUTE_SCRUTINS_MOIS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
+import { F_DEPUTE_SCRUTINS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import { statDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/stat-depute";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, CardConfig, ChartConfig } from "@/app/(ui)/section-engine";
@@ -26,13 +27,13 @@ const CARDS = {
 
 const CHARTS = {
     "chart-participation-evolution": {
-        title: "Participation aux scrutins, mois par mois (en %)",
+        title: `${TITRES_GRAPHIQUES["participation-par-mois"]} (en %)`,
         subtitle: "Votes en personne, comparés à son groupe et à l'Assemblée",
         theme: "presence",
         displayType: "line-multi",
     },
     "chart-participation-votes": {
-        title: "Nombre de votes par mois",
+        title: TITRES_GRAPHIQUES["votes-par-mois"],
         subtitle: "En personne ou par délégation",
         theme: "presence",
         displayType: "stacked-bar",
@@ -93,7 +94,7 @@ export const DEPUTE_PARTICIPATION_SECTION = defineSection({
         { type: "card", colSpan: 1, config: card("kpi-participation-delegation") },
         { type: "card", colSpan: 1, config: card("kpi-participation-scrutins") },
         { type: "formulas", colSpan: 4, formulas: [F_DEPUTE_SCRUTINS] },
-        { type: "chart", colSpan: 4, config: chart("chart-participation-evolution"), formulas: [F_DEPUTE_SCRUTINS_MOIS] },
-        { type: "chart", colSpan: 4, config: chart("chart-participation-votes") },
+        { type: "chart", colSpan: 4, config: chart("chart-participation-evolution"), comprendre: "participation-par-mois" },
+        { type: "chart", colSpan: 4, config: chart("chart-participation-votes"), comprendre: "votes-par-mois" },
     ],
 });

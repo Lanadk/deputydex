@@ -1,3 +1,4 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { Vote } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
@@ -18,7 +19,7 @@ const CARDS = {
 
 const CHARTS = {
     "chart-vote-positions": {
-        title: "Répartition des votes",
+        title: TITRES_GRAPHIQUES["repartition-des-votes"],
         subtitle: "Pour / Contre / Abstention / Non-votant",
         theme: "vote-positions",
         displayType: "donut",
@@ -48,7 +49,7 @@ export const DEPUTE_COMPORTEMENT_VOTE_SECTION = defineSection({
             },
             "kpi-vote-fidelite": {
                 data: {
-                    label: "fidélité au groupe",
+                    label: TITRES_GRAPHIQUES["fidelite-au-groupe"].toLowerCase(),
                     value: stats.tauxFidelite !== null ? `${stats.tauxFidelite}%` : "—",
                 },
             },
@@ -69,7 +70,7 @@ export const DEPUTE_COMPORTEMENT_VOTE_SECTION = defineSection({
             },
             "kpi-vote-breakdown": {
                 data: {
-                    title: "Répartition des votes",
+                    title: TITRES_GRAPHIQUES["repartition-des-votes"],
                     maxValue: stats.totalVotes,
                     items: [
                         { label: "Pour", value: stats.totalPour, color: votePositionColor("pour") },
@@ -92,11 +93,11 @@ export const DEPUTE_COMPORTEMENT_VOTE_SECTION = defineSection({
     blocks: [
         { type: "card", colSpan: 1, config: card("kpi-vote-total") },
         { type: "card", colSpan: 1, config: card("kpi-vote-participation") },
-        { type: "card", colSpan: 1, config: card("kpi-vote-fidelite") },
+        { type: "card", colSpan: 1, config: card("kpi-vote-fidelite"), comprendre: "fidelite-au-groupe" },
         { type: "card", colSpan: 1, config: card("kpi-vote-rebel") },
         // Rangée de 4 KPI : un seul accordéon sur toute la largeur.
         { type: "formulas", colSpan: 4, formulas: [F_DEPUTE_PARTICIPATION_VOTES] },
         { type: "card", colSpan: 2, config: card("kpi-vote-breakdown") },
-        { type: "chart", colSpan: 2, config: chart("chart-vote-positions") },
+        { type: "chart", colSpan: 2, config: chart("chart-vote-positions"), comprendre: "repartition-des-votes" },
     ],
 });

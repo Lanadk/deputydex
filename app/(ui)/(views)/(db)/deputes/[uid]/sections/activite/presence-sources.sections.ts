@@ -1,7 +1,7 @@
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CalendarRange } from "lucide-react";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { lireStat, pointsOf, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
-import { F_DEPUTE_ANNEE_MANDAT, F_DEPUTE_SOURCES } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence.formules";
 import { statDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/stat-depute";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, ChartConfig } from "@/app/(ui)/section-engine";
@@ -9,13 +9,13 @@ import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/section
 
 const CHARTS = {
     "chart-presence-sources": {
-        title: "Jours de présence par source",
+        title: TITRES_GRAPHIQUES["jours-de-presence-par-source"],
         subtitle: "Un même jour peut cumuler plusieurs sources",
         theme: "presence",
         displayType: "bar",
     },
     "chart-presence-annee-mandat": {
-        title: "Jours de présence par mois, par année de mandat",
+        title: TITRES_GRAPHIQUES["presence-par-annee-de-mandat"],
         subtitle: "Depuis sa prise de fonction dans la législature",
         theme: "presence",
         displayType: "bar",
@@ -44,7 +44,7 @@ export const DEPUTE_PRESENCE_SOURCES_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "chart", colSpan: 2, config: chart("chart-presence-sources"), formulas: [F_DEPUTE_SOURCES] },
-        { type: "chart", colSpan: 2, config: chart("chart-presence-annee-mandat"), formulas: [F_DEPUTE_ANNEE_MANDAT] },
+        { type: "chart", colSpan: 2, config: chart("chart-presence-sources"), comprendre: "jours-de-presence-par-source" },
+        { type: "chart", colSpan: 2, config: chart("chart-presence-annee-mandat"), comprendre: "presence-par-annee-de-mandat" },
     ],
 });

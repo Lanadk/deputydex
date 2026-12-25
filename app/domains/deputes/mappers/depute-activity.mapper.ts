@@ -1,6 +1,7 @@
 import { DeputeActivityEntity } from "@/app/domains/deputes/entities/depute-activity.entity";
 import { DeputeActivityDTO } from "@/app/domains/deputes/dto/depute-activity.dto";
 
+// [etape:niveaux]
 function toLevel(count: number): number {
     if (count === 0) return 0;
     if (count <= 3) return 1;
@@ -8,6 +9,7 @@ function toLevel(count: number): number {
     if (count <= 20) return 3;
     return 4;
 }
+// [/etape:niveaux]
 
 export function mapEntityToDeputeActivityDTO(
     entities: DeputeActivityEntity[]
