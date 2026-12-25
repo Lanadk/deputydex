@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
@@ -38,16 +39,23 @@ export function FigureGraphique({ id }: Readonly<{ id: GraphiqueId }>) {
     const choix = sujet === "legislature" ? null : CHOIX[sujet];
     const liste = useAsyncData(numero === null || !choix ? null : () => choix.charger(numero), `methodologie-${sujet}|${numero}`);
     const [choisi, setChoisi] = useState("");
+    // D'où vient le lecteur : la page montre le graphique qu'il consultait.
+    const recherche = useSearchParams();
+    const demande = recherche?.get(sujet) ?? null;
+    const groupe = recherche?.get("groupe") ?? undefined;
     const section = useMemo(() => sectionDuGraphique(id), [id]);
 
     if (liste.error) return <ErrorStateLib message="La liste de choix n'a pas pu être chargée." onRetry={liste.retry} />;
     if (numero === null || !section) return <Chargement />;
-    if (!choix) return <SectionBlockLoader key={`${id}|${numero}`} section={section} params={{ legislature: numero }} hideHeader />;
+    if (!choix) return <SectionBlockLoader key={`${id}|${numero}|${groupe}`} section={section} params={{ legislature: numero, groupe }} hideHeader />;
 
-    const options = liste.data;
-    if (!options) return <Chargement />;
+    if (!liste.data) return <Chargement />;
+    // La liste des scrutins ne contient que les derniers : celui qu'on consultait peut ne pas y être.
+    const options = demande && !liste.data.some((o) => o.value === demande)
+        ? [{ value: demande, label: sujet === "scrutin" ? "Le scrutin consulté" : "Le député consulté" }, ...liste.data]
+        : liste.data;
     // Sans choix du lecteur : le premier de la liste, pour montrer un graphique d'emblée.
-    const uid = options.some((o) => o.value === choisi) ? choisi : options[0]?.value;
+    const uid = [choisi, demande].find((v) => options.some((o) => o.value === v)) ?? options[0]?.value;
     if (!uid) return null;
 
     return (

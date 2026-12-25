@@ -28,11 +28,11 @@ export const COHESION_GROUPES_EVOLUTION_SECTION = defineSection({
         "(ex: SOC-NUPES → SOC en 16ᵉ législature), chacun avec sa propre période.",
     cols: 4,
     lazy: false,
-    fetch: async ({ legislature: leg }: ThemeParams) => {
+    fetch: async ({ legislature: leg, groupe }: ThemeParams & { groupe?: string }) => {
         const groupes = await groupesGateway.getGroupesList(leg);
 
         return {
-            "entity-chart-cohesion-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })) },
+            "entity-chart-cohesion-groupe": { entities: groupes.map((g) => ({ code: g.code, label: g.label })), seul: groupe },
         };
     },
     blocks: [

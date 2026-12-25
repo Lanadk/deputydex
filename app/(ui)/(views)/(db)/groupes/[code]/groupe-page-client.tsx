@@ -17,6 +17,7 @@ import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/score";
 import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
+import {LienAVenir} from "@/app/(ui)/components/methodologie/lien-comprendre";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {badgesGroupeApercu} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/badges";
@@ -129,12 +130,15 @@ export default function GroupePageClient({code}: { code: string }) {
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle="Classement par thème"
                     scoreDetails={detailsOuvert ? (score ? (
-                        <ScoreBreakdownCardLib
-                            bare
-                            compact
-                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
-                            footer={LECTURE_SCORE_GROUPE}
-                        />
+                        <div className="flex flex-col gap-3">
+                            <ScoreBreakdownCardLib
+                                bare
+                                compact
+                                items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
+                                footer={LECTURE_SCORE_GROUPE}
+                            />
+                            <LienAVenir id="un-groupe-score-du-groupe-par-theme" />
+                        </div>
                     ) : <SpinnerLib/>) : undefined}
                     highlights={
                         groupe ? (

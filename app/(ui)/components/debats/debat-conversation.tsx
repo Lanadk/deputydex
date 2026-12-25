@@ -1,5 +1,6 @@
 "use client";
 
+import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import React, { useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
@@ -70,6 +71,7 @@ export function DebatConversation({ titre, seance, paroles }: Readonly<{ titre: 
                 {chapitres.length > 1 && <KpiCardLib kpiValue={chapitres.length} kpiLabel="chapitres" />}
             </div>
             <ProportionBarLib segments={segmentsParCamp(paroles)} ariaLabel="Prises de parole par groupe" />
+            <div className="flex justify-end"><IconeMethodologie href="/methodologie#presence" /></div>
             </HeroPanelLib>
 
             <div className="debat__outils">

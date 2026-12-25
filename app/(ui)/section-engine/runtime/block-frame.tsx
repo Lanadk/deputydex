@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
+import {usePathname} from "next/navigation";
 import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
 import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
 import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
-import {LienComprendre} from "@/app/(ui)/components/methodologie/lien-comprendre";
+import {LienComprendre, LienMethodologie} from "@/app/(ui)/components/methodologie/lien-comprendre";
+import {cleDuBloc, liaisonDe, requeteDuSujet} from "@/app/(ui)/components/methodologie/liaison";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 
 type BlockFrameProps = {
@@ -38,11 +40,19 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
     // tous la même hauteur (un en-tête), les deux colonnes restent alignées.
     const formulas = block.formulas ?? [];
 
+    // Le lien posé sur le bloc, sinon celui que la liste des méthodologies donne à cet emplacement.
+    const chemin = usePathname();
+    const cle = cleDuBloc(chemin, profiledBlockId(block));
+    const requete = requeteDuSujet(chemin);
+    const lien = block.comprendre
+        ? <LienComprendre id={block.comprendre} requete={requete} />
+        : cle && liaisonDe(cle) ? <LienMethodologie cle={cle} requete={requete} /> : null;
+
     const contenu = (
         <>
             {/* Outil de perf (dev seulement) : temps de rendu React de chaque bloc. Sans l'outil, rendu direct. */}
             {children !== null && <DevPerfProfiler type={profiledBlockType(block)} id={profiledBlockId(block)}>{children}</DevPerfProfiler>}
-            {block.comprendre && <LienComprendre id={block.comprendre} />}
+            {lien && <div className="absolute right-3 top-3 z-10">{lien}</div>}
             {formulas.length > 0 && (
                 <AccordionLib
                     items={formulas.map(({ label, ...formula }, i) => ({
@@ -54,20 +64,21 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
             )}
         </>
     );
-    const empile = block.comprendre || formulas.length > 0 ? "flex flex-col gap-2" : "";
+    const empile = formulas.length > 0 ? "flex flex-col gap-2" : "";
+    const ancrage = lien ? "relative" : "";
 
     // Bloc à venir : le même contenu, flouté sous la mention, dans la même cellule de grille.
     if (block.bientot) {
         return (
             <div id={anchorId} className={colSpanClass}>
                 <ComingSoonLib label={typeof block.bientot === "string" ? block.bientot : undefined}>
-                    <div className={empile}>{contenu}</div>
+                    <div className={[ancrage, empile].filter(Boolean).join(" ")}>{contenu}</div>
                 </ComingSoonLib>
             </div>
         );
     }
 
-    return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, empile].filter(Boolean).join(" ")}>{contenu}</div>;
+    return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, ancrage, empile].filter(Boolean).join(" ")}>{contenu}</div>;
 }
 
 /** Type de bloc pour l'outil de perf, précisé pour un graphique (« chart:bar »). */

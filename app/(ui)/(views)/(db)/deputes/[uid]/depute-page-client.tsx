@@ -119,7 +119,7 @@ export default function DeputePageClient({
                                 items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
                                 footer={LECTURE_SCORE_DEPUTE}
                             />
-                            <LienComprendre id="score-d-activite" />
+                            <LienComprendre id="score-d-activite" requete={`?depute=${uid}`} />
                         </div>
                     ) : <SpinnerLib />) : undefined}
                     highlights={

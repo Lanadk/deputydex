@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
@@ -43,7 +43,9 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                 </header>
 
                 <Partie rang={0}>
-                    <FigureGraphique id={graphique.id} />
+                    <Suspense fallback={null}>
+                        <FigureGraphique id={graphique.id} />
+                    </Suspense>
                     <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                         {graphique.elements.map((e) => (
                             <div key={e.nom} className="border-l-2 border-accent pl-3">
