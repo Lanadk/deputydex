@@ -154,6 +154,16 @@ describe("ArenaBadgeCaseLib", () => {
         expect(container.querySelector(".arena-badge-case-lib--score-details")).toBeNull();
     });
 
+    it("score details: action on the title line", () => {
+        render(
+            <ArenaBadgeCaseLib badges={BADGES} score={<p>Score 60</p>} scoreDetails={<p>Votes solennels</p>}
+                scoreDetailsTitle="Classement par thème" scoreDetailsAction={<a href="/methodologie">Méthodologie</a>} />
+        );
+
+        const titre = screen.getByRole("heading", { name: "Classement par thème" });
+        expect(titre.parentElement).toContainElement(screen.getByRole("link", { name: "Méthodologie" }));
+    });
+
     it("score details: no score, no place for them", () => {
         const { container } = render(<ArenaBadgeCaseLib badges={BADGES} scoreDetails={<p>Votes solennels</p>} />);
 

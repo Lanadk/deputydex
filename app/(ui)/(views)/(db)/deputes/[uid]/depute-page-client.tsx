@@ -111,16 +111,14 @@ export default function DeputePageClient({
                     )}
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle={TITRES_GRAPHIQUES["score-d-activite"]}
+                    scoreDetailsAction={<LienComprendre id="score-d-activite" requete={`?depute=${uid}`} />}
                     scoreDetails={detailsOuvert && !horsScorePresidence ? (score ? (
-                        <div className="flex flex-col gap-3">
-                            <ScoreBreakdownCardLib
-                                bare
-                                compact
-                                items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
-                                footer={LECTURE_SCORE_DEPUTE}
-                            />
-                            <LienComprendre id="score-d-activite" requete={`?depute=${uid}`} />
-                        </div>
+                        <ScoreBreakdownCardLib
+                            bare
+                            compact
+                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
+                            footer={LECTURE_SCORE_DEPUTE}
+                        />
                     ) : <SpinnerLib />) : undefined}
                     highlights={
                         id ? (

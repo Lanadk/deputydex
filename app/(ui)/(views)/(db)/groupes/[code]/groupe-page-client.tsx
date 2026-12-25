@@ -129,16 +129,14 @@ export default function GroupePageClient({code}: { code: string }) {
                     )}
                     scoreDetailsId={detailsId}
                     scoreDetailsTitle="Classement par thème"
+                    scoreDetailsAction={<LienAVenir id="un-groupe-score-du-groupe-par-theme" />}
                     scoreDetails={detailsOuvert ? (score ? (
-                        <div className="flex flex-col gap-3">
-                            <ScoreBreakdownCardLib
-                                bare
-                                compact
-                                items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
-                                footer={LECTURE_SCORE_GROUPE}
-                            />
-                            <LienAVenir id="un-groupe-score-du-groupe-par-theme" />
-                        </div>
+                        <ScoreBreakdownCardLib
+                            bare
+                            compact
+                            items={composantesToBreakdownItems(composantesDuBareme(scoreBareme, score.composantes))}
+                            footer={LECTURE_SCORE_GROUPE}
+                        />
                     ) : <SpinnerLib/>) : undefined}
                     highlights={
                         groupe ? (

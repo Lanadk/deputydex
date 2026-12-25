@@ -51,6 +51,8 @@ export type ArenaBadgeCaseLibProps = {
     scoreDetails?: React.ReactNode;
     /** Titre du détail du score (facultatif) */
     scoreDetailsTitle?: string;
+    /** Action au bout de la ligne du titre du détail (ex. lien de méthodologie) */
+    scoreDetailsAction?: React.ReactNode;
     /** id du détail du score (cible du bouton qui l'ouvre, via aria-controls) */
     scoreDetailsId?: string;
     /** Zone sous le score et les badges, sur toute la largeur (ex. détail du score). */
@@ -97,6 +99,7 @@ export function ArenaBadgeCaseLib({
     score,
     scoreDetails,
     scoreDetailsTitle,
+    scoreDetailsAction,
     scoreDetailsId,
     highlights,
     details,
@@ -212,7 +215,12 @@ export function ArenaBadgeCaseLib({
                                     if (fermeture && e.target === e.currentTarget) setDernierDetail(null);
                                 }}
                             >
-                                {scoreDetailsTitle && <h4 className="arena-badge-case-lib__score-details-title">{scoreDetailsTitle}</h4>}
+                                {(scoreDetailsTitle || scoreDetailsAction) && (
+                                    <div className="arena-badge-case-lib__score-details-head">
+                                        {scoreDetailsTitle && <h4 className="arena-badge-case-lib__score-details-title">{scoreDetailsTitle}</h4>}
+                                        {scoreDetailsAction && <div className="arena-badge-case-lib__score-details-action">{scoreDetailsAction}</div>}
+                                    </div>
+                                )}
                                 {detailAffiche}
                             </section>
                         )}
