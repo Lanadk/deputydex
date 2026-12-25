@@ -1858,47 +1858,6 @@
         @apply flex flex-1 flex-col justify-center;
     }
 
-    .arena-badge-case-lib__badges,
-    .arena-badge-case-lib__zone--badges {
-        position: relative;
-    }
-
-    .arena-badge-case-lib__rules-btn {
-        @apply absolute top-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full cursor-pointer;
-        border: 1px solid var(--border-main);
-        background: var(--surface-2);
-    }
-
-    .arena-badge-case-lib__rules {
-        @apply relative flex flex-col gap-3;
-    }
-
-    .arena-badge-case-lib__rules-title {
-        @apply m-0 pr-10 text-sm font-bold uppercase tracking-wide;
-    }
-
-    .arena-badge-case-lib__rules .arena-badge-case-lib__rules-btn {
-        @apply -top-1 right-0;
-    }
-
-    .arena-badge-rules-lib {
-        @apply grid grid-cols-1 md:grid-cols-2 gap-3 m-0 p-0 list-none;
-    }
-
-    .arena-badge-rules-lib__item {
-        @apply flex items-start gap-3 rounded-lg p-3;
-        border: 1px solid var(--border-main);
-        background: var(--surface-2);
-    }
-
-    .arena-badge-rules-lib__text {
-        @apply flex min-w-0 flex-1 flex-col gap-1 text-sm;
-    }
-
-    .arena-badge-rules-lib__rule {
-        color: var(--text-muted);
-    }
-
     .arena-badge-case-lib__slot {
         @apply flex justify-center;
     }

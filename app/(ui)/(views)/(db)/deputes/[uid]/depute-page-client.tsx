@@ -6,7 +6,6 @@ import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
-import {ArenaBadgeRulesLib} from "@/app/(ui)/components/arena/arena-badge-rules-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
@@ -89,7 +88,6 @@ export default function DeputePageClient({
                     frame={{ roofColor, roof, emblem: "inline", studs: false }}
                     showProgress={false}
                     badges={toBadgeCaseItems(badges.data ?? [])}
-                    badgesRules={<ArenaBadgeRulesLib badges={toBadgeCaseItems(badges.data ?? [])}/>}
                     emptyLabel={badges.error ? "Impossible de charger les badges pour le moment." : badges.data ? undefined : "Chargement des badges…"}
                     badgeSize={44}
                     score={erreurScore ? (
