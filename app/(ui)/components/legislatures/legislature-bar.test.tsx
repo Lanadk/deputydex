@@ -5,6 +5,7 @@ import "@testing-library/jest-dom";
 const mockUsePathname = jest.fn();
 jest.mock("next/navigation", () => ({
     usePathname: () => mockUsePathname(),
+    useRouter: () => ({ back: jest.fn(), push: jest.fn() }),
 }));
 
 const mockSetLegislature = jest.fn();
@@ -38,12 +39,20 @@ describe("LegislatureBar", () => {
     });
 
     it("n'ajoute aucune barre là où le sélecteur est masqué : le contenu seul", () => {
-        mockUsePathname.mockReturnValue("/scrutins/VTANR5L17V1");
+        mockUsePathname.mockReturnValue("/statistics");
 
         const { container } = render(<LegislatureBar><p>contenu</p></LegislatureBar>);
 
         expect(container.querySelector(".barre-legislature")).toBeNull();
         expect(screen.getByText("contenu")).toBeInTheDocument();
+    });
+
+    it("sur une page intérieure sans sélecteur, la barre porte le retour", () => {
+        mockUsePathname.mockReturnValue("/scrutins/VTANR5L17V1");
+
+        const { container } = render(<LegislatureBar><p>contenu</p></LegislatureBar>);
+
+        expect(container.querySelector(".barre-legislature__barre")).toContainElement(screen.getByRole("link", { name: "Retour : Scrutins" }));
     });
 
     it("le panneau s'ouvre sans retirer le bouton de la barre", () => {

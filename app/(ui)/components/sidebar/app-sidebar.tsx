@@ -4,6 +4,8 @@ import {useLayoutEffect, useRef} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {PanelLeftOpen, PanelLeftClose, Menu} from "lucide-react";
+import {isPageInterieure} from "@/app/(ui)/components/navigation/back-navigation";
+import {PageBackLink} from "@/app/(ui)/components/navigation/page-back-link";
 import {useSidebar} from "@/app/(ui)/providers/sidebar-provider";
 import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
 import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
@@ -54,7 +56,9 @@ export default function AppSidebar() {
                     size="small"
                     onClick={toggle}
                 />
-                <SpanLib className="min-w-0 truncate text-sm font-semibold">{sectionLabel}</SpanLib>
+                {isPageInterieure(pathname)
+                    ? <PageBackLink/>
+                    : <SpanLib className="min-w-0 truncate text-sm font-semibold">{sectionLabel}</SpanLib>}
                 <div className="ml-auto shrink-0">
                     <LegislatureSelector/>
                 </div>
