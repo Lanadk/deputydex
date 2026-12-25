@@ -1,0 +1,144 @@
+/* Actu du mois : en-tête et article principal. */
+@layer components {
+    /* L'actu du mois, en une de journal : titres en serif, rubriques en capitales,
+       filets fins entre les articles, colonne de droite séparée d'un filet vertical. */
+    .home-une {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(24px, 4vh, 40px);
+        padding: clamp(32px, 8vh, 88px) var(--home-gutter) clamp(32px, 6vh, 64px);
+        border-top: 1px solid var(--border-main);
+    }
+
+    .home-une__entete {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-top: 14px;
+        border-top: 3px solid var(--foreground);
+    }
+
+    .home-une__bandeau {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-main);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .home-une__direct { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-danger); }
+
+    .home-une__point {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+        animation: home-une-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes home-une-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 50%, transparent); }
+        50% { box-shadow: 0 0 0 6px transparent; }
+    }
+
+    .home-une__periode { color: var(--subtitle-accent); font-variant-numeric: tabular-nums; }
+
+    .home-une__titre {
+        margin: 0;
+        font-family: var(--home-serif);
+        font-size: clamp(36px, 5.2cqi, 72px);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -.02em;
+        text-wrap: balance;
+    }
+
+    .home-une__grille {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+        gap: 0 clamp(24px, 3cqi, 48px);
+    }
+
+    .home-une__principal { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .home-une__colonne {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-width: 0;
+        padding-left: clamp(24px, 3cqi, 48px);
+        border-left: 1px solid var(--border-main);
+    }
+
+    .home-une__rubrique {
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .home-une__lien { color: inherit; text-decoration: none; }
+
+    .home-une__lien:hover, .home-une__lien:focus-visible {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: .15em;
+    }
+
+    .home-une__titre-principal {
+        margin: 0;
+        font-family: var(--home-serif);
+        font-size: clamp(28px, 3.6cqi, 50px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -.015em;
+        text-wrap: balance;
+    }
+
+    .home-une__chapo {
+        margin: 0;
+        max-width: 62ch;
+        font-size: clamp(16px, 1.5cqi, 19px);
+        line-height: 1.55;
+        color: var(--subtitle-accent);
+        text-wrap: pretty;
+    }
+
+    .home-une__chapo strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+    .home-une__verdict {
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        font-size: .82em;
+    }
+
+    .home-une__barre {
+        display: flex;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--surface-2);
+    }
+
+    .home-une__barre > span { height: 100%; }
+
+    .home-une__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 0;
+        margin: 0;
+        font-size: 12px;
+        color: var(--subtitle-accent);
+    }
+
+    .home-une__meta > span + span::before { content: "·"; margin: 0 8px; }
+}

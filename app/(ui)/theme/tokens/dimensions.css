@@ -1,0 +1,10 @@
+/* Rayons et ombres des cartes : identiques dans les trois thèmes. */
+:root {
+    /* Numeric */
+    --card-radius: 1rem;
+    --card-radius-lg: 1.25rem;
+
+    --card-shadow-soft: 0 6px 18px rgba(34, 50, 68, 0.08);
+    --card-shadow-hover: 0 12px 28px rgba(34, 50, 68, 0.14);
+    --card-border: var(--ui-steel-soft);
+}

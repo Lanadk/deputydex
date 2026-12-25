@@ -1,0 +1,47 @@
+/* Débats publics sur téléphone : un titre, puis le contenu. */
+@media (max-width: 639px) {
+    .debats-entete--accueil { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .debats-hero__resume { display: none; }
+    .debats-explications > div { border: 0; background: transparent; }
+    .debats-explications button { padding: 6px 0; font-size: var(--text-small); text-decoration: underline; }
+    .debats-explications [role="region"] { padding: 0 0 8px; }
+
+    /* Accueil : une ligne par rubrique, toutes visibles. */
+    .debats-hub .bento-lib__grid { grid-auto-rows: auto; gap: 10px; }
+    .debats-hub .bento-tile { padding: 14px; }
+    .debats-tuile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+    .debats-tuile__icone { grid-row: span 2; padding: 10px; border-radius: 14px; }
+    .debats-tuile__titre { grid-column: 2; font-size: 16px; }
+    .debats-tuile__resume { grid-column: 2; font-size: var(--text-small); line-height: 1.35; }
+    .debats-tuile__action { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+    .debats-tuile__consulter { display: none; }
+
+    /* Recherche et bouton « Filtrer » sur une ligne. */
+    .debats-filtres, .debat__outils { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .debats-filtres .input-label, .debat__outils .input-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .debats-jour h2 { font-size: 15px; }
+    .themes-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .themes-grille .link-card-lib { padding: 10px 12px; }
+    .themes-grille .link-card-lib__title { font-size: 14px; }
+
+    /* Page d'un débat : les chiffres et la répartition tiennent en quelques lignes. */
+    .debat { gap: 10px; }
+    .debat__chiffres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .debat__chiffres > * { gap: 0; padding: 6px 4px; }
+    .debat__chiffres > * > :first-child { font-size: 17px; }
+    .debat__chiffres > * > :last-child { font-size: var(--text-caption); }
+    /* Deux colonnes égales : au fil du texte, leur largeur suivait la longueur des noms. */
+    .debat .proportion-bar-lib__legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+    .debat .proportion-bar-lib__item { min-width: 0; gap: 0; }
+    .debat .proportion-bar-lib__figures { gap: 5px; }
+    .debat .proportion-bar-lib__dot { width: 7px; height: 7px; }
+    .debat .proportion-bar-lib__value { font-size: 14px; }
+    .debat .proportion-bar-lib__percent { font-size: 11px; }
+    .debat .proportion-bar-lib__label { padding-left: 12px; font-size: 11px; line-height: 1.3; }
+    .debat__outils { position: sticky; top: var(--barre-mobile-hauteur); z-index: 30; margin: 0 -16px; padding: 8px 16px; border-bottom: 1px solid var(--lana-border-main); background: var(--lana-surface-2); }
+    .debat__outils:has(.filter-panel-lib--open) { z-index: 50; }
+    .debat__legende { display: none; }
+    .question-page { gap: 10px; }
+    .question-page__faits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .question-page__faits > div:first-child { grid-column: 1 / -1; }
+}

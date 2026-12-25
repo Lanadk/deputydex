@@ -1,0 +1,17 @@
+@layer components {
+    /* Initiales d'un député sans photo (PhotoDepute) : remplissent le cadre, taille
+       proportionnelle à lui, couleur de texte héritée. */
+    .photo-depute-initiales {
+        container-type: size;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        user-select: none;
+    }
+    .photo-depute-initiales > span { font-size: 38cqmin; }
+}

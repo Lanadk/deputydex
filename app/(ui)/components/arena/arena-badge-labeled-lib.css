@@ -1,0 +1,16 @@
+@layer components {
+    /* ArenaBadgeLabeledLib — molécule : le badge et son nom dessous, de la largeur du badge. */
+    .arena-badge-labeled-lib {
+        @apply inline-flex flex-col items-center gap-2 m-0;
+        width: var(--arena-badge-size, 96px);
+    }
+
+    .arena-badge-labeled-lib__label {
+        @apply text-xs font-semibold text-center leading-tight;
+        color: var(--foreground);
+    }
+
+    .arena-badge-labeled-lib--locked .arena-badge-labeled-lib__label {
+        color: var(--text-muted);
+    }
+}

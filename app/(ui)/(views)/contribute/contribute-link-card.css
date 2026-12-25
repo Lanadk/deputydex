@@ -1,0 +1,24 @@
+@layer components {
+    /* -------------------------------------------------------
+       Link card (carte cliquable menant vers un lien externe)
+       ------------------------------------------------------- */
+    .link-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid var(--border-main);
+        border-radius: 0.5rem;
+        background-color: var(--surface-1);
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .link-card:hover {
+        border-color: var(--accent);
+        background-color: var(--surface-2);
+    }
+
+    .link-card:active {
+        background-color: var(--surface-3);
+    }
+}

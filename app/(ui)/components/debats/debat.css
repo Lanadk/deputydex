@@ -1,0 +1,11 @@
+/* Débats publics : séances et page d'un débat. */
+.debats-jour { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.debats-jour h2 { font-size: 18px; font-weight: 900; }
+.debat { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.debat__chiffres, .debat .proportion-bar-lib { width: 100%; min-width: 0; }
+.debat__chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+
+.debat__outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.debat__compte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
+/* Les filtres suivent la lecture sur grand écran. */
+@media (min-width: 1181px) { .debat__outils { position: sticky; top: 0; z-index: 5; background: var(--lana-background); padding: 10px 0; } }

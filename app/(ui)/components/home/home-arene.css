@@ -1,0 +1,73 @@
+@layer components {
+    /* Cadre d'arène de l'accueil : palette 1, comme ArenaFrameLib, sans toit. */
+    .home-arene {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 2vh, 18px);
+        padding: clamp(28px, 5vh, 48px) clamp(16px, 4cqi, 48px);
+        background-color: var(--background);
+        border: 4px solid var(--p1-steel-4);
+        border-radius: var(--card-radius-lg);
+        box-shadow: 0 0 0 2px var(--p1-steel-3), var(--card-shadow-soft);
+    }
+
+    /* Emblème : petit logo dans un cartouche, à cheval sur le bord haut ; son
+       fond masque le cadre derrière lui. */
+    .home-arene__embleme {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 1;
+        display: flex;
+        width: 72px;
+        aspect-ratio: 674 / 390;
+        box-sizing: content-box;
+        padding: 5px 10px;
+        background-color: var(--background);
+        border: 3px solid var(--p1-steel-4);
+        border-radius: 8px;
+        transform: translate(-50%, -50%);
+    }
+    .home-arene__embleme img { width: 100%; height: 100%; object-fit: contain; }
+    /* Filet intérieur, au rouge des toits d'arène. */
+    .home-arene::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 2px solid var(--p1-red-3);
+        border-radius: calc(var(--card-radius-lg) - 6px);
+        pointer-events: none;
+    }
+
+
+    .home-arene__plot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--p1-blue-3);
+        border: 2px solid var(--p1-steel-4);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+    .home-arene__plot--tl { top: 18px; left: 18px; }
+    .home-arene__plot--tr { top: 18px; right: 18px; }
+    .home-arene__plot--br { bottom: 18px; right: 18px; }
+    .home-arene__plot--bl { bottom: 18px; left: 18px; }
+
+    .home-arene__socle {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 76px;
+        height: 22px;
+        fill: var(--p1-blue-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 3;
+        stroke-linejoin: round;
+        transform: translate(-50%, 60%);
+    }
+}

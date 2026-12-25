@@ -1,0 +1,90 @@
+/* Thème clair (défaut) : surfaces, texte, bordures, boutons et champs. */
+:root {
+    --message-ecran: #ffffff;
+    --message-recu: #e9e9eb;
+    --message-recu-texte: #000000;
+    --message-envoye: #2c2c2e;
+    --message-envoye-texte: #ffffff;
+
+    /* -------------------------------------------------------
+       SEMANTIC TOKENS — consumed by components
+       All values must reference a UI or type alias.
+       ------------------------------------------------------- */
+
+    /* Core */
+    --background: var(--ui-paper);
+    --foreground: var(--ui-ink);
+
+    /* Surfaces */
+    --surface-1: var(--ui-paper-soft);
+    --surface-2: var(--ui-white);
+    --surface-3: var(--ui-surface);
+    --field-surface: var(--surface-1);
+    /* Ligne alternée des tableaux zébrés (TableLib `striped`) */
+    --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
+    /* Voile posé sur la page derrière un panneau ouvert (FilterPanelLib) */
+    --overlay: color-mix(in srgb, var(--ui-ink) 45%, transparent);
+
+    /* Accents. --accent sert aussi de couleur de texte (liens, onglet actif) :
+       le bleu clair (--ui-info) n'atteint pas 4,5:1 sur les fonds clairs. */
+    --accent: var(--ui-info-strong);
+    --accent-warm: var(--ui-warm);
+    --accent-danger: var(--ui-danger);
+
+    /* Typography */
+    --title-accent: var(--type-blue);
+    --subtitle-accent: var(--ui-steel-muted);
+    --highlight: var(--type-yellow);
+
+    /* Statistiques — « types » blanc / rouge / bleu de la palette P1 : un accent
+       (bandeau, halo, bordure ; fond teinté par color-mix) et l'encre lisible sur
+       la tuile comme sur ce fond teinté. */
+    --stat-type-rouge: var(--ui-warm);
+    --stat-type-rouge-ink: var(--ui-danger);
+    --stat-type-bleu: var(--ui-info);
+    --stat-type-bleu-ink: var(--ui-info-strong);
+    --stat-type-blanc: var(--ui-steel);
+    --stat-type-blanc-ink: var(--ui-ink);
+
+    /* Card */
+    --bg-card: var(--surface-2);
+
+    /* Borders */
+    --border-main: var(--ui-steel-soft);
+    --border-header: var(--ui-steel-soft);
+
+    /* Neon accents — frames, gradients */
+    --border-accent-1: var(--type-red);
+    --border-accent-2: var(--highlight);
+    --border-accent-3: var(--title-accent);
+
+    /* Buttons (texte blanc sur --ui-info : 2,1:1 seulement, d'où le bleu foncé) */
+    --btn-primary-bg: var(--ui-info-strong);
+    --btn-primary-hover: color-mix(in srgb, var(--ui-info-strong) 75%, var(--ui-ink));
+    --btn-primary-text: var(--ui-white);
+
+    /* Active tab of TabsLib "segmented" (white on blue-3 would be too faint) */
+    --tab-segmented-active-bg: var(--ui-info-strong);
+    --tab-segmented-active-text: var(--ui-white);
+
+    --btn-secondary-bg: var(--ui-ink);
+    --btn-secondary-hover: var(--ui-info-strong);
+    --btn-secondary-text: var(--ui-white);
+
+    --btn-tertiary-bg: var(--surface-3);
+    --btn-tertiary-hover: var(--surface-1);
+    --btn-tertiary-text: var(--ui-ink);
+
+    /* Toggle */
+    --toggle-bg: var(--ui-steel-soft);
+    --toggle-bg-active: var(--btn-primary-bg);
+    --toggle-slider-bg: var(--ui-white);
+    --toggle-border: var(--border-main);
+    --toggle-focus: var(--accent);
+
+    /* Span */
+    --span-clickable: var(--ui-info-strong);
+
+    /* Pastille numérotée de TimelineLib, sur --ui-warning */
+    --timeline-marker-text: var(--ui-white);
+}

@@ -1,0 +1,24 @@
+@layer components {
+    /* Les ancres s'arrêtent sous la barre de la législature, et sous xl sous celle
+       du sommaire (AnchorMenuLib). */
+    .theme-chiffres { --sticky-offset: calc(var(--barre-mobile-hauteur) + 1rem); }
+    @media (max-width: 1279px) {
+        .theme-chiffres { --sticky-offset: calc(var(--barre-mobile-hauteur) + 4.5rem); }
+    }
+
+    /* Page d'un thème « Chiffres clés » : la section se voit à son bandeau de
+       titre, ses graphiques et tableaux ont des titres plus petits. */
+    .theme-chiffres section[aria-labelledby] > div:first-child {
+        padding: 14px 16px;
+        border-bottom: 0;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    }
+    .theme-chiffres section[aria-labelledby] > div:first-child h3 { font-size: 22px; font-weight: 800; }
+    .theme-chiffres .chart-lib__title {
+        font-size: 14px;
+        font-weight: 600;
+        padding-left: 10px;
+        border-left: 3px solid var(--accent);
+    }
+}

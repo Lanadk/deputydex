@@ -1,0 +1,38 @@
+/* Alias : palette → rôle. Un thème ne redéfinit que ceux qui changent chez lui. */
+:root {
+    /* -------------------------------------------------------
+       UI ALIASES — P1 → semantic meaning
+       Maps palette shades to functional roles.
+       Use these in semantic tokens, never raw P1 vars.
+       ------------------------------------------------------- */
+
+    --ui-danger: var(--p1-red-4);
+    --ui-success: var(--p1-green-4);
+    --ui-warning: var(--p1-orange-4);
+    --ui-warm: var(--p1-red-3);
+    --ui-red-light: var(--p1-red-2);
+
+    --ui-info: var(--p1-blue-3);
+    --ui-info-soft: var(--p1-blue-2);
+    --ui-info-strong: var(--p1-blue-4);
+
+    --ui-white: var(--p1-white-1);
+    --ui-paper: var(--p1-white-3);
+    --ui-paper-soft: var(--p1-white-2);
+    --ui-surface: var(--p1-white-4);
+
+    --ui-steel: var(--p1-steel-2);
+    --ui-steel-soft: var(--p1-steel-1);
+    --ui-steel-muted: var(--p1-steel-3);
+    --ui-ink: var(--p1-steel-4);
+
+    /* -------------------------------------------------------
+       TYPE ALIASES — P2 → semantic meaning
+       ------------------------------------------------------- */
+
+    --type-red: var(--p2-1);
+    --type-red-deep: var(--p2-2);
+    --type-blue: var(--p2-3);
+    --type-yellow: var(--p2-4);
+    --type-olive: var(--p2-5);
+}

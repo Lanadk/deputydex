@@ -28,7 +28,7 @@ interface ChartLegendLibProps {
  * SVG et sa légende débordaient de
  * `.chart-lib__body` au lieu de s'adapter. Ici, du flexbox HTML classique
  * (`flex-wrap`) qui pousse la hauteur de la carte plutôt que de déborder —
- * voir `.chart-legend-lib` dans globals.css.
+ * voir `.chart-legend-lib` dans chart-legend-lib.css.
  */
 export const ChartLegendLib: React.FC<ChartLegendLibProps> = ({ items, selected = [], onToggle, onReset }) => {
     const labels = useLanaLabels().chart;

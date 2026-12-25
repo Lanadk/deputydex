@@ -1,0 +1,12 @@
+/* Pastille au-dessus d'un titre de page (accueil, hémicycle). */
+@layer components {
+    .page-pill {
+        align-self: flex-start;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--subtitle-accent);
+        border: 1px solid var(--border-main);
+        border-radius: 999px;
+        padding: 5px 12px;
+    }
+}

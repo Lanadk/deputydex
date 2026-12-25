@@ -1,0 +1,51 @@
+/* Hémicycle : tablette, mobile, mouvement réduit. */
+@layer components {
+    /* Tablette : légende et détail l'un sous l'autre (retour à la ligne naturel). */
+    @media (max-width: 1023px) {
+        .hemicycle-page {
+            --hemi-header-top: 32px;
+            --hemi-panel-bottom: 40px;
+        }
+
+        .hemicycle-legend,
+        .hemicycle-detail { flex-basis: 100%; }
+    }
+
+    /* Mobile : plan moins couché pour garder les sièges lisibles, détail empilé. */
+    @media (max-width: 640px) {
+        .hemicycle-page {
+            --hemi-header-top: 16px;
+            --hemi-gutter: 16px;
+            --hemi-lift: .04;
+            --hemi-view: 30%;
+            --hemi-tilt: 32deg;
+            --hemi-panel-top: 16px;
+            --hemi-panel-bottom: 32px;
+            --hemi-detail-height: 0px;
+            --hemi-card-width: 160px;
+        }
+
+        .hemicycle-panel { gap: 24px; }
+        .hemicycle-legend { gap: 6px; }
+        .hemicycle-legend__btn { padding: 8px 10px; font-size: 12px; gap: 6px; }
+
+        .hemicycle-detail {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .hemicycle-detail__big { font-size: 24px; }
+    }
+
+    .hemicycle-detail__big {
+        display: block;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hemicycle-seat, .hemicycle-perchoir-label { animation: none; transition: none; }
+    }
+}

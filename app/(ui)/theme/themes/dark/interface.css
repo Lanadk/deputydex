@@ -1,0 +1,73 @@
+/* Thème sombre : surfaces bleu nuit et bleu profond, accents jaunes. */
+:root.dark {
+    --message-ecran: #000000;
+    --message-recu: #26252a;
+    --message-recu-texte: #ffffff;
+    --message-envoye: #e5e5ea;
+    --message-envoye-texte: #1c1c1e;
+
+    --ui-warning: var(--p1-orange-3); /* plus clair : lisible sur les fonds sombres */
+
+    /* Semantic tokens */
+    --background: var(--ui-ink); /* inverted vs light */
+    --foreground: var(--ui-paper);
+
+    --surface-1: var(--ui-ink);
+    --surface-2: var(--ui-info-strong); /* card bg is blue-deep in dark */
+    --surface-3: var(--p1-steel-3);
+    --field-surface: var(--surface-1);
+    --table-row-alt: color-mix(in srgb, var(--foreground) 12%, var(--surface-2));
+    --overlay: color-mix(in srgb, var(--ui-ink) 65%, transparent);
+
+    /* Teintes claires : lisibles sur le fond et sur les cartes bleu foncé (--surface-2) */
+    --accent: var(--ui-info-soft);
+    --accent-warm: var(--type-yellow); /* yellow replaces red-warm in dark */
+    --accent-danger: var(--ui-red-light);
+
+    --title-accent: var(--type-yellow); /* yellow titles in dark */
+    --subtitle-accent: var(--ui-steel-soft);
+    --highlight: var(--type-yellow);
+
+    /* Statistiques — « types » blanc / rouge / bleu de la palette P1 (voir le
+       thème clair). Tuiles bleu foncé en sombre : encres claires. */
+    --stat-type-rouge: var(--ui-warm);
+    --stat-type-rouge-ink: var(--ui-red-light);
+    --stat-type-bleu: var(--ui-info-soft);
+    --stat-type-bleu-ink: var(--ui-info-soft);
+    --stat-type-blanc: var(--ui-white);
+    --stat-type-blanc-ink: var(--ui-white);
+
+    --bg-card: var(--surface-2);
+
+    --border-main: var(--ui-steel-muted);
+    --border-header: var(--ui-steel-muted);
+
+    --border-accent-1: var(--type-red);
+    --border-accent-2: var(--type-yellow);
+    --border-accent-3: var(--ui-info);
+
+    --btn-primary-bg: var(--ui-info);
+    --btn-primary-hover: var(--ui-info-soft);
+    --btn-primary-text: var(--ui-ink); /* dark text on light blue */
+
+    --tab-segmented-active-bg: var(--ui-info);
+    --tab-segmented-active-text: var(--ui-ink);
+
+    --btn-secondary-bg: var(--p1-steel-3);
+    --btn-secondary-hover: var(--ui-info);
+    --btn-secondary-text: var(--ui-paper);
+
+    --btn-tertiary-bg: var(--ui-ink);
+    --btn-tertiary-hover: var(--p1-steel-3);
+    --btn-tertiary-text: var(--ui-paper);
+
+    --toggle-bg: var(--p1-steel-3);
+    --toggle-bg-active: var(--btn-primary-bg);
+    --toggle-slider-bg: var(--ui-paper);
+    --toggle-border: var(--border-main);
+    --toggle-focus: var(--accent);
+
+    --span-clickable: var(--ui-info-soft);
+
+    --timeline-marker-text: var(--ui-ink);
+}

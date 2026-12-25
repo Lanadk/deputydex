@@ -1,0 +1,45 @@
+/* Toit d'arène d'une fiche (DeputeArenaRoof, GroupeArenaRoof). */
+@layer components {
+    .fiche-arena-roof {
+        @apply flex flex-1 min-w-0 items-center gap-4;
+        color: var(--arena-roof-title);
+    }
+    .fiche-arena-roof__photo {
+        @apply relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl;
+        width: 72px;
+        height: 90px;
+        border: 3px solid var(--p1-steel-4);
+        background-color: var(--surface-3);
+        color: var(--foreground);
+    }
+    /* Logo de groupe : carré, sur blanc (les logos sont dessinés pour un fond blanc). */
+    .fiche-arena-roof__photo--logo {
+        width: 90px;
+        background-color: var(--p1-white-1);
+    }
+    .fiche-arena-roof__identite {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+    .fiche-arena-roof__nom {
+        @apply m-0 text-2xl sm:text-3xl font-extrabold;
+        color: var(--arena-roof-title);
+        text-shadow: var(--arena-roof-title-shadow);
+    }
+    .fiche-arena-roof__sous-titre {
+        @apply m-0 text-sm sm:text-base font-medium;
+        color: var(--arena-roof-title);
+        opacity: 0.92;
+    }
+    .fiche-arena-roof__etiquettes {
+        @apply mt-1 flex flex-wrap gap-2 p-0 list-none;
+    }
+    .fiche-arena-roof__etiquette {
+        @apply inline-block rounded-full px-3 py-0.5 text-xs font-semibold;
+        color: var(--arena-roof-title);
+        background-color: color-mix(in srgb, var(--p1-steel-4) 25%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p1-white-1) 30%, transparent);
+    }
+    .fiche-arena-roof__lien:hover {
+        background-color: color-mix(in srgb, var(--p1-steel-4) 40%, transparent);
+    }
+}

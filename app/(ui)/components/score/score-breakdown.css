@@ -1,0 +1,91 @@
+@layer components {
+    /* Libellé | barre (35 % au plus) | valeur : tient sur un petit écran. */
+    .score-breakdown__ligne {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(3rem, 35%) auto;
+        align-items: center;
+        gap: 12px 16px;
+    }
+
+    .score-breakdown__valeur {
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--surface-3);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Détail compact : tuiles sur deux colonnes, en petit ; une seule colonne
+       quand la place manque. */
+    .score-breakdown--compact {
+        container-type: inline-size;
+    }
+    .score-breakdown__titre-compact {
+        @apply text-xs font-bold uppercase tracking-wide mb-2;
+    }
+    .score-breakdown__tuiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 24px;
+    }
+    @container (width < 320px) {
+        .score-breakdown__tuiles { grid-template-columns: minmax(0, 1fr); }
+    }
+    .score-breakdown__tuile {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 4px 0;
+    }
+    .score-breakdown__tuile-tete {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .score-breakdown__tuile-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .score-breakdown__tuile-score {
+        font-size: 14px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    .score-breakdown__tuile-barre {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--surface-3);
+        overflow: hidden;
+    }
+    .score-breakdown__tuile-barre > div {
+        height: 100%;
+        border-radius: 999px;
+    }
+    .score-breakdown__tuile-pied {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        font-size: 11px;
+        line-height: 1.3;
+        color: var(--subtitle-accent);
+        white-space: nowrap;
+    }
+    .score-breakdown__tuile-pied .score-breakdown__valeur {
+        padding: 0 6px;
+        font-size: 11px;
+        color: var(--foreground);
+    }
+    .score-breakdown__note-compact {
+        margin-top: 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--subtitle-accent);
+    }
+}

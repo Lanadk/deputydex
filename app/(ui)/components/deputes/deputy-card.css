@@ -1,0 +1,89 @@
+@layer components {
+    /* -------------------------------------------------------
+       DeputyCard — TCG component classes
+       ------------------------------------------------------- */
+    /* Shell */
+    .deputy-card-shell {
+        border-radius: 12px;
+        background: linear-gradient(
+                135deg,
+                var(--deputy-card-bg-start) 0%,
+                var(--deputy-card-bg-mid) 50%,
+                var(--deputy-card-bg-end) 100%
+        );
+        box-shadow: 0 0 0 1.5px var(--deputy-card-border-1),
+        0 0 0 3px var(--deputy-card-border-2),
+        0 0 0 4.5px var(--deputy-card-border-3),
+        0 8px 32px color-mix(in srgb, var(--deputy-card-glow) 50%, transparent),
+        0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Shimmer overlay */
+    .deputy-card-shimmer {
+        mix-blend-mode: screen;
+    }
+
+    /* Parti banner */
+    .deputy-card-banner {
+        background: linear-gradient(
+                90deg,
+                var(--deputy-card-banner-bg-start),
+                var(--deputy-card-banner-bg-mid),
+                var(--deputy-card-banner-bg-end)
+        );
+    }
+
+    .deputy-card-banner-text {
+        color: var(--deputy-card-banner-text);
+    }
+
+    /* Separator */
+    .deputy-card-separator {
+        background: linear-gradient(
+                90deg,
+                transparent,
+                var(--deputy-card-separator-1),
+                var(--deputy-card-separator-2),
+                var(--deputy-card-separator-3),
+                transparent
+        );
+    }
+
+    /* Nameplate */
+    .deputy-card-nameplate {
+        background: linear-gradient(
+                180deg,
+                color-mix(in srgb, var(--deputy-card-nameplate-bg) 60%, transparent) 0%,
+                var(--deputy-card-nameplate-bg) 100%
+        );
+    }
+
+    .deputy-card-nameplate-text {
+        color: var(--deputy-card-nameplate-text);
+    }
+
+    .deputy-card-nameplate-muted {
+        color: var(--deputy-card-nameplate-muted);
+    }
+
+    /* Corner accents */
+    .deputy-card-corner {
+        color: var(--deputy-card-corner);
+    }
+
+    /* Dots */
+    .deputy-card-dot-1 {
+        background-color: var(--deputy-card-dot-1);
+        box-shadow: 0 0 4px var(--deputy-card-dot-1);
+    }
+
+    .deputy-card-dot-2 {
+        background-color: var(--deputy-card-dot-2);
+        box-shadow: 0 0 4px var(--deputy-card-dot-2);
+    }
+
+    .deputy-card-dot-3 {
+        background-color: var(--deputy-card-dot-3);
+        box-shadow: 0 0 4px var(--deputy-card-dot-3);
+    }
+}

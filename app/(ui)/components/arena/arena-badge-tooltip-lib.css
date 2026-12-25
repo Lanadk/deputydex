@@ -1,0 +1,44 @@
+@layer components {
+    .arena-badge-tooltip-lib {
+        @apply relative inline-flex flex-col items-center gap-1.5;
+        cursor: default;
+    }
+
+    .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg {
+        transform: translateY(-3px) rotate(-4deg);
+    }
+
+    .arena-badge-tooltip-lib__times {
+        @apply absolute -top-1 -right-2 rounded-full px-1.5 text-xs font-bold leading-5;
+        background: var(--foreground);
+        color: var(--background);
+    }
+
+    .arena-badge-tooltip-lib__bubble {
+        @apply flex flex-col gap-1;
+    }
+
+    .arena-badge-tooltip-lib__title {
+        font-size: 13px;
+    }
+
+    .arena-badge-tooltip-lib__status {
+        font-weight: 600;
+        color: var(--ui-success);
+    }
+
+    .arena-badge-tooltip-lib__status--locked {
+        color: var(--text-muted);
+    }
+
+    .arena-badge-tooltip-lib__progress {
+        @apply flex flex-col gap-1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .arena-badge-tooltip-lib:focus-visible .arena-badge-lib__svg { transform: none; }
+        .arena-badge-lib__svg { transition: none; }
+        .arena-badge-lib:hover .arena-badge-lib__svg { transform: none; }
+        .arena-badge-lib:hover .arena-badge-lib__glint { animation: none; }
+    }
+}

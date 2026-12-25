@@ -1,0 +1,9 @@
+/* Changement de thème (ThemeSwitcherLib) : aucune transition le temps que les nouvelles couleurs
+   soient peintes, pour que tout bascule d'un coup. Hors @layer et en !important pour passer
+   devant les transitions de MUI X Charts (fill), injectées sans couche. Sauf l'indicateur du
+   sélecteur, qui n'anime que sa position et doit glisser vers le thème choisi. */
+:root.theme-switching *:not(.theme-switch__indicator),
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+    transition: none !important;
+}

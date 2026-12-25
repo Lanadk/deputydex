@@ -1,0 +1,15 @@
+/* Design system : palette → alias → tokens sémantiques de chaque thème.
+   Un token propre à un thème se déclare dans les trois (THEME-02). */
+@import "./tokens/palette.css";
+@import "./tokens/aliases.css";
+@import "./tokens/dimensions.css";
+@import "./themes/light/interface.css";
+@import "./themes/light/data-viz.css";
+@import "./themes/light/cards.css";
+@import "./themes/dark/interface.css";
+@import "./themes/dark/data-viz.css";
+@import "./themes/dark/cards.css";
+@import "./themes/accessible/interface.css";
+@import "./themes/accessible/data-viz.css";
+@import "./themes/accessible/cards.css";
+@import "./lana-bridge.css";

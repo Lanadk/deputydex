@@ -1,6 +1,6 @@
 /**
  * Couleurs des positions de vote ("pour", "contre", "abstention", "non_votant", "absent"),
- * tirées des tokens du design system (globals.css, section « Votes » de chaque thème) :
+ * tirées des tokens du design system (theme/themes/<thème>/data-viz.css) :
  * elles suivent les thèmes clair / sombre / accessible.
  *
  * Deux jeux, volontairement distincts :

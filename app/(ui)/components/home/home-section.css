@@ -1,0 +1,11 @@
+@layer components {
+    .home-section__more {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: var(--span-clickable);
+    }
+
+    .home-section__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+}

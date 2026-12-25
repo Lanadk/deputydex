@@ -1,0 +1,176 @@
+/* Aperçus des tuiles : hémicycle, fiches, groupes, scrutin, frise. */
+@layer components {
+    /* Hémicycle dessiné (SVG) : un point par siège, calé en bas de sa place. */
+
+    /* Répartition des sièges : une barre aux couleurs des groupes, les plus grands nommés. */
+    .home-vitrine__repartition { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .home-vitrine__repartition-barre {
+        display: flex;
+        gap: 2px;
+        height: 22px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--surface-3);
+    }
+
+    .home-vitrine__repartition-barre > span {
+        flex-basis: 0;
+        transform-origin: left;
+        animation: home-vitrine-largeur .8s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    @keyframes home-vitrine-largeur {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+
+    .home-vitrine__legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
+
+    .home-vitrine__legende-item { display: inline-flex; align-items: center; gap: 6px; }
+    .home-vitrine__legende-item b { font-variant-numeric: tabular-nums; }
+    .home-vitrine__legende-item--attente { width: 56px; height: 14px; border-radius: 6px; background: var(--surface-3); }
+
+    .home-vitrine__puce { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* Éventail de fiches de députés, aux couleurs des plus grands groupes. */
+    .home-vitrine__fiches {
+        flex: 1 1 0;
+        display: grid;
+        place-items: center;
+        min-height: 0;
+    }
+
+    .home-vitrine__fiche {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 58px;
+        padding: 8px 6px;
+        border-radius: 9px;
+        color: var(--fiche-texte, var(--subtitle-accent));
+        background: linear-gradient(160deg, var(--fiche-g1, var(--surface-3)), var(--fiche-g2, var(--surface-3)));
+        box-shadow: 0 10px 24px -14px rgb(0 0 0 / .5);
+        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .home-vitrine__fiche:nth-child(1) { transform: translateX(-30px) rotate(-12deg); }
+    .home-vitrine__fiche:nth-child(2) { transform: translateY(-4px); z-index: 1; }
+    .home-vitrine__fiche:nth-child(3) { transform: translateX(30px) rotate(12deg); }
+
+    .home-vitrine__tuile--dex:hover .home-vitrine__fiche:nth-child(1) { transform: translateX(-42px) rotate(-16deg); }
+    .home-vitrine__tuile--dex:hover .home-vitrine__fiche:nth-child(3) { transform: translateX(42px) rotate(16deg); }
+
+    .home-vitrine__silhouette { width: 24px; height: 24px; opacity: .85; }
+
+    .home-vitrine__fiche-ligne { width: 80%; height: 3px; border-radius: 999px; background: currentColor; opacity: .5; }
+    .home-vitrine__fiche-ligne--courte { width: 50%; opacity: .3; }
+
+    .home-vitrine__fiche-code { font-size: 9px; font-weight: 800; letter-spacing: .04em; }
+
+    /* Sigles des groupes, de la gauche vers la droite. */
+    /* Une vignette par groupe ; la grille passe à la ligne plutôt que de tronquer. */
+    .home-vitrine__pastilles {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+        align-content: end;
+        gap: 8px 4px;
+    }
+
+    .home-vitrine__pastille {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .home-vitrine__pastille-logo {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        box-shadow: inset 0 0 0 2px var(--groupe);
+    }
+
+    .home-vitrine__pastille-logo img { width: 36px; height: 36px; object-fit: contain; }
+
+    .home-vitrine__pastille-logo b {
+        position: absolute;
+        right: -7px;
+        bottom: -5px;
+        min-width: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: var(--groupe);
+        color: var(--groupe-texte);
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 15px;
+        text-align: center;
+    }
+
+    .home-vitrine__pastille-sigle { font-size: 12px; font-weight: 900; color: var(--groupe); }
+
+    .home-vitrine__pastille-code {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        color: var(--subtitle-accent);
+    }
+
+    .home-vitrine__pastille-logo--attente { background: var(--surface-3); box-shadow: none; }
+
+    /* Dernier vote important : résultat, titre, voix. */
+    .home-vitrine__vote { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-width: 0; }
+
+    .home-vitrine__vote-meta { font-size: 12px; color: var(--subtitle-accent); }
+
+    .home-vitrine__verdict { font-weight: 800; }
+
+    .home-vitrine__vote-titre {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-family: var(--home-serif);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .home-vitrine__vote-barre { flex-shrink: 0; display: flex; height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+    .home-vitrine__vote-barre > span { height: 100%; }
+
+    .home-vitrine__vote--attente > span { height: 12px; border-radius: 6px; background: var(--surface-3); }
+    .home-vitrine__vote--attente > span:nth-child(2) { height: 18px; }
+    .home-vitrine__vote--attente > span:last-child { width: 60%; }
+
+    /* Frise de la législature : une étape par gouvernement, de plus en plus soutenue. */
+    .home-vitrine__frise {
+        flex: 1 1 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        min-height: 0;
+    }
+
+    .home-vitrine__frise > span {
+        flex: 1;
+        height: 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--bento-tile-color) calc(35% + var(--etape) * 65%), transparent);
+    }
+
+    .home-vitrine__frise--attente > span { background: var(--surface-3); }
+}

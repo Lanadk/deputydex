@@ -1,0 +1,54 @@
+/* Thème clair (défaut) : graphiques, votes, scores, hémicycle, calendrier. */
+:root {
+    /* -------------------------------------------------------
+       Charts — categorical palette
+       Dedicated data-viz colors, distinct in all themes.
+       ------------------------------------------------------- */
+    --chart-1: var(--p1-blue-3);
+    --chart-2: var(--p1-red-3);
+    --chart-3: var(--p2-4);
+    --chart-4: var(--p2-3);
+    --chart-5: var(--p1-steel-3);
+    --chart-6: var(--p1-blue-4);
+    --chart-7: var(--p1-red-4);
+    --chart-8: var(--p2-5);
+
+    /* -------------------------------------------------------
+       Votes — positions de vote (thème clair)
+       Tableaux, barres, textes : --vote-*. Hémicycle (plan 3D) :
+       --vote-hemicycle-*, alignés sur les couleurs de graphique.
+       ------------------------------------------------------- */
+    --vote-pour: var(--p1-green-3);
+    --vote-contre: var(--p1-red-3);
+    --vote-abstention: var(--p2-5);
+    --vote-non-votant: var(--p1-steel-3);
+    --vote-absent: var(--p1-steel-1);
+    --vote-hemicycle-pour: var(--chart-1);
+    --vote-hemicycle-contre: var(--chart-2);
+    --vote-hemicycle-abstention: var(--chart-3);
+
+    /* Score (parse) : paliers aux couleurs du barème Warcraft Logs, du gris au
+       doré (ScoreCardLib, PALIERS_SCORE) ; plus soutenus pour rester lisibles
+       sur fond clair. */
+    --parse-commun: #6b6b6b;
+    --parse-inhabituel: #1a9e00;
+    --parse-rare: #0062e0;
+    --parse-epique: #9028d6;
+    --parse-legendaire: #e06a00;
+    --parse-mythique: #c94f92;
+    --parse-parfait: #b8933a;
+
+    /* Hémicycle coloré par un indicateur : quarts, du plus élevé (3) au plus bas (0) */
+    --hemicycle-tranche-3: var(--p1-green-3);
+    --hemicycle-tranche-2: color-mix(in srgb, var(--p2-4) 70%, var(--p1-orange-3));
+    --hemicycle-tranche-1: var(--p1-orange-3);
+    --hemicycle-tranche-0: var(--p1-red-3);
+    --hemicycle-sans-donnee: color-mix(in srgb, var(--p1-steel-2) 70%, var(--p1-steel-3));
+
+    /* Calendrier d'activité : niveau 0 (aucun scrutin) à 4 (le plus actif) */
+    --activity-calendar-0: var(--p1-white-2);
+    --activity-calendar-1: var(--p1-steel-2);
+    --activity-calendar-2: var(--p1-blue-3);
+    --activity-calendar-3: var(--p1-blue-4);
+    --activity-calendar-4: var(--p1-red-3);
+}

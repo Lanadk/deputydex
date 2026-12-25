@@ -1,0 +1,78 @@
+/* Accueil : contenu du héros (logo, titre, hémicycle). */
+@layer components {
+    /* Grand logo, au-dessus du titre. */
+    .home__logo {
+        display: flex;
+        align-items: center;
+        width: var(--home-logo-width);
+        max-width: 100%;
+        aspect-ratio: 674 / 390; /* proportions du SVG */
+    }
+
+    .home__logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* Logo selon le thème, choisi en CSS : présent dès le rendu serveur. */
+    .home__logo-sombre,
+    :root.dark .home__logo-clair,
+    :root.accessible .home__logo-clair { display: none; }
+    :root.dark .home__logo-sombre,
+    :root.accessible .home__logo-sombre { display: block; }
+
+    .home__title {
+        margin: 0;
+        /* cqi = % de la largeur de la page (pas de l'écran) : le titre suit la place réelle. */
+        font-size: clamp(36px, 5cqi, 68px);
+        line-height: 1.02;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        text-wrap: balance;
+    }
+
+    .home__lead {
+        max-width: 620px;
+        text-wrap: pretty;
+    }
+
+    .home__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    /* L'hémicycle aux couleurs des groupes : prend la hauteur qui reste dans l'écran. */
+    /* Le dessin garde ses proportions (celles du viewBox), sa hauteur bornée par
+       l'écran ; la légende suit en dessous, jamais par-dessus. */
+    .home__hemicycle {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: min(760px, 100%);
+        margin-top: 8px;
+    }
+
+    .home__hemicycle-legende {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 14px;
+        font-size: 13px;
+        color: var(--subtitle-accent);
+    }
+
+    .home__hemicycle-legende .page-pill { margin: 0; }
+
+    .home__hemicycle-lien {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 700;
+        color: var(--span-clickable);
+    }
+
+    .home__hemicycle:hover .home__hemicycle-lien { text-decoration: underline; text-underline-offset: 3px; }
+
+    .home__coverage {
+        margin: 0;
+        font-size: 13px;
+        color: var(--subtitle-accent);
+    }
+}

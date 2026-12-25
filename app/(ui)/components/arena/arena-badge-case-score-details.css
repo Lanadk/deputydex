@@ -1,0 +1,135 @@
+/* ArenaBadgeCaseLib : détail du score. */
+@layer components {
+    /* Détail du score (scoreDetails), dans la zone du score. Étroit : il se
+       déplie sous le score. Large : la zone du score s'étend vers la droite sur
+       toute la largeur (chiffres clés et badges masqués), le détail à côté du
+       score ; à la fermeture, elle se replie de même (classe -fermeture, posée
+       le temps de l'animation). */
+    .arena-badge-case-lib__score-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        width: 100%;
+    }
+    .arena-badge-case-lib__score-details {
+        min-width: 0;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-main);
+        text-align: left;
+        animation: arena-score-details-deplier .25s ease-out;
+    }
+    .arena-badge-case-lib--score-details-fermeture .arena-badge-case-lib__score-details {
+        animation: arena-score-details-replier .25s ease-in forwards;
+    }
+    .arena-badge-case-lib__score-details-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .arena-badge-case-lib__score-details-title {
+        @apply text-xs font-bold uppercase tracking-wide;
+        color: var(--subtitle-accent);
+    }
+    /* Marges négatives : l'icône ne grandit pas la ligne du titre. */
+    .arena-badge-case-lib__score-details-action {
+        margin: -5px 0 -5px auto;
+    }
+    @container arena-frame (min-width: 640px) {
+        /* La zone des badges reste dans la grille, invisible, sous la zone du
+           score étendue : la rangée garde sa hauteur, rien ne bouge autour. */
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__zone--badges {
+            grid-column: 2;
+            grid-row: 1;
+            visibility: hidden;
+        }
+        .arena-badge-case-lib--score-details-fermeture .arena-badge-case-lib__zone--badges {
+            visibility: visible;
+            animation: arena-badges-revenir .3s ease-in;
+        }
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__zone--score {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            z-index: 1;
+            animation: arena-score-etendre .35s cubic-bezier(.2, .7, .2, 1);
+        }
+        .arena-badge-case-lib--score-details-fermeture .arena-badge-case-lib__zone--score {
+            animation: arena-score-replier .3s cubic-bezier(.8, 0, .8, .3) forwards;
+        }
+        /* Le score garde sa largeur de carte fermée (mesurée, à défaut
+           calculée) et le détail est posé à côté, hors du flux : ni la largeur
+           ni la hauteur de la zone ne dépendent du détail, le score et son
+           bouton ne bougent pas. Détail plus haut que la zone : il défile. */
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__zone--score .arena-frame-lib__zone-body {
+            position: relative;
+        }
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__score-row {
+            align-items: flex-start;
+        }
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__score-main {
+            width: var(--arena-score-main-largeur, calc(var(--arena-aside-width) - 2.5rem - 2 * var(--arena-zone-border)));
+            flex: none;
+        }
+        .arena-badge-case-lib__score-details {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            left: calc(var(--arena-score-main-largeur, calc(var(--arena-aside-width) - 2.5rem - 2 * var(--arena-zone-border))) + 1.25rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: safe center;
+            overflow-y: auto;
+            padding: 0 0 0 1.25rem;
+            border-top: 0;
+            border-left: 1px dashed var(--border-main);
+            animation: arena-score-details-apparaitre .35s ease-out;
+        }
+        .arena-badge-case-lib--score-details-fermeture .arena-badge-case-lib__score-details {
+            animation: arena-score-details-disparaitre .3s ease-in forwards;
+        }
+    }
+    /* La zone part de la largeur de la colonne du score et se découvre jusqu'au
+       bord droit (et l'inverse à la fermeture). */
+    @keyframes arena-score-etendre {
+        from { clip-path: inset(0 calc(100% - var(--arena-aside-width)) 0 0 round var(--arena-zone-radius)); }
+        to { clip-path: inset(0 0 0 0 round var(--arena-zone-radius)); }
+    }
+    @keyframes arena-score-replier {
+        from { clip-path: inset(0 0 0 0 round var(--arena-zone-radius)); }
+        to { clip-path: inset(0 calc(100% - var(--arena-aside-width)) 0 0 round var(--arena-zone-radius)); }
+    }
+    @keyframes arena-score-details-apparaitre {
+        from { opacity: 0; }
+        40% { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes arena-badges-revenir {
+        from { opacity: 0; }
+        50% { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes arena-score-details-disparaitre {
+        from { opacity: 1; }
+        50% { opacity: 0; }
+        to { opacity: 0; }
+    }
+    @keyframes arena-score-details-deplier {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes arena-score-details-replier {
+        from { opacity: 1; transform: none; }
+        to { opacity: 0; transform: translateY(-6px); }
+    }
+    /* Durée quasi nulle plutôt qu'aucune animation : la fin de l'animation du
+       détail retire le détail fermé. */
+    @media (prefers-reduced-motion: reduce) {
+        .arena-badge-case-lib__score-details,
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__zone--score,
+        .arena-badge-case-lib--score-details .arena-badge-case-lib__zone--badges {
+            animation-duration: 1ms !important;
+        }
+    }
+}

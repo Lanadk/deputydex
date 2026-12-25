@@ -1,0 +1,7 @@
+/* Débats publics : thèmes, résumé et explications. */
+.themes-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.themes-choisi { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.themes-choisi h2 { font-size: 20px; font-weight: 800; }
+.themes-choisi a { font-size: 13px; font-weight: 700; text-decoration: underline; }
+.debats-hero__resume { font-size: 15px; line-height: 1.5; }
+.debats-explications { width: 100%; }

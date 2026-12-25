@@ -1,0 +1,33 @@
+/* ArenaBadgeCaseLib : zones des badges et des chiffres clés. */
+@layer components {
+    /* Highlights au-dessus des badges, dans la même zone ; les deux se partagent
+       à parts égales la hauteur de la zone score à côté. */
+    .arena-badge-case-lib__zone--with-highlights .arena-frame-lib__zone-body {
+        @apply flex flex-col gap-5;
+    }
+    .arena-badge-case-lib__highlights,
+    .arena-badge-case-lib__badges {
+        @apply flex flex-1 flex-col justify-center;
+    }
+
+    .arena-badge-case-lib__slot {
+        @apply flex justify-center;
+    }
+
+    .arena-badge-case-lib .arena-badge-labeled-lib__label {
+        color: var(--foreground);
+    }
+
+    .arena-badge-case-lib .arena-badge-lib--locked .arena-badge-lib__svg {
+        opacity: 0.45;
+    }
+
+    .arena-badge-case-lib .arena-badge-labeled-lib--locked .arena-badge-labeled-lib__label {
+        color: var(--text-muted);
+    }
+
+    .arena-badge-case-lib__empty {
+        @apply text-sm text-center m-0;
+        color: var(--text-muted);
+    }
+}

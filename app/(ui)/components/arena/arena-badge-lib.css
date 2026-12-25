@@ -1,0 +1,67 @@
+@layer components {
+    /* -------------------------------------------------------
+       ArenaBadgeLib — badge d'arène (succès), atome : la médaille seule
+       Couleurs de la face et du cerclage : arena-badge-lib.variants.ts
+       ------------------------------------------------------- */
+    .arena-badge-lib {
+        @apply inline-flex m-0;
+        width: var(--arena-badge-size, 96px);
+    }
+
+    .arena-badge-lib__svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--p1-steel-4) 30%, transparent));
+        transition: transform 200ms ease;
+    }
+
+    .arena-badge-lib:hover .arena-badge-lib__svg {
+        transform: translateY(-3px) rotate(-4deg);
+    }
+
+    .arena-badge-lib__outline {
+        fill: var(--p1-steel-4);
+        stroke: var(--p1-steel-4);
+        stroke-width: 14;
+        stroke-linejoin: round;
+    }
+
+    .arena-badge-lib__rim {
+        stroke-width: 10;
+        stroke-linejoin: round;
+    }
+
+    .arena-badge-lib__facets {
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.55;
+    }
+
+    .arena-badge-lib__shine {
+        fill: var(--p1-white-1);
+        opacity: 0.4;
+    }
+
+    .arena-badge-lib__glint {
+        fill: var(--p1-white-1);
+        opacity: 0;
+    }
+
+    .arena-badge-lib:hover .arena-badge-lib__glint {
+        animation: arena-badge-glint 700ms ease-out;
+    }
+
+    @keyframes arena-badge-glint {
+        0% { opacity: 0; transform: translateX(-20px); }
+        25% { opacity: 0.6; }
+        100% { opacity: 0; transform: translateX(110px); }
+    }
+
+    .arena-badge-lib--locked .arena-badge-lib__svg {
+        filter: grayscale(1);
+        opacity: 0.4;
+    }
+}
