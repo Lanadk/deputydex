@@ -1,6 +1,6 @@
 /* Palette brute, commune aux trois thèmes (accessible.css en redéfinit deux teintes).
    P1 : structure de l'interface ; P2 : accents typographiques et graphiques.
-   Les composants ne lisent jamais la palette directement : ils passent par un alias. */
+   Un composant ne la lit pas directement : il passe par un token de thème (CSS-05). */
 :root {
     /* -------------------------------------------------------
        P1 — STRUCTURAL PALETTE

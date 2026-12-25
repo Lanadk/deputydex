@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { checkStyles, type SourceFile } from "./style-conventions";
 
 /**
  * Identifiant de règle, partagé avec eslint.config.mjs et app/9.CONFORMITE.md :
@@ -20,6 +21,7 @@ const RULE_THEMES = {
     NOM: "Nommage",
     LIB: "Component library",
     THEME: "Thèmes",
+    CSS: "Styles",
     PERF: "Performance et pages",
 } as const;
 type RuleId = `${keyof typeof RULE_THEMES}-${string}`;
@@ -45,9 +47,6 @@ const DOMAIN_SUBFOLDERS = new Set([
     // Hors doc d'origine, admis : constantes métier partagées et données de référence.
     "constants", "references",
 ]);
-
-/** Token de mise en page déclaré dans la base de globals.css ; les autres communs sont dans theme/tokens/. */
-const THEME_INDEPENDENT_TOKENS = new Set(["--barre-mobile-hauteur"]);
 
 const isTest = (name: string) => /\.test(-helpers)?\.tsx?$/.test(name);
 const rel = (p: string) => path.relative(ROOT, p).split(path.sep).join("/");
@@ -177,87 +176,23 @@ export function checkUseCases(): Violation[] {
     return out;
 }
 
-// ── Thèmes ───────────────────────────────────────────────────────────────────
+// ── Thèmes et styles ─────────────────────────────────────────────────────────
 
-const THEMES = [":root", ":root.dark", ":root.accessible"] as const;
-
-const THEME_DIR = path.join(APP, "(ui)", "theme");
-
-/** Tous les fichiers .css sous un dossier. */
-function cssFiles(dir: string): string[] {
+/** Tous les fichiers sous un dossier dont le nom finit par l'une des extensions. */
+function sources(dir: string, extensions: RegExp): SourceFile[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const p = path.join(dir, entry.name);
-        if (entry.isDirectory()) return cssFiles(p);
-        return entry.name.endsWith(".css") ? [p] : [];
+        if (entry.isDirectory()) return entry.name === "generated" ? [] : sources(p, extensions);
+        return extensions.test(entry.name) ? [{ file: rel(p), content: read(p) }] : [];
     });
 }
 
-/** Tokens déclarés par chaque bloc de thème (un thème peut avoir plusieurs blocs et fichiers). */
-export function themeTokens(css: string): Record<(typeof THEMES)[number], Set<string>> {
-    const tokens = Object.fromEntries(THEMES.map((t) => [t, new Set<string>()])) as Record<(typeof THEMES)[number], Set<string>>;
-    const opening = /(^|\n)\s*(:root(?:\.dark|\.accessible)?)\s*\{/g;
-    let match: RegExpExecArray | null;
-    while ((match = opening.exec(css))) {
-        let i = opening.lastIndex;
-        let depth = 1;
-        while (depth > 0 && i < css.length) {
-            if (css[i] === "{") depth++;
-            else if (css[i] === "}") depth--;
-            i++;
-        }
-        const body = css.slice(opening.lastIndex, i - 1);
-        const theme = match[2] as (typeof THEMES)[number];
-        for (const m of body.matchAll(/(--[\w-]+)\s*:/g)) if (m[1]) tokens[theme].add(m[1]);
-    }
-    return tokens;
-}
-
-/**
- * Un token de couleur est défini dans les trois thèmes (clair, sombre, accessible).
- * Ceux de theme/tokens/ (palette, alias, dimensions) sont communs : déclarés une
- * fois, un thème ne redéfinit que ceux qui changent chez lui.
- */
-export function checkThemeTokens(): Violation[] {
-    const tokensDir = path.join(THEME_DIR, "tokens") + path.sep;
-    const themeFiles = cssFiles(THEME_DIR);
-    const shared = themeTokens(themeFiles.filter((f) => f.startsWith(tokensDir)).map(read).join("\n"))[":root"];
-    const tokens = themeTokens(
-        [path.join(APP, "globals.css"), ...themeFiles.filter((f) => !f.startsWith(tokensDir))].map(read).join("\n"),
-    );
-    const all = new Set(THEMES.flatMap((t) => [...tokens[t]]));
-    const out: Violation[] = [];
-    for (const token of all) {
-        if (shared.has(token) || THEMES.every((t) => tokens[t].has(token))) continue;
-        if (THEME_INDEPENDENT_TOKENS.has(token) && tokens[":root"].has(token)) continue;
-        // --lana-* : renvoi vers un token des thèmes, résolu dans chacun d'eux.
-        if (token.startsWith("--lana-") && tokens[":root"].has(token)) continue;
-        const missing = THEMES.filter((t) => !tokens[t].has(token));
-        out.push({
-            rule: "THEME-02",
-            file: rel(THEME_DIR),
-            message: `${token} manque dans ${missing.join(", ")}.`,
-            doc: DOC.theme,
-        });
-    }
-    return out;
-}
-
-/** Un fichier CSS que personne n'importe ne s'applique pas, sans aucune erreur au build. */
-export function checkCssImported(): Violation[] {
-    const all = cssFiles(APP);
-    const imported = new Set(
-        all.flatMap((file) =>
-            [...read(file).matchAll(/@import\s+["'](\.[^"']+\.css)["']/g)].map((m) => path.resolve(path.dirname(file), m[1] ?? "")),
-        ),
-    );
-    return all
-        .filter((file) => file !== path.join(APP, "globals.css") && !imported.has(file))
-        .map((file) => ({
-            rule: "THEME-03" as const,
-            file: rel(file),
-            message: "fichier CSS importé nulle part : l'ajouter à theme/index.css, styles/index.css ou lana-ui.css.",
-            doc: DOC.css,
-        }));
+/** Règles THEME-02, THEME-03 et CSS-xx : voir style-conventions.ts. */
+export function checkStyleSheets(): Violation[] {
+    return checkStyles(sources(APP, /\.css$/), sources(APP, /\.tsx?$/)).map((v) => ({
+        ...v,
+        doc: v.rule.startsWith("THEME") ? DOC.theme : DOC.css,
+    }));
 }
 
 // ── Pages ────────────────────────────────────────────────────────────────────
@@ -294,8 +229,7 @@ const CHECKS = [
     checkDomainLayout,
     checkPorts,
     checkUseCases,
-    checkThemeTokens,
-    checkCssImported,
+    checkStyleSheets,
     checkNoLoadingInDb,
 ];
 
