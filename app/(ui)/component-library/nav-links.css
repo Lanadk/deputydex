@@ -1,0 +1,32 @@
+@layer components {
+    /* -------------------------------------------------------
+       Navigation links
+       ------------------------------------------------------- */
+    .nav-link {
+        @apply font-medium transition-all;
+        color: var(--lana-foreground);
+        opacity: 0.7;
+        position: relative;
+    }
+
+    .nav-link:hover {
+        opacity: 1;
+        transform: scale(1.05);
+        color: var(--lana-accent);
+    }
+
+    .nav-link-active {
+        opacity: 1;
+        color: var(--lana-accent);
+    }
+
+    .nav-link-active::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--lana-accent);
+    }
+}

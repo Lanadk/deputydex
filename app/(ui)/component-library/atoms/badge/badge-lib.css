@@ -1,0 +1,28 @@
+@layer components {
+    /* -------------------------------------------------------
+       BadgeLib
+       ------------------------------------------------------- */
+    /* Rayon = moitié de la hauteur d'une ligne (12px) : pilule sur une ligne, rectangle arrondi
+       si un texte long passe à la ligne (au lieu d'une ellipse qui rogne le texte). */
+    .badge-lib {
+        @apply inline-flex items-center px-3 py-1 text-xs;
+        max-width: 100%;
+        border-radius: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .badge-lib--primary {
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+    }
+
+    .badge-lib--secondary {
+        background-color: var(--lana-btn-secondary-bg);
+        color: var(--lana-btn-secondary-text);
+    }
+
+    .badge-lib--tertiary {
+        background-color: var(--lana-btn-tertiary-bg);
+        color: var(--lana-btn-tertiary-text);
+    }
+}

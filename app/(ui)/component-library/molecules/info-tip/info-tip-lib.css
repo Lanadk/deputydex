@@ -1,0 +1,59 @@
+@layer components {
+    /* -------------------------------------------------------
+       InfoTipLib — icône « i » et bulle d'information
+       ------------------------------------------------------- */
+    .info-tip-lib {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        vertical-align: middle;
+    }
+
+    .info-tip-lib__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        color: var(--lana-subtitle-accent);
+        cursor: pointer;
+    }
+
+    .info-tip-lib__button:hover,
+    .info-tip-lib__button[aria-expanded="true"] {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-foreground);
+    }
+
+    .info-tip-lib__button:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    .info-tip-lib__bubble {
+        position: absolute;
+        top: calc(100% + 6px);
+        z-index: 30;
+        display: block;
+        width: max-content;
+        max-width: min(20rem, 80vw);
+        padding: 8px 10px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-2);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+        letter-spacing: normal;
+        text-align: left;
+        text-transform: none;
+        white-space: normal;
+        color: var(--lana-foreground);
+    }
+
+    .info-tip-lib__bubble--start { left: 0; }
+    .info-tip-lib__bubble--end { right: 0; }
+}

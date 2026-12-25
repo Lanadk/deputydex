@@ -1,0 +1,14 @@
+@layer components {
+    /* BareButtonLib : bouton sans habillage, seul l'anneau de focus clavier se voit. */
+    .bare-button-lib {
+        @apply inline-flex rounded-lg p-0 m-0 border-0 bg-transparent;
+        color: inherit;
+        font: inherit;
+        outline: none;
+    }
+
+    .bare-button-lib:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 4px;
+    }
+}

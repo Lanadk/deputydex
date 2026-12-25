@@ -1,0 +1,69 @@
+@layer components {
+    .chart-legend-lib {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-top: 4px;
+    }
+
+    .chart-legend-lib__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .chart-legend-lib__swatch {
+        width: 10px;
+        height: 10px;
+        min-width: 10px;
+        margin-top: 4px;
+        border-radius: 2px;
+    }
+
+    .chart-legend-lib__label {
+        font-size: 12px;
+        color: var(--lana-foreground);
+        /* Labels longs (ex: catégories socio-professionnelles) : on les
+           laisse passer à la ligne plutôt que de les tronquer — l'objectif
+           de cette légende est justement de garder toute l'info lisible. */
+        overflow-wrap: break-word;
+    }
+
+    /* Légende cliquable : chaque item filtre les séries affichées */
+    .chart-legend-lib__item--toggle {
+        padding: 2px 6px;
+        margin: -2px -6px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    .chart-legend-lib__item--toggle:hover,
+    .chart-legend-lib__item--toggle:focus-visible {
+        border-color: var(--lana-border-main);
+    }
+
+    .chart-legend-lib__item--toggle[aria-pressed="true"] {
+        border-color: var(--lana-border-main);
+        font-weight: 700;
+    }
+
+    .chart-legend-lib__item--off {
+        opacity: 0.4;
+    }
+
+    .chart-legend-lib__reset {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+        background: transparent;
+        border: none;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}

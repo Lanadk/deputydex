@@ -1,0 +1,56 @@
+@layer components {
+    /* -------------------------------------------------------
+       ButtonLib
+       ------------------------------------------------------- */
+    .btn-lib {
+        @apply inline-flex items-center rounded-lg font-medium;
+    }
+
+    .btn-lib:disabled {
+        @apply cursor-not-allowed opacity-40;
+    }
+
+    .btn-lib--small {
+        @apply px-3 py-1.5 text-sm;
+    }
+
+    .btn-lib--medium {
+        @apply px-6 py-3 text-base;
+    }
+
+    .btn-lib--large {
+        @apply px-8 py-4 text-lg;
+    }
+
+    .btn-lib--primary {
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    .btn-lib--secondary {
+        background-color: var(--lana-btn-secondary-bg);
+        color: var(--lana-btn-secondary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    .btn-lib--tertiary {
+        background-color: var(--lana-btn-tertiary-bg);
+        color: var(--lana-btn-tertiary-text);
+        border: 1px solid var(--lana-border-main);
+    }
+
+    @media (hover: hover) {
+        .btn-lib--primary:not(:disabled):hover {
+            background-color: var(--lana-btn-primary-hover);
+        }
+
+        .btn-lib--secondary:not(:disabled):hover {
+            background-color: var(--lana-btn-secondary-hover);
+        }
+
+        .btn-lib--tertiary:not(:disabled):hover {
+            background-color: var(--lana-btn-tertiary-hover);
+        }
+        }
+}

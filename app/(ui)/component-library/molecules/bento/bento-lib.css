@@ -1,0 +1,135 @@
+@layer components {
+    /* -------------------------------------------------------
+       BentoGridLib / BentoTileLib — grille de tuiles de tailles variées
+       Responsive sur la largeur de la grille (container query « bento ») :
+       --bento-columns colonnes, puis 2 (< 900px), puis 1 (< 520px).
+       ------------------------------------------------------- */
+    .bento-lib { container: bento / inline-size; }
+
+    .bento-lib__grid {
+        --bento-columns: 4;
+        --bento-row: 210px;
+        display: grid;
+        grid-template-columns: repeat(var(--bento-columns), minmax(0, 1fr));
+        grid-auto-rows: minmax(var(--bento-row), auto);
+        grid-auto-flow: dense;
+        gap: 14px;
+    }
+
+    /* fill : la grille prend la hauteur de son conteneur, rangées étirées à parts égales. */
+    .bento-lib--fill { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .bento-lib--fill > .bento-lib__grid { flex: 1 1 auto; grid-auto-rows: minmax(var(--bento-row), 1fr); }
+
+    .bento-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        padding: 22px;
+        overflow: hidden;
+        border-radius: 22px;
+        color: var(--lana-foreground);
+        transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s, border-color .25s;
+    }
+
+    .bento-tile--c2 { grid-column: span 2; }
+    .bento-tile--c3 { grid-column: span 3; }
+    .bento-tile--c4 { grid-column: span 4; }
+    .bento-tile--r2 { grid-row: span 2; }
+
+    /* Verre : translucide et flouté, le fond se devine derrière. */
+    .bento-tile--glass {
+        border: 1px solid color-mix(in srgb, var(--lana-border-main) 70%, transparent);
+        background: color-mix(in srgb, var(--lana-surface-2) 82%, transparent);
+        backdrop-filter: blur(14px) saturate(1.2);
+        box-shadow: 0 1px 0 color-mix(in srgb, var(--lana-ui-white) 30%, transparent) inset;
+    }
+
+    /* Fond plein, opaque. */
+    .bento-tile--solid {
+        border: 1px solid var(--lana-border-main);
+        background: var(--lana-surface-2);
+    }
+
+    /* Pleine couleur : appel à l'action. */
+    .bento-tile--accent {
+        border: 1px solid transparent;
+        background: linear-gradient(150deg, var(--lana-btn-primary-bg), var(--lana-btn-primary-hover));
+        color: var(--lana-btn-primary-text);
+    }
+
+    .bento-tile--link:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--lana-accent) 60%, transparent);
+        box-shadow: 0 24px 48px -28px rgb(0 0 0 / .45);
+    }
+
+    .bento-tile--link:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 3px; }
+
+    /* Tuile colorée (prop `color`) : halo dans le coin, qui grandit au survol ;
+       bordure et ombre à la couleur de la tuile. */
+    .bento-tile--tinted::before {
+        content: "";
+        position: absolute;
+        right: -30%;
+        top: -40%;
+        width: 80%;
+        aspect-ratio: 1;
+        border-radius: 999px;
+        background: radial-gradient(circle, color-mix(in srgb, var(--bento-tile-color) 26%, transparent), transparent 70%);
+        pointer-events: none;
+        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    /* Contenu au-dessus du halo ; :where = spécificité nulle, un enfant positionné garde sa position. */
+    :where(.bento-tile--tinted) > * { position: relative; }
+    .bento-tile--tinted:hover::before { transform: scale(1.2); }
+    .bento-tile--tinted.bento-tile--link:hover {
+        border-color: color-mix(in srgb, var(--bento-tile-color) 60%, transparent);
+        box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--bento-tile-color) 70%, transparent);
+    }
+
+    /* Chargement : reflet qui balaie la tuile. */
+    .bento-tile.is-loading::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg,
+            transparent 30%,
+            color-mix(in srgb, var(--lana-foreground) 7%, transparent) 50%,
+            transparent 70%);
+        background-size: 200% 100%;
+        animation: bento-shimmer 1.4s linear infinite;
+    }
+    @container bento (max-width: 899px) {
+        .bento-lib__grid { grid-template-columns: repeat(min(var(--bento-columns), 2), minmax(0, 1fr)); }
+        .bento-tile--c3, .bento-tile--c4 { grid-column: span 2; }
+        }
+    @container bento (max-width: 519px) {
+        .bento-lib__grid { grid-template-columns: minmax(0, 1fr); }
+        .bento-tile--c2, .bento-tile--c3, .bento-tile--c4 { grid-column: span 1; }
+        .bento-tile--r2 { grid-row: span 1; }
+
+        /* mobileColumns={2} : demi-largeur pour les petites tuiles, pleine largeur pour
+           les larges ; rangées basses, à la hauteur du contenu. */
+        .bento-lib--mobile-2 > .bento-lib__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: minmax(min(var(--bento-row), 120px), auto);
+            gap: 10px;
+        }
+        .bento-lib--mobile-2 .bento-tile--c2,
+        .bento-lib--mobile-2 .bento-tile--c3,
+        .bento-lib--mobile-2 .bento-tile--c4 { grid-column: span 2; }
+        .bento-lib--mobile-2 .bento-tile { padding: 16px; border-radius: 18px; }
+        }
+    @media (prefers-reduced-motion: reduce) {
+        .bento-tile, .bento-tile--tinted::before { transition: none; }
+        .bento-tile.is-loading::after { animation: none; }
+        }
+}
+
+@keyframes bento-shimmer {
+        from { background-position: 150% 0; }
+        to { background-position: -50% 0; }
+    }

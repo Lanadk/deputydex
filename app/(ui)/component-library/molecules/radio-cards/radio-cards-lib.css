@@ -1,0 +1,67 @@
+@layer components {
+    /* RadioCardsLib : grille de cartes, sur deux colonnes de petites cartes sur téléphone. */
+    .radio-cards { min-width: 0; }
+    .radio-cards__legende {
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--lana-subtitle-accent);
+    }
+    .radio-cards__liste {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+        gap: 8px;
+    }
+    @media (max-width: 639px) {
+        .radio-cards__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .radio-cards__carte { gap: 2px; padding: 8px; }
+        .radio-cards__nom { font-size: 13px; line-height: 1.25; }
+        .radio-cards__texte { font-size: 11px; line-height: 1.3; }
+        }
+    .radio-cards__carte {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background: var(--lana-surface-2);
+        cursor: pointer;
+        transition: border-color .15s, background-color .15s;
+    }
+    .radio-cards__carte:hover { border-color: var(--lana-accent); }
+    .radio-cards__carte:has(:checked) {
+        border-color: var(--lana-accent);
+        box-shadow: inset 0 0 0 1px var(--lana-accent);
+        background: color-mix(in srgb, var(--lana-accent) 8%, var(--lana-surface-2));
+    }
+    .radio-cards__carte:has(:focus-visible) { outline: 2px solid var(--lana-accent); outline-offset: 2px; }
+    .radio-cards__radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .radio-cards__nom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .radio-cards__badge {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--lana-surface-3);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+    }
+    .radio-cards__texte { font-size: 12px; line-height: 1.4; color: var(--lana-subtitle-accent); }
+    @media (prefers-reduced-motion: reduce) {
+        .radio-cards__carte { transition: none; }
+        }
+}

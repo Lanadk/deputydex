@@ -1,0 +1,24 @@
+@layer components {
+    /* -------------------------------------------------------
+     HeroPanelLib
+     ------------------------------------------------------- */
+    .hero-panel-lib {
+        --hero-color: var(--lana-accent);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 24px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--hero-color) 18%, var(--lana-surface-2)), var(--lana-surface-2) 120px);
+        box-shadow: var(--lana-card-shadow-hover);
+        padding: 24px;
+    }
+    .hero-panel-lib__eyebrow { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: color-mix(in srgb, var(--hero-color) 22%, var(--lana-surface-2)); color: var(--lana-foreground); padding: 5px 12px; font-size: var(--text-caption); font-weight: 800; }
+    .hero-panel-lib__title { font-size: clamp(22px, 4vw, 34px); font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+    @media (max-width: 639px) {
+        /* Bord à bord : annule la marge de BaseLayout. */
+        .hero-panel-lib { width: auto; align-self: stretch; margin: -24px -16px 0; border-width: 0 0 1px; border-radius: 0 0 24px 24px; padding: 16px; gap: 10px; }
+    }
+}

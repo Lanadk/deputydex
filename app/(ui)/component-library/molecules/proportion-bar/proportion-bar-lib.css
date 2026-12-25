@@ -1,0 +1,71 @@
+@layer components {
+    /* -------------------------------------------------------
+       ProportionBarLib — répartition en une barre
+       ------------------------------------------------------- */
+    .proportion-bar-lib { margin: 0; }
+
+    .proportion-bar-lib__bar {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+        overflow: hidden;
+        border-radius: 999px;
+        background-color: var(--lana-surface-3);
+    }
+
+    .proportion-bar-lib__segment {
+        flex-basis: 0;
+        min-width: 4px;
+    }
+
+    .proportion-bar-lib__legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+        gap: 14px 24px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* Chiffres en tête, libellé dessous : toutes les entrées ont la même structure,
+       qu'un libellé tienne sur une ligne ou deux. */
+    .proportion-bar-lib__item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .proportion-bar-lib__figures {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .proportion-bar-lib__dot {
+        flex-shrink: 0;
+        align-self: center;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+    }
+
+    .proportion-bar-lib__value {
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .proportion-bar-lib__percent {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .proportion-bar-lib__label {
+        padding-left: 16px;
+        font-size: 13px;
+        line-height: 1.35;
+        color: var(--lana-subtitle-accent);
+    }
+}

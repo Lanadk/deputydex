@@ -1,0 +1,58 @@
+@layer components {
+    /* ThemeSwitcherLib : sélecteur segmenté, aux couleurs des liens de la barre latérale. */
+    .theme-switch {
+        position: relative;
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 0.5rem;
+    }
+
+    .theme-switch--vertical {
+        flex-direction: column;
+    }
+
+    .theme-switch__indicator {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        background-color: var(--lana-surface-3);
+        transform: translateX(calc(var(--theme-index) * 100%));
+        transition: transform 0.25s ease;
+    }
+
+    .theme-switch--vertical .theme-switch__indicator {
+        transform: translateY(calc(var(--theme-index) * 100%));
+    }
+
+    .theme-switch__option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        color: var(--lana-subtitle-accent);
+        cursor: pointer;
+    }
+
+    .theme-switch__option:hover,
+    .theme-switch__option:has(:checked) {
+        color: var(--lana-accent);
+    }
+
+    .theme-switch__option:has(:focus-visible) {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-switch__indicator {
+            transition: none;
+        }
+        }
+}

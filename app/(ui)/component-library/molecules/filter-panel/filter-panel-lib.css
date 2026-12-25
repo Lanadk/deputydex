@@ -1,0 +1,101 @@
+@layer components {
+    /* -------------------------------------------------------
+       FilterPanelLib : panneau de filtres sur téléphone,
+       transparent (display: contents) à partir de sm.
+       ------------------------------------------------------- */
+    .filter-panel-lib__trigger {
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .filter-panel-lib {
+        display: none;
+    }
+
+    .filter-panel-lib--open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+    }
+
+    .filter-panel-lib__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--lana-overlay);
+    }
+
+    .filter-panel-lib__sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        max-height: 85dvh;
+        background: var(--lana-surface-2);
+        border-top: 1px solid var(--lana-border-main);
+        border-radius: 16px 16px 0 0;
+    }
+
+    .filter-panel-lib__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 8px 8px 16px;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .filter-panel-lib__title {
+        font-size: var(--text-lead);
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    .filter-panel-lib__close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .filter-panel-lib__body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .filter-panel-lib__foot {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .filter-panel-lib__foot > .btn-lib {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    @media (min-width: 40rem) {
+        .filter-panel-lib__trigger,
+        .filter-panel-lib__backdrop,
+        .filter-panel-lib__head,
+        .filter-panel-lib__foot {
+            display: none;
+        }
+
+        .filter-panel-lib,
+        .filter-panel-lib__sheet,
+        .filter-panel-lib__body {
+            display: contents;
+        }
+        }
+}

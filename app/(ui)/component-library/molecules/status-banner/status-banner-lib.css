@@ -1,0 +1,20 @@
+@layer components {
+    /* StatusBannerLib : quel réglage s'applique. Bord coloré (accent) pour un
+       choix de l'utilisateur. */
+    .status-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-left: 4px solid var(--lana-border-main);
+        border-radius: 8px;
+        background: var(--lana-surface-3);
+    }
+    .status-banner--choisi { border-left-color: var(--lana-accent); }
+    .status-banner__etiquette { font-size: 14px; font-weight: 700; }
+    .status-banner--choisi .status-banner__etiquette { color: var(--lana-accent); }
+    .status-banner__texte { font-size: 13px; line-height: 1.4; color: var(--lana-subtitle-accent); }
+}

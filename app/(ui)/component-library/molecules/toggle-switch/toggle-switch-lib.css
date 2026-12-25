@@ -1,0 +1,68 @@
+@layer components {
+    /* -------------------------------------------------------
+       ToggleSwitchLib
+       ------------------------------------------------------- */
+    .toggle-switch-wrapper {
+        @apply flex items-center gap-3;
+    }
+
+    .toggle-switch {
+        @apply relative inline-block;
+        background-color: var(--lana-toggle-bg);
+        border-radius: 31px;
+        border: 1px solid var(--lana-toggle-border);
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .toggle-switch__label {
+        @apply text-sm;
+        color: var(--lana-foreground);
+        user-select: none;
+    }
+
+    .toggle-switch:focus-visible {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 2px;
+    }
+
+    .toggle-switch--active {
+        background-color: var(--lana-toggle-bg-active);
+    }
+
+    .toggle-switch__slider {
+        @apply absolute top-0.5 left-0.5;
+        background-color: var(--lana-toggle-slider-bg);
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+        box-shadow: 0 2px 4px var(--lana-border-main);
+    }
+
+    .toggle-switch--medium {
+        width: 51px;
+        height: 31px;
+    }
+
+    .toggle-switch--medium .toggle-switch__slider {
+        width: 27px;
+        height: 27px;
+    }
+
+    .toggle-switch--medium.toggle-switch--active .toggle-switch__slider {
+        transform: translateX(20px);
+    }
+
+    .toggle-switch--small {
+        width: 38px;
+        height: 22px;
+    }
+
+    .toggle-switch--small .toggle-switch__slider {
+        width: 18px;
+        height: 18px;
+    }
+
+    .toggle-switch--small.toggle-switch--active .toggle-switch__slider {
+        transform: translateX(16px);
+    }
+}

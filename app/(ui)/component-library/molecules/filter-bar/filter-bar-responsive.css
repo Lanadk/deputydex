@@ -1,0 +1,74 @@
+/* FilterBarLib : petit écran. */
+@layer components {
+    @media (max-width: 640px) {
+        /* -------------------------------------------------------
+           Filter bar
+           ------------------------------------------------------- */
+        .fb-field-row {
+            grid-template-columns: 1fr 40px;
+            grid-template-rows: auto auto auto;
+        }
+
+        .fb-field-row__label {
+            grid-column: 1;
+            grid-row: 1;
+            border-right: none;
+            border-bottom: 1px solid var(--lana-border-main);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--lana-subtitle-accent);
+            min-height: unset;
+        }
+
+        .fb-field-row__remove {
+            grid-column: 2;
+            grid-row: 1 / 4;
+            border-left: 1px solid var(--lana-border-main);
+        }
+
+        .fb-field-row__operator {
+            grid-column: 1;
+            grid-row: 2;
+            border-right: none;
+            border-bottom: 1px solid var(--lana-border-main);
+        }
+
+        .fb-field-row__value {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        /* Focus cells en mobile (où operator/value deviennent des rows) */
+        .fb-field-row__operator:focus-within,
+        .fb-field-row__value:focus-within {
+            outline-offset: -2px;
+        }
+
+        /* -------------------------------------------------------
+           Table action button
+           ------------------------------------------------------- */
+        .table-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .table-actions__left {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .table-actions__right {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .table-actions__right .btn-lib {
+            width: 100%;
+            justify-content: center;
+        }
+        }
+}

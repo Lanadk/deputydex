@@ -1,0 +1,128 @@
+@layer components {
+    /* -------------------------------------------------------
+       Table lib
+       ------------------------------------------------------- */
+    .table-lib {
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--lana-surface-2);
+    }
+
+    .table-lib__wrap {
+        overflow-x: auto;
+    }
+
+    /* Mise en page fixe : les colonnes sans largeur se partagent la place à parts égales,
+       au lieu que la plus longue absorbe tout l'espace libre. */
+    .table-lib__table {
+        width: 100%;
+        min-width: var(--table-lib-min-width, 0);
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .table-lib__td-label {
+        display: none;
+    }
+
+    .table-lib__th {
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--lana-subtitle-accent);
+        background: var(--lana-surface-1);
+        border-bottom: 1px solid var(--lana-border-main);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .table-lib__td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--lana-border-main);
+        font-size: 13px;
+        color: var(--lana-foreground);
+    }
+
+    .table-lib__tr:last-child .table-lib__td {
+        border-bottom: none;
+    }
+
+    /* Zébrage : une ligne sur deux en fond contrasté, pour suivre une ligne à l'œil */
+    .table-lib--striped .table-lib__tbody .table-lib__tr:nth-child(even) {
+        background: var(--lana-table-row-alt);
+    }
+
+    /* Ligne mise en évidence (highlightedRowKey) : passe devant le zébrage */
+    .table-lib .table-lib__tbody .table-lib__tr--highlight {
+        background: color-mix(in srgb, var(--lana-accent) 16%, transparent);
+        box-shadow: inset 3px 0 0 var(--lana-accent);
+    }
+
+    /* Petit écran : chaque ligne devient une carte, chaque cellule une ligne « libellé | valeur ».
+       Le texte long passe à la ligne dans la colonne valeur au lieu d'imposer un défilement horizontal. */
+    @media (max-width: 639px) {
+        .table-lib--mobile-cards .table-lib__table {
+            min-width: 0;
+        }
+
+        .table-lib--mobile-cards .table-lib__table,
+        .table-lib--mobile-cards .table-lib__tbody,
+        .table-lib--mobile-cards .table-lib__tr,
+        .table-lib--mobile-cards .table-lib__td {
+            display: block;
+            width: 100%;
+        }
+
+        .table-lib--mobile-cards .table-lib__thead {
+            display: none;
+        }
+
+        .table-lib--mobile-cards .table-lib__tr {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--lana-border-main);
+        }
+
+        .table-lib--mobile-cards .table-lib__tr:last-child {
+            border-bottom: none;
+        }
+
+        .table-lib--mobile-cards .table-lib__td {
+            display: grid;
+            grid-template-columns: minmax(5.5rem, 35%) minmax(0, 1fr);
+            column-gap: 12px;
+            align-items: baseline;
+            width: auto;
+            margin: 0 12px;
+            padding: 6px 0;
+            border-bottom: none;
+            overflow-wrap: anywhere;
+        }
+
+        /* Filet fin entre deux cellules d'une même carte, plus discret que la séparation entre cartes */
+        .table-lib--mobile-cards .table-lib__td + .table-lib__td {
+            border-top: 1px solid color-mix(in srgb, var(--lana-border-main) 30%, transparent);
+        }
+
+        .table-lib--mobile-cards .table-lib__td-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--lana-subtitle-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+        }
+
+        .table-lib--mobile-cards .table-lib__td-value {
+            grid-column: 2;
+            text-align: right;
+        }
+
+        /* Cellule sans en-tête (actions…) ou ligne de chargement / vide : la valeur prend toute la largeur */
+        .table-lib--mobile-cards .table-lib__td:not(:has(.table-lib__td-label)) .table-lib__td-value {
+            grid-column: 1 / -1;
+            text-align: left;
+        }
+    }
+}

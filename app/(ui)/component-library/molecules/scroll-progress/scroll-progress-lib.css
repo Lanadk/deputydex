@@ -1,0 +1,137 @@
+@layer components {
+    /* -------------------------------------------------------
+       ScrollProgressLib — barre verticale de progression dans la page
+       --scroll-progress (0 → 1) est posé par le composant au défilement ;
+       --step-position (0 → 1) place chaque point sur la barre.
+       ------------------------------------------------------- */
+    .scroll-progress-lib {
+        --scroll-progress: 0;
+        --scroll-progress-height: min(46vh, 360px);
+        --scroll-progress-dot: 12px;
+        --scroll-progress-hit: 24px;
+        position: relative;
+        flex-shrink: 0;
+        width: var(--scroll-progress-hit);
+        height: var(--scroll-progress-height);
+    }
+
+    /* Bord droit de l'écran, centrée verticalement. */
+    .scroll-progress-lib--fixed {
+        position: fixed;
+        z-index: 20;
+        right: 16px;
+        top: 50%;
+        translate: 0 -50%;
+    }
+
+    .scroll-progress-lib__track {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-foreground) 16%, transparent);
+        translate: -50% 0;
+    }
+
+    .scroll-progress-lib__fill {
+        position: absolute;
+        inset: 0;
+        background: var(--lana-accent);
+        transform: scaleY(var(--scroll-progress));
+        transform-origin: top;
+    }
+
+    .scroll-progress-lib__steps { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+
+    .scroll-progress-lib__step {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--step-position, 0) * 100%);
+        translate: -50% -50%;
+    }
+
+    /* Zone cliquable plus grande que le point dessiné (::before). */
+    .scroll-progress-lib__dot {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: var(--scroll-progress-hit);
+        height: var(--scroll-progress-hit);
+        border-radius: 999px;
+    }
+
+    .scroll-progress-lib__dot::before {
+        content: "";
+        width: var(--scroll-progress-dot);
+        height: var(--scroll-progress-dot);
+        border: 2px solid color-mix(in srgb, var(--lana-foreground) 40%, transparent);
+        border-radius: 999px;
+        background: var(--lana-background);
+        transition: background-color .25s, border-color .25s, box-shadow .25s, transform .25s;
+    }
+
+    .scroll-progress-lib__dot.is-past::before { border-color: var(--lana-accent); background: var(--lana-accent); }
+
+    .scroll-progress-lib__dot.is-active::before {
+        border-color: var(--lana-accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--lana-accent) 25%, transparent);
+        transform: scale(1.2);
+    }
+
+    .scroll-progress-lib__dot:hover::before { border-color: var(--lana-accent); }
+    .scroll-progress-lib__dot:focus-visible { outline: 2px solid var(--lana-accent); outline-offset: 1px; }
+
+    /* Libellé à gauche du point : au survol, au focus, et celui de la section
+       courante pendant le défilement (.is-scrolling, posé par le composant). */
+    .scroll-progress-lib__label {
+        position: absolute;
+        right: calc(100% + 4px);
+        top: 50%;
+        padding: 4px 10px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-surface-2) 92%, transparent);
+        backdrop-filter: blur(6px);
+        color: var(--lana-foreground);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        translate: 6px -50%;
+        transition: opacity .2s, translate .2s;
+    }
+
+    .scroll-progress-lib__dot:hover .scroll-progress-lib__label,
+    .scroll-progress-lib__dot:focus-visible .scroll-progress-lib__label,
+    .scroll-progress-lib.is-scrolling .scroll-progress-lib__dot.is-active .scroll-progress-lib__label {
+        opacity: 1;
+        translate: 0 -50%;
+    }
+
+    @media (max-width: 1023px) {
+        .scroll-progress-lib--fixed { top: calc(50% + 1.75rem + env(safe-area-inset-top) / 2); }
+        }
+
+    @media (max-width: 639px) {
+        .scroll-progress-lib {
+            --scroll-progress-height: min(34vh, 220px);
+            --scroll-progress-dot: 8px;
+            --scroll-progress-hit: 14px;
+        }
+        .scroll-progress-lib--fixed { right: 1px; }
+        .scroll-progress-lib__dot.is-active::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--lana-accent) 25%, transparent); }
+        .scroll-progress-lib__label { display: none; }
+        }
+
+    @media (hover: none) and (pointer: coarse) {
+        .scroll-progress-lib--fixed { display: none; }
+        }
+
+    @media (prefers-reduced-motion: reduce) {
+        .scroll-progress-lib__dot::before, .scroll-progress-lib__label { transition: none; }
+        }
+}

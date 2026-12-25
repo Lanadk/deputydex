@@ -1,0 +1,28 @@
+@layer components {
+    /* -------------------------------------------------------
+     PersonLib
+     ------------------------------------------------------- */
+    .person-lib { display: inline-flex; align-items: center; gap: 8px; }
+    .person-lib__identity { display: flex; flex-direction: column; text-align: left; }
+    .person-lib__name { font-size: 14px; font-weight: 700; }
+    .person-lib__tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+    .person-lib__tag::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--person-tag-color, currentColor); }
+    .person-list-lib { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .person-list-lib__more { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 999px; background: var(--lana-surface-3); padding: 0 10px; font-size: 13px; font-weight: 700; }
+    /* Fond neutre : une photo détourée laisse voir ce qui est derrière elle. */
+    .person-lib .avatar-lib, .conversation-lib .avatar-lib { background: var(--lana-surface-3); }
+    .person-lib .avatar-lib { width: 44px; height: 44px; }
+    .person-lib .avatar-lib__image, .conversation-lib .avatar-lib__image { object-position: top; }
+    .person-lib .avatar-lib__initials, .conversation-lib .avatar-lib__initials { color: var(--lana-foreground); }
+
+    /* Téléphone : les personnes d'une liste côte à côte, portrait au-dessus du nom. */
+    @media (max-width: 639px) {
+        .person-list-lib { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; gap: 6px; width: 100%; }
+        .person-list-lib .person-lib { display: flex; flex-direction: column; gap: 4px; }
+        .person-list-lib .person-lib__identity { align-items: center; text-align: center; }
+        .person-list-lib .person-lib__name { font-size: var(--text-caption); line-height: 1.25; }
+        /* Le groupe reste lu et visible par sa pastille. */
+        .person-list-lib .person-lib__tag { gap: 0; font-size: 0; }
+        .person-list-lib__more { justify-self: center; }
+    }
+}

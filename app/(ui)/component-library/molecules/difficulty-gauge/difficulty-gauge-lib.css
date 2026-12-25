@@ -1,0 +1,26 @@
+@layer components {
+    /* -------------------------------------------------------
+       Difficulty gauge
+       ------------------------------------------------------- */
+    .difficulty-gauge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .difficulty-gauge__bars {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+    }
+
+    .difficulty-gauge__bar {
+        border-radius: 2px;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .difficulty-gauge__label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+}

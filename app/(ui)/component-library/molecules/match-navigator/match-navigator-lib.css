@@ -1,0 +1,25 @@
+@layer components {
+    /* -------------------------------------------------------
+     MatchNavigatorLib
+     ------------------------------------------------------- */
+    .match-navigator-lib {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transform: translateX(-50%);
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+        box-shadow: var(--lana-card-shadow-hover);
+        padding: 4px 4px 4px 16px;
+        white-space: nowrap;
+    }
+    .match-navigator-lib__count { min-width: 8ch; margin-right: 8px; color: var(--lana-foreground); font-size: 14px; font-weight: 700; }
+    .match-navigator-lib__button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; color: var(--lana-foreground); cursor: pointer; }
+    .match-navigator-lib__button:hover { background: var(--lana-surface-1); }
+    .match-navigator-lib__button:disabled { opacity: 0.4; cursor: default; }
+}

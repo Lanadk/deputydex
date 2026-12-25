@@ -1,0 +1,9 @@
+@layer components {
+    /* « En savoir plus » du sous-titre repliable de PageHeaderLib (téléphone) */
+    .page-header-lib__more {
+        padding: 10px 0;
+        font-size: var(--text-body);
+        font-weight: 600;
+        color: var(--lana-accent);
+    }
+}

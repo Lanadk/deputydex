@@ -1,0 +1,42 @@
+@layer components {
+    /* -------------------------------------------------------
+     Filter bar
+     ------------------------------------------------------- */
+    .filter-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .fb-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .fb-section__title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Sort */
+    .fb-sort {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    /* -------------------------------------------------------
+       Table
+       ------------------------------------------------------- */
+    .fb-fields {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+}

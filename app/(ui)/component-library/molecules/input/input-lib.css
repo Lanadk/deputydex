@@ -1,0 +1,44 @@
+@layer components {
+    /* -------------------------------------------------------
+       InputLib
+       ------------------------------------------------------- */
+    .input-wrapper {
+        @apply flex flex-col gap-2;
+    }
+
+    .input-label {
+        color: var(--lana-foreground);
+    }
+
+    .input-required {
+        color: var(--lana-accent-danger);
+        margin-left: 2px;
+    }
+
+    .input-lib {
+        @apply px-4 py-2 rounded-lg border;
+        background-color: var(--lana-field-surface);
+        color: var(--lana-foreground);
+        border-color: var(--lana-border-main);
+    }
+
+    .input-lib::placeholder {
+        color: var(--lana-text-muted);
+        opacity: 0.9;
+    }
+
+    .input-lib:focus {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 0;
+        border-color: transparent;
+    }
+
+    .input-lib:hover {
+        border-color: var(--lana-accent);
+    }
+
+    .input-lib:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
