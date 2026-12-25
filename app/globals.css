@@ -4003,7 +4003,7 @@
 .prises-de-parole { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; }
 .prises-de-parole__choix { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .prises-de-parole__note { font-size: var(--text-caption); }
-.prises-de-parole__selection { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.prises-de-parole__selection { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .debat__outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
 .debat__compte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; }
 /* Les filtres suivent la lecture sur grand écran. */

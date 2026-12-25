@@ -10,6 +10,9 @@ export function SelectionParoleChiffres({ stats, selection }: Readonly<{ stats: 
 
     return (
         <div className="prises-de-parole__selection">
+            {!selection.orateur && (
+                <KpiCardLib kpiValue={lignes.length.toLocaleString("fr-FR")} kpiLabel={lignes.length > 1 ? "orateurs" : "orateur"} />
+            )}
             <KpiCardLib
                 kpiValue={prisesDeParole.total.toLocaleString("fr-FR")}
                 kpiLabel={`prises de parole, ${prisesDeParole.part} % du total`}

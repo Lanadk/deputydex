@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
 import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversation";
-import { deputeOptions, groupeOptions, moisDe } from "@/app/(ui)/components/debats/filtres-options";
+import { deputeOptions, groupeOptions, moisDe, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import type { DebatDTO, ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
@@ -53,6 +53,7 @@ describe("cartes des débats", () => {
 });
 
 describe("DebatConversation", () => {
+    const valeurTous = TOUS;
     const PAROLES = [
         parole("1", {}),
         parole("2", { acteurUid: "PA2", orateur: "Mme Anne Martin", gouvernement: true, groupeCode: null, rubrique: "Santé", texte: "La santé avance. (Applaudissements.)" }),
@@ -76,6 +77,22 @@ describe("DebatConversation", () => {
         expect(screen.getByRole("figure")).not.toHaveTextContent("40");
     });
 
+    it("accorde le groupe et l'orateur, et ne montre qu'un jeu de chiffres", () => {
+        const stats = {
+            camps: [{ camp: "SOC", orateurs: 1, prisesDeParole: 1, mots: 1 }],
+            orateurs: [{ key: "PA1", acteurUid: "PA1", nom: "Jean Dupont", camp: "SOC", prisesDeParole: 1, mots: 1 }],
+        };
+        render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} perimetres={[{ id: "debat", label: "Ce débat", stats }]} />);
+        const valeur = (libelle: string) => screen.getByText(libelle, { selector: "label" }).parentElement!.querySelector("select")!.value;
+
+        choisir("Orateur", "Jean Dupont");
+        expect(valeur("Groupe")).toBe("SOC");
+        expect(screen.getAllByText(/^prises de parole/)).toHaveLength(1);
+
+        choisir("Groupe", "gouvernement");
+        expect(valeur("Orateur")).toBe(valeurTous);
+    });
+
     it("surligne le mot cherché sans retirer de message", () => {
         render(<DebatConversation titre="Budget" seance="Séance" paroles={PAROLES} />);
 
@@ -93,8 +110,8 @@ describe("DebatConversation", () => {
         choisir("Chapitre", "Santé");
         expect(screen.queryByRole("link", { name: "Jean Dupont" })).not.toBeInTheDocument();
 
-        choisir("Groupe", "SOC");
-        expect(screen.getByText("Aucune intervention ne correspond.")).toBeInTheDocument();
+        // Aucun membre de SOC dans ce chapitre : le groupe n'est plus proposé.
+        expect(screen.queryByRole("option", { name: /Socialistes/ })).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Tout effacer" }));
         expect(screen.getByRole("link", { name: "Jean Dupont" })).toBeInTheDocument();

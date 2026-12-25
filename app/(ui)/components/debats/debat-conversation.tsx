@@ -19,8 +19,9 @@ import { nomOrateur } from "@/app/domains/debats/orateur-nom";
 import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
 import { compter } from "@/app/_shared/utils/compter";
 import {
-    campsDe, compterParolesAvec, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
+    compterParolesAvec, CritèresParoles, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
 } from "@/app/domains/debats/debat-paroles";
+import { choixDisponibles, criteresPourCamp, criteresPourChapitre, criteresPourOrateur } from "@/app/domains/debats/filtres-paroles";
 import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
 
 /** Groupes détaillés dans la répartition ; les suivants sont réunis. */
@@ -50,11 +51,17 @@ export function DebatConversation({ titre, seance, paroles, perimetres = [] }: R
     const [orateur, setOrateur] = useState(TOUS);
 
     const chapitres = rubriquesDe(paroles);
-    const camps = campsDe(paroles).sort((a, b) => libelleCamp(a).localeCompare(libelleCamp(b), "fr"));
-    const orateurs = orateursDe(paroles);
-    const retenues = filtrerParoles(paroles, {
-        rubrique: choix(chapitre) || null, camp: choix(camp) || null, orateur: choix(orateur) || null,
-    });
+    const criteres = { rubrique: choix(chapitre) || null, camp: choix(camp) || null, orateur: choix(orateur) || null };
+    const disponibles = choixDisponibles(paroles, criteres);
+    const camps = disponibles.camps.sort((a, b) => libelleCamp(a).localeCompare(libelleCamp(b), "fr"));
+    const orateurs = disponibles.orateurs;
+    const retenues = filtrerParoles(paroles, criteres);
+    const appliquer = (suivants: CritèresParoles) => {
+        setChapitre(suivants.rubrique ?? TOUS);
+        setCamp(suivants.camp ?? TOUS);
+        setOrateur(suivants.orateur ?? TOUS);
+    };
+    const chiffresFiltres = perimetres.length > 0 && (criteres.camp !== null || criteres.orateur !== null);
     const orateursRetenus = orateursDe(retenues).length;
     // Le mot cherché ne retire rien : il est surligné dans le fil.
     const trouvees = compterParolesAvec(retenues, mot);
@@ -79,11 +86,12 @@ export function DebatConversation({ titre, seance, paroles, perimetres = [] }: R
     return (
         <div className="debat">
             <HeroPanelLib eyebrow={seance} icon={Mic} title={titre} color="var(--chart-1)">
-            <div className="debat__chiffres">
+            {/* Un groupe ou un orateur choisi : ses chiffres remplacent ceux du débat. */}
+            {!chiffresFiltres && <div className="debat__chiffres">
                 <KpiCardLib kpiValue={orateursRetenus} kpiLabel={orateursRetenus > 1 ? "orateurs" : "orateur"} />
                 <KpiCardLib kpiValue={retenues.length} kpiLabel="prises de parole" />
                 {chapitres.length > 1 && <KpiCardLib kpiValue={chapitres.length} kpiLabel="chapitres" />}
-            </div>
+            </div>}
             {perimetresAffiches.length > 0
                 ? <PrisesDeParolePanel perimetres={perimetresAffiches} selection={selection} />
                 : <ProportionBarLib segments={repartitionDesParoles(paroles)} ariaLabel="Prises de parole par groupe" />}
@@ -94,10 +102,13 @@ export function DebatConversation({ titre, seance, paroles, perimetres = [] }: R
                 <InputLib label="Chercher un mot" placeholder="retraites, logement…" value={mot} onChange={setMot} />
                 <FilterPanelLib activeCount={actifs} onReset={effacer} resultLabel={`Voir ${compter(retenues.length, "intervention")}`}>
                     {chapitres.length > 1 && (
-                        <SelectLib label="Chapitre" options={options("Tout le débat", chapitres)} value={chapitre} onChange={setChapitre} />
+                        <SelectLib label="Chapitre" options={options("Tout le débat", chapitres)} value={chapitre}
+                            onChange={(v) => appliquer(criteresPourChapitre(paroles, criteres, choix(v) || null))} />
                     )}
-                    <SelectLib label="Groupe" options={options("Tout le monde", camps, libelleCamp)} value={camp} onChange={setCamp} />
-                    <SelectLib label="Orateur" options={options("Tous les orateurs", orateurs)} value={orateur} onChange={setOrateur} />
+                    <SelectLib label="Groupe" options={options("Tout le monde", camps, libelleCamp)} value={camp}
+                        onChange={(v) => appliquer(criteresPourCamp(paroles, criteres, choix(v) || null))} />
+                    <SelectLib label="Orateur" options={options("Tous les orateurs", orateurs)} value={orateur}
+                        onChange={(v) => appliquer(criteresPourOrateur(paroles, criteres, choix(v) || null))} />
                 </FilterPanelLib>
             </div>
 
