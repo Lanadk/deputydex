@@ -10,3 +10,9 @@ it("déplie au clic, et reste visible sur grand écran", () => {
     expect(zone).not.toHaveClass("hidden");
     expect(screen.getByRole("button", { name: "Masquer le détail −" })).toHaveAttribute("aria-expanded", "true");
 });
+
+it("prend les libellés donnés", () => {
+    render(<MobileDisclosureLib showLabel="Lire" hideLabel="Fermer"><p>Réponse</p></MobileDisclosureLib>);
+    fireEvent.click(screen.getByRole("button", { name: "Lire" }));
+    expect(screen.getByRole("button", { name: "Fermer" })).toBeInTheDocument();
+});
