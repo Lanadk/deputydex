@@ -16,7 +16,7 @@ import { DeputesTendancesDTO } from "@/app/domains/deputes/dto/deputes-tendances
 import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
 import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
 import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
-import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
+import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const deputesGateway: IDeputesGateway = {
 
