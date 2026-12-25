@@ -26,15 +26,16 @@ import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdo
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
-import { badgesDeputeApercu } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
+import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
+import { toBadgeCaseItems } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/badges";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 
 /**
  * Fiche du député en carte d'arène (bord à bord en mobile) : identité sur le
  * toit (couleur du groupe), score à gauche, chiffres clés et badges à droite,
- * onglets dessous. Badges : maquette (badges.ts) en attendant les données
- * de deputydex-data, donc floutés.
+ * onglets dessous. Les badges couvrent toutes les législatures : ils ne
+ * suivent pas le sélecteur.
  */
 export default function DeputePageClient({
     uid,
@@ -65,6 +66,7 @@ export default function DeputePageClient({
         `${uid}|${legislatureNum}`
     );
     const score = scoreData.data;
+    const badges = useAsyncData<DeputeBadgeDTO[]>(() => deputesGateway.getDeputeBadges(uid), uid);
     const scoreBareme = useScoreBareme(legislatureNum);
     const global = scoreGlobalAffiche(scoreBareme, score, (scores) => scores.deputes.get(uid));
     const perso = scoreBareme.personnalise;
@@ -85,9 +87,9 @@ export default function DeputePageClient({
                     className="fiche-arena-page"
                     frame={{ roofColor, roof, emblem: "inline", studs: false }}
                     showProgress={false}
-                    badges={badgesDeputeApercu()}
+                    badges={toBadgeCaseItems(badges.data ?? [])}
+                    emptyLabel={badges.error ? "Impossible de charger les badges pour le moment." : badges.data ? undefined : "Chargement des badges…"}
                     badgeSize={44}
-                    comingSoon={{ blur: 3, zones: ["badges"] }}
                     score={erreurScore ? (
                         <ErrorStateLib message="Impossible de charger le score pour le moment." onRetry={erreurScore} />
                     ) : horsScorePresidence ? (

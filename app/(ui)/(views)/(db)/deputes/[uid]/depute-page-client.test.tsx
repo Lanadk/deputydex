@@ -14,6 +14,7 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
     deputesGateway: {
         getDeputeIdentity: jest.fn(),
         getDeputeLegislatures: jest.fn(),
+        getDeputeBadges: jest.fn(() => Promise.resolve([])),
         getDeputeScore: jest.fn(() => Promise.resolve({ score: null, rang: null, effectif: null, composantes: [], presideAssemblee: false })),
     },
 }));

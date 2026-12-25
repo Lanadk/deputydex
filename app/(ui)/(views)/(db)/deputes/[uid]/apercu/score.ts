@@ -3,7 +3,7 @@ import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/
 /**
  * Textes du score du député (carte d'arène et son détail). Les données
  * viennent de `deputesGateway.getDeputeScore` ; les badges sont à part :
- * voir badges.ts.
+ * voir badges.ts (lus par `getDeputeBadges`).
  */
 
 /** Le score se lit sans appréciation : seule son absence est signalée. */
