@@ -1,14 +1,18 @@
+/* Point d'entrée des styles : des imports, puis la base. Rien d'autre ne s'écrit ici.
+   Où écrire un style ou ajouter un token : app/12.STYLES.md. */
+
 @import "tailwindcss";
+
+/* 1. La bibliothèque de composants génériques (ne connaît que les variables --lana-*) */
 @import "./(ui)/component-library/_core/styles/lana-ui.css";
+/* 2. Les couleurs : palette, alias et les trois thèmes */
 @import "./(ui)/theme/index.css";
+/* 3. Les composants propres à DeputyDex */
 @import "./(ui)/styles/index.css";
 
 @plugin "tailwindcss-animate";
 
-/* =========================================================
-   LAYERS
-   ========================================================= */
-
+/* Base : éléments HTML nus, communs à toutes les pages. */
 @layer base {
     a,
     button,

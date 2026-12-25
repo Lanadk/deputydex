@@ -1,37 +1,72 @@
-/* Styles des composants de l'application, à côté du composant qui les porte.
-   L'ordre des imports compte : à spécificité égale, la règle importée après l'emporte. */
+/* Les styles des composants de DeputyDex. Chaque fichier vit à côté de son composant.
+   L'ordre des imports compte : à spécificité égale, la règle importée après l'emporte.
+   Ne pas trier par ordre alphabétique ; un nouveau fichier s'ajoute à la suite de son groupe. */
+
+/* Législatures */
 @import "../components/legislatures/legislature-bar.css";
+
+/* Partagé */
 @import "./skip-link.css";
+
+/* Score */
 @import "../components/score/score-card.css";
 @import "../components/score/score-breakdown.css";
 @import "../components/score/score-weights.css";
+
+/* Partagé */
 @import "./animations.css";
+
+/* Arène et badges */
 @import "../components/arena/arena-badge-lib.css";
 @import "../components/arena/arena-badge-labeled-lib.css";
 @import "../components/arena/arena-badge-tooltip-lib.css";
 @import "../components/arena/arena-badge-progress-bar-lib.css";
 @import "../components/arena/arena-frame-lib.css";
+
+/* Fiches député et groupe */
 @import "../components/fiche/fiche-arena-page.css";
 @import "../components/fiche/fiche-sticky-header.css";
 @import "../components/fiche/fiche-arena-roof.css";
+
+/* Arène et badges */
 @import "../components/arena/arena-badge-case-lib.css";
 @import "../components/arena/arena-badge-case-score-details.css";
 @import "../components/arena/arena-badge-case-zones.css";
+
+/* Députés */
 @import "../components/deputes/photo-depute.css";
 @import "../components/deputes/deputy-card.css";
+
+/* Groupes */
 @import "../components/groups/group-card.css";
+
+/* Effet holographique */
 @import "../components/holo-effect/card-holo.css";
+
+/* Moteur de sections */
 @import "../section-engine/blocks/expandable-card-list/expandable-card-list.css";
+
+/* Page Contribuer */
 @import "../(views)/contribute/contribute-link-card.css";
+
+/* Législatures */
 @import "../components/legislatures/legislature-selector.css";
+
+/* Groupes */
 @import "../components/groups/group-mini-card.css";
+
+/* Hémicycle */
 @import "../components/hemicycle/hemicycle-page.css";
 @import "../components/hemicycle/hemicycle-seat.css";
 @import "../components/hemicycle/hemicycle-panel.css";
 @import "../components/hemicycle/hemicycle-coloration.css";
 @import "../components/hemicycle/hemicycle-coalition.css";
 @import "../components/hemicycle/hemicycle-responsive.css";
+
+/* Partagé */
 @import "./page-pill.css";
+
+/* Statistiques */
 @import "../components/statistics/stat-tile.css";
 @import "../components/statistics/stat-tile-sommaire.css";
 @import "../components/statistics/stat-tile-variants.css";
@@ -39,6 +74,8 @@
 @import "../components/statistics/stat-categorie.css";
 @import "../components/statistics/stat-a-venir.css";
 @import "../components/statistics/stat-tile-responsive.css";
+
+/* Accueil */
 @import "../components/home/home.css";
 @import "../components/home/home-arene.css";
 @import "../components/home/home-hero.css";
@@ -51,7 +88,11 @@
 @import "../components/home/home-une-colonne.css";
 @import "../components/home/home-une-deputes.css";
 @import "../components/home/home-responsive.css";
+
+/* Changement de thème */
 @import "../theme/theme-switching.css";
+
+/* Débats */
 @import "../components/debats/debats-hub.css";
 @import "../components/debats/themes-questions.css";
 @import "../components/debats/question-page.css";

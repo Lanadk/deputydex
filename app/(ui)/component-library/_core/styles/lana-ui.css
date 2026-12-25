@@ -3,8 +3,11 @@
    ses propres couleurs en les redéfinissant hors couche (@layer). Sans thème, les
    valeurs par défaut ci-dessous s'appliquent (clair, et sombre sous .dark). */
 
+/* Socle : échelle de texte et classes utilitaires (bg-surface-1, text-accent…) */
 @import "./theme.css";
 @import "./utilities.css";
+
+/* Un fichier par composant, à côté de son .tsx. L'ordre compte : à spécificité égale, le dernier l'emporte. */
 @import "../../atoms/back-link/back-link-lib.css";
 @import "../../template/sections/anchor-section/sidebar-link.css";
 @import "../../template/sections/anchor-section/anchor-menu-lib.css";
@@ -65,4 +68,6 @@
 @import "../../molecules/scroll-progress/scroll-progress-lib.css";
 @import "../../molecules/bento/bento-lib.css";
 @import "../../molecules/device-frame/device-frame-lib.css";
+
+/* Valeurs des --lana-* quand l'application n'en fournit pas */
 @import "./defaults.css";
