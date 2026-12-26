@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Bench de performance reproductible (outil de perf local, voir app/6.DEV-PERF.md).
+ * Bench de performance reproductible (outil de perf local, voir docs/6.DEV-PERF.md).
  *
  * Visite des pages plusieurs fois dans un navigateur sans interface (Chrome ou
  * Edge installé), laisse l'instrumentation de l'application mesurer chaque

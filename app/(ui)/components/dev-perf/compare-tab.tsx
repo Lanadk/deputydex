@@ -150,7 +150,7 @@ export function CompareTab({ snapshot }: { snapshot: DevPerfSnapshot }) {
                 </p>
                 <p className="text-sm text-subtitle-accent">
                     Mesure reproductible : <code className="font-mono">npm run perf:bench</code> visite les pages clés plusieurs fois dans un
-                    navigateur sans interface et écrit un fichier à importer ici (voir <code className="font-mono">app/6.DEV-PERF.md</code>).
+                    navigateur sans interface et écrit un fichier à importer ici (voir <code className="font-mono">docs/6.DEV-PERF.md</code>).
                 </p>
             </div>
 

@@ -105,7 +105,7 @@ export interface KeyFigureTheme {
     category: KeyFigureCategoryId;
     /**
      * Contenu réel de la page, même moteur que `groupes/[code]`
-     * (`PageSection[]` + `SectionBlockLoader`, voir `5.STATS-CATALOG_client_side.md`).
+     * (`PageSection[]` + `SectionBlockLoader`, voir `docs/5.STATS-CATALOG_client_side.md`).
      * Vide = thème pas encore traité : la tuile reste visible dans le hub
      * (le registre décrit TOUS les thèmes prévus, pas seulement ceux prêts)
      * mais sa page affiche "Bientôt disponible" au lieu d'un contenu vide —
@@ -127,7 +127,7 @@ export interface KeyFigureNotice {
 
 /**
  * Catalogue des thèmes "Chiffres clés" — le pendant éditorial de
- * `STATS_CATALOG` (voir `5.STATS-CATALOG_client_side.md`). Ajouter un thème =
+ * `STATS_CATALOG` (voir `docs/5.STATS-CATALOG_client_side.md`). Ajouter un thème =
  * une entrée ici (+ un fichier `themes/<slug>.sections.ts` le jour où il a du
  * contenu réel) ; jamais besoin de toucher au hub, à l'index, ou à la route
  * dynamique `[theme]/`.

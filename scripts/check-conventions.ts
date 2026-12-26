@@ -4,7 +4,7 @@
  * Complète ESLint pour ce qu'une règle de lint ne voit pas, faute de regarder
  * plusieurs fichiers à la fois : structure des dossiers, catalogue de la
  * component library, tokens CSS par thème. Chaque règle renvoie au document de
- * app/ qui la définit ; la liste complète est dans app/9.CONFORMITE.md.
+ * docs/ qui la définit ; la liste complète est dans docs/9.CONFORMITE.md.
  *
  * Usage : npm run check:conventions   (code de sortie 1 si une règle échoue)
  */
@@ -13,7 +13,7 @@ import path from "node:path";
 import { checkStyles, type SourceFile } from "./style-conventions";
 
 /**
- * Identifiant de règle, partagé avec eslint.config.mjs et app/9.CONFORMITE.md :
+ * Identifiant de règle, partagé avec eslint.config.mjs et docs/9.CONFORMITE.md :
  * un échec en CI donne le thème et la règle à lire.
  */
 const RULE_THEMES = {
@@ -33,12 +33,12 @@ const APP = path.join(ROOT, "app");
 const LIB = path.join(APP, "(ui)", "component-library");
 
 const DOC = {
-    archi: "app/1.CLEAN-ARCHI_server_side.md",
-    lib: "app/3.COMPONENT-LIBRARY_client_side.md",
-    naming: "app/8.NAMING-CONVENTIONS.md",
+    archi: "docs/1.CLEAN-ARCHI_server_side.md",
+    lib: "docs/3.COMPONENT-LIBRARY_client_side.md",
+    naming: "docs/8.NAMING-CONVENTIONS.md",
     notFound: "commentaire de app/(ui)/(views)/(db)/layout.tsx",
-    theme: "app/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
-    css: "app/12.STYLES.md",
+    theme: "docs/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
+    css: "docs/12.STYLES.md",
 };
 
 /** Sous-dossiers permis dans app/domains/<domaine>/. */
@@ -242,7 +242,7 @@ function main() {
         return;
     }
     for (const v of violations) console.error(`✖ [${label(v.rule)}] ${v.file} : ${v.message}\n    → ${v.doc}`);
-    console.error(`\n${violations.length} violation(s) des conventions. Voir app/9.CONFORMITE.md.`);
+    console.error(`\n${violations.length} violation(s) des conventions. Voir docs/9.CONFORMITE.md.`);
     process.exitCode = 1;
 }
 

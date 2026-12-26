@@ -2,7 +2,7 @@ import { DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DurationStats, PageVitals, summarizeByDomain, summarizePages } from "@/app/_shared/dev-perf/dev-perf.aggregate";
 
 /*
- * Référence « avant » et comparaison « après » (outil de perf, voir app/6.DEV-PERF.md).
+ * Référence « avant » et comparaison « après » (outil de perf, voir docs/6.DEV-PERF.md).
  * Une référence fige les percentiles de chaque requête et de chaque page à un
  * instant donné ; on la compare ensuite aux mesures en cours, pour chiffrer
  * l'effet d'une optimisation (cache, rendu progressif…). Fonctions pures.

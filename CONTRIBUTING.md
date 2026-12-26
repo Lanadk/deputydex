@@ -18,11 +18,11 @@ la référence technique côté contribution pour celui-ci.
 
 ## Avant d'ouvrir une PR
 
-- Lisez [`app/00.START-HERE.md`](./app/00.START-HERE.md) — le point d'entrée
-  de la documentation : le cadre, la carte des documents de `app/` et le
+- Lisez [`docs/00.START-HERE.md`](./docs/00.START-HERE.md) — le point d'entrée
+  de la documentation : le cadre, la carte des documents de `docs/` et le
   workflow de développement.
 - Nommez la branche, les commits et la PR selon
-  [`app/666.GIT.md`](./app/666.GIT.md), et liez l'issue par `Closes #n`.
+  [`docs/666.GIT.md`](./docs/666.GIT.md), et liez l'issue par `Closes #n`.
 - `npm run conformite` et `npm test` doivent passer.
 - Respectez la structure existante d'un domaine (`entities/`, `dto/`,
   `mappers/`, `repositories/`, `use-cases/`, `gateways/`) plutôt que d'en

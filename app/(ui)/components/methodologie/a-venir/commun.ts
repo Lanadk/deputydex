@@ -8,7 +8,7 @@ export const SCRUTIN = "Un scrutin";
 export const DEBAT = "Un débat";
 export const LEGISLATURE = "Une législature";
 
-/** `[titre, ...clés]`. Pour documenter l'un d'eux, voir `11.BALISES-METHODOLOGIE.md`, puis retirer sa ligne ici. */
+/** `[titre, ...clés]`. Pour documenter l'un d'eux, voir `docs/11.BALISES-METHODOLOGIE.md`, puis retirer sa ligne ici. */
 export type Ligne = [titre: string, ...sources: string[]];
 
 /** La même série de présence, pour l'Assemblée comme pour une sélection de députés. */
