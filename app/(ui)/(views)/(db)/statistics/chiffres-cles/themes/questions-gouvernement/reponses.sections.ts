@@ -2,6 +2,7 @@ import { Reply } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { QuestionsMinistereDTO, QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
 import { etatsReponses, tranchesDelais } from "@/app/domains/questions/reponses-repartitions";
@@ -25,7 +26,7 @@ const CHARTS = {
         displayType: "donut",
     },
     "chart-questions-delais": {
-        title: "En combien de temps arrivent les réponses",
+        title: TITRES_GRAPHIQUES["delais-de-reponse"],
         subtitle: "Questions écrites ayant reçu une réponse, par délai",
         theme: "questions",
         displayType: "bar",
@@ -108,12 +109,13 @@ export const QUESTIONS_REPONSES_SECTION = defineSection({
         { type: "card", colSpan: 2, config: card("kpi-questions-delai-median") },
         { type: "card", colSpan: 2, config: card("kpi-questions-attente") },
         { type: "chart", colSpan: 4, config: chart("chart-questions-etats") },
-        { type: "chart", colSpan: 4, config: chart("chart-questions-delais") },
+        { type: "chart", colSpan: 4, config: chart("chart-questions-delais"), comprendre: "delais-de-reponse" },
         {
             type: "table",
             colSpan: 4,
             ...table("table-questions-ministeres"),
-            title: "Les ministères interrogés",
+            title: TITRES_GRAPHIQUES["questions-par-ministere"],
+            comprendre: "questions-par-ministere",
             subtitle: "Questions écrites, par intitulé de ministère : il change d'un gouvernement à l'autre, et un ministère récent a eu moins de temps pour répondre",
             export: {
                 filenameBase: "questions-ministeres",

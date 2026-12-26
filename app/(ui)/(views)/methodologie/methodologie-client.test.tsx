@@ -50,9 +50,9 @@ describe("bibliothèque des méthodologies", () => {
     it("liste les méthodologies à venir, avec leur page", () => {
         render(<MethodologieClient />);
 
-        const lien = within(rayon("Travail parlementaire")).getByRole("link", { name: "Questions écrites", hidden: true });
+        const lien = within(rayon("Travail parlementaire")).getByRole("link", { name: "Amendements déposés", hidden: true });
 
-        expect(lien).toHaveAttribute("href", "/methodologie/graphiques/un-depute-questions-ecrites");
+        expect(lien).toHaveAttribute("href", "/methodologie/graphiques/un-depute-amendements-deposes");
     });
 
     it("retrouve un graphique par le nom d'une de ses règles", () => {

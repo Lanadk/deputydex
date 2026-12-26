@@ -3,6 +3,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ChartConfig, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { serieParGroupe } from "@/app/domains/questions/groupes-repartitions";
 import type { QuestionsGroupeDTO } from "@/app/domains/questions/dto/questions.dto";
@@ -11,7 +12,7 @@ const nombre = (n: number) => n.toLocaleString("fr-FR");
 const pourcentage = (n: number | null) => (n === null ? "—" : `${n.toLocaleString("fr-FR")} %`);
 
 const CHARTS = {
-    "chart-questions-groupes": { title: "Questions posées par groupe", theme: "questions", displayType: "bar", variant: "parliament-group" },
+    "chart-questions-groupes": { title: TITRES_GRAPHIQUES["questions-par-groupe"], theme: "questions", displayType: "bar", variant: "parliament-group" },
     "chart-questions-groupes-reponses": {
         title: "Réponses obtenues par groupe",
         theme: "questions",
@@ -72,14 +73,14 @@ export const QUESTIONS_GROUPES_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "chart", colSpan: 2, config: chart("chart-questions-groupes") },
+        { type: "chart", colSpan: 2, config: chart("chart-questions-groupes"), comprendre: "questions-par-groupe" },
         { type: "chart", colSpan: 2, config: chart("chart-questions-groupes-reponses") },
         {
             type: "table",
             colSpan: 4,
             ...table("table-questions-groupes"),
             title: "Groupe par groupe",
-            subtitle: "Le groupe est celui de l'auteur au moment de la question",
+            subtitle: "Le groupe est celui que l'Assemblée attache à la question",
             export: {
                 filenameBase: "questions-groupes",
                 csvColumns: [

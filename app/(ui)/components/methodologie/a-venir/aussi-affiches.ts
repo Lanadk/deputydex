@@ -20,4 +20,19 @@ export const AUSSI_AFFICHES: Record<GraphiqueId, string[]> = {
     "hemicycle-d-un-scrutin": ["scrutin:scrutin-hemicycle"],
     "score-d-activite": ["depute:detail-score"],
     "remuneration-par-mois": ["depute:chart-remuneration-mois", "acteurs.remuneration-mensuelle"],
+    "questions-par-type": [
+        "stats:chart-questions-types", "legislatures.questions-types", "depute:kpi-questions-ecrites", "depute:kpi-questions-gouvernement", "depute:kpi-questions-orales", "acteurs.questions-depute-types",
+    ],
+    "themes-des-questions": [
+        "stats:chart-questions-parts-themes", "legislatures.questions-parts-themes", "stats:table-questions-themes", "legislatures.questions-themes", "depute:table-questions-depute-themes", "acteurs.questions-depute-themes",
+    ],
+    "questions-par-groupe": [
+        "stats:chart-questions-groupes", "stats:table-questions-groupes", "legislatures.questions-groupes", "stats:chart-questions-groupes-reponses", "legislatures.questions-groupes-reponses", "legislatures.questions-groupes-mots", "legislatures.questions-groupes-mots-reponses",
+    ],
+    "delais-de-reponse": [
+        "stats:chart-questions-delais", "legislatures.questions-reponses-delais", "stats:kpi-questions-delai-median", "legislatures.questions-delai-median", "stats:kpi-questions-attente", "legislatures.questions-attente", "stats:chart-questions-etats", "legislatures.questions-reponses-etats",
+    ],
+    "questions-par-ministere": [
+        "stats:table-questions-ministeres", "legislatures.questions-ministeres",
+    ],
 };

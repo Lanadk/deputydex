@@ -2,18 +2,19 @@ import { MessageCircleQuestion } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { QuestionsDTO, QuestionsThemeDTO } from "@/app/domains/questions/dto/questions.dto";
 import { partsThemes } from "@/app/domains/questions/parts-themes";
 
 const CHARTS = {
     "chart-questions-types": {
-        title: "Nombre de questions par type",
+        title: TITRES_GRAPHIQUES["questions-par-type"],
         theme: "questions",
         displayType: "donut",
     },
     "chart-questions-parts-themes": {
-        title: "Part des thèmes dans les questions",
+        title: TITRES_GRAPHIQUES["themes-des-questions"],
         subtitle: "Les thèmes les plus fréquents, tous les autres réunis",
         theme: "questions",
         displayType: "donut",
@@ -94,8 +95,8 @@ export const QUESTIONS_VUE_ENSEMBLE_SECTION = defineSection({
     },
     blocks: [
         { type: "paragraph", colSpan: 4, dataId: "questions-recit", render: buildQuestionsRecit },
-        { type: "chart", colSpan: 2, config: chart("chart-questions-types") },
-        { type: "chart", colSpan: 2, config: chart("chart-questions-parts-themes") },
+        { type: "chart", colSpan: 2, config: chart("chart-questions-types"), comprendre: "questions-par-type" },
+        { type: "chart", colSpan: 2, config: chart("chart-questions-parts-themes"), comprendre: "themes-des-questions" },
         {
             type: "table",
             colSpan: 4,
