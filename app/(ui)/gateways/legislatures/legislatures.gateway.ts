@@ -4,6 +4,7 @@ import {PresidenceAssembleeDTO} from "@/app/domains/legislatures/dto/presidence-
 import {LegislaturesFriseDTO} from "@/app/domains/legislatures/dto/legislatures-frise.dto";
 import {LegislatureOrganisationDTO} from "@/app/domains/legislatures/dto/legislature-organisation.dto";
 import {LegislatureChiffresDTO} from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
+import {LegislaturePariteMensuelleDTO} from "@/app/domains/legislatures/dto/legislature-parite-mensuelle.dto";
 import {getJson, getJsonOrNull} from "@/app/(ui)/_shared/http/get-json";
 
 export const legislaturesGateway: ILegislaturesGateway = {
@@ -24,6 +25,11 @@ export const legislaturesGateway: ILegislaturesGateway = {
     getOrganisation: (legislature) =>
         getJson<LegislatureOrganisationDTO>(`/api/legislatures/${legislature}/organisation`, {
             errorMessage: `Failed to get organisation of legislature ${legislature}`,
+        }),
+
+    getPariteMensuelle: (legislature) =>
+        getJsonOrNull<LegislaturePariteMensuelleDTO>(`/api/legislatures/${legislature}/parite`, {
+            errorMessage: `Failed to get parity of legislature ${legislature}`,
         }),
 
     getChiffres: (legislature) =>

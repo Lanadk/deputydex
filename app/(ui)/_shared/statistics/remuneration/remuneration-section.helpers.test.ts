@@ -1,5 +1,5 @@
 import {
-    alerteRetenuesNonAppliquees,
+    unappliedRetenueWarning,
     avertissementRemuneration,
     compositionMensuelle,
     euros,
@@ -64,8 +64,8 @@ describe("rémunération — mise en forme", () => {
 
 describe("alerte sur les retenues de l'été 2017", () => {
     it("ne concerne que la 15e législature", () => {
-        expect(alerteRetenuesNonAppliquees(15)).not.toHaveLength(0);
-        expect(alerteRetenuesNonAppliquees(17)).toEqual([]);
+        expect(unappliedRetenueWarning(15)).not.toHaveLength(0);
+        expect(unappliedRetenueWarning(17)).toEqual([]);
         expect(avertissementRemuneration(17)).toHaveLength(1);
     });
 });

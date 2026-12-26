@@ -23,7 +23,7 @@ export function euros(montant: number, { centimes = false }: { centimes?: boolea
  * la sanction n'était pas appliquée à l'époque. L'estimation est conservée,
  * le lecteur est prévenu.
  */
-export function alerteRetenuesNonAppliquees(legislature?: number): ParagraphItem[] {
+export function unappliedRetenueWarning(legislature?: number): ParagraphItem[] {
     if (legislature !== 15) return [];
     return [
         {
@@ -49,7 +49,7 @@ export function alerteRetenuesNonAppliquees(legislature?: number): ParagraphItem
 /** Encadré d'avertissement : ce qui est compté, ce qui ne l'est pas. */
 export function avertissementRemuneration(legislature?: number): ParagraphItem[] {
     return [
-        ...alerteRetenuesNonAppliquees(legislature),
+        ...unappliedRetenueWarning(legislature),
         {
             type: "callout",
             variant: "warning",
