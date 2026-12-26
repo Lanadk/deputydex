@@ -23,7 +23,7 @@ const groupe = (code: string, membres: number | null): ScrutinGroupeVoteEntity =
 
 const vote = (uid: string, prenom: string, nom: string): ScrutinDeputeVoteEntity => ({
     depute_uid: uid, prenom, nom, groupe_code: "SOC", groupe_label: "SOC",
-    position: "pour", groupe_position: "pour", par_delegation: null,
+    position: "pour", groupe_position: "pour", groupe_position_reference: "pour", par_delegation: null,
 });
 
 beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));

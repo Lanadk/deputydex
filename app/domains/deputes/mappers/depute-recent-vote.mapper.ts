@@ -11,7 +11,7 @@ export function mapDeputeRecentVoteEntityToDTO(entity: DeputeRecentVoteEntity, l
         position: entity.position,
         groupePosition: entity.groupe_position,
         // Même règle que la fiche scrutin (domaine votes) : ne pas voter n'est pas un vote rebelle.
-        isRebel: isVoteRebelle(entity.position, entity.groupe_position),
+        isRebel: isVoteRebelle(entity.position, entity.groupe_position_reference),
         lienAN: entity.scrutin_numero ? anScrutinUrl(legislature, entity.scrutin_numero) : null,
     };
 }
