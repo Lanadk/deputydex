@@ -34,10 +34,12 @@ export const prismaDebatsRepository: IDebatsRepository = {
             ? Prisma.sql`AND debat_id IN (
                 SELECT dd.debat_id FROM agg_deputes_debats dd
                 WHERE dd.legislature = ${filters.legislature}
-                  AND dd.acteur_uid IN (
-                      SELECT ag.acteur_uid FROM acteurs_groupes ag
+                  AND EXISTS (
+                      SELECT 1 FROM acteurs_groupes ag
                       JOIN ref_groupes rg ON rg.groupe_id = ag.groupe_id AND rg.groupe_legislature = ag.groupe_legislature
-                      WHERE ag.groupe_legislature = ${filters.legislature} AND rg.code = ${filters.groupe}))`
+                      WHERE ag.acteur_uid = dd.acteur_uid
+                        AND ag.groupe_legislature = ${filters.legislature} AND rg.code = ${filters.groupe}
+                        AND dd.jour >= ag.date_debut AND (ag.date_fin IS NULL OR dd.jour <= ag.date_fin)))`
             : Prisma.empty;
         const where = Prisma.sql`WHERE legislature = ${filters.legislature} ${recherche} ${genre} ${mois} ${depute} ${groupe}`;
         try {
@@ -61,7 +63,7 @@ export const prismaDebatsRepository: IDebatsRepository = {
                                ) ORDER BY u.rang) AS principaux_orateurs
                         FROM unnest(d.uids) WITH ORDINALITY AS u(uid, rang)
                         JOIN acteurs a ON a.uid = u.uid
-                        ${jointuresIdentite(Prisma.sql`a.uid`, Prisma.sql`d.legislature`)}
+                        ${jointuresIdentite(Prisma.sql`a.uid`, Prisma.sql`d.legislature`, Prisma.sql`d.jour`)}
                     ) portraits ON true
                     ORDER BY d.jour DESC, d.ordre, d.debat_id
                 `,
@@ -98,7 +100,7 @@ export const prismaDebatsRepository: IDebatsRepository = {
                 FROM agg_debats d
                 JOIN debats_interventions i ON i.id = ANY(d.intervention_ids)
                 LEFT JOIN debats_points p ON p.id = i.point_id
-                ${jointuresIdentite(Prisma.sql`i.acteur_uid`, Prisma.sql`d.legislature`)}
+                ${jointuresIdentite(Prisma.sql`i.acteur_uid`, Prisma.sql`d.legislature`, Prisma.sql`d.jour`)}
                 WHERE d.legislature = ${legislature}
                   AND d.debat_id = ${debatId}
                 ORDER BY i.ordre, i.id
