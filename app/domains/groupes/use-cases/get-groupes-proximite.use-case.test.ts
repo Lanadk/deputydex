@@ -63,7 +63,7 @@ describe("getGroupesProximiteUseCase", () => {
     });
 
     it("has no government reference for a legislature without one", async () => {
-        const result = await getGroupesProximiteUseCase(makeRepository(), 15);
+        const result = await getGroupesProximiteUseCase(makeRepository(), 14);
 
         if (!result.success) throw new Error("expected success");
         expect(result.data.gouvernementReference).toBeNull();

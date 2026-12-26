@@ -51,7 +51,7 @@ export const REMUNERATION_ASSEMBLEE_SECTION = defineSection({
         const a = await remunerationGateway.getAssembleeRemuneration(leg);
         const kpi = (label: string, value: string | number) => ({ data: { label, value } });
         return {
-            "remuneration-avertissement": {},
+            "remuneration-avertissement": { legislature: leg },
             "remuneration-assemblee-recit": { legislature: leg, assemblee: a } satisfies AssembleeRecitData,
             "kpi-remuneration-moyenne": kpi("brut mensuel moyen d'un·e député·e", euros(a.brutMensuelMoyen)),
             "kpi-remuneration-mediane": kpi("brut mensuel médian", euros(a.brutMensuelMedian)),
@@ -64,7 +64,7 @@ export const REMUNERATION_ASSEMBLEE_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: () => avertissementRemuneration() },
+        { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: (data) => avertissementRemuneration(data?.legislature) },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-moyenne") },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-mediane") },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-max") },

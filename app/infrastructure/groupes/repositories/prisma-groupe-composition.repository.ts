@@ -116,7 +116,9 @@ export const prismaGroupeCompositionRepository: IGroupeCompositionRepository = {
             `,
             prisma.$queryRaw<ExtremeAgeRow[]>`
                 SELECT a.nom, a.prenom,
-                       EXTRACT(YEAR FROM AGE(a.date_naissance))::int AS age
+                       EXTRACT(YEAR FROM AGE(
+                           COALESCE((SELECT end_date FROM param_legislatures WHERE number = ${legislature}), CURRENT_DATE),
+                           a.date_naissance))::int AS age
                 FROM acteurs a
                 JOIN acteurs_groupes ag ON ag.acteur_uid = a.uid
                 WHERE ag.groupe_id = (
@@ -129,7 +131,9 @@ export const prismaGroupeCompositionRepository: IGroupeCompositionRepository = {
             `,
             prisma.$queryRaw<ExtremeAgeRow[]>`
                 SELECT a.nom, a.prenom,
-                       EXTRACT(YEAR FROM AGE(a.date_naissance))::int AS age
+                       EXTRACT(YEAR FROM AGE(
+                           COALESCE((SELECT end_date FROM param_legislatures WHERE number = ${legislature}), CURRENT_DATE),
+                           a.date_naissance))::int AS age
                 FROM acteurs a
                 JOIN acteurs_groupes ag ON ag.acteur_uid = a.uid
                 WHERE ag.groupe_id = (

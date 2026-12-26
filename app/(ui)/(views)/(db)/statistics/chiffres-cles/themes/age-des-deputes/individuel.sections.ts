@@ -1,3 +1,4 @@
+import { AGE_RULE } from "@/app/_shared/statistics/age-rule";
 import { CalendarDays } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, DeputeCardData, RegistryEntry, CardConfig } from "@/app/(ui)/section-engine";
@@ -52,8 +53,7 @@ export const AGE_INDIVIDUEL_SECTION = defineSection({
         label: "Les âges extrêmes",
         icon: CalendarDays,
         description: "Au-delà des moyennes : le/la plus jeune député·e et le/la doyen·ne de l'Assemblée. " +
-            "Âge calculé à partir de la date de naissance déclarée, parmi l'ensemble des député·es actuellement " +
-            "en mandat pour la législature sélectionnée.",
+            "Âge calculé à partir de la date de naissance déclarée, parmi les député·es de la législature sélectionnée. " + AGE_RULE,
         cols: 4,
         lazy: false,
         fetch: async ({ legislature: leg }: ThemeParams) => {

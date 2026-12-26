@@ -1,4 +1,5 @@
 const GROUPE_GOUVERNEMENT_REFERENCE_CODE_BY_LEGISLATURE: Record<number, string> = {
+    15: 'LAREM',
     16: 'RE',
     17: 'EPR',
 };
