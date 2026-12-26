@@ -32,6 +32,18 @@ const GROUP_ALIASES: Record<string, string> = {
     NI_16: "DEFAULT",
     NI_17: "DEFAULT",
 
+    // 15e législature
+    NI_15: "DEFAULT",
+    LAREM: "EPR",
+    FI: "LFI",
+    MODEM: "DEM",
+    NG: "SOC",
+    LT: "LIOT",
+    LC: "UDI",
+    UDI_AGIR: "UDI",
+    UDI_A_I: "UDI",
+    UDI_I: "UDI",
+
     //17e législature
     RASSEMBLEMENT_NATIONAL: "RN",
     ENSEMBLE_POUR_LA_REPUBLIQUE: "EPR",
@@ -80,6 +92,7 @@ export const GROUP_COMPOSITION_MAP: Record<string, string> = {
     "RE": "EPR",
 
     "NI": "DEFAULT",
+    "NI-15": "DEFAULT",
     "NI-16": "DEFAULT",
     "NI-17": "DEFAULT",
 };
