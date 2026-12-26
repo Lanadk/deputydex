@@ -45,12 +45,15 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
                 COALESCE(rg.code, sg.groupe_id) AS groupe_code,
                 rg.libelle                      AS groupe_label,
                 sg.nombre_membres,
-                sg.position_majoritaire,
+                gp.position AS position_majoritaire,
                 ga.pour,
                 ga.contre,
                 ga.abstentions,
                 ga.non_votants
             FROM scrutins_groupes sg
+            LEFT JOIN mv_scrutins_groupes_positions gp
+                ON gp.scrutin_uid = sg.scrutin_uid
+               AND gp.groupe_id = sg.groupe_id
             LEFT JOIN scrutins_groupes_agregats ga
                 ON ga.scrutin_uid = sg.scrutin_uid
                AND ga.groupe_id = sg.groupe_id
@@ -71,7 +74,8 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
                 COALESCE(rg.code, vd.groupe_id) AS groupe_code,
                 rg.libelle                      AS groupe_label,
                 vd.position,
-                sg.position_majoritaire         AS groupe_position,
+                gp.position                     AS groupe_position,
+                gp.position_reference           AS groupe_position_reference,
                 vd.par_delegation
             FROM votes_deputes vd
             LEFT JOIN acteurs a
@@ -79,9 +83,9 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
             LEFT JOIN ref_groupes rg
                 ON rg.groupe_id = vd.groupe_id
                AND rg.groupe_legislature = vd.groupe_legislature
-            LEFT JOIN scrutins_groupes sg
-                ON sg.scrutin_uid = vd.scrutin_uid
-               AND sg.groupe_id = vd.groupe_id
+            LEFT JOIN mv_scrutins_groupes_positions gp
+                ON gp.scrutin_uid = vd.scrutin_uid
+               AND gp.groupe_id = vd.groupe_id
             WHERE vd.scrutin_uid = ${uid}
         `;
     },

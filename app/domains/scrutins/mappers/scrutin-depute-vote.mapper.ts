@@ -14,7 +14,7 @@ export function mapScrutinDeputeVoteEntityToDTO(entity: ScrutinDeputeVoteEntity)
         positionLabel: votePositionLabel(entity.position),
         groupePosition: entity.groupe_position,
         groupePositionLabel: entity.groupe_position ? votePositionLabel(entity.groupe_position) : null,
-        isRebelle: isVoteRebelle(entity.position, entity.groupe_position),
+        isRebelle: isVoteRebelle(entity.position, entity.groupe_position_reference),
         parDelegation: entity.par_delegation === true,
     };
 }

@@ -1,6 +1,6 @@
 /**
  * Position d'un vote (voir GLOSSARY.md), telle qu'elle est stockée en base
- * (`votes_deputes.position`, `scrutins_groupes.position_majoritaire`).
+ * (`votes_deputes.position`, `mv_scrutins_groupes_positions`).
  */
 export type VotePosition = "pour" | "contre" | "abstention" | "non_votant";
 

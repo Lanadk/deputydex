@@ -8,7 +8,7 @@ const baseEntity: ScrutinDeputeVoteEntity = {
     groupe_code: "RN",
     groupe_label: "Rassemblement National",
     position: "contre",
-    groupe_position: "pour",
+    groupe_position: "pour", groupe_position_reference: "pour",
     par_delegation: null,
 };
 
