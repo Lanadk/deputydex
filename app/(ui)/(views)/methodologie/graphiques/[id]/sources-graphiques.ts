@@ -14,6 +14,8 @@ import { DEPUTE_REMUNERATION_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[ui
 import { QUESTIONS_VUE_ENSEMBLE_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/vue-ensemble.sections";
 import { QUESTIONS_GROUPES_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/groupes.sections";
 import { QUESTIONS_REPONSES_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/reponses.sections";
+import { PAROLES_CAMPS_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/prises-de-parole/camps.sections";
+import { PAROLES_ORATEURS_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/prises-de-parole/orateurs.sections";
 import { SCRUTIN_SECTIONS } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/config";
 
 /** Ce qu'il faut choisir pour afficher le graphique : un député, un scrutin, ou seulement la législature. */
@@ -51,6 +53,9 @@ export const SOURCES: Record<GraphiqueId, Source> = {
     "questions-par-groupe": legislature(QUESTIONS_GROUPES_SECTION),
     "delais-de-reponse": legislature(QUESTIONS_REPONSES_SECTION),
     "questions-par-ministere": legislature(QUESTIONS_REPONSES_SECTION),
+    "prises-de-parole-par-camp": legislature(PAROLES_CAMPS_SECTION),
+    "mots-par-camp": legislature(PAROLES_CAMPS_SECTION),
+    "parole-des-orateurs": legislature(PAROLES_ORATEURS_SECTION),
 };
 
 /** La section réduite au seul bloc expliqué : même rendu, mêmes données. */

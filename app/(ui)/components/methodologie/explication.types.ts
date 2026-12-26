@@ -24,7 +24,10 @@ export type GraphiqueId =
     | "themes-des-questions"
     | "questions-par-groupe"
     | "delais-de-reponse"
-    | "questions-par-ministere";
+    | "questions-par-ministere"
+    | "prises-de-parole-par-camp"
+    | "mots-par-camp"
+    | "parole-des-orateurs";
 
 /** Forme de ce qui est affiché : sert à ranger les explications. */
 export type FormeGraphique = "Barres" | "Courbes" | "Anneau" | "Radar" | "Nuage de points" | "Calendrier" | "Hémicycle" | "Chiffre clé" | "Tableau";

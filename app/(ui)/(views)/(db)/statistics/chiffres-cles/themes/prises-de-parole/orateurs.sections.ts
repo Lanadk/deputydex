@@ -4,6 +4,7 @@ import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { cleOrateur, colonnesOrateurs } from "@/app/(ui)/components/debats/prises-de-parole/colonnes";
 import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { sigleCamp } from "@/app/domains/debats/camp";
 import type { OrateurParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
@@ -52,7 +53,8 @@ export const PAROLES_ORATEURS_SECTION = defineSection({
             type: "table",
             colSpan: 4,
             ...table("table-paroles-orateurs"),
-            title: "La parole de chaque orateur",
+            title: TITRES_GRAPHIQUES["parole-des-orateurs"],
+            comprendre: "parole-des-orateurs",
             subtitle: "Filtrer par groupe ou par orateur ; cliquer sur un député pour ouvrir sa fiche",
             export: {
                 filenameBase: "prises-de-parole-orateurs",
