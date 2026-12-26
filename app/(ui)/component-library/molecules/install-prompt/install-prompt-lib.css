@@ -1,0 +1,123 @@
+@layer components {
+    /* -------------------------------------------------------
+       InstallPromptLib : suggestion d'installer l'application
+       ------------------------------------------------------- */
+    .install-prompt-lib {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .install-prompt-lib__card {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        gap: 14px;
+        padding: 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 16px;
+        background-color: var(--lana-surface-2);
+        color: var(--lana-foreground);
+        box-shadow: 0 8px 32px color-mix(in srgb, var(--lana-foreground) 22%, transparent);
+        font-size: var(--text-lead);
+        line-height: 1.4;
+    }
+
+    .install-prompt-lib__header { display: flex; align-items: flex-start; gap: 12px; }
+
+    .install-prompt-lib__icon {
+        display: block;
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+    }
+
+    .install-prompt-lib__icon img { width: 100%; height: 100%; }
+
+    .install-prompt-lib__heading { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+    .install-prompt-lib__title { margin: 0; font-size: 17px; font-weight: 700; }
+    .install-prompt-lib__description { margin: 0; font-size: var(--text-body); color: var(--lana-subtitle-accent); }
+
+    /* Cible tactile de 44px : le bandeau vise d'abord le téléphone. */
+    .install-prompt-lib__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: -10px -10px 0 0;
+        flex-shrink: 0;
+        border-radius: 8px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .install-prompt-lib__steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 12px;
+        list-style: none;
+        border-radius: 12px;
+        background-color: var(--lana-surface-1);
+    }
+
+    .install-prompt-lib__step { display: flex; align-items: center; gap: 10px; }
+
+    .install-prompt-lib__step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        font-size: var(--text-small);
+        font-weight: 700;
+    }
+
+    /* Icône de l'interface du navigateur citée dans une étape (Partager, Ajouter…). */
+    .install-prompt-lib__ui-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin: 0 2px;
+        vertical-align: -3px;
+        color: var(--lana-accent);
+    }
+
+    .install-prompt-lib__action .btn-lib { width: 100%; justify-content: center; }
+
+    .install-prompt-lib__pointer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background-color: var(--lana-btn-primary-bg);
+        color: var(--lana-btn-primary-text);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--lana-foreground) 22%, transparent);
+        animation: install-prompt-lib-bounce 1.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .install-prompt-lib__pointer { animation: none; }
+        }
+
+    .install-prompt-lib__close:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes install-prompt-lib-bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(8px); }
+    }

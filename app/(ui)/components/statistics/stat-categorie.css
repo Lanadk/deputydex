@@ -1,0 +1,31 @@
+@layer components {
+    /* Section d'une catégorie (page Chiffres clés) ; cible des tuiles du hub (#categorie-…). */
+    .stat-categorie { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
+
+    @media (max-width: 1023px) {
+        .stat-categorie { scroll-margin-top: calc(3.5rem + env(safe-area-inset-top) + 16px); } /* sous le bandeau fixe */
+    }
+
+    .stat-categorie__header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .stat-categorie__icone {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        color: var(--stat-categorie-ink);
+        background: color-mix(in srgb, var(--stat-categorie-color) 18%, transparent);
+    }
+
+    .stat-categorie__titre { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+
+    .stat-categorie__compte {
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--stat-categorie-ink);
+        background: color-mix(in srgb, var(--stat-categorie-color) 16%, transparent);
+    }
+}

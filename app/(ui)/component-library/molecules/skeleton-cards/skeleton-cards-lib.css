@@ -1,0 +1,9 @@
+@layer components {
+    /* -------------------------------------------------------
+     SkeletonCardsLib
+     ------------------------------------------------------- */
+    .skeleton-cards-lib { display: flex; flex-direction: column; gap: 12px; }
+    .skeleton-cards-lib__card { height: 132px; border-radius: 16px; background: var(--lana-surface-3); animation: skeleton-cards-pulse 1.4s ease-in-out infinite; }
+    @keyframes skeleton-cards-pulse { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton-cards-lib__card { animation: none; } }
+}

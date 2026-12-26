@@ -1,0 +1,12 @@
+@layer components {
+    /* ArenaBadgeProgressBarLib — atome : sous un badge à obtenir et dans sa bulle. */
+    .arena-badge-progress-bar-lib {
+        @apply block w-full h-1.5 overflow-hidden rounded-full;
+        background: color-mix(in srgb, var(--text-muted) 30%, transparent);
+    }
+
+    .arena-badge-progress-bar-lib__fill {
+        @apply block h-full rounded-full;
+        background: var(--ui-success);
+    }
+}

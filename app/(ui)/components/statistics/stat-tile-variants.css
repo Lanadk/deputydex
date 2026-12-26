@@ -1,0 +1,66 @@
+/* Tuiles d'entrée du hub et tuiles à venir. */
+@layer components {
+    /* Les deux entrées du hub : fond légèrement teinté de leur couleur, depuis le coin. */
+    .stat-tile.stat-tile--entree {
+        border-color: color-mix(in srgb, var(--bento-tile-color) 35%, var(--border-main));
+        background: linear-gradient(150deg,
+            color-mix(in srgb, var(--bento-tile-color) 14%, var(--surface-2)) 0%,
+            var(--surface-2) 65%);
+    }
+
+    .stat-tile--entree .stat-tile__titre { font-size: clamp(26px, 3.2cqi, 38px); letter-spacing: -.02em; }
+    .stat-tile--entree .stat-tile__texte { max-width: 520px; font-size: 15px; }
+
+    .stat-tile__bas {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        margin-top: auto;
+        padding-top: 12px;
+    }
+
+    .stat-tile__nombre {
+        font-size: clamp(44px, 6cqi, 72px);
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -.045em;
+        line-height: 1;
+        color: var(--bento-tile-ink, var(--foreground));
+    }
+
+    .stat-tile__unite { font-size: 14px; font-weight: 600; color: var(--subtitle-accent); }
+
+    .stat-tile__pastilles, .stat-tile__domaines { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .stat-tile__pastilles > span {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: var(--stat-pastille-ink);
+        background: color-mix(in srgb, var(--stat-pastille) 18%, var(--surface-2));
+        transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    /* Au survol, les pastilles sautent l'une après l'autre. */
+    .stat-tile:hover .stat-tile__pastilles > span { transform: translateY(-4px); }
+    .stat-tile__pastilles > span:nth-child(2n) { transition-delay: 40ms; }
+    .stat-tile__pastilles > span:nth-child(3n) { transition-delay: 80ms; }
+
+    .stat-tile__domaine {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--border-main);
+        border-radius: 999px;
+        background: var(--surface-2);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Catégorie sans thème prêt : cadre en pointillés, pas de lien, mais lisible. */
+    .stat-tile--a-venir { border-style: dashed; cursor: not-allowed; }
+}

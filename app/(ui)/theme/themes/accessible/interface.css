@@ -1,0 +1,82 @@
+/* Thème accessible : contraste d'abord. Bordures à l'encre, pas d'accent rouge. */
+:root.accessible {
+    --message-ecran: #ffffff;
+    --message-recu: #e3e3e6;
+    --message-recu-texte: #000000;
+    --message-envoye: #1c1c1e;
+    --message-envoye-texte: #ffffff;
+
+    /* red-4 / green-4 : paire distinguable par les daltoniens (protanopie,
+       deutéranopie, tritanopie) — l'écart passe par la luminosité (bordeaux
+       très foncé vs vert-bleu), pas seulement par la teinte. Contraste texte
+       >= 4.5 sur blanc et sur ligne zébrée. Ancienne paire #a82028 / #1f7a45 :
+       quasi identique pour un deutéranope. */
+    --p1-red-4: #800002;
+
+    --p1-green-4: #157568;
+
+    --ui-info: var(--p1-blue-4); /* stronger blue for contrast */
+    --ui-paper: var(--p1-white-1); /* pure white, no tint */
+
+    /* Semantic tokens */
+    --background: var(--ui-white);
+    --foreground: var(--ui-ink);
+
+    --surface-1: var(--ui-white);
+    --surface-2: var(--ui-paper-soft);
+    --surface-3: var(--ui-surface);
+    --field-surface: var(--surface-1);
+    --table-row-alt: color-mix(in srgb, var(--foreground) 16%, var(--surface-2));
+    --overlay: color-mix(in srgb, var(--ui-ink) 60%, transparent);
+
+    --accent: var(--ui-info);
+    --accent-warm: var(--type-yellow);
+    --accent-danger: var(--ui-danger);
+
+    --title-accent: var(--ui-info); /* blue only, no red/yellow accent */
+    --subtitle-accent: var(--ui-steel-muted);
+    --highlight: var(--type-yellow);
+
+    /* Statistiques — « types » blanc / rouge / bleu de la palette P1 (voir le
+       thème clair). Pas de rouge en accessible : le « rouge » devient l'encre marine. */
+    --stat-type-rouge: var(--ui-ink);
+    --stat-type-rouge-ink: var(--ui-ink);
+    --stat-type-bleu: var(--ui-info);
+    --stat-type-bleu-ink: var(--ui-info-strong);
+    --stat-type-blanc: var(--ui-steel);
+    --stat-type-blanc-ink: var(--ui-ink);
+
+    --bg-card: var(--surface-2);
+
+    --border-main: var(--ui-ink); /* max contrast borders */
+    --border-header: var(--ui-ink);
+
+    --border-accent-1: var(--ui-info); /* no red accent in accessible */
+    --border-accent-2: var(--type-yellow);
+    --border-accent-3: var(--ui-info);
+
+    --btn-primary-bg: var(--ui-info);
+    --btn-primary-hover: var(--ui-ink); /* texte blanc : le bleu clair n'atteint pas 4,5:1 */
+    --btn-primary-text: var(--ui-white);
+
+    --tab-segmented-active-bg: var(--ui-info); /* blue-4 in accessible */
+    --tab-segmented-active-text: var(--ui-white);
+
+    --btn-secondary-bg: var(--ui-ink);
+    --btn-secondary-hover: var(--ui-info);
+    --btn-secondary-text: var(--ui-white);
+
+    --btn-tertiary-bg: var(--surface-3);
+    --btn-tertiary-hover: var(--surface-1);
+    --btn-tertiary-text: var(--ui-ink);
+
+    --toggle-bg: var(--ui-ink);
+    --toggle-bg-active: var(--btn-primary-bg);
+    --toggle-slider-bg: var(--ui-white);
+    --toggle-border: var(--border-main);
+    --toggle-focus: var(--accent);
+
+    --span-clickable: var(--ui-info);
+
+    --timeline-marker-text: var(--ui-white);
+}

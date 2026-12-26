@@ -1,0 +1,54 @@
+/* Thème sombre : fiches de député et de groupe, cadres d'appareil. */
+:root.dark {
+    /* Cadre d'appareil : téléphone, tablette (DeviceFrameLib) */
+    --device-bezel: var(--ui-ink);
+    --device-edge: var(--ui-steel);
+
+    --card-surface-1: var(--ui-ink);
+    --card-surface-2: var(--ui-info-strong);
+    --text-muted: var(--ui-steel-soft);
+    --card-text-muted: var(--ui-info-soft); /* light blue: readable on the blue-deep card bg */
+
+    --plate-1: var(--type-yellow);
+    --plate-2: var(--ui-info);
+    --plate-3: var(--ui-steel);
+
+    --card-shadow-bottom: 0.65;
+
+    --deputy-card-bg-start: #0a111c;
+    --deputy-card-bg-mid: #0f1d30;
+    --deputy-card-bg-end: #0a111c;
+
+    --deputy-card-border-1: var(--p1-red-3); /* brighter red in dark */
+    --deputy-card-border-2: var(--p2-4);
+    --deputy-card-border-3: var(--p1-blue-3); /* brighter blue in dark */
+
+    --deputy-card-glow: var(--p1-blue-3);
+
+    --deputy-card-stroke-1: var(--p1-red-3);
+    --deputy-card-stroke-2: var(--p2-4);
+    --deputy-card-stroke-3: var(--p1-blue-3);
+
+    --deputy-card-banner-bg-start: var(--p1-red-3);
+    --deputy-card-banner-bg-mid: var(--p2-4);
+    --deputy-card-banner-bg-end: var(--p1-red-3);
+    --deputy-card-banner-text: var(--p1-steel-4);
+
+    --deputy-card-nameplate-bg: #0a111c;
+    --deputy-card-nameplate-text: var(--p1-white-1);
+    --deputy-card-nameplate-muted: var(--p1-steel-2);
+
+    --deputy-card-separator-1: var(--p1-red-3);
+    --deputy-card-separator-2: var(--p2-4);
+    --deputy-card-separator-3: var(--p1-blue-3);
+
+    --deputy-card-corner: var(--p2-4);
+
+    --deputy-card-dot-1: var(--p1-red-3);
+    --deputy-card-dot-2: var(--p2-4);
+    --deputy-card-dot-3: var(--p1-blue-3);
+    /* GroupCard : même plaque sombre que le bas de DeputyCard, cadre clair sous le logo */
+    --group-card-body-bg: var(--deputy-card-nameplate-bg);
+    --group-card-body-text: var(--deputy-card-nameplate-text);
+    --group-card-logo-bg: var(--ui-white);
+}

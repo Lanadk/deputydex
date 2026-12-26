@@ -1,0 +1,37 @@
+@layer components {
+    /* Coalition : barre des sièges, segmentée par groupe, et seuil de majorité absolue. */
+    .hemicycle-coalition {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: 460px;
+    }
+
+    .hemicycle-coalition__barre {
+        position: relative;
+        display: flex;
+        height: 12px;
+        margin: 8px 0 4px;
+        border-radius: 999px;
+        background: var(--surface-3);
+    }
+
+    .hemicycle-coalition__part {
+        height: 100%;
+        transition: width .3s;
+    }
+
+    .hemicycle-coalition__part:first-child { border-radius: 999px 0 0 999px; }
+
+    .hemicycle-coalition__seuil {
+        position: absolute;
+        top: -5px;
+        bottom: -5px;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--foreground);
+    }
+
+    .hemicycle-coalition__statut--atteinte { color: var(--p1-green-4); }
+}

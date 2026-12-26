@@ -1,0 +1,47 @@
+@layer components {
+    /* En-tête collant de la fiche (FicheStickyHeader) : onglets, plus photo et
+       nom une fois collé. La nav des sections et les ancres se placent dessous
+       (--sticky-offset, lu par TabPanelLib et AnchorSectionBlockLib). */
+    .fiche-arena-page {
+        --sticky-offset: calc(5rem + var(--barre-mobile-hauteur));
+    }
+    /* Un seul trait sous l'en-tête : celui de la barre d'onglets passe à l'en-tête,
+       pour souligner aussi la photo et le nom une fois collé. */
+    .fiche-sticky-header {
+        /* items-end : le soulignement de l'onglet actif reste posé sur le trait. */
+        @apply sticky z-20 flex items-end gap-4;
+        top: var(--barre-mobile-hauteur);
+        background-color: var(--background);
+        box-shadow: inset 0 -1px 0 var(--border-main);
+    }
+    /* Sentinelle de FicheStickyHeader : 1px au-dessus de la ligne de collage (sous le bandeau mobile),
+       elle sort de l'écran quand l'en-tête se colle, quel que soit l'espace autour de lui. */
+    .fiche-sticky-header__sentinelle {
+        position: absolute;
+        top: calc(-1 * var(--barre-mobile-hauteur) - 1px);
+        left: 0;
+        width: 100%;
+        height: 0;
+    }
+    .fiche-sticky-header .section-tabs {
+        margin-bottom: 0;
+        box-shadow: none;
+    }
+    .fiche-sticky-header__identite {
+        @apply hidden shrink-0 items-center gap-2 py-2;
+    }
+    .fiche-sticky-header--stuck .fiche-sticky-header__identite {
+        @apply flex;
+    }
+    .fiche-sticky-header__image {
+        @apply relative block h-9 w-9 shrink-0 overflow-hidden rounded-lg;
+        border: 1px solid var(--border-main);
+        background-color: var(--p1-white-1);
+        color: var(--p1-steel-4);
+    }
+    /* Sur téléphone, la photo ou le logo seul : la place va aux onglets. */
+    .fiche-sticky-header__nom {
+        @apply max-w-48 truncate text-sm font-bold max-sm:hidden;
+        color: var(--foreground);
+    }
+}

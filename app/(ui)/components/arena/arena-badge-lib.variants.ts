@@ -2,7 +2,7 @@
 // Géométrie dans une viewBox 0 0 100 100 ; les formes tiennent dans 8..92 pour
 // laisser la place au cerclage (tracé épais autour de la forme).
 // Les couleurs viennent de la palette (`--p1-*`, `--p2-*`), définie pour les
-// trois thèmes dans `globals.css`.
+// trois thèmes dans `theme/`.
 
 export type ArenaBadgeVariant =
     | 'hemicycle'

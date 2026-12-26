@@ -23,7 +23,7 @@ export interface ThemeSwitcherLibProps {
 /**
  * Change de thème sans transition : sinon chaque élément animé (bouton, tuile, et surtout les
  * graphiques MUI, qui animent `fill`) fond vers ses nouvelles couleurs à sa propre vitesse.
- * La classe `theme-switching` (globals.css) coupe les transitions ; elle n'est retirée qu'après
+ * La classe `theme-switching` (feuille de l'application) coupe les transitions ; elle n'est retirée qu'après
  * un recalcul forcé des styles (`offsetHeight`) avec la classe du nouveau thème posée. Retirée
  * avant ce recalcul (au bout de quelques images, ou avec `disableTransitionOnChange` de
  * next-themes), le navigateur voit le changement de couleur avec les transitions rétablies.

@@ -1,0 +1,18 @@
+@layer components {
+    /* HeadingInfoLib : titre de bloc en petites capitales et bulle « i ». */
+    .heading-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .heading-info__titre {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+}

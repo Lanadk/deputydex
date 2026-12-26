@@ -1,0 +1,103 @@
+/* Accueil : paliers de largeur et mouvement réduit. */
+@layer components {
+    /* Sous 1000px, quatre colonnes de tuiles seraient trop étroites pour leur titre : deux colonnes. */
+    @container home (max-width: 999px) {
+        .home-vitrine {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: none;
+            grid-auto-rows: minmax(200px, auto);
+            grid-template-areas:
+                "hemicycle hemicycle"
+                "dex groupes"
+                "stats stats"
+                "activite activite"
+                "scrutins legislatures";
+        }
+    }
+
+    /* Moyen : l'actu sur une colonne. */
+    @container home (max-width: 799px) {
+        .home > * {
+            --home-gutter: 32px;
+            --home-logo-width: clamp(234px, 65cqi, 468px);
+        }
+
+        .home__title { font-size: clamp(36px, 7cqi, 60px); }
+        .home-chiffres__titre { font-size: clamp(26px, 5.5cqi, 38px); }
+        .home-vitrine__valeur { font-size: clamp(28px, 6cqi, 40px); }
+
+        .home-une__grille { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .home-une__colonne { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--border-main); }
+        .home-une__portraits { grid-template-columns: minmax(0, 1fr); }
+        .home-une__portrait { padding: 14px 0; }
+        .home-une__portrait + .home-une__portrait { border-left: 0; border-top: 1px solid var(--border-main); }
+    }
+
+    /* Étroit (mobile) : marges de 16px ; tuiles larges en pleine largeur, aperçu sous le chiffre. */
+    @container home (max-width: 599px) {
+        .home > * {
+            --home-gutter: 16px;
+            --home-logo-width: min(150px, 42cqi);
+        }
+
+        /* Le cadre d'arène devient un en-tête : pleine largeur, bordure ardoise et filet
+           rouge en bas seulement, socle au centre. Il garde la hauteur de l'écran : une
+           section à la fois. */
+        .home__hero { padding: 0; }
+        .home-arene {
+            gap: 10px;
+            padding: 20px 16px 30px;
+            border-width: 0 0 4px;
+            border-radius: 0;
+            box-shadow: 0 2px 0 var(--p1-steel-3);
+        }
+        .home-arene::before { inset: auto 0 6px; border-width: 0 0 2px; border-radius: 0; }
+        .home-arene__plot, .home-arene__embleme { display: none; }
+        .home__title { font-size: clamp(30px, 9cqi, 40px); }
+        .home__actions { flex-wrap: nowrap; width: 100%; gap: 8px; }
+        .home__actions > * { flex: 1 1 0; justify-content: center; padding-inline: 8px; text-align: center; }
+        .home__hemicycle { margin-top: 4px; }
+        .home-vitrine {
+            grid-auto-rows: minmax(160px, auto);
+            grid-template-areas:
+                "hemicycle hemicycle"
+                "dex legislatures"
+                "groupes groupes"
+                "stats stats"
+                "activite activite"
+                "scrutins scrutins";
+            gap: 10px;
+        }
+        .home-vitrine__tuile { padding: 14px; border-radius: 18px; gap: 8px; }
+        /* Sur téléphone : la tuile entière est le lien, la flèche prendrait la place du titre. */
+        .home-vitrine__fleche { display: none; }
+        .home-vitrine__icone { width: 28px; height: 28px; border-radius: 8px; }
+        .home-vitrine__rubrique { font-size: 14px; }
+        /* Le chiffre clé sur une ligne avec ce qu'il compte. */
+        .home-vitrine__chiffre { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+        .home-vitrine__valeur { font-size: 24px; }
+        .home-vitrine__detail { flex-basis: 100%; }
+        .home-vitrine__fiches { flex: none; min-height: 96px; }
+        .home-vitrine__tuile--large {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto auto;
+            grid-template-areas: "entete" "chiffre" "apercu";
+            row-gap: 12px;
+        }
+        .home-vitrine__pastilles { flex: none; }
+        /* Barres en pleine largeur, anneau et courbe côte à côte dessous. */
+        .home-vitrine__graphes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .home-vitrine__graphe:first-child { grid-column: 1 / -1; }
+        .home-vitrine__graphe { grid-template-rows: 80px auto auto; padding: 10px; }
+        .home-vitrine__graphe-titre { font-size: 12px; }
+        .home-vitrine__graphe-valeur { font-size: 12px; }
+
+        .home-une__photo { width: 60px; height: 60px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .home-vitrine__repartition-barre > span, .home-vitrine__barres > span, .home-vitrine__anneau-arc,
+        .home-vitrine__courbe polyline, .home-vitrine__semaine, .home-une__point, .home-une__attente > span { animation: none; }
+        .home-vitrine__fiche, .home-vitrine__fleche { transition: none; }
+    }
+}

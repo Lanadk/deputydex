@@ -1,0 +1,11 @@
+@layer components {
+    /* Liens vers l'AN dans les listes (activité d'un jour, derniers votes) */
+    .summary-list-card__link {
+        overflow-wrap: anywhere;
+    }
+
+    a.summary-list-card__link:hover {
+        color: var(--lana-span-clickable);
+        text-decoration: underline;
+    }
+}

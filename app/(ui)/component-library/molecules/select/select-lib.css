@@ -1,0 +1,42 @@
+@layer components {
+    /* -------------------------------------------------------
+       SelectLib
+       ------------------------------------------------------- */
+    .select-wrapper {
+        @apply flex flex-col gap-2;
+    }
+
+    .select-label {
+        color: var(--lana-foreground);
+    }
+
+    .select-required {
+        color: var(--lana-accent-danger);
+        margin-left: 2px;
+    }
+
+    .select-lib {
+        @apply px-4 py-2 rounded-lg border appearance-none;
+        background-color: var(--lana-field-surface) !important;
+        color: var(--lana-foreground);
+        border-color: var(--lana-border-main);
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+    }
+
+    .select-lib:focus {
+        outline: 2px solid var(--lana-toggle-focus);
+        outline-offset: 0;
+        border-color: transparent;
+    }
+
+    .select-lib:hover {
+        border-color: var(--lana-accent);
+    }
+
+    .select-lib:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

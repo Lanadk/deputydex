@@ -1,0 +1,18 @@
+@layer components {
+    /* -------------------------------------------------------
+       SpanLib
+       ------------------------------------------------------- */
+    .span-lib {
+        @apply inline-flex items-center gap-1 text-sm;
+        color: var(--lana-foreground);
+    }
+
+    .span-lib--clickable {
+        @apply cursor-pointer;
+        color: var(--lana-span-clickable);
+    }
+
+    .span-lib--clickable:hover {
+        color: var(--lana-accent);
+    }
+}

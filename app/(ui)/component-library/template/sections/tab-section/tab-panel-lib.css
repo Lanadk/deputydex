@@ -1,0 +1,15 @@
+@layer components {
+    /* Sections (sous-thèmes) d'un onglet de TabLayout : écart porté par le
+       conteneur, indépendant des marges des sections. */
+    .tab-panel__sections {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+
+    .section-tabs__tab:focus-visible {
+        outline: 3px solid var(--lana-accent);
+        outline-offset: -3px;
+        border-radius: 6px;
+    }
+}

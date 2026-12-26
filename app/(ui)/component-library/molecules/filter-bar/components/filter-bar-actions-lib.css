@@ -1,0 +1,77 @@
+/* Ajout d'un filtre et actions de la barre. */
+@layer components {
+    /* -------------------------------------------------------
+       Dropdown
+       ------------------------------------------------------- */
+    .fb-add {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .fb-add__dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 50;
+
+        background-color: var(--lana-surface-2);
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+
+        min-width: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+
+        max-height: 280px;
+        overflow-y: auto;
+    }
+
+    .fb-add__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 8px 12px;
+        border-radius: 6px;
+
+        cursor: pointer;
+        transition: background 0.1s;
+
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: left;
+    }
+
+    .fb-add__item:hover {
+        background-color: var(--lana-surface-3);
+    }
+
+    .fb-add__type {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--lana-subtitle-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* -------------------------------------------------------
+       Actions button
+       ------------------------------------------------------- */
+    .fb-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 10px;
+    }
+
+    .fb-actions__hint {
+        margin-left: 8px;
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+}

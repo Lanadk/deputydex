@@ -1,0 +1,202 @@
+@layer components {
+    /* -------------------------------------------------------
+       ExpandableCardLib (carte dépliable, détail chargé à la demande)
+       ------------------------------------------------------- */
+    .expandable-card-lib {
+        /* Couleur de succès du thème. */
+        --expandable-card-success: var(--lana-ui-success);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        background-color: var(--lana-surface-1);
+    }
+
+    .expandable-card-lib__header {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .expandable-card-lib__title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--lana-foreground);
+        overflow-wrap: anywhere;
+    }
+
+    a.expandable-card-lib__title:hover {
+        color: var(--lana-span-clickable);
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__subtitle {
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .expandable-card-lib__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 2px;
+    }
+
+    .expandable-card-lib__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+    }
+
+    .expandable-card-lib__stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin: 0;
+    }
+
+    .expandable-card-lib__stat {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: baseline;
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    .expandable-card-lib__stat dt {
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__stat dd {
+        margin: 0;
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__toggle,
+    .expandable-card-lib__retry {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--lana-span-clickable);
+        cursor: pointer;
+    }
+
+    .expandable-card-lib__toggle::after {
+        content: " ▾";
+    }
+
+    .expandable-card-lib__toggle[aria-expanded="true"]::after {
+        content: " ▴";
+    }
+
+    .expandable-card-lib__toggle:hover,
+    .expandable-card-lib__retry:hover {
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__state {
+        font-size: 13px;
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__items {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .expandable-card-lib__group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 8px;
+    }
+
+    .expandable-card-lib__group-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__group-count {
+        font-weight: 400;
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .expandable-card-lib__item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .expandable-card-lib__item-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 12px;
+        font-size: 13px;
+    }
+
+    .expandable-card-lib__item-head a {
+        font-weight: 700;
+        color: var(--lana-span-clickable);
+    }
+
+    .expandable-card-lib__item-head a:hover {
+        text-decoration: underline;
+    }
+
+    .expandable-card-lib__item-context,
+    .expandable-card-lib__item-date {
+        color: var(--lana-text-muted);
+    }
+
+    .expandable-card-lib__item-status {
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    .expandable-card-lib__item-status--success {
+        color: var(--expandable-card-success);
+    }
+
+    .expandable-card-lib__item-summary {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--lana-foreground);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .expandable-card-lib__item-summary--lines {
+        white-space: pre-line;
+    }
+
+    .expandable-card-lib__item-summary--open {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+
+    .expandable-card-lib__more {
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}

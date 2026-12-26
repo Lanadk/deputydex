@@ -1,0 +1,25 @@
+@layer components {
+    /* CodeViewerLib : le fichier défile dans sa boîte, le passage lu ressort. */
+    .code-viewer-lib__scroll {
+        @apply h-80 overflow-auto;
+    }
+    .code-viewer-lib__line {
+        display: block;
+        transition: background-color 500ms ease-out, opacity 500ms ease-out;
+    }
+    .code-viewer-lib__line--dimmed {
+        opacity: 0.5;
+    }
+    .code-viewer-lib__line--marked {
+        background: color-mix(in srgb, var(--lana-chart-3) 30%, transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .code-viewer-lib__scroll {
+            animation: lana-fade-in 450ms ease-out;
+        }
+    }
+    @keyframes lana-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+}

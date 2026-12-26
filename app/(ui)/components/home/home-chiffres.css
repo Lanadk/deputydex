@@ -1,0 +1,41 @@
+@layer components {
+    /* L'Assemblée en chiffres : une tuile par rubrique, chacune avec son chiffre
+       clé et un aperçu dessiné. Quatre colonnes, trois rangées :
+       « hémicycle hémicycle dex groupes » / « stats ×4 » / « activité activité scrutins législatures ». */
+    .home-chiffres {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        padding: clamp(48px, 9vh, 96px) var(--home-gutter);
+        border-bottom: 1px solid var(--border-main);
+    }
+
+    .home-chiffres__entete {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        max-width: 680px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .home-chiffres__surtitre {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--span-clickable);
+    }
+
+    .home-chiffres__titre {
+        margin: 0;
+        font-size: clamp(28px, 3.4cqi, 44px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -.025em;
+    }
+
+    .home-chiffres__chapo { margin: 0; text-wrap: pretty; }
+}

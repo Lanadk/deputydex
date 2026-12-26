@@ -1,0 +1,26 @@
+@layer base {
+    /* Barre du haut des pages de données sur grand écran (LegislatureBar) : elle porte le sélecteur
+       de législature. Elle redéfinit la hauteur du bandeau pour ses descendants, que les éléments
+       collants (en-tête de fiche, nav des sections) prennent déjà en compte. Sous lg : pas de barre,
+       le sélecteur est dans le bandeau mobile. */
+    .barre-legislature__barre {
+        display: none;
+    }
+    @variant lg {
+        .barre-legislature {
+            --barre-mobile-hauteur: 3rem;
+        }
+        .barre-legislature__barre {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            height: var(--barre-mobile-hauteur);
+            padding-inline: 1rem;
+            background-color: var(--background);
+            border-bottom: 1px solid var(--border-main);
+        }
+    }
+}

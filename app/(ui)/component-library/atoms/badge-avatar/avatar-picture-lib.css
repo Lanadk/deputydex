@@ -1,0 +1,63 @@
+@layer components {
+    /* -------------------------------------------------------
+       AvatarLib
+       ------------------------------------------------------- */
+    .avatar-lib {
+        @apply relative inline-block overflow-hidden;
+        background: linear-gradient(135deg, var(--lana-accent) 0%, var(--lana-accent-warm) 100%);
+        flex-shrink: 0;
+    }
+
+    .avatar-lib--small,
+    .avatar-lib--medium,
+    .avatar-lib--large {
+        @apply rounded-full;
+    }
+
+    .avatar-lib--small {
+        width: 32px;
+        height: 32px;
+    }
+
+    .avatar-lib--medium {
+        width: 48px;
+        height: 48px;
+    }
+
+    .avatar-lib--large {
+        width: 64px;
+        height: 64px;
+    }
+
+    .avatar-lib--picture {
+        width: 160px;
+        height: 200px;
+        border-radius: 50% / 40%;
+    }
+
+    .avatar-lib__image {
+        @apply w-full h-full object-cover;
+    }
+
+    .avatar-lib__initials {
+        @apply w-full h-full flex items-center justify-center font-semibold;
+        color: var(--lana-btn-primary-text);
+        user-select: none;
+    }
+
+    .avatar-lib--small .avatar-lib__initials {
+        @apply text-xs;
+    }
+
+    .avatar-lib--medium .avatar-lib__initials {
+        @apply text-sm;
+    }
+
+    .avatar-lib--large .avatar-lib__initials {
+        @apply text-lg;
+    }
+
+    .avatar-lib--picture .avatar-lib__initials {
+        @apply text-4xl;
+    }
+}

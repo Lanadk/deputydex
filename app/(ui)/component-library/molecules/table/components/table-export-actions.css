@@ -1,0 +1,35 @@
+@layer components {
+    /* -------------------------------------------------------
+       Table actions buttons lib
+       ------------------------------------------------------- */
+    .table-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+    }
+
+    .table-actions__left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .table-actions__title {
+        font-weight: 700;
+        color: var(--lana-foreground);
+    }
+
+    .table-actions__hint {
+        color: var(--lana-subtitle-accent);
+    }
+
+    .table-actions__right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+}

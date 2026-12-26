@@ -1,0 +1,316 @@
+@layer components {
+    /* -------------------------------------------------------
+       OrgChartLib — organigramme
+       ------------------------------------------------------- */
+    .org-chart-lib__controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    /* Ligne au-dessus des boutons (ex. onglets) : hauteur d'une rangée d'onglets
+       soulignés (42 px, cf. .tabs-lib__tab) même vide, pour que les boutons en
+       dessous ne bougent pas d'un pixel. Défile si trop longue. */
+    .org-chart-lib__toolbar {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+    }
+
+    .org-chart-lib__buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .org-chart-lib__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .org-chart-lib__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        margin-top: 10px;
+        border-radius: 6px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__toggle:hover { background-color: var(--lana-surface-3); color: var(--lana-foreground); }
+
+    .org-chart-lib__toggle:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+    }
+
+    /* Largeur fixe : les cartes d'une même colonne s'alignent, pastilles comprises. */
+    .org-chart-lib__card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(100%, 24rem);
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-2);
+    }
+
+    .org-chart-lib__text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    /* Pastille ancrée en haut à droite : même place sur toutes les cartes. */
+    .org-chart-lib__badge {
+        align-self: flex-start;
+        flex-shrink: 0;
+        margin-left: auto;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    /* Intitulé de regroupement : un titre de section, pas une carte. */
+    .org-chart-lib__row--group { align-items: center; }
+    .org-chart-lib__row--group .org-chart-lib__toggle { margin-top: 0; }
+
+    .org-chart-lib__group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 24px;
+    }
+
+    .org-chart-lib__group-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__group-count {
+        min-width: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background-color: var(--lana-surface-3);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        color: var(--lana-subtitle-accent);
+    }
+
+    .org-chart-lib__card--root { border-left: 4px solid var(--lana-accent); }
+
+    .org-chart-lib__title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--lana-foreground);
+    }
+
+    /* Un nom qui mène à une fiche se voit sans survol : couleur d'accent et souligné. */
+    a.org-chart-lib__title {
+        color: var(--lana-accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    a.org-chart-lib__title:hover { text-decoration-thickness: 2px; }
+
+    a.org-chart-lib__title:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    .org-chart-lib__subtitle,
+    .org-chart-lib__note {
+        font-size: 12px;
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Intitulés de fonction très longs : deux lignes au plus (texte complet en info-bulle). */
+    .org-chart-lib__subtitle {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .org-chart-lib__note { font-style: italic; }
+
+    /* Sous-titre suivi de l'icône « i » de la définition. */
+    .org-chart-lib__subtitle-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .org-chart-lib__subtitle-row .info-tip-lib { margin-top: -2px; }
+
+    /* Arbre : chaque niveau est indenté et relié à son parent (ligne verticale + branche). */
+    .org-chart-lib__children {
+        margin: 0 0 0 14px;
+        padding: 10px 0 0 18px;
+        list-style: none;
+        border-left: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__item {
+        position: relative;
+        padding: 0 0 10px;
+    }
+
+    .org-chart-lib__item::before {
+        content: "";
+        position: absolute;
+        top: 18px;
+        left: -18px;
+        width: 14px;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__children--grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+        /* Toutes les lignes de la grille ont la hauteur de la plus haute carte. */
+        grid-auto-rows: 1fr;
+        gap: 8px;
+    }
+
+    .org-chart-lib__children--grid > .org-chart-lib__item { padding: 0; }
+    .org-chart-lib__children--grid > .org-chart-lib__item::before { display: none; }
+    .org-chart-lib__children--grid .org-chart-lib__card { width: 100%; height: 100%; }
+
+    /* Le bouton de repli décale la carte : la branche part du milieu du bouton. */
+    .org-chart-lib__item:has(> .org-chart-lib__row > .org-chart-lib__toggle)::before { top: 22px; }
+    .org-chart-lib__item:has(> .org-chart-lib__row--group)::before { top: 12px; }
+
+    /* Sélecteur d'affichage « Arbre / Pyramide », sur la ligne des boutons. */
+    .org-chart-lib__buttons { flex-wrap: wrap; align-items: center; }
+
+    .org-chart-lib__layout {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 8px;
+        background-color: var(--lana-surface-3);
+    }
+
+    .org-chart-lib__layout-btn {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--lana-foreground);
+    }
+
+    .org-chart-lib__layout-btn:hover { background-color: color-mix(in srgb, var(--lana-foreground) 8%, transparent); }
+
+    .org-chart-lib__layout-btn:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: 1px;
+    }
+
+    .org-chart-lib__layout-btn--active,
+    .org-chart-lib__layout-btn--active:hover {
+        background-color: var(--lana-tab-segmented-active-bg);
+        color: var(--lana-tab-segmented-active-text);
+        font-weight: 600;
+    }
+
+    /* Pyramide : chaque niveau centré sous le précédent, reliés par l'axe central. */
+    .org-chart-lib__pyr-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    .org-chart-lib__pyr-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        max-width: 100%;
+    }
+
+    .org-chart-lib--pyramide .org-chart-lib__toggle { margin-top: 0; }
+
+    /* Format unique en pyramide : même largeur et même hauteur minimale pour toutes
+       les cartes, quelle que soit la longueur du nom ou de la fonction. */
+    .org-chart-lib--pyramide .org-chart-lib__card {
+        width: 16rem;
+        max-width: 100%;
+        min-height: 4.5rem;
+    }
+
+    /* Noms très longs : deux lignes au plus, pour ne pas étirer la carte. */
+    .org-chart-lib--pyramide .org-chart-lib__title {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .org-chart-lib__pyr-stem {
+        display: block;
+        width: 1px;
+        height: 16px;
+        background-color: var(--lana-border-main);
+    }
+
+    .org-chart-lib__pyr-children {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    /* Grille à colonnes fixes : chaque carte d'une rangée a la même taille (la plus haute donne la hauteur). */
+    .org-chart-lib__pyr-children--row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, min(100%, 16rem));
+        grid-auto-rows: 1fr;
+        justify-content: center;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--lana-border-main);
+    }
+
+    .org-chart-lib__pyr-children--row > .org-chart-lib__pyr-item { display: flex; justify-content: center; }
+    .org-chart-lib__pyr-children--row .org-chart-lib__card { height: 100%; }
+
+    /* Sous-arbres empilés : l'axe central continue de l'un à l'autre. */
+    .org-chart-lib__pyr-children--stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .org-chart-lib__pyr-children--stack > .org-chart-lib__pyr-item { width: 100%; }
+
+    .org-chart-lib__pyr-children--stack > .org-chart-lib__pyr-item + .org-chart-lib__pyr-item::before {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 24px;
+        margin: 0 auto;
+        background-color: var(--lana-border-main);
+    }
+}

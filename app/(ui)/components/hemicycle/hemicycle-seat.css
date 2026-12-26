@@ -1,0 +1,80 @@
+/* Sièges et perchoir. */
+@layer components {
+    /* --hemi-seat-scale : taille des sièges (1 = taille d'origine ; au-delà de ~1.4,
+       les sièges d'une même rangée se touchent). */
+    .hemicycle-seat {
+        position: absolute;
+        width: calc(1.25% * var(--hemi-seat-scale, 1));
+        height: calc(3.1% * var(--hemi-seat-scale, 1));
+        margin: calc(-1.55% * var(--hemi-seat-scale, 1)) 0 0 calc(-.62% * var(--hemi-seat-scale, 1));
+        border-radius: 2px;
+        box-shadow: 0 2px 3px rgb(0 0 0 / .35);
+        transition: opacity .4s, transform .4s cubic-bezier(.2, .7, .2, 1);
+        animation: hemicycle-seat-in .55s cubic-bezier(.2, .7, .2, 1) backwards;
+    }
+
+    /* Perchoir (présidence de l'Assemblée) : siège plus grand, aux couleurs du
+       groupe, cerné d'un liseré pour se détacher des rangées. */
+    .hemicycle-seat--perchoir {
+        width: calc(2.2% * var(--hemi-seat-scale, 1));
+        height: calc(5.4% * var(--hemi-seat-scale, 1));
+        margin: calc(-2.7% * var(--hemi-seat-scale, 1)) 0 0 calc(-1.1% * var(--hemi-seat-scale, 1));
+        border-radius: 3px;
+        box-shadow: 0 0 0 2px var(--highlight), 0 2px 4px rgb(0 0 0 / .4);
+        cursor: pointer;
+    }
+
+    /* Zone de survol plus large que le siège : petit, et déformé par la perspective. */
+    .hemicycle-seat--perchoir::before {
+        content: "";
+        position: absolute;
+        inset: -40% -60%;
+    }
+
+    .hemicycle-seat--perchoir:focus-visible {
+        outline: 2px solid var(--foreground);
+        outline-offset: 2px;
+    }
+
+    /* Nom et titre de la présidence, centrés sous le perchoir, au survol. */
+    .hemicycle-perchoir-label {
+        position: absolute;
+        z-index: 10;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 6px 12px;
+        border: 1px solid var(--border-main);
+        border-radius: 8px;
+        background: var(--background);
+        color: var(--foreground);
+        text-align: center;
+        white-space: nowrap;
+        pointer-events: none;
+        animation: hemicycle-perchoir-label-in .15s ease-out;
+    }
+
+    .hemicycle-perchoir-label__nom { font-size: 14px; font-weight: 600; }
+    .hemicycle-perchoir-label__titre { font-size: 12px; color: var(--subtitle-accent); }
+
+    @keyframes hemicycle-perchoir-label-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Siège survolable (fiche scrutin) : zone de survol invisible plus large que le
+       siège, qui comble les espaces entre voisins pour que la souris ne « tombe »
+       pas entre deux sièges. */
+    .hemicycle-seat--hoverable::before {
+        content: "";
+        position: absolute;
+        inset: -35% -40%;
+    }
+
+    @keyframes hemicycle-seat-in {
+        from { opacity: 0; scale: .2; }
+        to { opacity: 1; scale: 1; }
+    }
+}

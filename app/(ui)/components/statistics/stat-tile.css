@@ -1,0 +1,91 @@
+@layer components {
+    /* -------------------------------------------------------
+       Statistiques — tuiles bento aux couleurs P1 (hub et Chiffres clés)
+       Trois « types » blanc / rouge / bleu (--stat-type-*, via stat-type.adapter.ts),
+       reçus par BentoTileLib : --bento-tile-color (accent : bandeau, halo, fonds
+       teintés par color-mix) et --bento-tile-ink (texte et icônes, lisibles sur la
+       tuile comme sur le fond teinté, dans les trois thèmes). Tons doux : pas
+       d'aplat vif, des teintes légères.
+       Apparition en cascade (--stat-i = rang de la tuile).
+       ------------------------------------------------------- */
+    .stat-tile {
+        gap: 8px;
+        animation: stat-tile-in .5s cubic-bezier(.2, .7, .2, 1) backwards;
+        animation-delay: calc(var(--stat-i, 0) * 45ms);
+    }
+
+    @keyframes stat-tile-in {
+        from { opacity: 0; transform: translateY(14px); }
+    }
+
+    /* Fin bandeau de l'accent en haut de la tuile. */
+    .stat-tile::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: var(--bento-tile-color, transparent);
+    }
+
+    /* Pastille teintée, icône à l'encre du type. */
+    .stat-tile__icone {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        margin: 2px 0 6px;
+        border-radius: 12px;
+        color: var(--bento-tile-ink, var(--foreground));
+        background: color-mix(in srgb, var(--bento-tile-color, var(--foreground)) 18%, transparent);
+        transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .stat-tile.bento-tile--link:hover .stat-tile__icone { transform: rotate(-8deg) scale(1.08); }
+
+    .stat-tile__fleche {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: var(--subtitle-accent);
+        transition: transform .25s, color .25s;
+    }
+
+    .stat-tile:hover .stat-tile__fleche { transform: translate(3px, -3px); color: var(--bento-tile-ink, var(--foreground)); }
+
+    /* Plaque : fond teinté, encre du type. */
+    .stat-tile__kicker, .stat-tile__compte {
+        align-self: flex-start;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--bento-tile-ink, var(--foreground));
+        background: color-mix(in srgb, var(--bento-tile-color, var(--foreground)) 16%, transparent);
+    }
+
+    .stat-tile__compte { margin-top: auto; }
+
+    .stat-tile__titre {
+        padding-right: 28px; /* place de la flèche */
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -.01em;
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+
+    .stat-tile__texte { font-size: 14px; line-height: 1.45; color: var(--subtitle-accent); text-wrap: pretty; }
+
+    /* Grande tuile d'une catégorie (2 colonnes, 2 × 2 ou bandeau pleine largeur). */
+    .stat-tile--vedette .stat-tile__titre { font-size: clamp(20px, 2.4cqi, 26px); }
+    .stat-tile--vedette .stat-tile__texte { max-width: 520px; font-size: 15px; }
+
+    /* Grande tuile 2 × 2 à droite (une catégorie sur deux) : seulement quand la
+       grille a ses 4 colonnes ; plus étroite, l'ordre normal reprend. */
+    @container bento (min-width: 900px) {
+        .stat-tile--a-droite { grid-column: 3 / span 2; grid-row: 1 / span 2; }
+    }
+}

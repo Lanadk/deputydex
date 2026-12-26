@@ -1,0 +1,28 @@
+/* Les couleurs de l'application, en trois étages :
+     palette (--p1-*, --p2-*)  les couleurs brutes
+     alias   (--ui-*, --type-*) le rôle d'une couleur : danger, encre, papier…
+     token   (--surface-2, --vote-pour…) ce que lisent les composants
+   Un token propre à un thème se déclare dans les trois (THEME-02). */
+
+/* Communs aux trois thèmes */
+@import "./tokens/palette.css";
+@import "./tokens/aliases.css";
+@import "./tokens/dimensions.css";
+
+/* Thème clair, celui par défaut (:root) */
+@import "./themes/light/interface.css";
+@import "./themes/light/data-viz.css";
+@import "./themes/light/cards.css";
+
+/* Thème sombre (:root.dark) : ne redéfinit que ce qui change */
+@import "./themes/dark/interface.css";
+@import "./themes/dark/data-viz.css";
+@import "./themes/dark/cards.css";
+
+/* Thème accessible (:root.accessible) : contraste d'abord */
+@import "./themes/accessible/interface.css";
+@import "./themes/accessible/data-viz.css";
+@import "./themes/accessible/cards.css";
+
+/* Branche la bibliothèque sur ces couleurs : --lana-accent: var(--accent)… */
+@import "./lana-bridge.css";

@@ -1,0 +1,39 @@
+@layer components {
+    /* ComingSoonLib : aperçu flouté d'un contenu à venir, mention au centre. */
+    .coming-soon {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .coming-soon__apercu {
+        filter: blur(var(--coming-soon-blur, 6px)); /* réglable : prop `blur` */
+        opacity: .7;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .coming-soon__voile {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        /* Teinte du fond sur lequel le contenu est posé : fond de page par défaut,
+           fond de carte quand il est dans une carte (--coming-soon-tint). */
+        background: color-mix(in srgb, var(--coming-soon-tint, var(--lana-background)) 25%, transparent);
+    }
+
+    .coming-soon__mention {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--lana-border-main);
+        background: var(--lana-surface-2);
+        box-shadow: 0 4px 14px rgb(0 0 0 / .15);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--lana-foreground);
+    }
+}

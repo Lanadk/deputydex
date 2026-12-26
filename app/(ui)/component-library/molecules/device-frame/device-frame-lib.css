@@ -1,0 +1,121 @@
+@layer components {
+    /* -------------------------------------------------------
+       DeviceFrameLib — cadre de téléphone (type iPhone, portrait)
+       ou de tablette (type iPad, paysage)
+       --device-width : largeur ; les autres mesures en découlent
+       ------------------------------------------------------- */
+    .device-frame {
+        --device-width: 300px;
+        /* Mesures du téléphone, surchargées par .device-frame--tablet */
+        --device-ratio: 9 / 19.5;
+        --device-bezel-size: calc(var(--device-width) * .035);
+        --device-radius: calc(var(--device-width) * .16);
+        --device-screen-radius: calc(var(--device-width) * .13);
+        --device-status-height: calc(var(--device-width) * .16);
+        --device-status-padding: calc(var(--device-width) * .085);
+
+        position: relative;
+        flex-shrink: 0;
+        width: var(--device-width);
+        aspect-ratio: var(--device-ratio);
+        padding: var(--device-bezel-size);
+        border-radius: var(--device-radius);
+        background: var(--lana-device-bezel);
+        box-shadow:
+            inset 0 0 0 2px var(--lana-device-edge),
+            inset 0 0 0 5px var(--lana-device-bezel),
+            inset 0 0 0 6px color-mix(in srgb, var(--lana-device-edge) 50%, transparent),
+            0 40px 70px -30px rgb(0 0 0 / .55),
+            0 18px 30px -18px rgb(0 0 0 / .4);
+    }
+
+    /* Tablette en paysage : bord fin et régulier, coins plus doux, caméra au milieu du bord gauche. */
+    .device-frame--tablet {
+        --device-width: 560px;
+        --device-ratio: 4 / 3;
+        --device-bezel-size: calc(var(--device-width) * .028);
+        --device-radius: calc(var(--device-width) * .055);
+        --device-screen-radius: calc(var(--device-width) * .03);
+        --device-status-height: 22px;
+        --device-status-padding: 18px;
+    }
+
+    .device-frame__button {
+        position: absolute;
+        width: 4px;
+        border-radius: 2px;
+        background: var(--lana-device-edge);
+    }
+
+    .device-frame__button--action { left: -3px; top: 17%; height: 5%; }
+    .device-frame__button--volume-up { left: -3px; top: 25%; height: 9%; }
+    .device-frame__button--volume-down { left: -3px; top: 36%; height: 9%; }
+    .device-frame__button--power { right: -3px; top: 28%; height: 13%; }
+    .device-frame__button--top { top: -3px; right: 12%; width: 9%; height: 4px; }
+
+    .device-frame__camera {
+        position: absolute;
+        left: calc(var(--device-bezel-size) / 2);
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-device-edge) 60%, var(--lana-device-bezel));
+        transform: translate(-50%, -50%);
+    }
+
+    .device-frame__screen {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border-radius: var(--device-screen-radius);
+        background: var(--lana-background);
+        color: var(--lana-foreground);
+        isolation: isolate;
+    }
+
+    .device-frame__status {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        height: var(--device-status-height);
+        padding: 0 var(--device-status-padding);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .device-frame--tablet .device-frame__status { font-size: 11px; }
+
+    .device-frame__time { font-variant-numeric: tabular-nums; }
+    .device-frame__icons { display: flex; align-items: center; gap: 4px; }
+
+    .device-frame__island {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--device-width) * .035);
+        width: 32%;
+        height: calc(var(--device-width) * .095);
+        border-radius: 999px;
+        background: var(--lana-device-bezel);
+        transform: translateX(-50%);
+    }
+
+    .device-frame__content { flex: 1; min-height: 0; overflow: hidden; }
+
+    .device-frame__home-indicator {
+        position: absolute;
+        left: 50%;
+        bottom: 6px;
+        z-index: 1;
+        width: min(36%, 140px);
+        height: 5px;
+        border-radius: 999px;
+        background: var(--lana-foreground);
+        opacity: .8;
+        transform: translateX(-50%);
+    }
+}

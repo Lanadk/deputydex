@@ -1,0 +1,36 @@
+@layer components {
+    /* GroupCard */
+    .group-card__chip {
+        background-color: color-mix(in srgb, currentColor 20%, transparent);
+    }
+
+    .group-card__logo {
+        border: 2.5px solid var(--group-card-logo-bg);
+        background-color: var(--group-card-logo-bg);
+        box-shadow: 0 4px 16px rgb(0 0 0 / .38);
+    }
+
+    .group-card__body {
+        background-color: var(--group-card-body-bg);
+        color: var(--group-card-body-text);
+    }
+
+    /* h2 et p reçoivent --foreground de @layer base : ils reprennent la couleur de la plaque */
+    .group-card__body :where(h2, p) {
+        color: inherit;
+    }
+
+    /* -------------------------------------------------------
+       Responsive
+       ------------------------------------------------------- */
+    @media (max-width: 640px) {
+
+        /* -------------------------------------------------------
+           GroupCardLib
+           ------------------------------------------------------- */
+        .group-card-lib {
+            min-height: 17rem;
+            border-radius: 0.875rem;
+        }
+    }
+}

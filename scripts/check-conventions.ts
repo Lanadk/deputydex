@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { checkStyles, type SourceFile } from "./style-conventions";
 
 /**
  * Identifiant de règle, partagé avec eslint.config.mjs et app/9.CONFORMITE.md :
@@ -20,6 +21,7 @@ const RULE_THEMES = {
     NOM: "Nommage",
     LIB: "Component library",
     THEME: "Thèmes",
+    CSS: "Styles",
     PERF: "Performance et pages",
 } as const;
 type RuleId = `${keyof typeof RULE_THEMES}-${string}`;
@@ -36,6 +38,7 @@ const DOC = {
     naming: "app/8.NAMING-CONVENTIONS.md",
     notFound: "commentaire de app/(ui)/(views)/(db)/layout.tsx",
     theme: "app/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
+    css: "app/12.STYLES.md",
 };
 
 /** Sous-dossiers permis dans app/domains/<domaine>/. */
@@ -43,12 +46,6 @@ const DOMAIN_SUBFOLDERS = new Set([
     "entities", "dto", "mappers", "repositories", "gateways", "use-cases", "filters",
     // Hors doc d'origine, admis : constantes métier partagées et données de référence.
     "constants", "references",
-]);
-
-/** Tokens qui ne dépendent pas du thème : définis une seule fois dans :root. */
-const THEME_INDEPENDENT_TOKENS = new Set([
-    "--card-radius", "--card-radius-lg", "--card-shadow-soft", "--card-shadow-hover", "--card-border",
-    "--barre-mobile-hauteur",
 ]);
 
 const isTest = (name: string) => /\.test(-helpers)?\.tsx?$/.test(name);
@@ -179,50 +176,23 @@ export function checkUseCases(): Violation[] {
     return out;
 }
 
-// ── Thèmes ───────────────────────────────────────────────────────────────────
+// ── Thèmes et styles ─────────────────────────────────────────────────────────
 
-const THEMES = [":root", ":root.dark", ":root.accessible"] as const;
-
-/** Tokens déclarés par chaque bloc de thème de globals.css (un thème peut avoir plusieurs blocs). */
-export function themeTokens(css: string): Record<(typeof THEMES)[number], Set<string>> {
-    const tokens = Object.fromEntries(THEMES.map((t) => [t, new Set<string>()])) as Record<(typeof THEMES)[number], Set<string>>;
-    const opening = /(^|\n)\s*(:root(?:\.dark|\.accessible)?)\s*\{/g;
-    let match: RegExpExecArray | null;
-    while ((match = opening.exec(css))) {
-        let i = opening.lastIndex;
-        let depth = 1;
-        while (depth > 0 && i < css.length) {
-            if (css[i] === "{") depth++;
-            else if (css[i] === "}") depth--;
-            i++;
-        }
-        const body = css.slice(opening.lastIndex, i - 1);
-        const theme = match[2] as (typeof THEMES)[number];
-        for (const m of body.matchAll(/(--[\w-]+)\s*:/g)) if (m[1]) tokens[theme].add(m[1]);
-    }
-    return tokens;
+/** Tous les fichiers sous un dossier dont le nom finit par l'une des extensions. */
+function sources(dir: string, extensions: RegExp): SourceFile[] {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const p = path.join(dir, entry.name);
+        if (entry.isDirectory()) return entry.name === "generated" ? [] : sources(p, extensions);
+        return extensions.test(entry.name) ? [{ file: rel(p), content: read(p) }] : [];
+    });
 }
 
-/** Un token de couleur est défini dans les trois thèmes (clair, sombre, accessible). */
-export function checkThemeTokens(): Violation[] {
-    const file = path.join(APP, "globals.css");
-    const tokens = themeTokens(read(file));
-    const all = new Set(THEMES.flatMap((t) => [...tokens[t]]));
-    const out: Violation[] = [];
-    for (const token of all) {
-        if (THEMES.every((t) => tokens[t].has(token))) continue;
-        if (THEME_INDEPENDENT_TOKENS.has(token) && tokens[":root"].has(token)) continue;
-        // --lana-* : renvoi vers un token des thèmes, résolu dans chacun d'eux.
-        if (token.startsWith("--lana-") && tokens[":root"].has(token)) continue;
-        const missing = THEMES.filter((t) => !tokens[t].has(token));
-        out.push({
-            rule: "THEME-02",
-            file: rel(file),
-            message: `${token} manque dans ${missing.join(", ")}.`,
-            doc: DOC.theme,
-        });
-    }
-    return out;
+/** Règles THEME-02, THEME-03 et CSS-xx : voir style-conventions.ts. */
+export function checkStyleSheets(): Violation[] {
+    return checkStyles(sources(APP, /\.css$/), sources(APP, /\.tsx?$/)).map((v) => ({
+        ...v,
+        doc: v.rule.startsWith("THEME") ? DOC.theme : DOC.css,
+    }));
 }
 
 // ── Pages ────────────────────────────────────────────────────────────────────
@@ -259,7 +229,7 @@ const CHECKS = [
     checkDomainLayout,
     checkPorts,
     checkUseCases,
-    checkThemeTokens,
+    checkStyleSheets,
     checkNoLoadingInDb,
 ];
 

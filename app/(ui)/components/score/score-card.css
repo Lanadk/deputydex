@@ -1,0 +1,108 @@
+@layer components {
+    /* ScoreCardLib / ScoreBreakdownCardLib : score sur 100 et son détail. */
+    .score-card__badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px dashed var(--border-main);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--subtitle-accent);
+    }
+
+    /* Bouton rond, en haut à droite de la carte : ouvre / ferme le détail. */
+    .score-card__details-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid var(--border-main);
+        background: var(--surface-3);
+        color: var(--foreground);
+        cursor: pointer;
+        transition: color .15s;
+    }
+    /* Le contour garde sa couleur : un anneau plus marqué à l'ouverture
+       ferait paraître le bouton plus grand, décalé d'un pixel. */
+    .score-card__details-btn:hover,
+    .score-card__details-btn[aria-expanded="true"] {
+        color: var(--accent);
+    }
+    .score-card__details-btn:focus-visible {
+        outline: 2px solid var(--toggle-focus);
+        outline-offset: 2px;
+    }
+
+    .score-card__arc { transition: stroke-dashoffset .6s cubic-bezier(.2, .7, .2, 1); }
+    .score-card__piste { stroke: var(--surface-3); }
+
+    /* Lien « rang · Voir le classement » sous la légende de la carte de score */
+    .score-card__classement {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border: 1px solid var(--border-main);
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        transition: background-color .15s;
+    }
+    .score-card__classement:hover { background: var(--surface-3); }
+    .score-card__classement:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .score-card__classement-rang { color: var(--foreground); }
+    .score-card__classement-rang::after { content: "·"; margin-left: 6px; color: var(--subtitle-accent); }
+
+    /* Chiffre d'un score (styleChiffreScore) : couleur du palier ; en sombre,
+       blanc (les couleurs vives des paliers y bavent). */
+    .score-chiffre { color: var(--score-couleur); }
+    :root.dark .score-chiffre { color: var(--p1-white-1); }
+
+    /* Jauge en sombre : piste teintée du palier, pour qu'elle se détache du fond. */
+    :root.dark .score-card__piste { stroke: color-mix(in srgb, var(--score-couleur) 22%, var(--surface-3)); }
+    :root.dark .score-breakdown__tuile-barre { background: color-mix(in srgb, var(--score-couleur, var(--surface-3)) 22%, var(--surface-3)); }
+    :root.dark .score-breakdown__tuile-barre > div { box-shadow: 0 0 6px var(--score-couleur); }
+
+    .score-card__badges {
+        width: 100%;
+        margin-top: 4px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-main);
+    }
+
+    .score-card__badges-titre {
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--subtitle-accent);
+    }
+
+    .score-card__badges-liste {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .score-card__badge-obtenu {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface-3);
+        border: 1px solid var(--border-main);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: default;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .score-card__arc { transition: none; }
+        .score-card__details-btn { transition: none; }
+    }
+}

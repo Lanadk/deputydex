@@ -1,0 +1,17 @@
+/* Tuiles de statistiques : mobile et mouvement réduit. */
+@layer components {
+    /* Mobile : textes resserrés (tuiles de catégorie en demi-largeur sur le hub). */
+    @container bento (max-width: 519px) {
+        .stat-tile__titre, .stat-tile--vedette .stat-tile__titre { font-size: 16px; }
+        .stat-tile--entree .stat-tile__titre { font-size: 24px; }
+        .stat-tile__nombre { font-size: 40px; }
+        .stat-tile--categorie .stat-tile__titre { padding-right: 0; font-size: 14px; }
+        .stat-tile--categorie .stat-tile__icone { width: 36px; height: 36px; }
+        .stat-tile--categorie .stat-tile__fleche { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stat-tile { animation: none; }
+        .stat-tile__icone, .stat-tile__fleche, .stat-tile__pastilles > span { transition: none; }
+    }
+}

@@ -1,0 +1,23 @@
+@layer components {
+    /* -------------------------------------------------------
+       Table pagination lib
+       ------------------------------------------------------- */
+    .table-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+    }
+
+    .table-pagination__info {
+        color: var(--lana-subtitle-accent);
+    }
+
+    @media (max-width: 639px) {
+        .table-pagination__info {
+            order: -1;
+            flex-basis: 100%;
+        }
+        }
+}

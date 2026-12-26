@@ -1,0 +1,39 @@
+@layer components {
+    /* Barre d'onglets de TabLayout (TabBarLib) : mêmes couleurs que la nav
+       latérale d'AnchorLayout. Sur petit écran, elle défile horizontalement
+       (doigt, trackpad, Maj + molette) sans barre de défilement visible. Rien ne
+       dépasse en hauteur : le soulignement de l'onglet actif est une ombre
+       intérieure, pas une bordure décalée sur celle de la barre. */
+    .section-tabs {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        margin-bottom: 8px;
+        box-shadow: inset 0 -1px 0 var(--lana-border-main);
+        scrollbar-width: none;
+    }
+
+    .section-tabs::-webkit-scrollbar { display: none; }
+
+    .section-tabs__tab {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--lana-subtitle-accent);
+        transition: color .15s, box-shadow .15s;
+    }
+
+    .section-tabs__tab:hover { color: var(--lana-accent); }
+
+    .section-tabs__tab[aria-selected="true"] {
+        color: var(--lana-accent);
+        box-shadow: inset 0 -2px 0 var(--lana-accent);
+    }
+}

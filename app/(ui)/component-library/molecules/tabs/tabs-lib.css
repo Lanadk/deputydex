@@ -1,0 +1,107 @@
+@layer components {
+    /*
+     * Ligne de base dessinée par une ombre intérieure (pas une bordure) et onglets
+     * sans marge négative : rien ne dépasse du conteneur, donc pas de défilement
+     * vertical parasite d'un pixel (overflow-x: auto active aussi l'axe vertical).
+     */
+    .tabs-lib {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        box-shadow: inset 0 -1px 0 var(--lana-border-main);
+    }
+
+    .tabs-lib__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 2px solid transparent;
+        font-size: 14px;
+        /* Interligne explicite : une rangée d'onglets mesure exactement 42 px
+           (10 + 20 + 10 + 2), hauteur réservée par .org-chart-lib__toolbar. */
+        line-height: 20px;
+        white-space: nowrap;
+        color: var(--lana-subtitle-accent);
+        transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .tabs-lib__tab:hover { color: var(--lana-foreground); }
+
+    /* Libellé et sa copie en gras dans la même cellule : largeur = celle du gras. */
+    .tabs-lib__label { display: inline-grid; }
+    .tabs-lib__label > * { grid-area: 1 / 1; }
+    .tabs-lib__label-gras { font-weight: 600; visibility: hidden; }
+
+    .tabs-lib__tab:focus-visible {
+        outline: 2px solid var(--lana-accent);
+        outline-offset: -2px;
+        border-radius: 4px;
+    }
+
+    .tabs-lib__tab--active {
+        color: var(--lana-accent);
+        border-bottom-color: var(--lana-accent);
+        font-weight: 600;
+    }
+
+    .tabs-lib__badge {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 12px;
+        line-height: 18px; /* 18 + 2 = l'interligne de l'onglet : la pastille ne l'agrandit pas */
+        font-weight: 500;
+        background-color: var(--lana-surface-3);
+        color: var(--lana-subtitle-accent);
+    }
+
+    /* Variante « segmented » : sélecteur en pastilles, onglet actif rempli. */
+    .tabs-lib--segmented {
+        display: inline-flex;
+        align-self: flex-start;
+        max-width: 100%;
+        padding: 4px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 10px;
+        background-color: var(--lana-surface-3);
+        box-shadow: none;
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab {
+        padding: 8px 16px;
+        border-bottom: none;
+        border-radius: 7px;
+        font-weight: 500;
+        color: var(--lana-foreground);
+        transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab:hover {
+        background-color: color-mix(in srgb, var(--lana-foreground) 8%, transparent);
+    }
+
+    .tabs-lib--segmented .tabs-lib__tab--active,
+    .tabs-lib--segmented .tabs-lib__tab--active:hover {
+        background-color: var(--lana-tab-segmented-active-bg);
+        color: var(--lana-tab-segmented-active-text);
+        font-weight: 600;
+    }
+
+    /* Pleine largeur : chaque onglet en part égale, libellé centré. */
+    .tabs-lib--full {
+        display: flex;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .tabs-lib--full .tabs-lib__tab {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tabs-lib__tab { transition: none; }
+        }
+}

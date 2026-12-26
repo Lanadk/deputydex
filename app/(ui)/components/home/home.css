@@ -1,0 +1,39 @@
+@layer components {
+    /* -------------------------------------------------------
+       Accueil : le héros, de la hauteur de la fenêtre (moins la barre du haut sous
+       1024px), avec l'Assemblée en chiffres en tuiles, puis l'actu du mois en une de journal.
+       Les bascules se font en container queries sur la largeur réelle de la page
+       (écran moins la barre latérale). Tous les seuils sont sous 800px : au-dessus de
+       1024px d'écran, la page fait au moins 800px (barre latérale ouverte) ; un seuil
+       entre 800 et 1023px ferait sauter la mise en page d'un design à l'autre quand
+       la barre latérale passe en haut de l'écran.
+       - large  (> 799px)   héros en deux colonnes : texte à gauche, vitrine des rubriques à droite
+       - moyen  (≤ 799px)   texte centré, la vitrine dessous ; l'actu sur une colonne
+       - étroit (≤ 599px)   mobile ; tuiles sur deux colonnes
+       Réglages (surchargés par largeur plus bas, sur les enfants de .home : une
+       container query ne peut pas styler le conteneur .home lui-même) :
+       --home-gutter        marges latérales
+       --home-logo-width    largeur du logo
+       ------------------------------------------------------- */
+    .home {
+        --home-ecran: 100svh;
+        --home-gutter: 56px;
+        --home-logo-width: clamp(234px, 47cqi, 676px);
+        --home-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+        container: home / inline-size;
+    }
+
+    @media (max-width: 1023px) {
+        .home { --home-ecran: calc(100svh - 3.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    }
+
+    /* Héros, de la hauteur de la fenêtre : un cadre d'arène (HomeArene) qui le remplit. */
+    .home__hero {
+        display: flex;
+        flex-direction: column;
+        min-height: var(--home-ecran);
+        padding: clamp(36px, 5vh, 48px) var(--home-gutter) clamp(24px, 4vh, 40px);
+        text-align: center;
+    }
+}

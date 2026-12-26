@@ -1,0 +1,74 @@
+@layer components {
+    /* -------------------------------------------------------
+       Hémicycle
+       Réglages (surchargés par taille d'écran plus bas) :
+       --hemi-header-top    espace au-dessus du titre
+       --hemi-gutter        marges latérales
+       --hemi-lift          remonte le plan sous le titre (fraction de la largeur du plan)
+       --hemi-view          point de vue vertical (perspective-origin)
+       --hemi-tilt          inclinaison (plus = plus couché, donc moins haut)
+       --hemi-panel-top     espace entre le plan et la légende
+       --hemi-panel-bottom  espace en bas de page
+       --hemi-detail-height hauteur réservée au panneau de détail
+       --hemi-card-width    largeur de la carte du président·e (hauteur au format 5/7)
+       ------------------------------------------------------- */
+    .hemicycle-page {
+        --hemi-header-top: 48px;
+        --hemi-gutter: 24px;
+        --hemi-lift: .11;
+        --hemi-view: 22%;
+        --hemi-tilt: 46deg;
+        --hemi-panel-top: 8px;
+        --hemi-panel-bottom: 56px;
+        --hemi-detail-height: 300px;
+        --hemi-card-width: 200px;
+
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 100vh;
+    }
+
+    .hemicycle-header {
+        position: relative;
+        z-index: 2;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: var(--hemi-header-top) var(--hemi-gutter) 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .hemicycle-header .page-pill { align-self: center; }
+    .hemicycle-header .subtitle { max-width: 560px; }
+
+    .hemicycle-stage {
+        position: relative;
+        width: 100%;
+        max-width: 1000px;
+        /* % d'une marge = largeur de la PAGE : min(100%, 1000px) ramène à la largeur du plan. */
+        margin: calc(min(100%, 1000px) * var(--hemi-lift) * -1) auto 0;
+        perspective: 1800px;
+        perspective-origin: 50% var(--hemi-view);
+    }
+
+    .hemicycle-plane {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1000 / 520;
+        transform-style: preserve-3d;
+        transform-origin: 50% 100%;
+        transform: rotateX(var(--hemi-tilt));
+    }
+
+    .hemicycle-glow {
+        position: absolute;
+        inset: 2% 5% -6% 5%;
+        border-radius: 50% 50% 0 0;
+        background: radial-gradient(ellipse at 50% 100%,
+            color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%);
+    }
+}

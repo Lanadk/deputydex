@@ -3,7 +3,7 @@
  * blanc, rouge, bleu (en nuances, pas les couleurs vives de P2). Chaque type a
  * un accent (bandeau, halo, bordure ; fond teinté via color-mix) et une encre
  * lisible sur la tuile comme sur ce fond teinté, dans les trois thèmes
- * (`--stat-type-*` et `--stat-type-*-ink` dans `globals.css`).
+ * (`--stat-type-*` et `--stat-type-*-ink` dans `theme/themes/`).
  */
 export type TypeStat = "blanc" | "rouge" | "bleu";
 

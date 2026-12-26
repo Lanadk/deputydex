@@ -1,0 +1,31 @@
+@layer components {
+    /* Thèmes à venir : plaque « Bientôt », puis les thèmes en pastilles lisibles, sans lien. */
+    .stat-a-venir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+
+    .stat-a-venir__label {
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--stat-type-bleu-ink);
+        background: color-mix(in srgb, var(--stat-type-bleu) 18%, transparent);
+    }
+
+    .stat-a-venir__liste { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+    .stat-a-venir__theme {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border: 1.5px dashed color-mix(in srgb, var(--foreground) 40%, transparent);
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--foreground);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: not-allowed;
+    }
+}

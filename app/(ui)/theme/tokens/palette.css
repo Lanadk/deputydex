@@ -1,0 +1,54 @@
+/* Palette brute, commune aux trois thèmes (accessible.css en redéfinit deux teintes).
+   P1 : structure de l'interface ; P2 : accents typographiques et graphiques.
+   Un composant ne la lit pas directement : il passe par un token de thème (CSS-05). */
+:root {
+    /* -------------------------------------------------------
+       P1 — STRUCTURAL PALETTE
+       Main UI colors: surfaces, text, borders, info.
+       ------------------------------------------------------- */
+
+    /* Reds — warm / danger scale */
+    --p1-red-1: #fde8e7; /* lightest */
+    --p1-red-2: #f6b7b3; /* light    */
+    --p1-red-3: #c85048; /* base     */
+    --p1-red-4: #a82028; /* deep     */
+
+    /* Orange — avertissement (ex. durée lente sur /dev/perf) */
+    --p1-orange-3: #e8912d; /* base : sur fond sombre */
+    --p1-orange-4: #b45309; /* deep : texte sur fond clair (contraste ≈ 5:1 sur blanc) */
+
+    /* Blues — info / primary scale */
+    --p1-blue-1: #e8f4ff; /* lightest */
+    --p1-blue-2: #bfe3ff; /* light    */
+    --p1-blue-3: #70b8f0; /* base     */
+    --p1-blue-4: #2b5aa6; /* deep     */
+
+    /* Greens — success scale */
+    --p1-green-1: #e6f6ec; /* lightest */
+    --p1-green-2: #a7dfb9; /* light    */
+    --p1-green-3: #3fa865; /* base     */
+    --p1-green-4: #1f7a45; /* deep     */
+
+    /* Whites — surface / paper scale */
+    --p1-white-1: #ffffff; /* pure           */
+    --p1-white-2: #f7f9fc; /* neutral paper  */
+    --p1-white-3: #f0f0f8; /* cool paper     */
+    --p1-white-4: #e7edf6; /* tinted surface */
+
+    /* Steels — text / border scale */
+    --p1-steel-1: #d7e0ea; /* lightest border */
+    --p1-steel-2: #a8b8c8; /* base            */
+    --p1-steel-3: #4d6176; /* muted text      */
+    --p1-steel-4: #223244; /* main text       */
+
+    /* -------------------------------------------------------
+       P2 — ACCENT PALETTE
+       Expressive / typographic accents only.
+       Not used for UI chrome or surfaces.
+       ------------------------------------------------------- */
+    --p2-1: #ff0000; /* red    */
+    --p2-2: #cc0000; /* red deep */
+    --p2-3: #3b4cca; /* blue   */
+    --p2-4: #ffde00; /* yellow */
+    --p2-5: #b3a125; /* olive  */
+}

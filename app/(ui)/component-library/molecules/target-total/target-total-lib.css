@@ -1,0 +1,22 @@
+@layer components {
+    /* TargetTotalLib : total d'un réglage, en alerte tant qu'il n'est pas juste. */
+    .target-total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--lana-surface-1);
+        font-size: 13px;
+    }
+    .target-total__valeur { font-weight: 700; }
+    .target-total--ecart {
+        border-left: 3px solid var(--lana-ui-warning);
+        color: var(--lana-ui-warning);
+        font-weight: 600;
+    }
+    .target-total__texte { display: block; margin-top: 2px; font-size: 12px; }
+    .target-total__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+}

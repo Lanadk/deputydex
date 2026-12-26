@@ -23,7 +23,8 @@ const config: Config = {
     // scripts/db_tests et scripts/github_actions_tests sont des scaffolds legacy
     // (code mort/commenté, cf. CLAUDE.md) — pas de vrais tests, on les exclut de
     // la collecte pour ne pas faire échouer `npm test` sur du code hors-sujet.
-    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/scripts/'],
+    // Les autres tests de scripts/ (règles de conformité) sont lancés.
+    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/scripts/db_tests/', '<rootDir>/scripts/github_actions_tests/'],
     // Rapport de couverture pour consultation locale : un résumé dans le
     // terminal + une page HTML navigable (coverage/index.html). Pas de format
     // jacoco — c'est un format Java (outil JaCoCo) que Jest/Istanbul ne

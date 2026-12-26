@@ -1,0 +1,54 @@
+/* Thème accessible : fiches de député et de groupe, cadres d'appareil. */
+:root.accessible {
+    /* Cadre d'appareil : téléphone, tablette (DeviceFrameLib) */
+    --device-bezel: var(--ui-ink);
+    --device-edge: var(--ui-steel);
+
+    --card-surface-1: var(--ui-ink);
+    --card-surface-2: var(--ui-info);
+    --text-muted: var(--ui-steel-muted);
+    --card-text-muted: var(--ui-steel-muted);
+
+    --plate-1: var(--type-yellow);
+    --plate-2: var(--ui-paper);
+    --plate-3: var(--ui-steel);
+
+    --deputy-card-bg-start: var(--p1-steel-4);
+    --deputy-card-bg-mid: var(--p1-steel-3);
+    --deputy-card-bg-end: var(--p1-steel-4);
+
+    --deputy-card-border-1: var(--p1-blue-4); /* no red in accessible */
+    --deputy-card-border-2: var(--p2-4);
+    --deputy-card-border-3: var(--p1-blue-4);
+
+    --deputy-card-glow: var(--p1-blue-4);
+
+    --deputy-card-stroke-1: var(--p1-blue-4);
+    --deputy-card-stroke-2: var(--p2-4);
+    --deputy-card-stroke-3: var(--p1-blue-4);
+
+    --deputy-card-banner-bg-start: var(--p1-blue-4);
+    --deputy-card-banner-bg-mid: var(--p2-4);
+    --deputy-card-banner-bg-end: var(--p1-blue-4);
+    --deputy-card-banner-text: var(--p1-white-1);
+
+    --deputy-card-nameplate-bg: var(--p1-steel-4);
+    --deputy-card-nameplate-text: var(--p1-white-1);
+    --deputy-card-nameplate-muted: var(--p1-steel-2);
+
+    --deputy-card-separator-1: var(--p1-blue-4);
+    --deputy-card-separator-2: var(--p2-4);
+    --deputy-card-separator-3: var(--p1-blue-4);
+
+    --deputy-card-corner: var(--p2-4);
+
+    --deputy-card-dot-1: var(--p1-blue-4);
+    --deputy-card-dot-2: var(--p2-4);
+    --deputy-card-dot-3: var(--p1-blue-4);
+    /* GroupCard : même plaque sombre que le bas de DeputyCard, cadre clair sous le logo */
+    --group-card-body-bg: var(--deputy-card-nameplate-bg);
+    --group-card-body-text: var(--deputy-card-nameplate-text);
+    --group-card-logo-bg: var(--ui-white);
+
+    --card-shadow-bottom: 0.75;
+}

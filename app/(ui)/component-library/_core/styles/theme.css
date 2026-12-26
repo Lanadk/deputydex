@@ -1,0 +1,12 @@
+@custom-variant dark (&:is(.dark *));
+
+/* Échelle des tailles de texte : utilitaires Tailwind (`text-caption`…) ou
+   `font-size: var(--text-caption)` dans une classe. `static` : les variables
+   existent même quand aucun utilitaire ne les emploie. */
+@theme static {
+    --text-caption: 12px;   /* plancher sur téléphone : légendes, axes, métadonnées, en-têtes de tableau */
+    --text-small: 13px;     /* cellules de tableau, texte secondaire */
+    --text-body: 14px;      /* texte courant des composants */
+    --text-lead: 16px;      /* intro, texte mis en avant */
+    --text-kpi: 20px;       /* valeur d'un KPI */
+}

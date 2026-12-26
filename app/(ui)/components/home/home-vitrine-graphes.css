@@ -1,0 +1,108 @@
+/* Aperçus des tuiles : mini-graphiques. */
+@layer components {
+    /* Tuile Statistiques : trois mini-graphiques côte à côte, chacun avec son titre et sa valeur clé. */
+    .home-vitrine__graphes {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        min-height: 0;
+    }
+
+    .home-vitrine__graphe {
+        display: grid;
+        grid-template-rows: 104px auto auto;
+        gap: 4px;
+        min-width: 0;
+        padding: 14px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--bento-tile-color) 7%, transparent);
+    }
+
+    .home-vitrine__graphe-dessin { display: grid; place-items: center; min-height: 0; }
+    .home-vitrine__graphe-dessin > * { width: 100%; height: 100%; }
+    .home-vitrine__graphe-titre { margin-top: 6px; font-size: 13px; font-weight: 700; }
+    .home-vitrine__graphe-valeur { font-size: 12px; color: var(--subtitle-accent); }
+
+    /* Graphique en barres : sièges par groupe, de la gauche vers la droite. */
+    .home-vitrine__barres {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        padding-top: 6px;
+        border-bottom: 1px solid var(--border-main);
+    }
+
+    .home-vitrine__barres > span {
+        flex: 1;
+        min-height: 3px;
+        border-radius: 3px 3px 0 0;
+        transform-origin: bottom;
+        animation: home-vitrine-barre .7s cubic-bezier(.2, .7, .2, 1) both;
+        animation-delay: calc(var(--rang, 0) * 40ms);
+    }
+
+    .home-vitrine__barres > .home-vitrine__barre-attente { background: var(--surface-3); animation: none; }
+
+    @keyframes home-vitrine-barre {
+        from { transform: scaleY(0); }
+        to { transform: scaleY(1); }
+    }
+
+    /* Anneau des positions de vote : les arcs se tracent un à un. */
+    .home-vitrine__anneau { max-width: 120px; max-height: 120px; transform: rotate(-90deg); }
+
+    .home-vitrine__anneau circle { fill: none; stroke-width: 6; }
+    .home-vitrine__anneau-fond { stroke: var(--surface-3); }
+    .home-vitrine__anneau-arc { animation: home-vitrine-trace 1s cubic-bezier(.2, .7, .2, 1) both; }
+
+    @keyframes home-vitrine-trace {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Courbe de participation : elle se dessine de gauche à droite. */
+    .home-vitrine__courbe { overflow: visible; }
+
+    .home-vitrine__courbe polyline,
+    .home-vitrine__courbe line {
+        fill: none;
+        stroke: var(--bento-tile-color);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .home-vitrine__courbe polyline {
+        stroke-dasharray: 1;
+        animation: home-vitrine-courbe 1.4s cubic-bezier(.4, 0, .2, 1) both;
+    }
+
+    .home-vitrine__courbe--attente line { stroke: var(--surface-3); }
+
+    @keyframes home-vitrine-courbe {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    /* Calendrier d'activité : une colonne par semaine, les cases apparaissent semaine après semaine. */
+    .home-vitrine__calendrier {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 3px;
+        width: 100%;
+    }
+
+    .home-vitrine__semaine {
+        display: grid;
+        grid-template-rows: repeat(7, auto);
+        gap: 3px;
+        animation: home-vitrine-trace .4s ease-out both;
+        animation-delay: calc(var(--rang, 0) * 25ms);
+    }
+
+    .home-vitrine__jour { aspect-ratio: 1; border-radius: 2px; }
+    .home-vitrine__jour--vide { visibility: hidden; }
+    .home-vitrine__calendrier--attente .home-vitrine__jour { visibility: visible; background: var(--surface-3); }
+}

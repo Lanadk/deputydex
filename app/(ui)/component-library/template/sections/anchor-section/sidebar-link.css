@@ -1,0 +1,18 @@
+@layer components {
+    /* -------------------------------------------------------
+       SideBar component
+       ------------------------------------------------------- */
+    .sidebar-link {
+        color: var(--lana-subtitle-accent);
+    }
+
+    .sidebar-link:hover {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-accent);
+    }
+
+    .sidebar-link--active {
+        background-color: var(--lana-surface-3);
+        color: var(--lana-accent);
+    }
+}
