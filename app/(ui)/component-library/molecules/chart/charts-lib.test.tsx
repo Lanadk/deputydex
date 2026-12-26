@@ -39,7 +39,8 @@ const parLibelle = (label: string) => COULEURS[label];
 type Axe = { colorMap?: { values: string[]; colors: string[]; unknownColor: string }; data?: string[]; dataKey?: string };
 type Serie = { dataKey?: string; label?: string; color?: string; stack?: string; data?: unknown };
 const axeX = (chart: string) => (props[chart]!.xAxis as Axe[])[0]!;
-const series = (chart: string) => props[chart]!.series as Serie[];
+// Sans les formateurs, vérifiés à part.
+const series = (chart: string) => (props[chart]!.series as (Serie & { valueFormatter?: unknown })[]).map((s): Serie => Object.fromEntries(Object.entries(s).filter(([cle]) => cle !== "valueFormatter")));
 
 beforeEach(() => {
     for (const k of Object.keys(props)) delete props[k];
@@ -228,6 +229,42 @@ describe.each([
     it("vide", () => {
         render(<Chart data={[]} />);
         expect(screen.getByText("Aucune donnée")).toBeInTheDocument();
+    });
+});
+
+describe("nombres des axes et des infobulles", () => {
+    type Formate = { valueFormatter: (v: unknown) => string };
+    const formate = (chart: string, prop: "series" | "yAxis") => (props[chart]![prop] as Formate[])[0]!.valueFormatter;
+    const data = [{ label: "2024-01", value: 8000 }];
+
+    it.each([
+        ["BarChartLib", "BarChart", <BarChartLib key="b" data={data} />],
+        ["StackedBarChartLib", "BarChart", <StackedBarChartLib key="s" data={data} series={[{ dataKey: "value", label: "A" }]} />],
+        ["LineChartLib", "LineChart", <LineChartLib key="l" data={data} />],
+        ["DashedLineChartLib", "LineChart", <DashedLineChartLib key="d" data={data} />],
+    ])("%s : axe et infobulle en français, valeur absente vide", (_nom, chart, element) => {
+        render(element);
+        for (const format of [formate(chart, "yAxis"), formate(chart, "series")]) {
+            expect(format(8000).replace(/\s/g, " ")).toBe("8 000");
+            expect(format(null)).toBe("");
+        }
+    });
+
+    it.each([
+        ["PieChartLib", PieChartLib],
+        ["DonutChartLib", DonutChartLib],
+    ] as const)("%s : infobulle en français", (_nom, Chart) => {
+        render(<Chart data={[{ id: 1, label: "Alpha", value: 8000 }]} />);
+        expect(formate("PieChart", "series")({ value: 8000 }).replace(/\s/g, " ")).toBe("8 000");
+    });
+
+    it("suivent la locale du provider", () => {
+        render(
+            <LanaUIProvider locale="en-US">
+                <BarChartLib data={data} />
+            </LanaUIProvider>,
+        );
+        expect(formate("BarChart", "yAxis")(8000)).toBe("8,000");
     });
 });
 

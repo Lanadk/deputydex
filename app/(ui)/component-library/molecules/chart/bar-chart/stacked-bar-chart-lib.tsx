@@ -10,6 +10,7 @@ import {
     chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 
 /** Une barre : son libellé et une valeur par segment (clé = `dataKey` d'une série). */
 export type StackedBarDatum = {
@@ -45,6 +46,7 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                                                                           emptyLabel,
                                                                           className,
                                                                       }) => {
+    const formatValue = useChartValueFormatter();
     const empty = data.length === 0 || series.length === 0;
 
     return (
@@ -85,6 +87,7 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                 ]}
                 yAxis={[
                     {
+                        valueFormatter: formatValue,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,
@@ -100,6 +103,7 @@ export const StackedBarChartLib: React.FC<StackedBarChartLibProps> = ({
                     dataKey: s.dataKey,
                     label: s.label,
                     stack: "total",
+                    valueFormatter: formatValue,
                     ...(s.color ? { color: s.color } : {}),
                 }))}
                 sx={cartesianChartSx}

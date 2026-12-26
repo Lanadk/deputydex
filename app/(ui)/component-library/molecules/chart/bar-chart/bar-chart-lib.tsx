@@ -11,6 +11,7 @@ import {
     chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type BarChartDatum = {
@@ -70,6 +71,7 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
                                                             series,
                                                         }) => {
     const labels = useLanaLabels().common;
+    const formatValue = useChartValueFormatter();
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
     const colorPerBar = !isMultiSeries && colorByLabel !== undefined;
@@ -102,17 +104,18 @@ export const BarChartLib: React.FC<BarChartLibProps> = ({
         },
     ];
 
-    const yAxis = [{tickLabelStyle, labelStyle}];
+    const yAxis = [{tickLabelStyle, labelStyle, valueFormatter: formatValue}];
 
     const resolvedSeries = isMultiSeries
         ? series.map((item) => {
             const color = item.color ?? colorByLabel?.(item.label);
-            return {...item, ...(color ? {color} : {})};
+            return {...item, ...(color ? {color} : {}), valueFormatter: formatValue};
         })
         : [
             {
                 dataKey: "value",
                 label: title ?? labels.value,
+                valueFormatter: formatValue,
             },
         ];
 

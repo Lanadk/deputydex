@@ -12,6 +12,7 @@ import {
     chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type LineChartDatum = {
@@ -65,6 +66,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                                                               markers = [],
                                                           }) => {
     const labels = useLanaLabels().common;
+    const formatValue = useChartValueFormatter();
     const empty = data.length === 0;
     const libellesAxe = new Set(data.map((d) => d.label));
     const reperes = markers.filter((m) => libellesAxe.has(m.at));
@@ -77,12 +79,14 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                 dataKey: item.dataKey,
                 label: item.label,
                 ...(seriesColor ? { color: seriesColor } : {}),
+                valueFormatter: formatValue,
             };
         })
         : [
             {
                 data: (data as LineChartDatum[]).map((d) => d.value),
                 label: title ?? labels.value,
+                valueFormatter: formatValue,
                 ...(color ? { color } : {}),
             },
         ];
@@ -131,6 +135,7 @@ export const LineChartLib: React.FC<LineChartLibProps> = ({
                 ]}
                 yAxis={[
                     {
+                        valueFormatter: formatValue,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,
