@@ -6,6 +6,7 @@ import { ChartContainerLib } from "@/app/(ui)/component-library/molecules/chart/
 import { ChartLegendLib, buildLegendItems } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import {polarChartSx, chartTooltipSlotProps} from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type PieChartDatum = {
@@ -38,6 +39,7 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
                                                             showLegend = true,
                                                             colorByLabel,
                                                         }) => {
+    const formatValue = useChartValueFormatter();
     const empty = data.length === 0;
     const seriesWithColors = withLabelColors(data, colorByLabel, defaultChartColors);
 
@@ -58,6 +60,7 @@ export const PieChartLib: React.FC<PieChartLibProps> = ({
                 series={[
                     {
                         data: seriesWithColors,
+                        valueFormatter: (part: { value: number }) => formatValue(part.value),
                     },
                 ]}
                 hideLegend

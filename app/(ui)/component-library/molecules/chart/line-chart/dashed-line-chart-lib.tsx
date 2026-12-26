@@ -11,6 +11,7 @@ import {
     chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 import type {ChartColorByLabel} from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 
 export type DashedLineDatum = {
@@ -57,6 +58,7 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                                                                           series,
                                                                       }) => {
     const labels = useLanaLabels().common;
+    const formatValue = useChartValueFormatter();
     const empty = data.length === 0;
     const isMultiSeries = Array.isArray(series) && series.length > 0;
 
@@ -67,12 +69,14 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                 dataKey: item.dataKey,
                 label: item.label,
                 ...(seriesColor ? { color: seriesColor } : {}),
+                valueFormatter: formatValue,
             };
         })
         : [
             {
                 data: (data as DashedLineDatum[]).map((d) => d.value),
                 label: title ?? labels.value,
+                valueFormatter: formatValue,
                 ...(color ? { color } : {}),
             },
         ];
@@ -117,6 +121,7 @@ export const DashedLineChartLib: React.FC<DashedLineChartLibProps> = ({
                 ]}
                 yAxis={[
                     {
+                        valueFormatter: formatValue,
                         tickLabelStyle: {
                             fill: axisTextColor,
                             color: axisTextColor,

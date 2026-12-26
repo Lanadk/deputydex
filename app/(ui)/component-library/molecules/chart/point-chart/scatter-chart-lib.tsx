@@ -13,6 +13,7 @@ import {
     chartTooltipSlotProps,
 } from "@/app/(ui)/component-library/molecules/chart/theme/chart.config";
 import {defaultChartColors} from "@/app/(ui)/component-library/molecules/chart/theme/chart-default-theme";
+import { useChartValueFormatter } from "@/app/(ui)/component-library/molecules/chart/theme/chart-number-format";
 import { type ChartColorByLabel, withLabelColors } from "@/app/(ui)/component-library/molecules/chart/theme/chart-colors";
 import { ChartLegendLib, buildLegendItems, toggleLegendSelection } from "@/app/(ui)/component-library/molecules/chart/wrapper/chart-legend-lib";
 import { TabsLib } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
@@ -111,6 +112,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
     const labels = useLanaLabels().chart;
     const contextLocale = useLanaLocale();
     locale ??= contextLocale;
+    const formatValue = useChartValueFormatter(locale);
     const phone = useBreakpoint() === "phone";
     const idPrefix = useId();
     const [coloringId, setColoringId] = useState(colorings[0]?.id);
@@ -129,15 +131,15 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
         return {
             ...s,
             ...(markerSize ? { markerSize } : {}),
-            ...(labels.size > 0
-                ? { valueFormatter: (v: ScatterValueType | null) => (v ? (v.id != null ? labels.get(v.id) : undefined) ?? `(${v.x}, ${v.y})` : "") }
-                : {}),
+            valueFormatter: (v: ScatterValueType | null) =>
+                v ? (v.id != null ? labels.get(v.id) : undefined) ?? `(${formatValue(v.x as number)} ; ${formatValue(v.y as number)})` : "",
         };
     });
     // MUI plante sur une série sans point (« Unexpected numItems value: 0 ») : séries vides et masquées écartées.
     const seriesDessinees = seriesWithColors.filter((s) => s.data.length > 0 && (choisies.length === 0 || choisies.includes(s.id)));
     const nomsY = yTicks ? new Map(yTicks.map((t) => [t.value, t.label])) : null;
-    const graduation = (suffixe: string) => (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} ${suffixe}`;
+    const graduation = (suffixe?: string) => (v: number) =>
+        suffixe ? `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} ${suffixe}` : formatValue(v);
 
     return (
         <ChartContainerLib
@@ -182,7 +184,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         // Titre de l'axe rendu en HTML sous le dessin (`axisTitle`) : le texte SVG de MUI ne se replie pas et était coupé sur écran étroit.
                         min: xMin,
                         max: xMax,
-                        ...(xSuffix ? { valueFormatter: graduation(xSuffix) } : {}),
+                        valueFormatter: graduation(xSuffix),
                         // MUI ajoute 20px à la hauteur par défaut (25px) quand
                         // un `label` est fourni, soit 45px pour DEUX lignes de
                         // texte (ticks + libellé d'unité) — trop juste combiné
@@ -205,7 +207,7 @@ export const ScatterChartLib: React.FC<ScatterChartLibProps> = ({
                         label: yLabel,
                         min: yMin,
                         max: yMax,
-                        ...(ySuffix && !yTicks ? { valueFormatter: graduation(ySuffix) } : {}),
+                        valueFormatter: graduation(ySuffix),
                         ...(yTicks && nomsY
                             ? {
                                 min: Math.min(...yTicks.map((t) => t.value)) - 0.5,
