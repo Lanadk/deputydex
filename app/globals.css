@@ -1,5 +1,5 @@
 /* Point d'entrée des styles : des imports, puis la base. Rien d'autre ne s'écrit ici.
-   Où écrire un style ou ajouter un token : app/12.STYLES.md. */
+   Où écrire un style ou ajouter un token : docs/12.STYLES.md. */
 
 @import "tailwindcss";
 

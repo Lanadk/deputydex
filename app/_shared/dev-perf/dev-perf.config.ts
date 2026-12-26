@@ -1,6 +1,6 @@
 /**
  * Outil de mesure des performances, réservé au poste du développeur (voir
- * app/6.DEV-PERF.md). Activé seulement par `NEXT_PUBLIC_DEV_PERF=true` dans
+ * docs/6.DEV-PERF.md). Activé seulement par `NEXT_PUBLIC_DEV_PERF=true` dans
  * `.env.local` — variable absente du `.env` de production : rien n'y est
  * mesuré, et la page /dev/perf comme son API répondent 404.
  *

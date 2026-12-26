@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Dans le moteur config-driven (`app/4.CONFIG-DRIVEN_client_side.md`), une section a :
+Dans le moteur config-driven (`docs/4.CONFIG-DRIVEN_client_side.md`), une section a :
 
 - un `gatewayFn(params: Record<string, unknown>)` qui renvoie `Record<string, BlockDataWrapper>` ;
 - des `blocks` qui désignent leur donnée par un id de type `string` (`card('kpi-x')`, `dataId: 'recit'`).
@@ -90,7 +90,7 @@ D reste possible plus tard : E ne la bloque pas, et une section migrée vers E s
   1. `defineSection`, ses tests, `groupes/[code]` (avec la correction des ids mal orthographiés et la suppression du bloc `kpi-last-votes`) ;
   2. `deputes/[uid]` et `scrutins/[uid]` ;
   3. les thèmes de chiffres clés ;
-  4. `PageSection.gatewayFn` n'est plus écrit à la main : toutes les sections passent par `defineSection`. Mise à jour de `app/4.CONFIG-DRIVEN_client_side.md`.
+  4. `PageSection.gatewayFn` n'est plus écrit à la main : toutes les sections passent par `defineSection`. Mise à jour de `docs/4.CONFIG-DRIVEN_client_side.md`.
 - Le typage a fait apparaître, dans les thèmes, des écarts que les casts cachaient sans effet à l'exécution : des listes de cartes « extrêmes » typées avec `false`, un dernier élément `undefined` là où le récit attend `null`, un graphique `stacked-bar` dont la donnée était recastée dans une autre forme.
 - `defineSection` type aussi les params du `loadItems` d'une `expandable-card-list`, comme ceux de `fetch` et de `onActivityClick`.
 - Critères d'acceptation de l'issue : zéro `as unknown as` dans les configs de sections, et un id de bloc sans donnée correspondante fait échouer `tsc`.

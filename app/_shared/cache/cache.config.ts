@@ -31,7 +31,7 @@ export const CACHE_TTL_SECONDS = {
  * - **dev** (`npm run dev`) et **tests** : pas de cache, pour voir tout de
  *   suite les données d'un import local.
  * - **outil de perf local** (`NEXT_PUBLIC_DEV_PERF=true`, voir
- *   app/6.DEV-PERF.md) : `DEV_PERF_CACHE=true` force le cache, `=false` le
+ *   docs/6.DEV-PERF.md) : `DEV_PERF_CACHE=true` force le cache, `=false` le
  *   coupe (mesure « sans cache » sur un build de prod). Sans l'outil, ignoré.
  */
 export function resolveCacheTtl(env: {

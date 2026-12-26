@@ -46,7 +46,7 @@ concurrency:
 
 jobs:
   # ---------------------------------------------------------------------
-  # LINT — conformité aux conventions, sans IA (app/9.CONFORMITE.md)
+  # LINT — conformité aux conventions, sans IA (docs/9.CONFORMITE.md)
   # ---------------------------------------------------------------------
   #   - ESLint : nommage, frontières de l'architecture, Result pattern,
   #     couleurs en dur, graphiques à la demande (eslint.config.mjs) ;
@@ -92,7 +92,7 @@ jobs:
           ESLINT: ${{ steps.eslint.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
           CONVENTIONS: ${{ steps.conventions.outcome }}
-        # Une ligne par règle de app/9.CONFORMITE.md, avec son résultat, même
+        # Une ligne par règle de docs/9.CONFORMITE.md, avec son résultat, même
         # quand tout passe (scripts/conformite-report.ts), puis les sorties brutes.
         run: |
           details() {
@@ -184,7 +184,7 @@ jobs:
   # Analyse + couverture de Jest. Informatif : ce job n'est pas un check exigé
   # par le ruleset, son échec ne bloque pas un merge. Ignoré sans le secret
   # SONAR_TOKEN (PR venant d'un fork) et sur un simple `edited` de PR.
-  # Mise en place : app/7.SONAR.md.
+  # Mise en place : docs/7.SONAR.md.
   sonar:
     needs: test
     if: github.event.action != 'edited'

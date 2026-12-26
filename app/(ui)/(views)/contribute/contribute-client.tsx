@@ -180,7 +180,7 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
         description: "Le socle de l’app : le domaine définit les contrats métier, l’infrastructure les implémente, " +
             "les routes API orchestrent l’entrée HTTP entre les deux.",
         difficulty: 2,
-        href: `${FRONT_REPO_URL}/blob/main/app/1.CLEAN-ARCHI_server_side.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/1.CLEAN-ARCHI_server_side.md`,
     },
     {
         icon: Component,
@@ -188,7 +188,7 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
         description: "Design system interne : des composants techniques génériques, assemblés en pages via des " +
             "templates.",
         difficulty: 3,
-        href: `${FRONT_REPO_URL}/blob/main/app/3.COMPONENT-LIBRARY_client_side.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/3.COMPONENT-LIBRARY_client_side.md`,
     },
     {
         icon: LayoutGrid,
@@ -196,7 +196,7 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
         description: "Construit des pages entières depuis de la config : un registry associe chaque type de bloc " +
             "(chart, table, card…) à son composant de rendu.",
         difficulty: 4,
-        href: `${FRONT_REPO_URL}/blob/main/app/4.CONFIG-DRIVEN_client_side.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/4.CONFIG-DRIVEN_client_side.md`,
     },
     {
         icon: ArrowLeftRight,
@@ -219,14 +219,14 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
         name: "Stratégie de cache API",
         description: "Le cache des endpoints API est géré côté Route Handler.",
         difficulty: 2,
-        href: `${FRONT_REPO_URL}/blob/main/app/5.API-CACHE-STRATEGY.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/5.API-CACHE-STRATEGY.md`,
     },
     {
         icon: CircleCheck,
         name: "Result Pattern",
         description: "Un fichier unique qui remplace les exceptions par un type Result explicite dans les use-cases.",
         difficulty: 1,
-        href: `${FRONT_REPO_URL}/blob/main/app/2.RESULT-PATTERN_server_side.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/2.RESULT-PATTERN_server_side.md`,
     },
 ];
 

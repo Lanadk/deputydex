@@ -10,7 +10,7 @@ import {
 import { parseServerTiming } from "@/app/_shared/dev-perf/dev-perf.timing";
 
 /*
- * Calculs de la page /dev/perf, à partir des mesures brutes (voir app/6.DEV-PERF.md).
+ * Calculs de la page /dev/perf, à partir des mesures brutes (voir docs/6.DEV-PERF.md).
  * Fonctions pures : testées sans serveur ni navigateur.
  */
 
