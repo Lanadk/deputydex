@@ -65,7 +65,7 @@ function paroleStat(
 }
 
 const METHODE_PAROLE = "Paroles en séance publique, hors interruptions et présidence de séance. Un membre du Gouvernement " +
-    "est reconnu à la qualité imprimée au compte rendu, même s'il a été député.";
+    "est reconnu à la qualité imprimée au compte rendu, même s'il a été député. Un député compte dans son groupe à la date de la séance.";
 
 // Branché sur agg_groupes_stats_parite, sommé par législature — voir
 // STAT_HANDLERS dans app/api/statistics/[domain]/[statId]/route.ts.

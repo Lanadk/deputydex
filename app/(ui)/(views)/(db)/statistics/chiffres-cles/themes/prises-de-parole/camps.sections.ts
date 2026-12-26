@@ -4,14 +4,15 @@ import type { ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/a
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { colonnesCamps } from "@/app/(ui)/components/debats/prises-de-parole/colonnes";
 import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps";
+import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { sigleCamp } from "@/app/domains/debats/camp";
 import { milliersDeMotsParCamp, prisesDeParoleParCamp } from "@/app/domains/debats/prises-de-parole-repartitions";
 import type { CampParoleDTO, PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
 
 const CHARTS = {
-    "chart-paroles-mots": { title: "Mots prononcés par camp", subtitle: "En milliers de mots", theme: "debats", displayType: "bar", variant: "parliament-group" },
-    "chart-paroles-prises": { title: "Prises de parole par camp", theme: "debats", displayType: "bar", variant: "parliament-group" },
+    "chart-paroles-mots": { title: TITRES_GRAPHIQUES["mots-par-camp"], subtitle: "En milliers de mots", theme: "debats", displayType: "bar", variant: "parliament-group" },
+    "chart-paroles-prises": { title: TITRES_GRAPHIQUES["prises-de-parole-par-camp"], theme: "debats", displayType: "bar", variant: "parliament-group" },
 } satisfies Record<string, RegistryEntry<ChartConfig>>;
 
 const TABLES = {
@@ -70,8 +71,8 @@ export const PAROLES_CAMPS_SECTION = defineSection({
     },
     blocks: [
         { type: "paragraph", colSpan: 4, dataId: "paroles-recit", render: buildParolesRecit },
-        { type: "chart", colSpan: 4, config: chart("chart-paroles-prises") },
-        { type: "chart", colSpan: 4, config: chart("chart-paroles-mots") },
+        { type: "chart", colSpan: 4, config: chart("chart-paroles-prises"), comprendre: "prises-de-parole-par-camp" },
+        { type: "chart", colSpan: 4, config: chart("chart-paroles-mots"), comprendre: "mots-par-camp" },
         {
             type: "table",
             colSpan: 4,

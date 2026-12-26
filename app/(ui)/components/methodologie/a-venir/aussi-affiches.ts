@@ -35,4 +35,11 @@ export const AUSSI_AFFICHES: Record<GraphiqueId, string[]> = {
     "questions-par-ministere": [
         "stats:table-questions-ministeres", "legislatures.questions-ministeres",
     ],
+    "prises-de-parole-par-camp": [
+        "stats:chart-paroles-prises", "legislatures.paroles-prises-camps", "stats:table-paroles-camps",
+    ],
+    "mots-par-camp": ["stats:chart-paroles-mots", "legislatures.paroles-mots-camps"],
+    "parole-des-orateurs": [
+        "stats:table-paroles-orateurs", "legislatures.paroles-orateurs-mots", "legislatures.paroles-orateurs-prises", "legislatures.paroles-gouvernement",
+    ],
 };

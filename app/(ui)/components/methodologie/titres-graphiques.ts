@@ -23,4 +23,7 @@ export const TITRES_GRAPHIQUES: Record<GraphiqueId, string> = {
     "questions-par-groupe": "Questions posées par groupe",
     "delais-de-reponse": "En combien de temps arrivent les réponses",
     "questions-par-ministere": "Les ministères interrogés",
+    "prises-de-parole-par-camp": "Prises de parole par camp",
+    "mots-par-camp": "Mots prononcés par camp",
+    "parole-des-orateurs": "La parole de chaque orateur",
 };
