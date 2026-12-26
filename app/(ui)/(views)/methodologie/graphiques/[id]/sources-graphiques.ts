@@ -11,6 +11,9 @@ import { COHESION_GROUPES_EVOLUTION_SECTION } from "@/app/(ui)/(views)/(db)/stat
 import { REMUNERATION_SEUIL_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/seuil.sections";
 import { DEPUTE_SCORE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score.sections";
 import { DEPUTE_REMUNERATION_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/profil/remuneration.sections";
+import { QUESTIONS_VUE_ENSEMBLE_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/vue-ensemble.sections";
+import { QUESTIONS_GROUPES_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/groupes.sections";
+import { QUESTIONS_REPONSES_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/reponses.sections";
 import { SCRUTIN_SECTIONS } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/config";
 
 /** Ce qu'il faut choisir pour afficher le graphique : un député, un scrutin, ou seulement la législature. */
@@ -43,6 +46,11 @@ export const SOURCES: Record<GraphiqueId, Source> = {
     "hemicycle-d-un-scrutin": { section: SCRUTIN_SECTIONS.find((section) => section.id === "hemicycle")!, sujet: "scrutin" },
     "score-d-activite": depute(DEPUTE_SCORE_SECTION),
     "remuneration-par-mois": depute(DEPUTE_REMUNERATION_SECTION),
+    "questions-par-type": legislature(QUESTIONS_VUE_ENSEMBLE_SECTION),
+    "themes-des-questions": legislature(QUESTIONS_VUE_ENSEMBLE_SECTION),
+    "questions-par-groupe": legislature(QUESTIONS_GROUPES_SECTION),
+    "delais-de-reponse": legislature(QUESTIONS_REPONSES_SECTION),
+    "questions-par-ministere": legislature(QUESTIONS_REPONSES_SECTION),
 };
 
 /** La section réduite au seul bloc expliqué : même rendu, mêmes données. */

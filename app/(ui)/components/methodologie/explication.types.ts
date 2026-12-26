@@ -19,10 +19,15 @@ export type GraphiqueId =
     | "participation-autour-du-seuil"
     | "hemicycle-d-un-scrutin"
     | "score-d-activite"
-    | "remuneration-par-mois";
+    | "remuneration-par-mois"
+    | "questions-par-type"
+    | "themes-des-questions"
+    | "questions-par-groupe"
+    | "delais-de-reponse"
+    | "questions-par-ministere";
 
 /** Forme de ce qui est affiché : sert à ranger les explications. */
-export type FormeGraphique = "Barres" | "Courbes" | "Anneau" | "Radar" | "Nuage de points" | "Calendrier" | "Hémicycle" | "Chiffre clé";
+export type FormeGraphique = "Barres" | "Courbes" | "Anneau" | "Radar" | "Nuage de points" | "Calendrier" | "Hémicycle" | "Chiffre clé" | "Tableau";
 
 /** Couleur d'un élément d'une figure d'exemple. */
 export type Ton = LanaTone;

@@ -18,6 +18,6 @@ describe("liaison entre le site et les méthodologies", () => {
     });
 
     it("mène à la page annoncée tant que le calcul n'est pas écrit", () => {
-        expect(liaisonDe("depute:kpi-questions-ecrites")).toEqual({ id: "un-depute-questions-ecrites", ecrite: false });
+        expect(liaisonDe("depute:kpi-amendements-deposes")).toEqual({ id: "un-depute-amendements-deposes", ecrite: false });
     });
 });

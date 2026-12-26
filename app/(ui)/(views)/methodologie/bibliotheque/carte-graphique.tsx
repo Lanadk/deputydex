@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Armchair, BarChart3, CalendarDays, Hash, LineChart, PieChart, Radar, ScatterChart, type LucideIcon } from "lucide-react";
+import { Armchair, BarChart3, CalendarDays, Hash, LineChart, PieChart, Radar, ScatterChart, Table2, type LucideIcon } from "lucide-react";
 import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
 import type { ExplicationGraphique, FormeGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
@@ -14,6 +14,7 @@ const ICONES: Record<FormeGraphique, LucideIcon> = {
     "Calendrier": CalendarDays,
     "Hémicycle": Armchair,
     "Chiffre clé": Hash,
+    "Tableau": Table2,
 };
 
 interface Props {

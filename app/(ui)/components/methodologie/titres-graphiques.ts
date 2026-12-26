@@ -18,4 +18,9 @@ export const TITRES_GRAPHIQUES: Record<GraphiqueId, string> = {
     "hemicycle-d-un-scrutin": "Répartition des votes dans l'hémicycle",
     "score-d-activite": "Score d'activité, classement par thème",
     "remuneration-par-mois": "Rémunération brute estimée, mois par mois",
+    "questions-par-type": "Nombre de questions par type",
+    "themes-des-questions": "Part des thèmes dans les questions",
+    "questions-par-groupe": "Questions posées par groupe",
+    "delais-de-reponse": "En combien de temps arrivent les réponses",
+    "questions-par-ministere": "Les ministères interrogés",
 };
