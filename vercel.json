@@ -2,5 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "deputydex-front.vercel.app" }],
+      "destination": "https://deputedex.fr/$1",
+      "permanent": true
+    }
+  ]
 }
