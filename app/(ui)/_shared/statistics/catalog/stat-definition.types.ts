@@ -15,7 +15,7 @@ import type { ChartConfig } from "@/app/(ui)/section-engine";
  * (section-engine/blocks/[type]/[type]-config.types.ts) : ceux-là décrivent un block figé dans une page
  * précise (ex: groupes/[code]). StatDefinition décrit une stat adressable
  * indépendamment — recherchable, comparable, exportable — consommée par le
- * hub Statistiques. Voir app/5.STATS-CATALOG_client_side.md.
+ * hub Statistiques. Voir docs/5.STATS-CATALOG_client_side.md.
  */
 export interface StatDefinition {
     /** Namespacé automatiquement par `defineStat` : "<domain>.<slug>" — unique dans tout le catalogue */

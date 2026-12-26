@@ -105,7 +105,7 @@ export default function RootLayout({
                         <NotificationProvider>
                         <LegislatureProvider>
                         <NavigationHistoryProvider>
-                        {/* Outil de perf, dev seulement (NEXT_PUBLIC_DEV_PERF=true) : voir app/6.DEV-PERF.md */}
+                        {/* Outil de perf, dev seulement (NEXT_PUBLIC_DEV_PERF=true) : voir docs/6.DEV-PERF.md */}
                         {DEV_PERF_ENABLED && <DevPerfRecorder />}
                         {/* Premier élément focusable : saute la sidebar (seul landmark main = celui-ci) */}
                         <a href="#contenu" className="skip-link">Aller au contenu</a>

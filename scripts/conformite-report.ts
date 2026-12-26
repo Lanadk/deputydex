@@ -1,8 +1,8 @@
 /**
- * Rapport de conformité : toutes les règles de app/9.CONFORMITE.md, une ligne
+ * Rapport de conformité : toutes les règles de docs/9.CONFORMITE.md, une ligne
  * par règle, avec son résultat, même quand tout passe.
  *
- * La liste des règles est lue dans les tableaux de app/9.CONFORMITE.md (la
+ * La liste des règles est lue dans les tableaux de docs/9.CONFORMITE.md (la
  * source de vérité) ; le résultat de chacune vient des sorties des trois
  * contrôles, où chaque message commence par l'identifiant de sa règle.
  *
@@ -71,7 +71,7 @@ interface EslintProblem extends Violation {
 }
 
 const ROOT = process.cwd(); // lancé depuis la racine du repo (npm run)
-const DOC = "app/9.CONFORMITE.md";
+const DOC = "docs/9.CONFORMITE.md";
 const TOOL_LABELS: Record<Tool, string> = {
     eslint: "ESLint",
     typecheck: "Typecheck (tsc)",
@@ -100,7 +100,7 @@ interface ThemeRules {
     rules: Rule[];
 }
 
-/** Les tableaux « ID | Règle | Où | Outil » de 9.CONFORMITE.md, par thème. */
+/** Les tableaux « ID | Règle | Où | Outil » de docs/9.CONFORMITE.md, par thème. */
 function parseRules(doc: string): ThemeRules[] {
     const themes: ThemeRules[] = [];
     let current: ThemeRules | undefined;

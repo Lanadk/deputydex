@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import checkFile from "eslint-plugin-check-file";
 
-// Conventions de nommage : voir app/8.NAMING-CONVENTIONS.md.
+// Conventions de nommage : voir docs/8.NAMING-CONVENTIONS.md.
 const KEBAB = "+([a-z0-9])*(-+([a-z0-9]))";
 const KEBAB_WITH_SUFFIXES = `${KEBAB}*(.${KEBAB})`;
 // kebab, (groupe-de-routes), [segmentDynamique], _prive. Le preset
@@ -15,7 +15,7 @@ const TESTS = ["app/**/*.test.{ts,tsx}", "app/**/*.test-helpers.{ts,tsx}"];
 
 // Chaque règle du projet a un identifiant (ARCH-01, ERR-03…) répété dans son
 // message : quand le lint échoue, il donne le thème et la règle à lire dans
-// app/9.CONFORMITE.md. Même numérotation dans scripts/check-conventions.ts.
+// docs/9.CONFORMITE.md. Même numérotation dans scripts/check-conventions.ts.
 const THEMES = {
   ARCH: "Architecture",
   ERR: "Erreurs",
@@ -25,7 +25,7 @@ const THEMES = {
   PERF: "Performance et pages",
   TS: "TypeScript",
 };
-const rule = (id, text) => `[${id} · ${THEMES[id.split("-")[0]]}] ${text} → app/9.CONFORMITE.md`;
+const rule = (id, text) => `[${id} · ${THEMES[id.split("-")[0]]}] ${text} → docs/9.CONFORMITE.md`;
 
 // Imports interdits, partagés entre plusieurs couches. Un import vers app/ peut
 // passer par l'alias `@/app/` ou par un chemin relatif (`../`).
@@ -150,9 +150,9 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Frontières de l'architecture hexagonale (voir app/1.CLEAN-ARCHI_server_side.md).
+  // Frontières de l'architecture hexagonale (voir docs/1.CLEAN-ARCHI_server_side.md).
   // Tout ce bloc et les suivants sont vérifiés en CI (job `lint`) : voir
-  // app/9.CONFORMITE.md pour la liste des règles et ce qui reste à la revue.
+  // docs/9.CONFORMITE.md pour la liste des règles et ce qui reste à la revue.
 
   // Le domaine ne dépend ni de l'infrastructure, ni de l'UI, ni des routes, ni
   // de Next, React ou Prisma ; il ne fait ni fetch ni accès au DOM.
@@ -179,7 +179,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Result pattern (app/2.RESULT-PATTERN_server_side.md) : le domaine renvoie
+  // Result pattern (docs/2.RESULT-PATTERN_server_side.md) : le domaine renvoie
   // err(...) au lieu de lever, et ne journalise pas (fromRepository le fait).
   {
     files: ["app/domains/**/*.{ts,tsx}"],
@@ -317,7 +317,7 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", { patterns: [...LIB_IMPORTS, NO_OUTSIDE_LIB] }],
     },
   },
-  // Un registry ne déclare que de l'affichage (app/4.CONFIG-DRIVEN_client_side.md) :
+  // Un registry ne déclare que de l'affichage (docs/4.CONFIG-DRIVEN_client_side.md) :
   // la donnée se charge dans config.ts (fetch, loadItems).
   {
     files: ["app/(ui)/**/registry.{ts,tsx}"],
@@ -335,7 +335,7 @@ const eslintConfig = defineConfig([
       }],
     },
   },
-  // Graphiques à la demande (app/4.CONFIG-DRIVEN_client_side.md) : hors du
+  // Graphiques à la demande (docs/4.CONFIG-DRIVEN_client_side.md) : hors du
   // dossier des graphiques, on importe `lazy-charts` ; un graphique importé
   // directement remet @mui/x-charts dans le JS initial de la page. Les types
   // restent importables en `import type`. L'outil de perf, local, n'est pas concerné.
@@ -356,7 +356,7 @@ const eslintConfig = defineConfig([
       }],
     },
   },
-  // Chargement en erreur et couleurs du design system (app/9.CONFORMITE.md, « Thèmes »).
+  // Chargement en erreur et couleurs du design system (docs/9.CONFORMITE.md, « Thèmes »).
   // La palette des groupes (app/(ui)/theme) est la source des couleurs de groupe.
   {
     files: ["app/(ui)/**/*.{ts,tsx}"],
@@ -365,7 +365,7 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...UI_SYNTAX],
     },
   },
-  // Un organism n'assemble que des molecules et des atoms (app/3.COMPONENT-LIBRARY_client_side.md) :
+  // Un organism n'assemble que des molecules et des atoms (docs/3.COMPONENT-LIBRARY_client_side.md) :
   // un contrôle écrit à la main est une molecule qui manque à la lib.
   {
     files: ["app/(ui)/component-library/organisms/**/*-lib.tsx"],

@@ -1,5 +1,5 @@
 /*
- * En-tête `Server-Timing` des réponses d'API (outil de perf, voir app/6.DEV-PERF.md).
+ * En-tête `Server-Timing` des réponses d'API (outil de perf, voir docs/6.DEV-PERF.md).
  * Fonctions pures, utilisables côté serveur (écriture) comme navigateur (lecture).
  */
 

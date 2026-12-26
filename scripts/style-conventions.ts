@@ -1,5 +1,5 @@
 /**
- * Règles sur les feuilles de style (app/12.STYLES.md), appliquées par
+ * Règles sur les feuilles de style (docs/12.STYLES.md), appliquées par
  * check-conventions.ts. Les fonctions ne lisent pas le disque : elles reçoivent
  * les fichiers, chemins relatifs à la racine du dépôt, séparés par « / ».
  */
