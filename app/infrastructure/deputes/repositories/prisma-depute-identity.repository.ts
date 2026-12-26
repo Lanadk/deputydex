@@ -13,7 +13,6 @@ export const prismaDeputeIdentityRepository: IDeputeIdentityRepository = {
                 a.nom,
                 a.civilite,
                 a.date_naissance,
-                pl.end_date AS legislature_fin,
                 a.profession_libelle,
                 a.profession_categorie,
                 a.profession_famille,

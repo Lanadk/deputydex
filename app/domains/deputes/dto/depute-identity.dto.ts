@@ -4,8 +4,6 @@ export type DeputeIdentityDTO = {
     nom: string | null;
     civilite: string | null;
     dateNaissance: string | null;
-    /** Vrai quand ge est celui de la fin d'une législature terminée. */
-    ageFinDeLegislature?: boolean;
     age: number | null;
     professionLibelle: string | null;
     professionCategorie: string | null;

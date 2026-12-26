@@ -4,9 +4,6 @@ export type DeputeIdentityEntity = {
     nom: string | null;
     civilite: string | null;
     date_naissance: Date | null;
-    /** Fin de la législature demandée, 
-ull pour celle en cours. */
-    legislature_fin: Date | null;
     profession_libelle: string | null;
     profession_categorie: string | null;
     profession_famille: string | null;
