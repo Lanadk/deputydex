@@ -18,9 +18,38 @@ export function euros(montant: number, { centimes = false }: { centimes?: boolea
     return `${formatNombreFr(montant, centimes ? { min: 2, max: 2 } : { max: 0 })} €`;
 }
 
-/** Encadré d'avertissement : ce qui est compté, ce qui ne l'est pas. */
-export function avertissementRemuneration(): ParagraphItem[] {
+/**
+ * 15e législature : la retenue de l'été 2017 est prévue par le Règlement mais
+ * la sanction n'était pas appliquée à l'époque. L'estimation est conservée,
+ * le lecteur est prévenu.
+ */
+export function alerteRetenuesNonAppliquees(legislature?: number): ParagraphItem[] {
+    if (legislature !== 15) return [];
     return [
+        {
+            type: "callout",
+            variant: "warning",
+            title: "Été 2017 : des retenues prévues, mais pas appliquées",
+            paragraphs: [
+                "Pour la session comptée ici comme « 2016-2017 » (les premières semaines de la législature, à l'été 2017), " +
+                    "beaucoup de député·es passent sous les seuils de participation. En février 2018, le président de " +
+                    "l'Assemblée, François de Rugy, indiquait que ces sanctions étaient jusque-là « restées lettre morte » : " +
+                    "ces sommes n'ont donc pas été retirées aux député·es.",
+                "Nous conservons l'estimation de ce que prévoyait le Règlement : elle reste comptée dans les montants affichés.",
+            ],
+        },
+        {
+            type: "source",
+            label: "Courrier de François de Rugy aux député·es, février 2018 (Journal des communes)",
+            href: "https://journal-des-communes.fr/absenteisme-francois-de-rugy-ecrit-aux-deputes/",
+        },
+    ];
+}
+
+/** Encadré d'avertissement : ce qui est compté, ce qui ne l'est pas. */
+export function avertissementRemuneration(legislature?: number): ParagraphItem[] {
+    return [
+        ...alerteRetenuesNonAppliquees(legislature),
         {
             type: "callout",
             variant: "warning",

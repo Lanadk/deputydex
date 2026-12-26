@@ -4,7 +4,7 @@ import type { ChartConfig, RegistryEntry, TableConfig } from "@/app/(ui)/section
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { AssembleeRemunerationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
-import { euros, explicationRetenues, sessionExemple } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
+import { alerteRetenuesNonAppliquees, euros, explicationRetenues, sessionExemple } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { pct } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 
 const CHARTS = {
@@ -58,7 +58,7 @@ export const REMUNERATION_RETENUES_SECTION = defineSection({
     fetch: async ({ legislature }: ThemeParams) => {
         const a = await remunerationGateway.getAssembleeRemuneration(legislature);
         return {
-            "remuneration-seuils": { exemple: sessionExemple(a.sessions, (s) => s.scrutinsSolennels) },
+            "remuneration-seuils": { legislature, exemple: sessionExemple(a.sessions, (s) => s.scrutinsSolennels) },
             "chart-remuneration-sessions": sessionsChart(a.sessions),
             "table-remuneration-sessions": a.sessions,
         };
@@ -68,7 +68,7 @@ export const REMUNERATION_RETENUES_SECTION = defineSection({
             type: "paragraph",
             colSpan: 4,
             dataId: "remuneration-seuils",
-            render: (data) => explicationRetenues(data),
+            render: (data) => [...alerteRetenuesNonAppliquees(data?.legislature), ...explicationRetenues(data)],
         },
         { type: "chart", colSpan: 4, config: chart("chart-remuneration-sessions") },
         {
