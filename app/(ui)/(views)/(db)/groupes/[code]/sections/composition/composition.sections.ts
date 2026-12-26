@@ -1,3 +1,4 @@
+import { REGLE_AGE } from "@/app/_shared/statistics/regle-age";
 import {Users} from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, RegistryEntry } from "@/app/(ui)/section-engine";
@@ -44,7 +45,7 @@ export const GROUPE_COMPOSITION_SECTION = defineSection({
     id: 'groupe-composition',
     label: 'Composition du groupe',
     icon: Users,
-    description: "Membres du groupe : effectif, parité, âge et professions",
+    description: "Membres du groupe : effectif, parité, âge et professions. " + REGLE_AGE,
     cols: 4,
     mobileCols: 2,
     lazy: true,

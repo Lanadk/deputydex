@@ -25,6 +25,7 @@ export function mapDeputeIdentityEntityToDTO(
         civilite: entity.civilite,
         dateNaissance: entity.date_naissance?.toISOString() ?? null,
         age: computeAge(entity.date_naissance, entity.legislature_fin),
+        ageFinDeLegislature: entity.legislature_fin != null,
         professionLibelle: professionAffichee(entity.profession_libelle),
         professionCategorie: entity.profession_categorie,
         professionFamille: entity.profession_famille,

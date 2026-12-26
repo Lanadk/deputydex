@@ -16,7 +16,7 @@ export function DeputeArenaRoof({ identity }: { identity: DeputeIdentityDTO }) {
         identity.groupeCode,
         identity.groupeCode && !identity.groupeActif ? "Mandat terminé" : null,
         genre,
-        identity.age ? `${identity.age} ans` : null,
+        identity.age ? `${identity.age} ans${identity.ageFinDeLegislature ? " à la fin de la législature" : ""}` : null,
         identity.professionLibelle,
     ].filter((e): e is string => Boolean(e));
 
