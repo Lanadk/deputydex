@@ -15,7 +15,7 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
             SELECT
                 s.uid,
                 s.numero,
-                s.legislature_snapshot AS legislature,
+                s.legislature::int AS legislature,
                 s.date_scrutin,
                 s.titre,
                 s.type_scrutin_code,
@@ -95,7 +95,7 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
         // siège. Groupe : celui du vote s'il a voté, sinon son groupe ce jour-là.
         return prisma.$queryRaw<ScrutinSiegeEntity[]>`
             WITH s AS (
-                SELECT uid, legislature_snapshot AS legislature, date_scrutin
+                SELECT uid, legislature::int AS legislature, date_scrutin
                 FROM scrutins
                 WHERE uid = ${uid}
             )

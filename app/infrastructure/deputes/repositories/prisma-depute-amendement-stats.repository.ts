@@ -12,7 +12,7 @@ export const prismaDeputeAmendementStatsRepository: IDeputeAmendementStatsReposi
                 COUNT(*) FILTER (WHERE sort = 'Adopté')           AS total_adopte
             FROM amendements
             WHERE acteur_uid = ${uid}
-              AND legislature_snapshot = ${legislature}
+              AND legislature = ${String(legislature)}
         `;
         return rows[0] ?? null;
     },

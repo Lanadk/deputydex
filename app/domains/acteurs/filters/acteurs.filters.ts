@@ -28,7 +28,6 @@ export const ACTEURS_FILTER_FIELDS: FilterField[] = [
             { value: 'Enseignants',                          label: 'Enseignants'             },
             { value: 'Agriculteurs exploitants',             label: 'Agriculteurs'            },
         ]},
-    { field: 'legislature_snapshot',  label: 'Législature',          type: 'number' },
 ];
 
 export const ACTEURS_SORT_OPTIONS: SortOption[] = [

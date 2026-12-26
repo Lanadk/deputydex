@@ -40,12 +40,12 @@ const FROM_SANS_IDENTITE_SQL = Prisma.sql`
 
 const FROM_SQL = Prisma.sql`
     ${FROM_SANS_IDENTITE_SQL}
-    ${jointuresIdentite(Prisma.sql`q.acteur_uid`, Prisma.sql`q.legislature_snapshot`)}
+    ${jointuresIdentite(Prisma.sql`q.acteur_uid`, Prisma.sql`q.legislature`)}
 `;
 
 export const prismaQuestionsListeRepository: IQuestionsListeRepository = {
     async getQuestionsPage(filters: QuestionsListeFilters): Promise<QuestionsPageEntity> {
-        const conditions = [Prisma.sql`q.legislature_snapshot = ${filters.legislature}`];
+        const conditions = [Prisma.sql`q.legislature = ${filters.legislature}`];
         if (filters.type) conditions.push(Prisma.sql`q.type_question = ${filters.type}`);
         if (filters.recherche) conditions.push(Prisma.sql`${RECHERCHE_SQL} LIKE ${"%" + filters.recherche + "%"}`);
         if (filters.theme) conditions.push(Prisma.sql`btrim(q.rubrique) = ${filters.theme}`);
@@ -78,7 +78,7 @@ export const prismaQuestionsListeRepository: IQuestionsListeRepository = {
                 SELECT ${COLONNES_SQL}
                 ${FROM_SQL}
                 WHERE q.acteur_uid = ${uid}
-                  AND q.legislature_snapshot = ${legislature}
+                  AND q.legislature = ${legislature}
             `;
         } catch (error) {
             throw new Error("Failed to fetch depute questions list", { cause: error });

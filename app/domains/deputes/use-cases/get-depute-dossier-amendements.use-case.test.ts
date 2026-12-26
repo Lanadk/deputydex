@@ -9,7 +9,7 @@ import { isErr, isOk } from "@/app/_shared/result-pattern/result";
 function amendement(uid: string, texteUid: string, date: string | null): DeputeDossierAmendementEntity {
     return {
         uid,
-        legislature_snapshot: 17,
+        legislature: 17,
         numero_long: uid,
         division_titre: null,
         sort: null,

@@ -26,7 +26,7 @@ export const prismaVotesStatsRepository: IVotesStatsRepository = {
                 COALESCE(SUM(sa.total_non_votants), 0)::int AS total_non_votants
             FROM scrutins_agregats sa
             JOIN scrutins s ON s.uid = sa.scrutin_uid
-            WHERE s.legislature_snapshot = ${legislature}
+            WHERE s.legislature = ${String(legislature)}
         `;
         return rows[0] ?? { total_pour: 0, total_contre: 0, total_abstentions: 0, total_non_votants: 0 };
     },
@@ -48,7 +48,7 @@ export const prismaVotesStatsRepository: IVotesStatsRepository = {
             ), 0)::int AS total
             FROM scrutins_agregats sa
             JOIN scrutins s ON s.uid = sa.scrutin_uid
-            WHERE s.legislature_snapshot = ${legislature}
+            WHERE s.legislature = ${String(legislature)}
         `;
         return rows[0]?.total ?? 0;
     },

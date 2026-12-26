@@ -77,8 +77,19 @@ const NO_OUTSIDE_LIB = {
 // s'applique à un fichier : les blocs plus bas ne se recouvrent pas.
 // `console.*` passe par ici plutôt que par no-console, qui n'accepte pas de message.
 const noConsole = (id, text) => ({ selector: "CallExpression[callee.object.name='console']", message: rule(id, text) });
+// legislature_snapshot dit dans quelle archive de l'AN une ligne a été trouvée, pas sa législature.
+const SNAPSHOT = "/legislature_?snapshot/i";
+const NO_LEGISLATURE_SNAPSHOT = [
+  `Identifier[name=${SNAPSHOT}]`,
+  `Literal[value=${SNAPSHOT}]`,
+  `TemplateElement[value.raw=${SNAPSHOT}]`,
+].map((selector) => ({
+  selector,
+  message: rule("ARCH-16", "legislature_snapshot est un champ technique d'import, pas la législature de la donnée : utilisez la colonne `legislature` de la table (ou de sa table parente)."),
+}));
 // Comme EVERYWHERE_IMPORTS : chaque bloc qui redéfinit no-restricted-syntax reprend ces sélecteurs.
 const EVERYWHERE_SYNTAX = [
+  ...NO_LEGISLATURE_SNAPSHOT,
   {
     selector: "CallExpression[callee.property.name=/^reduce(Right)?$/][arguments.length=1]",
     message: rule("TS-04", "Pas de `reduce` sans valeur initiale (il lève sur un tableau vide) : passez-en une, ou utilisez maxBy / minBy (app/_shared/utils/max-by.ts)."),
