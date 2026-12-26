@@ -28,7 +28,7 @@ const TITRE_NORMALISE_SQL = Prisma.sql`
 `;
 
 function whereClause(filters: ScrutinListFilters): Prisma.Sql {
-    const conditions: Prisma.Sql[] = [Prisma.sql`s.legislature_snapshot = ${filters.legislature}`];
+    const conditions: Prisma.Sql[] = [Prisma.sql`s.legislature = ${String(filters.legislature)}`];
 
     if (filters.portee === "importants") {
         conditions.push(Prisma.sql`(s.type_scrutin_code IN ('SPS', 'MOC') OR ${OBJET_SQL} = 'ensemble')`);

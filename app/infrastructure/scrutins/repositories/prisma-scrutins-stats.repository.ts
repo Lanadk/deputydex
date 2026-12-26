@@ -36,7 +36,7 @@ export const prismaScrutinsStatsRepository: IScrutinsStatsRepository = {
         const rows = await prisma.$queryRaw<{ total: number }[]>`
             SELECT COUNT(*)::int AS total
             FROM scrutins
-            WHERE legislature_snapshot = ${legislature}
+            WHERE legislature = ${String(legislature)}
         `;
         return rows[0]?.total ?? 0;
     },

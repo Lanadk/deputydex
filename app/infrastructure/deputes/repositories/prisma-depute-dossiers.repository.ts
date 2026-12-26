@@ -39,7 +39,7 @@ export const prismaDeputeDossiersRepository: IDeputeDossiersRepository = {
         return prisma.$queryRaw<DeputeDossierAmendementEntity[]>`
             SELECT
                 a.uid,
-                a.legislature_snapshot,
+                a.legislature::int AS legislature,
                 a.numero_long,
                 a.division_titre,
                 a.sort,
@@ -64,7 +64,7 @@ export const prismaDeputeDossiersRepository: IDeputeDossiersRepository = {
                 LIMIT 1
             ) etape ON TRUE
             WHERE a.acteur_uid = ${uid}
-              AND a.legislature_snapshot = ${legislature}
+              AND a.legislature = ${String(legislature)}
               AND d.dossier_ref = ${dossierUid}
         `;
     },

@@ -35,7 +35,7 @@ export function mapDeputeDossierAmendementEntityToDTO(entity: DeputeDossierAmend
         isAdopte: entity.sort === SORT_AMENDEMENT_ADOPTE,
         dateDepot: entity.date_depot?.toISOString() ?? null,
         exposeSommaire: expose || null,
-        lienAN: anAmendementUrl(entity.legislature_snapshot, entity.uid),
+        lienAN: anAmendementUrl(entity.legislature, entity.uid),
         texte: {
             uid: entity.texte_uid,
             libelle: texteLibelle(entity),

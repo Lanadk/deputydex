@@ -18,7 +18,7 @@ export const prismaDeputeRecentVotesRepository: IDeputeRecentVotesRepository = {
             FROM votes_deputes vd
             JOIN scrutins s
                 ON s.uid = vd.scrutin_uid
-               AND s.legislature_snapshot = ${legislature}
+               AND s.legislature = ${String(legislature)}
             LEFT JOIN mv_scrutins_groupes_positions gp
                 ON gp.scrutin_uid = vd.scrutin_uid
                AND gp.groupe_id = vd.groupe_id

@@ -3,7 +3,7 @@ import { DeputeDossierAmendementEntity } from "@/app/domains/deputes/entities/de
 
 const baseEntity: DeputeDossierAmendementEntity = {
     uid: "AMANR5L17PO59048B1906P0D1N000012",
-    legislature_snapshot: 17,
+    legislature: 17,
     numero_long: "I-12",
     division_titre: "Article 3",
     sort: "Adopté",

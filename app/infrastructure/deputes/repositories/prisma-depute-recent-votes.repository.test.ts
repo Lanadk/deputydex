@@ -19,7 +19,7 @@ describe("prismaDeputeRecentVotesRepository.getDeputeRecentVotes", () => {
         await expect(prismaDeputeRecentVotesRepository.getDeputeRecentVotes("PA1", 17, 5)).resolves.toEqual(rows);
 
         const [fragments, ...valeurs] = queryRaw.mock.calls[0];
-        expect(valeurs).toEqual([17, "PA1", 5]);
+        expect(valeurs).toEqual(["17", "PA1", 5]);
         const sql = fragments.join("?");
         expect(sql).toContain("mv_scrutins_groupes_positions");
         expect(sql).not.toContain("position_majoritaire");

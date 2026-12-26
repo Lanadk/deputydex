@@ -1,6 +1,6 @@
 export type DeputeDossierAmendementEntity = {
     uid: string;
-    legislature_snapshot: number;
+    legislature: number;
     numero_long: string | null;
     division_titre: string | null;
     sort: string | null;

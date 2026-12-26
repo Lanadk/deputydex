@@ -11,7 +11,7 @@ export const prismaScrutinsPeriodeRepository: IScrutinsPeriodeRepository = {
             const [periode] = await prisma.$queryRaw<{ debut: Date | null; fin: Date | null }[]>`
                 SELECT (MAX(date_scrutin) - 29) AS debut, MAX(date_scrutin) AS fin
                 FROM scrutins
-                WHERE legislature_snapshot = ${legislature}
+                WHERE legislature = ${String(legislature)}
             `;
             if (!periode?.debut || !periode.fin) return null;
 
@@ -31,7 +31,7 @@ export const prismaScrutinsPeriodeRepository: IScrutinsPeriodeRepository = {
                 FROM scrutins s
                 LEFT JOIN scrutins_agregats a
                     ON a.scrutin_uid = s.uid
-                WHERE s.legislature_snapshot = ${legislature}
+                WHERE s.legislature = ${String(legislature)}
                   AND s.date_scrutin BETWEEN ${periode.debut} AND ${periode.fin}
             `;
             return { debut: periode.debut, fin: periode.fin, rows };
