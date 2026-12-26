@@ -40,7 +40,7 @@ type Axe = { colorMap?: { values: string[]; colors: string[]; unknownColor: stri
 type Serie = { dataKey?: string; label?: string; color?: string; stack?: string; data?: unknown };
 const axeX = (chart: string) => (props[chart]!.xAxis as Axe[])[0]!;
 // Sans les formateurs, vérifiés à part.
-const series = (chart: string) => (props[chart]!.series as (Serie & { valueFormatter?: unknown })[]).map((s): Serie => Object.fromEntries(Object.entries(s).filter(([cle]) => cle !== "valueFormatter")));
+const series = (chart: string) => (props[chart]!.series as (Serie & { valueFormatter?: unknown })[]).map((s): Serie => Object.fromEntries(Object.entries(s).filter(([key]) => key !== "valueFormatter")));
 
 beforeEach(() => {
     for (const k of Object.keys(props)) delete props[k];
@@ -233,8 +233,8 @@ describe.each([
 });
 
 describe("nombres des axes et des infobulles", () => {
-    type Formate = { valueFormatter: (v: unknown) => string };
-    const formate = (chart: string, prop: "series" | "yAxis") => (props[chart]![prop] as Formate[])[0]!.valueFormatter;
+    type WithFormatter = { valueFormatter: (v: unknown) => string };
+    const formatterOf = (chart: string, prop: "series" | "yAxis") => (props[chart]![prop] as WithFormatter[])[0]!.valueFormatter;
     const data = [{ label: "2024-01", value: 8000 }];
 
     it.each([
@@ -244,7 +244,7 @@ describe("nombres des axes et des infobulles", () => {
         ["DashedLineChartLib", "LineChart", <DashedLineChartLib key="d" data={data} />],
     ])("%s : axe et infobulle en français, valeur absente vide", (_nom, chart, element) => {
         render(element);
-        for (const format of [formate(chart, "yAxis"), formate(chart, "series")]) {
+        for (const format of [formatterOf(chart, "yAxis"), formatterOf(chart, "series")]) {
             expect(format(8000).replace(/\s/g, " ")).toBe("8 000");
             expect(format(null)).toBe("");
         }
@@ -255,7 +255,7 @@ describe("nombres des axes et des infobulles", () => {
         ["DonutChartLib", DonutChartLib],
     ] as const)("%s : infobulle en français", (_nom, Chart) => {
         render(<Chart data={[{ id: 1, label: "Alpha", value: 8000 }]} />);
-        expect(formate("PieChart", "series")({ value: 8000 }).replace(/\s/g, " ")).toBe("8 000");
+        expect(formatterOf("PieChart", "series")({ value: 8000 }).replace(/\s/g, " ")).toBe("8 000");
     });
 
     it("suivent la locale du provider", () => {
@@ -264,7 +264,7 @@ describe("nombres des axes et des infobulles", () => {
                 <BarChartLib data={data} />
             </LanaUIProvider>,
         );
-        expect(formate("BarChart", "yAxis")(8000)).toBe("8,000");
+        expect(formatterOf("BarChart", "yAxis")(8000)).toBe("8,000");
     });
 });
 
