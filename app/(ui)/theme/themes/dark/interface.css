@@ -71,3 +71,11 @@
 
     --timeline-marker-text: var(--ui-ink);
 }
+
+/* Titre tricolore de la page de recherche : le blanc a besoin d'un contour sur fond clair. */
+:root.dark {
+    --search-title-blue: var(--ui-info);
+    --search-title-white: var(--ui-white);
+    --search-title-red: var(--ui-warm);
+    --search-title-outline: transparent;
+}

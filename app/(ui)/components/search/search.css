@@ -1,0 +1,157 @@
+@layer components {
+    .search-page {
+        width: 100%;
+        max-width: 1152px;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 20px 16px 48px;
+        transition: padding-top 0.35s ease;
+    }
+
+    /* Rien de saisi : tout est au centre de l'écran. */
+    .search-page--home {
+        max-width: 720px;
+        padding-top: 18vh;
+        gap: 32px;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box__icon {
+        position: absolute;
+        top: 50%;
+        left: 20px;
+        translate: 0 -50%;
+        color: var(--lana-text-muted);
+        pointer-events: none;
+    }
+
+    .search-box .input-lib {
+        width: 100%;
+        height: 56px;
+        padding-inline: 52px 20px;
+        border-radius: 999px;
+        font-size: 1.0625rem;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+        transition:
+            box-shadow 0.2s ease,
+            translate 0.2s ease;
+    }
+
+    .search-box:hover .input-lib,
+    .search-box:focus-within .input-lib {
+        box-shadow: 0 8px 28px color-mix(in srgb, var(--lana-accent) 28%, transparent);
+    }
+
+    .search-box:focus-within .input-lib {
+        translate: 0 -2px;
+    }
+
+    .search-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 20px;
+        margin-top: -12px;
+    }
+
+    .search-charts {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding: 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+    }
+
+    .search-charts__title {
+        font-size: 1.125rem;
+    }
+
+    .search-charts__link {
+        align-self: flex-end;
+        color: var(--lana-accent);
+        font-size: 0.875rem;
+    }
+
+    .search-ranking {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .search-ranking__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 4.5rem;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.875rem;
+    }
+
+    .search-ranking__row meter {
+        width: 100%;
+    }
+
+    .search-results__pending {
+        display: flex;
+        justify-content: center;
+        padding: 32px 0;
+    }
+
+    .search-results__count {
+        color: var(--lana-text-muted);
+        font-size: 0.875rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .search-page,
+        .search-box .input-lib {
+            transition: none;
+        }
+    }
+
+    .search-understood__answer {
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .search-people {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 0.5rem;
+        margin-block: 0.75rem;
+    }
+
+    .search-people__item {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+        border-radius: 0.5rem;
+    }
+
+    .search-people__item:hover {
+        border-color: currentcolor;
+    }
+
+    .search-people__item span {
+        font-size: 0.8rem;
+        opacity: 0.75;
+    }
+}
+
+@layer components {
+    /* Le dossier auquel la liste est limitée. */
+    .search-results__dossier {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        font-weight: 600;
+    }
+}

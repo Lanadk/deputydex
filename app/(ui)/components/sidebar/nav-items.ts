@@ -1,4 +1,4 @@
-import {Armchair, BarChart3, BookOpenCheck, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy, Mic} from "lucide-react";
+import {Armchair, BarChart3, BookOpenCheck, Component, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy, Mic, Search} from "lucide-react";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {SITE_NAME} from "@/app/_shared/seo/seo.config";
 
@@ -9,6 +9,7 @@ export const SITE_LABEL = SITE_NAME;
 // puis le contexte institutionnel (législatures) et les analyses transversales.
 export const NAVITEMS = [
     {label: "Accueil", href: "/", icon: House, section: "principal"},
+    {label: "Recherche", href: "/search", icon: Search, section: "principal"},
     {label: "Députés", href: "/deputes", icon: Grid3x3, section: "principal"},
     {label: "Hémicycle", href: "/hemicycle", icon: Armchair, section: "principal"},
     {label: "Groupes", href: "/groupes", icon: Layers, section: "principal"},

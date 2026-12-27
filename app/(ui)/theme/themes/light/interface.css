@@ -88,3 +88,11 @@
     /* Pastille numérotée de TimelineLib, sur --ui-warning */
     --timeline-marker-text: var(--ui-white);
 }
+
+/* Titre tricolore de la page de recherche : le blanc a besoin d'un contour sur fond clair. */
+:root {
+    --search-title-blue: var(--ui-info-strong);
+    --search-title-white: var(--ui-white);
+    --search-title-red: var(--ui-warm);
+    --search-title-outline: var(--ui-ink);
+}

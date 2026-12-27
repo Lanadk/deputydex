@@ -1,0 +1,273 @@
+@layer components {
+    /* Les onglets restent sous la main pendant qu'on parcourt les résultats. */
+    .search-kinds {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .search-kinds__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
+        background: var(--lana-surface-2);
+        color: var(--lana-foreground);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            translate 0.2s ease;
+    }
+
+    .search-kinds__tab:hover {
+        translate: 0 -2px;
+    }
+
+    .search-kinds__tab--active {
+        border-color: var(--lana-accent);
+        background: var(--lana-tab-segmented-active-bg);
+        color: var(--lana-tab-segmented-active-text);
+    }
+
+    .search-kinds__count {
+        padding: 0 7px;
+        border-radius: 999px;
+        background: color-mix(in srgb, currentcolor 14%, transparent);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .search-section {
+        margin-top: 28px;
+    }
+
+    .search-section__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .search-section__title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .search-section__more,
+    .search-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-accent) 12%, transparent);
+        color: var(--lana-accent);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .search-section__more:hover,
+    .search-pill:hover {
+        background: color-mix(in srgb, var(--lana-accent) 22%, transparent);
+    }
+
+    .search-section__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+        gap: 12px;
+    }
+
+    .search-results__list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-block: 16px;
+    }
+
+    .search-hit {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        height: 100%;
+        padding: 16px 18px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 16px;
+        background: var(--lana-surface-2);
+        animation: search-hit-in 0.35s ease both;
+        transition:
+            translate 0.2s ease,
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .search-hit:hover {
+        translate: 0 -3px;
+        border-color: var(--lana-accent);
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--lana-accent) 18%, transparent);
+    }
+
+    .search-hit__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .search-hit__kind {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-right: auto;
+        color: var(--lana-text-muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .search-hit__title {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .search-hit__title a:hover {
+        color: var(--lana-accent);
+    }
+
+    .search-hit__excerpt {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .search-hit__details {
+        margin-top: auto;
+        color: var(--lana-text-muted);
+        font-size: 0.8125rem;
+    }
+
+    .search-hit__action {
+        align-self: flex-start;
+    }
+
+    .search-hit__match {
+        background: color-mix(in srgb, var(--lana-accent) 22%, transparent);
+        color: inherit;
+        border-radius: 2px;
+    }
+
+    .search-hit__votes {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .search-hit__bar {
+        flex: 1;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--vote-contre);
+    }
+
+    .search-hit__bar span {
+        display: block;
+        height: 100%;
+        background: var(--vote-pour);
+    }
+
+    /* La couleur passe par le bord et un fond léger : le texte reste lisible dans les trois thèmes. */
+    .search-chip {
+        --search-chip-color: var(--lana-text-muted);
+        padding: 2px 10px;
+        border: 1px solid color-mix(in srgb, var(--search-chip-color) 55%, transparent);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--search-chip-color) 14%, transparent);
+        color: var(--lana-foreground);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .search-chip--success,
+    .search-chip--for {
+        --search-chip-color: var(--vote-pour);
+    }
+
+    .search-chip--danger,
+    .search-chip--against {
+        --search-chip-color: var(--vote-contre);
+    }
+
+    .search-chip--abstention {
+        --search-chip-color: var(--vote-abstention);
+    }
+
+    .search-voters {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .search-voters__position {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .search-voters__group {
+        font-size: 0.875rem;
+    }
+
+    .search-voters__group summary {
+        cursor: pointer;
+    }
+
+    .search-voters__names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        padding: 6px 0 6px 16px;
+    }
+
+    .search-voters__names a:hover {
+        color: var(--lana-accent);
+    }
+
+    @keyframes search-hit-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .search-kinds__tab,
+        .search-hit {
+            animation: none;
+            transition: none;
+        }
+    }
+}

@@ -18,7 +18,9 @@ export interface SelectLibProps {
   value: string;
   /** Callback lors du changement de valeur */
   onChange: (value: string) => void;
-  /** Placeholder (première option désactivée) */
+  /** Nom accessible quand aucun label n'est affiché. */
+  ariaLabel?: string;
+  /** Placeholder (première option désactivée) ; vide, l'option n'existe pas. */
   placeholder?: string;
   /** Disabled state */
   disabled?: boolean;
@@ -29,6 +31,7 @@ export interface SelectLibProps {
 
 export const SelectLib: React.FC<SelectLibProps> = ({
                                                       label,
+                                                      ariaLabel,
                                                       options,
                                                       value,
                                                       onChange,
@@ -48,15 +51,18 @@ export const SelectLib: React.FC<SelectLibProps> = ({
             </label>
         )}
         <select
+            aria-label={ariaLabel}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             disabled={disabled}
             required={required}
             className="select-lib"
         >
-          <option value="" disabled>
-            {placeholder}
-          </option>
+          {placeholder !== "" && (
+              <option value="" disabled>
+                {placeholder}
+              </option>
+          )}
           {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
