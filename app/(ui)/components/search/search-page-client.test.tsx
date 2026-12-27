@@ -34,7 +34,7 @@ const results = {
             details: ["Sans réponse"],
             url: "/debats/question/Q1",
             votes: null,
-            position: null,
+            positions: [],
             tone: null,
         },
     ],
@@ -48,6 +48,7 @@ const results = {
     ranking: null,
     dossier: null,
     sections: [],
+    deputyChoices: null,
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -168,6 +169,40 @@ describe("SearchPageClient", () => {
         expect(screen.queryByRole("combobox", { name: "Réponse" })).not.toBeInTheDocument();
         expect(screen.queryByRole("combobox", { name: "Type de question" })).not.toBeInTheDocument();
         expect(screen.getByRole("combobox", { name: "Résultat" })).toBeInTheDocument();
+    });
+
+    it("offers to compare, not to replace, the deputy named in the sentence", async () => {
+        search.mockResolvedValue({
+            ...results,
+            interpretation: {
+                groups: [],
+                deputy: { uid: "PA1", name: "Ada Martin" },
+                labels: [],
+                text: "",
+                notices: [],
+                destinations: [],
+                charts: [],
+                answer: null,
+                people: [],
+                legislature: null,
+            },
+            deputyChoices: [{ uid: "PA2", name: "Durand Marc", count: 12 }],
+        });
+        let page!: ReturnType<typeof renderPage>;
+        await act(async () => {
+            page = renderPage("/search?q=Ada+Martin&kind=ballots");
+        });
+        await act(async () => page.rerender());
+
+        expect(screen.queryByRole("combobox", { name: "Député" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Groupe politique" })).not.toBeInTheDocument();
+        expect(screen.getByRole("option", { name: "Durand Marc (12)" })).toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Votes comparés" })).not.toBeInTheDocument();
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Avec un autre député" }), { target: { value: "PA2" } });
+        await act(async () => page.rerender());
+
+        expect(search).toHaveBeenLastCalledWith({ q: "Ada Martin", page: "1", kind: "ballots", with: "PA2" });
     });
 
     it("says what was understood, ranks the deputies and can search the words as typed", async () => {

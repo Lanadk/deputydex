@@ -5,6 +5,8 @@ import { SelectLib, SelectOption } from "@/app/(ui)/component-library/molecules/
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
+import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
 import type { SearchKind, SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";
 
@@ -15,6 +17,8 @@ export const SEARCH_FILTER_KEYS = [
     "legislature",
     "group",
     "deputy",
+    "with",
+    "vote",
     "type",
     "answered",
     "outcome",
@@ -28,10 +32,10 @@ const COMMON: SearchFilterKey[] = ["sort", "period", "legislature"];
 const FILTERS_BY_KIND: Record<SearchKind | "", SearchFilterKey[]> = {
     "": [...COMMON, "dossier"],
     questions: [...COMMON, "group", "deputy", "type", "answered"],
-    amendments: [...COMMON, "group", "deputy", "outcome", "dossier"],
+    amendments: [...COMMON, "group", "deputy", "with", "outcome", "dossier"],
     speeches: [...COMMON, "group", "deputy"],
-    ballots: [...COMMON, "deputy", "outcome", "dossier"],
-    dossiers: [...COMMON, "deputy"],
+    ballots: [...COMMON, "deputy", "with", "vote", "outcome", "dossier"],
+    dossiers: [...COMMON, "deputy", "with"],
 };
 
 /**
@@ -45,6 +49,13 @@ export function changeKind(kind: string): Record<string, string> {
     );
     return { kind, ...Object.fromEntries(dropped.map((key) => [key, ""])) };
 }
+
+/** Ce que veut dire « avec » un second député, selon le contenu. */
+const WITH_DEFAULT: Partial<Record<SearchKind | "", string>> = {
+    amendments: "Cosignés avec…",
+    ballots: "Comparer avec…",
+    dossiers: "Portés avec…",
+};
 
 /** Ce que désigne le choix d'un député, selon le contenu. */
 const DEPUTY_DEFAULT: Partial<Record<SearchKind | "", string>> = {
@@ -72,18 +83,25 @@ type Props = {
     /** L'onglet affiché. */
     kind: SearchKind | "";
     values: Record<SearchFilterKey, string>;
+    /** La phrase nomme un député : il n'est plus à choisir. */
+    subject: boolean;
+    /** Les députés qui donnent un résultat ; absents : pas encore connus. */
+    choices: SearchResultDTO["deputyChoices"] | undefined;
     onChange: (changes: Partial<Record<SearchFilterKey, string>>) => void;
 };
 
-function FilterList({ kind, values, onChange }: Props) {
+function FilterList({ kind, values, subject, choices, onChange }: Props) {
     const legislatures = useLegislaturesList();
     // Sans les listes (moteur indisponible), les autres filtres restent utilisables.
     const { data } = useAsyncData(() => searchGateway.getOptions(), "search-options");
     const groups = data?.groups ?? [];
     const groupCodes = groups.find((group) => group.id === values.group)?.codes;
-    const deputies = (data?.deputies ?? []).filter(
+    const known = (data?.deputies ?? []).filter(
         (deputy) => !groupCodes || deputy.groupCodes.some((code) => groupCodes.includes(code)),
     );
+    const deputies = choices
+        ? choices.map(({ uid, name, count }) => ({ value: uid, label: `${name} (${formatNombreFr(count, { max: 0 })})` }))
+        : known.map((deputy) => ({ value: deputy.uid, label: deputy.name }));
 
     const filters: { key: SearchFilterKey; label: string; options: SelectOption[] }[] = [
         { key: "sort", label: "Trier", options: toOptions(SORT_LABELS) },
@@ -101,8 +119,18 @@ function FilterList({ kind, values, onChange }: Props) {
             label: "Député",
             options: [
                 { value: "all", label: DEPUTY_DEFAULT[kind] ?? "Tous les députés" },
-                ...deputies.map((deputy) => ({ value: deputy.uid, label: deputy.name })),
+                ...deputies,
             ],
+        },
+        {
+            key: "with",
+            label: "Avec un autre député",
+            options: [{ value: "all", label: WITH_DEFAULT[kind] ?? "Avec…" }, ...deputies],
+        },
+        {
+            key: "vote",
+            label: "Votes comparés",
+            options: toOptions({ all: "Tous leurs votes", same: "Ont voté pareil", different: "Ont voté différemment" }),
         },
         {
             key: "type",
@@ -133,7 +161,13 @@ function FilterList({ kind, values, onChange }: Props) {
     ];
 
     // Un filtre déjà choisi reste visible, pour pouvoir le retirer.
-    const shown = filters.filter(({ key }) => FILTERS_BY_KIND[kind].includes(key) || values[key]);
+    const shown = filters.filter(({ key }) => {
+        // Le sujet de la phrase ne se remplace pas, ni son groupe.
+        if (subject && (key === "deputy" || key === "group")) return false;
+        if (key === "with" && !(subject && (values.with || choices?.length))) return false;
+        if (key === "vote" && !(subject && values.with)) return false;
+        return FILTERS_BY_KIND[kind].includes(key) || Boolean(values[key]);
+    });
     return shown.map(({ key, label, options }) => {
         const byDefault = options[0]?.value ?? "";
         return (

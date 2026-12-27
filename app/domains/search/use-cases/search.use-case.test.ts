@@ -20,6 +20,7 @@ const hit: SearchHitEntity = {
     copies: null,
     votes: null,
     position: null,
+    companionPosition: null,
     url: "/debats/question/Q1",
 };
 
@@ -36,6 +37,7 @@ const repositoryWith = (search: ISearchRepository["search"]): ISearchRepository 
         return { sections: [{ kind: "questions", hits, total }], facets };
     },
     getDossierTitle: async () => "Fin de vie",
+    countPeople: async () => [],
 });
 
 const lexicon = {
@@ -71,6 +73,32 @@ const deputeListRepository = { getDeputesList: async () => [] };
 const found = { hits: [hit], total: 21, facets: {} };
 
 describe("searchUseCase", () => {
+    it("keeps the deputy of the sentence as the subject, and narrows with a second one", async () => {
+        const search = jest.fn<ReturnType<ISearchRepository["search"]>, Parameters<ISearchRepository["search"]>>(
+            async () => found,
+        );
+        const [first] = lexicon.deputies;
+        const two = { ...lexicon, deputies: [...lexicon.deputies, { ...first!, id: "PA2", lastName: "Durand" }] };
+
+        await searchUseCase(
+            repositoryWith(search),
+            { getLexicon: async () => two },
+            presenceRepository,
+            deputeListRepository,
+            parseSearchFilters({ q: "Ada Martin", deputy: "PA2", with: "PA2", vote: "different", group: "EPR" }),
+        );
+
+        expect(search).toHaveBeenCalledWith(
+            expect.objectContaining({
+                actorUids: ["PA1"],
+                companion: "PA2",
+                vote: "different",
+                groupCodes: [],
+                kinds: ["ballots"],
+            }),
+        );
+    });
+
     it("applies the outcome chosen in the filters", async () => {
         const search = jest.fn<ReturnType<ISearchRepository["search"]>, Parameters<ISearchRepository["search"]>>(
             async () => found,

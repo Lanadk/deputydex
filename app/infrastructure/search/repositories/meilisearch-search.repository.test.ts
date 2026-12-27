@@ -18,6 +18,8 @@ const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
     ministries: [],
     facets: [],
     dossier: null,
+    companion: null,
+    vote: null,
     ...changes,
 });
 
@@ -159,6 +161,42 @@ describe("meilisearchSearchRepository", () => {
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
             queries: [{ filter: ['forUids IN ["PA1"] OR againstUids IN ["PA1"] OR abstentionUids IN ["PA1"]'] }],
         });
+    });
+
+    it.each([
+        [null, 'forUids = "PA2" OR againstUids = "PA2" OR abstentionUids = "PA2"'],
+        [
+            "same",
+            '(forUids = "PA1" AND forUids = "PA2") OR (againstUids = "PA1" AND againstUids = "PA2") OR (abstentionUids = "PA1" AND abstentionUids = "PA2")',
+        ],
+    ] as const)("compares the votes of two deputies (%s)", async (vote, clause) => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(new Response(JSON.stringify({ hits: [], totalHits: 0 })));
+
+        await meilisearchSearchRepository.search(
+            criteria({ kinds: ["ballots"], actorUids: ["PA1"], companion: "PA2", vote }),
+        );
+
+        const [query] = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).queries;
+        expect(query.filter.at(-1)).toBe(clause);
+    });
+
+    it("counts who signed or voted, across the fields", async () => {
+        jest.spyOn(global, "fetch").mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    results: [
+                        { hits: [], facetDistribution: { forUids: { PA1: 2 }, againstUids: { PA1: 3, PA2: 1 } } },
+                    ],
+                }),
+            ),
+        );
+
+        await expect(meilisearchSearchRepository.countPeople(criteria({ kinds: ["ballots"] }))).resolves.toEqual([
+            { value: "PA1", count: 5 },
+            { value: "PA2", count: 1 },
+        ]);
     });
 
     it("reads the first results of each content and adds up their counts", async () => {

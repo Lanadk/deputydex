@@ -44,7 +44,9 @@ export default function SearchPageClient() {
     useEffect(() => {
         // Ne rien écrire si la requête n'a pas changé : cela ramènerait à la page 1.
         // Une nouvelle phrase est de nouveau interprétée.
-        if (typed !== (new URLSearchParams(window.location.search).get("q") ?? "")) write({ q: typed, literal: "" });
+        // Une autre phrase a un autre sujet : ce qui le précisait tombe.
+        const previous = new URLSearchParams(window.location.search).get("q") ?? "";
+        if (typed !== previous) write({ q: typed, literal: "", with: "", vote: "" });
     }, [typed, write]);
 
     useEffect(() => {
@@ -53,9 +55,10 @@ export default function SearchPageClient() {
     }, []);
 
     // Les compteurs des onglets viennent de la dernière réponse à cette phrase.
-    const [loaded, setLoaded] = useState<{ query: string; sections: SearchResultDTO["sections"] }>();
-    const onLoaded = useCallback((sections: SearchResultDTO["sections"]) => setLoaded({ query, sections }), [query]);
-    const counts = loaded?.query === query ? loaded.sections : undefined;
+    const [loaded, setLoaded] = useState<{ query: string; result: SearchResultDTO }>();
+    const onLoaded = useCallback((result: SearchResultDTO) => setLoaded({ query, result }), [query]);
+    const answered = loaded?.query === query ? loaded.result : undefined;
+    const counts = answered?.sections;
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -109,7 +112,13 @@ export default function SearchPageClient() {
             {!home && (
                 <>
                     <SearchKinds value={kind} onChange={(next) => write(changeKind(next))} counts={counts} />
-                    <SearchFilters kind={shownKind} values={filters} onChange={write} />
+                    <SearchFilters
+                        kind={shownKind}
+                        values={filters}
+                        subject={Boolean(answered?.interpretation?.deputy)}
+                        choices={answered?.deputyChoices}
+                        onChange={write}
+                    />
                 </>
             )}
             {input.trim() !== query ? (

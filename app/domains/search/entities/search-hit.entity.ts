@@ -27,5 +27,7 @@ export interface SearchHitEntity {
     votes: { for: number; against: number } | null;
     /** Le vote du député cherché, sur un scrutin. */
     position: VotePosition | null;
+    /** Celui du second député. */
+    companionPosition: VotePosition | null;
     url: string | null;
 }

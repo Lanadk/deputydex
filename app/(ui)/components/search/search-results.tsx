@@ -33,8 +33,8 @@ type Props = {
     onPageChange: (page: number) => void;
     /** Écrit des paramètres dans l'adresse (filtre choisi depuis les résultats). */
     onRefine: (changes: Record<string, string>) => void;
-    /** La réponse est là : ses compteurs vont aux onglets. */
-    onLoaded: (sections: SearchResultDTO["sections"]) => void;
+    /** La réponse est là : les onglets et les filtres s'y accordent. */
+    onLoaded: (result: SearchResultDTO) => void;
 };
 
 /**
@@ -48,7 +48,7 @@ export function SearchResults({ params, onPageChange, onRefine, onLoaded }: Prop
     );
 
     useEffect(() => {
-        if (data) onLoaded(data.sections);
+        if (data) onLoaded(data);
     }, [data, onLoaded]);
 
     if (error) return <ErrorStateLib message="La recherche est indisponible pour le moment." onRetry={retry} />;

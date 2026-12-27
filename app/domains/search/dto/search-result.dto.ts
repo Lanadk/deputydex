@@ -38,8 +38,7 @@ export interface InterpretationDTO {
     answer: string | null;
     /** Les députés demandés par « liste des députés… » ; vide sinon. */
     people: PersonDTO[];
-    /** Législature des graphiques ; 
-ull : celle choisie sur le site. */
+    /** Législature des graphiques ; `null` : celle choisie sur le site. */
     legislature: number | null;
 }
 
@@ -71,6 +70,8 @@ export interface SearchResultDTO extends PaginatedResult<SearchHitDTO> {
     /** Répartition des résultats : par année, par groupe, par ministère. */
     breakdowns: BreakdownDTO[];
     ranking: RankingDTO | null;
+    /** Les seuls députés qui donnent un résultat sur l'onglet ; `null` : pas de choix à offrir. */
+    deputyChoices: { uid: string; name: string; count: number }[] | null;
     /** Par contenu : ses premiers résultats sur « Tout », son seul compte quand un contenu est choisi. */
     sections: { kind: SearchKind; total: number; items: SearchHitDTO[] }[];
     /** Le dossier auquel la recherche est limitée. */

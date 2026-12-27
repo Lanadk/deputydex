@@ -14,14 +14,16 @@ export type SearchKind = (typeof SEARCH_KINDS)[number];
 /** Le sort d'un amendement ou d'un scrutin, lu dans la phrase. */
 export type SearchOutcome = "adopted" | "rejected";
 
+/** Sur les scrutins communs à deux députés : le même vote, ou non. */
+export type VoteComparison = "same" | "different";
+
 /** Ce que demande le visiteur. */
 export type SearchFilters = {
     query: string;
     page: number;
     sort: SearchSort;
     period: SearchPeriod;
-    /** 
-ull : tous les contenus. */
+    /** `null` : tous les contenus. */
     kind: SearchKind | null;
     type: TypeQuestion | null;
     legislature: number | null;
@@ -32,6 +34,9 @@ ull : tous les contenus. */
     group: string | null;
     /** Uid du député choisi dans les filtres. */
     deputy: string | null;
+    /** Un second député, quand la phrase en nomme déjà un : ce qu'ils ont en commun. */
+    with: string | null;
+    vote: VoteComparison | null;
     /** Uid du dossier dont on veut les amendements et les scrutins. */
     dossier: string | null;
     /** La phrase telle quelle : rien n'en est déduit. */
@@ -44,9 +49,11 @@ export type SearchFacet = "authors" | "years" | "groups" | "ministries";
 /** Ce que le repository cherche, une fois la phrase interprétée. */
 export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "legislature" | "answered"> & {
     text: string;
-    /** 
-ull : tous les dossiers. */
+    /** `null` : tous les dossiers. */
     dossier: string | null;
+    /** Le second député ; aucun : `null`. */
+    companion: string | null;
+    vote: VoteComparison | null;
     /** Les index à interroger ; vide : aucun ne peut répondre à ces filtres. */
     kinds: SearchKind[];
     outcome: SearchOutcome | null;
@@ -92,6 +99,8 @@ export function parseSearchFilters(params: Params): SearchFilters {
         outcome: oneOf(["adopted", "rejected"] as const, params.outcome) ?? null,
         group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
         deputy: matching(/^PA\d{1,10}$/, params.deputy),
+        with: matching(/^PA\d{1,10}$/, params.with),
+        vote: oneOf(["same", "different"] as const, params.vote) ?? null,
         dossier: matching(/^DLR\w{1,30}$/, params.dossier),
         literal: params.literal === "yes",
     };

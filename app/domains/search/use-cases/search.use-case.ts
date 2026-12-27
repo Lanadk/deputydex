@@ -32,6 +32,8 @@ const TOP_DEPUTIES = 8;
 const MAX_TOP_DEPUTIES = 30;
 const BREAKDOWN_ROWS = 12;
 const SECTION_SIZE = 4;
+/** Les contenus signés ou votés à plusieurs. */
+const SHARED_KINDS: SearchKind[] = ["amendments", "ballots", "dossiers"];
 
 function periodInDays(period: SearchPeriod): number | null {
     switch (period) {
@@ -160,7 +162,7 @@ export async function searchUseCase(
     now: Date = new Date(),
 ): Promise<Result<SearchResultDTO, "DB_ERROR">> {
     const page = { page: filters.page, pageSize: SEARCH_PAGE_SIZE };
-    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null, sections: [] };
+    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null, sections: [], deputyChoices: null };
     // Rien à chercher : le moteur renverrait tous ses documents.
     if (!filters.query && !filters.dossier) return ok({ ...nothing, interpretation: null });
 
@@ -173,10 +175,14 @@ export async function searchUseCase(
     const applied = applyDetections(filters, interpretation.detections, now);
     const { labels } = applied;
     const { kind, ...criteria } = applied.criteria;
+    // Le député de la phrase est le sujet : les filtres le précisent, ils ne le remplacent pas.
+    const subject = interpretation.deputy;
+    const picked = subject ? { ...filters, deputy: null, group: null } : filters;
+    const companion = subject && filters.with !== subject.id ? filters.with : null;
     // Un filtre choisi à la main l'emporte sur ce qui a été déduit de la phrase.
-    const chosen = lexicon.groups.filter((group) => group.id === filters.group);
+    const chosen = lexicon.groups.filter((group) => group.id === picked.group);
     const groups = chosen.length > 0 ? chosen : interpretation.groups;
-    const actorUids = authorsOf(filters, interpretation, lexicon);
+    const actorUids = authorsOf(picked, interpretation, lexicon);
     // « en 2024 » désigne aussi une législature, pour les graphiques qui ne connaissent qu'elle.
     const legislature = criteria.legislature ?? (criteria.until === null ? null : legislatureAt(criteria.until));
     // Lues dans la base : charger une législature de plus suffit pour qu'elle soit reconnue.
@@ -266,6 +272,8 @@ export async function searchUseCase(
     const asked = {
         ...criteria,
         dossier: filters.dossier,
+        companion,
+        vote: companion ? filters.vote : null,
         // Sans mots, aucune pertinence : un dossier se lit du plus récent au plus ancien.
         sort: !text && filters.dossier && criteria.sort === "relevance" ? ("recent" as const) : criteria.sort,
         groupCodes: groups.flatMap((group) => group.codes),
@@ -291,16 +299,38 @@ export async function searchUseCase(
     }
     // D'un député, ses votes d'abord.
     const order: SearchKind[] = actorUids?.length === 1 ? ["ballots", ...SECTION_ORDER.filter((id) => id !== "ballots")] : SECTION_ORDER;
+    let deputyChoices: SearchResultDTO["deputyChoices"] = null;
+    if (listed && (!subject || SHARED_KINDS.includes(listed))) {
+        // Comptés sans le choix déjà fait, pour pouvoir en changer.
+        const open = {
+            ...asked,
+            actorUids: authorsOf({ ...picked, deputy: null }, interpretation, lexicon),
+            companion: null,
+            vote: null,
+            facets: [],
+        };
+        const counted = await fromRepository(() =>
+            repository.countPeople({ text, page: 1, ...open, kinds: kindsFor(listed, open) }),
+        );
+        if (isErr(counted)) return counted;
+        deputyChoices = toTopDeputies({ authors: counted.data }, lexicon, lexicon.deputies.length)
+            .filter(({ uid }) => uid !== subject?.id)
+            .map(({ uid, name, count }) => ({ uid, name, count }));
+    }
+    const other = lexicon.deputies.find((deputy) => deputy.id === companion);
+    const names: [string, string] | null = subject && other ? [subject.lastName, other.lastName] : null;
+    const toHit = (entity: SearchHitEntity) => mapEntityToSearchHitDTO(entity, names);
     const sections = order.flatMap((id) => overview.data.sections.filter((section) => section.kind === id))
         .filter((section) => section.total > 0)
         .map((section) => ({
             kind: section.kind,
             total: section.total,
-            items: listed ? [] : section.hits.map(mapEntityToSearchHitDTO),
+            items: listed ? [] : section.hits.map(toHit),
         }));
 
     return ok({
-        items: found.items.map(mapEntityToSearchHitDTO),
+        items: found.items.map(toHit),
+        deputyChoices,
         total: found.total,
         sections,
         pageCount: listed ? Math.max(1, Math.ceil(found.total / SEARCH_PAGE_SIZE)) : 1,

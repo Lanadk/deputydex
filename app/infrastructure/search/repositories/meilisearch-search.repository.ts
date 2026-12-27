@@ -56,22 +56,22 @@ const VOTERS: [VotePosition, "forUids" | "againstUids" | "abstentionUids"][] = [
     ["abstention", "abstentionUids"],
 ];
 
-function positionOf(document: Document, actorUids: string[] | null): VotePosition | null {
-    const [uid, ...others] = actorUids ?? [];
-    if (!uid || others.length > 0) return null;
+function positionOf(document: Document, uid: string | null): VotePosition | null {
+    if (!uid) return null;
     return VOTERS.find(([, field]) => document[field]?.includes(uid))?.[0] ?? null;
 }
 
 function toEntity(
     { _formatted, ...document }: Omit<Hit, "_federation">,
     kind: SearchKind,
-    actorUids: string[] | null,
+    { actorUids, companion }: SearchCriteria,
 ): SearchHitEntity {
     const { votesFor, votesAgainst } = document;
     return {
         id: document.id,
         kind,
-        position: positionOf(document, actorUids),
+        position: positionOf(document, actorUids?.length === 1 ? (actorUids[0] ?? null) : null),
+        companionPosition: positionOf(document, companion),
         title: _formatted.title,
         excerpt: _formatted.text,
         category: document.category,
@@ -103,6 +103,21 @@ function actorFilter(kind: SearchKind, actorUids: string[] | null): string | nul
     return VOTERS.map(([, field]) => `${field} IN ${uids}`).join(" OR ");
 }
 
+/** Ce que le second député partage avec le premier : un texte, ou un scrutin. */
+function companionFilter(kind: SearchKind, { companion, vote, actorUids }: SearchCriteria): string | null {
+    if (companion === null) return null;
+    const other = JSON.stringify(companion);
+    if (kind !== "ballots") return `actorUids = ${other}`;
+    const [subject] = actorUids ?? [];
+    if (vote === null || !subject) return VOTERS.map(([, field]) => `${field} = ${other}`).join(" OR ");
+    const first = JSON.stringify(subject);
+    return VOTERS.flatMap(([mine, field]) =>
+        VOTERS.filter(([theirs]) => (vote === "same") === (mine === theirs)).map(
+            ([, otherField]) => `(${field} = ${first} AND ${otherField} = ${other})`,
+        ),
+    ).join(" OR ");
+}
+
 function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
     const { since, until, type, legislature, answered, groupCodes, actorUids, ministries, outcome, dossier } = criteria;
     return [
@@ -113,6 +128,7 @@ function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
         answered === null ? null : `answered = ${answered}`,
         groupCodes.length === 0 ? null : `groupCodes IN ${JSON.stringify(groupCodes)}`,
         actorFilter(kind, actorUids),
+        companionFilter(kind, criteria),
         ministries.length === 0 ? null : `ministry IN ${JSON.stringify(ministries)}`,
         outcomeFilter(kind, outcome),
         dossier === null ? null : `dossierUid = ${JSON.stringify(dossier)}`,
@@ -168,6 +184,28 @@ function toFacets(criteria: SearchCriteria, distributions: Response["facetDistri
 }
 
 export const meilisearchSearchRepository: ISearchRepository = {
+    async countPeople(criteria) {
+        if (criteria.kinds.length === 0) return [];
+        const queries = criteria.kinds.map((kind) => ({
+            ...toQuery(kind, criteria),
+            limit: 0,
+            facets: kind === "ballots" ? VOTERS.map(([, field]) => field) : [FACET_FIELDS.authors],
+        }));
+        try {
+            const { results } = await searchIndexes<{ results: Response[] }>({ queries });
+            const counts = new Map<string, number>();
+            for (const { facetDistribution } of results) {
+                for (const values of Object.values(facetDistribution ?? {})) {
+                    for (const [value, count] of Object.entries(values)) {
+                        counts.set(value, (counts.get(value) ?? 0) + count);
+                    }
+                }
+            }
+            return [...counts].map(([value, count]) => ({ value, count }));
+        } catch (error) {
+            throw new Error("Failed to count people", { cause: error });
+        }
+    },
     async overview(criteria, size) {
         if (criteria.kinds.length === 0) return { sections: [], facets: {} };
         const fields = criteria.facets.map((facet) => FACET_FIELDS[facet]);
@@ -183,7 +221,7 @@ export const meilisearchSearchRepository: ISearchRepository = {
                 sections: results.map(({ indexUid, hits, totalHits }) => ({
                     kind: indexUid,
                     total: totalHits,
-                    hits: hits.map((hit) => toEntity(hit, indexUid, criteria.actorUids)),
+                    hits: hits.map((hit) => toEntity(hit, indexUid, criteria)),
                 })),
                 facets: toFacets(
                     criteria,
@@ -207,7 +245,7 @@ export const meilisearchSearchRepository: ISearchRepository = {
         if (criteria.kinds.length === 0) return { hits: [], total: 0, facets: {} };
         try {
             const body = await searchIndexes<Response>(toRequest(criteria));
-            const hits = body.hits.map((hit) => toEntity(hit, hit._federation.indexUid, criteria.actorUids));
+            const hits = body.hits.map((hit) => toEntity(hit, hit._federation.indexUid, criteria));
             return { hits, total: body.totalHits, facets: toFacets(criteria, [body.facetDistribution]) };
         } catch (error) {
             throw new Error("Failed to search", { cause: error });

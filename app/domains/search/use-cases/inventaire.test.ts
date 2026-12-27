@@ -67,6 +67,7 @@ async function ask(question: string) {
             search: async (criteria) => ((engine = criteria), { hits: [], total: 0, facets: {} }),
             overview: async (criteria) => ((engine = criteria), { sections: [], facets: {} }),
             getDossierTitle: async () => null,
+            countPeople: async () => [],
         },
         { getLexicon: async () => lexicon },
         { getRates: async () => [], getLegislatures: async () => [16, 17] },

@@ -7,7 +7,7 @@ import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/reposit
 import { prismaPresenceRankingRepository } from "@/app/infrastructure/search/repositories/prisma-presence-ranking.repository";
 
 /**
- * GET /api/search?q=&page=&sort=&period=&type=&legislature=&answered=&outcome=&group=&deputy=&literal=
+ * GET /api/search?q=&page=&sort=&period=&type=&legislature=&answered=&outcome=&group=&deputy=&with=&vote=&literal=
  * — recherche dans les contenus du site.
  *
  * Sans cache serveur, contrairement aux routes de lecture : le texte est libre

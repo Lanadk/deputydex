@@ -22,8 +22,8 @@ export interface SearchHitDTO {
     details: string[];
     /** Scrutins seulement. */
     votes: { for: number; against: number } | null;
-    /** « A voté pour » : le vote du député cherché. */
-    position: { value: VotePosition; label: string } | null;
+    /** « A voté pour » : le vote du député cherché, puis celui du second. */
+    positions: { value: VotePosition; label: string }[];
     /** Couleur du résultat d'un scrutin. */
     tone: "success" | "danger" | null;
     url: string | null;

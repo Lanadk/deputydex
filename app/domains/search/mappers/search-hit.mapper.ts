@@ -45,6 +45,16 @@ const POSITION_LABELS: Record<VotePosition, string> = {
     abstention: "S'est abstenu",
 };
 
+const POSITION_WORDS: Record<VotePosition, string> = { for: "pour", against: "contre", abstention: "abstention" };
+
+/** À deux, chaque vote est précédé du nom de son auteur. */
+function positionsOf({ position, companionPosition }: SearchHitEntity, names: [string, string] | null) {
+    if (!names) return position ? [{ value: position, label: POSITION_LABELS[position] }] : [];
+    return [position, companionPosition].flatMap((value, index) =>
+        value ? [{ value, label: `${names[index]} : ${POSITION_WORDS[value]}` }] : [],
+    );
+}
+
 function toneOf({ kind, category }: SearchHitEntity) {
     if (kind !== "ballots") return null;
     if (category === "adopté") return "success";
@@ -58,7 +68,7 @@ function detailsOf({ answered, copies }: SearchHitEntity): string[] {
     ].filter((detail) => detail !== null);
 }
 
-export function mapEntityToSearchHitDTO(entity: SearchHitEntity): SearchHitDTO {
+export function mapEntityToSearchHitDTO(entity: SearchHitEntity, names: [string, string] | null = null): SearchHitDTO {
     return {
         id: entity.id,
         kind: entity.kind,
@@ -72,7 +82,7 @@ export function mapEntityToSearchHitDTO(entity: SearchHitEntity): SearchHitDTO {
         details: detailsOf(entity),
         url: entity.url,
         votes: entity.votes,
-        position: entity.position && { value: entity.position, label: POSITION_LABELS[entity.position] },
+        positions: positionsOf(entity, names),
         tone: toneOf(entity),
     };
 }

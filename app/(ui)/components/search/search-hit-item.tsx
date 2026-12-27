@@ -67,9 +67,11 @@ export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
                         {hit.badge}
                     </span>
                 )}
-                {hit.position && (
-                    <span className={`search-chip search-chip--${hit.position.value}`}>{hit.position.label}</span>
-                )}
+                {hit.positions.map(({ value, label }) => (
+                    <span key={label} className={`search-chip search-chip--${value}`}>
+                        {label}
+                    </span>
+                ))}
             </p>
             <h3 className="search-hit__title">
                 <HitLink url={hit.url}>
