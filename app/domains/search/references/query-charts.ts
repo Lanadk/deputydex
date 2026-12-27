@@ -10,11 +10,43 @@ export type ChartRule = {
     deputy?: string[];
     group?: string[];
     assembly?: string;
+    /** La section précise du thème ssembly ; absente : ses premières. */
+    section?: string;
+    /** Pour un groupe dont la fiche n'a pas la donnée : la section des chiffres clés qui les compare. */
+    groups?: { theme: string; section: string };
 };
 
 const anyOf = (...parts: string[]) => new RegExp(`\\b(?:${parts.join("|")})\\b`);
 
 export const CHART_RULES: ChartRule[] = [
+    // Les tournures précises d'abord : elles prennent leurs mots avant « questions ».
+    {
+        pattern: anyOf(
+            "delais? de reponses?(?: du gouvernement)?(?: aux questions)?",
+            "reponses? du gouvernement(?: aux questions)?",
+        ),
+        deputy: ["questions-reponses"],
+        assembly: "questions-gouvernement",
+        section: "questions-reponses",
+    },
+    {
+        pattern: anyOf("themes?(?: les plus)? (?:interroges?|abordes?|des questions)"),
+        deputy: ["questions"],
+        assembly: "questions-gouvernement",
+        section: "questions-vue-ensemble",
+    },
+    {
+        pattern: anyOf("co ?(?:signe(?:nt|s)?|signatures?|signataires?)(?: avec qui)?"),
+        assembly: "amendements",
+        section: "amendements-collaborations",
+    },
+    // Avant la présence : « retenues pour absence » parle d'argent.
+    {
+        pattern: anyOf("retenues?(?: (?:pour|sur) (?:les )?absences?)?"),
+        deputy: ["remuneration"],
+        assembly: "remuneration-deputes",
+        groups: { theme: "remuneration-deputes", section: "remuneration-groupes" },
+    },
     {
         pattern: anyOf("sources? de (?:la )?presence", "sources?"),
         deputy: ["presence-sources"],
@@ -39,9 +71,10 @@ export const CHART_RULES: ChartRule[] = [
         assembly: "participation-presence",
     },
     {
-        pattern: anyOf("remunerations?", "salaires?", "indemnites?", "gagnent?", "paie", "revenus?"),
+        pattern: anyOf("remunerations?", "salaires?", "indemnites?", "gagne(?:nt)?", "touche(?:nt)?", "paie", "paye(?:s|nt)?", "revenus?"),
         deputy: ["remuneration"],
         assembly: "remuneration-deputes",
+        groups: { theme: "remuneration-deputes", section: "remuneration-groupes" },
     },
     {
         pattern: anyOf("calendrier", "activite"),

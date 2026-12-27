@@ -30,6 +30,7 @@ import {
     COUNT_PATTERN,
     Destination,
     LEAST_PATTERN,
+    PAGE_ANSWERS,
     RANKING_PATTERN,
     TOPICS,
     YEARS_PATTERN,
@@ -42,7 +43,11 @@ import {
     detectDeputyRankingUseCase,
     detectGroupRankingUseCase,
 } from "@/app/domains/search/use-cases/detect-group-ranking.use-case";
-import { detectRankingUseCase, RankingRequest } from "@/app/domains/search/use-cases/detect-ranking.use-case";
+import {
+    detectRankingUseCase,
+    detectUnrankedUseCase,
+    RankingRequest,
+} from "@/app/domains/search/use-cases/detect-ranking.use-case";
 import { Authors, detectAuthorsUseCase } from "@/app/domains/search/use-cases/detect-authors.use-case";
 
 /*
@@ -51,6 +56,8 @@ import { Authors, detectAuthorsUseCase } from "@/app/domains/search/use-cases/de
  * doute, les mots restent cherchés dans les textes, et ce qui a été déduit est
  * dit au visiteur.
  */
+
+const MAX_NAMESAKES = 3;
 
 export type Breakdown = "years" | "groups" | "ministries";
 
@@ -77,6 +84,8 @@ export type Interpretation = Authors & {
     charts: ChartRequestDTO[];
     /** Le classement de députés demandé. */
     ranking: RankingRequest | null;
+    /** Une phrase qui répond sans chercher : classement non calculable, ou page qui seule répond. */
+    reply: string | null;
 };
 
 export const asTyped = (text: string): Interpretation => ({
@@ -92,6 +101,7 @@ export const asTyped = (text: string): Interpretation => ({
     destinations: [],
     charts: [],
     ranking: null,
+    reply: null,
     criteria: [],
     ministries: [],
     ministryLabel: null,
@@ -230,6 +240,13 @@ function entityPages(deputy: DeputyEntity | null, groups: GroupEntity[]): Destin
     ];
 }
 
+/** La phrase n'est qu'un nom de famille : les fiches de ceux qui le portent. */
+function namesakePages(tokens: Token[], deputies: DeputyEntity[]): Destination[] {
+    const written = tokens.map(({ norm }) => norm).join(" ");
+    const namesakes = deputies.filter((deputy) => normalizedWords(deputy.lastName).join(" ") === written);
+    return namesakes.length > MAX_NAMESAKES ? [] : namesakes.flatMap((deputy) => entityPages(deputy, []));
+}
+
 const unique = <T>(values: T[], key: (value: T) => string): T[] => [
     ...new Map(values.map((value) => [key(value), value])).values(),
 ];
@@ -245,6 +262,9 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
             sentence,
         );
     const opens = QUESTION_STARTS.has(tokens[0]?.norm ?? "") || REQUEST_START_PATTERN.test(sentence);
+
+    const page = quoted.length === 0 ? PAGE_ANSWERS.find(({ pattern }) => pattern.test(sentence)) : undefined;
+    if (page) return { ...asTyped(""), destinations: page.destinations, reply: page.answer };
 
     // La demande en tête de phrase d'abord : « montre-moi » n'est pas un sujet.
     const requests = take(tokens, REQUEST_PATTERN) !== null;
@@ -306,6 +326,17 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
     // Le titre exact d'un tableau l'emporte sur la liste.
     const roster = asksRoster && titled.length === 0;
 
+    const unranked = deputy || compared || titled.length > 0 || quoted.length > 0 ? null : detectUnrankedUseCase(sentence);
+    if (unranked) {
+        return {
+            ...asTyped(""),
+            groups,
+            detections,
+            destinations: unranked.destinations,
+            reply: unranked.answer,
+        };
+    }
+
     if (!understood && !compared && titled.length === 0) {
         const themed = detectChartsUseCase(sentence, tokens, null, []);
         const found = themed.some((chart) => chart.sections.length > 0)
@@ -314,7 +345,10 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
         if (found.length > 0) return { ...asTyped(query), text: "", charts: found };
         return {
             ...asTyped(query),
-            destinations: unique(topics.destinations, (d) => d.href),
+            destinations: unique(
+                [...namesakePages(tokens, lexicon.deputies), ...topics.destinations],
+                (d) => d.href,
+            ),
             charts: themed,
         };
     }
@@ -331,8 +365,10 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
     const average = take(tokens, AVERAGE_PATTERN) !== null;
 
     const notices = [...topics.notices, ...(least ? ["le classement des moins actifs"] : [])];
+    // « groupe RN », « Gabriel Attal » : rien d'autre qu'un nom, sa fiche répond.
+    const bare = tokens.every(({ used, norm }) => used || FILLERS.has(norm));
     const destinations = [
-        ...pages,
+        ...(bare ? entityPages(deputy, groups) : pages),
         ...topics.destinations,
         ...(least ? [{ label: "Le classement, du bas", href: "/classement?ordre=moins-bons" }] : []),
         ...(average ? [{ label: "Les statistiques", href: "/statistics" }] : []),
@@ -353,11 +389,11 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
               },
           ]
         : [];
+    const detected = compared || quoted.length > 0 ? [] : detectChartsUseCase(sentence, tokens, deputy, groups);
+    // « qui co-signe avec qui » : seule une section précise répond à qui demande des noms.
     const ruled = compared
         ? comparison
-        : quoted.length > 0 || wantsDeputies
-          ? []
-          : detectChartsUseCase(sentence, tokens, deputy, groups);
+        : detected.filter((chart) => !wantsDeputies || (chart.scope === "assembly" && chart.sections.length > 0));
     // Le titre exact l'emporte ; sinon le catalogue complète quand aucune règle n'est précise.
     const precise =
         compared !== null || ranking !== null || ruled.some((c) => c.scope !== "assembly" || c.sections.length > 0);
@@ -376,6 +412,7 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
         ...(compared && { criteria: [] }),
         charts,
         ranking,
+        reply: null,
         text: answered ? "" : [...rest, ...quoted].join(" "),
         groups,
         deputy,

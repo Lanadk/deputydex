@@ -142,6 +142,6 @@ export const GROUP_COMPARISON = {
 export const COMPARISON_WORDS = new Set(
     (
         "plus moins mieux majorite classement palmares top compte comptent nombre souvent pour contre " +
-        "depose deposent pose posent gagne paye votent vote deputes depute adopter adoptes adopte proche proches doyen doyenne benjamin benjamine depute deputee elu elue parti partis groupe groupes"
+        "prend prennent depose deposent pose posent gagne paye votent vote deputes depute adopter adoptes adopte proche proches doyen doyenne benjamin benjamine depute deputee elu elue parti partis groupe groupes"
     ).split(" "),
 );

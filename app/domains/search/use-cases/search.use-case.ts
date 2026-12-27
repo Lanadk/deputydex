@@ -197,7 +197,7 @@ export async function searchUseCase(
         const request = { groups, criteria: interpretation.criteria };
         list = listDeputiesUseCase(sitting.data, lexicon.deputies, request);
     }
-    const answer = fact ?? list?.answer ?? null;
+    const answer = fact ?? list?.answer ?? interpretation.reply;
     const deduced =
         answer !== null ||
         tooOld ||

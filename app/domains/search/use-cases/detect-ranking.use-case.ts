@@ -1,3 +1,5 @@
+import type { Destination } from "@/app/domains/search/references/query-topics";
+
 /*
  * « Qui était le plus absent ? » : un classement de députés sur une mesure, que
  * les textes ne peuvent pas donner.
@@ -20,7 +22,38 @@ const LISTED = /\b(?:classement|top(?: \d+)?|palmares)\b.*\b(absences?|absenteis
 /** Les groupes et l'Assemblée ont leurs graphiques : ici, on classe des personnes. */
 const ABOUT_PEOPLE = /\b(qui|deputes?|deputees?|elus?|elues?|classement|top|palmares)\b/;
 
+/** Un classement que les taux de présence et de participation fausseraient. */
+export type Unranked = { answer: string; destinations: Destination[] };
+
+const COMPARES = /\b(plus|moins|meilleure?s?|pires?|classement|top|palmares)\b/;
+/** « contre », « pour », « abstention » : le sens du vote, que les taux ignorent. */
+const DIRECTION = /\b(vote\w*)\b.*\b(contre|(plus|moins)(?: souvent)? pour)\b|\b(abstient|abstiennent|abstentions?)\b/;
+const BALLOT_KINDS = [
+    { pattern: /\bsolennels?\b/, theme: "votes_solennels", label: "votes solennels" },
+    { pattern: /\bordinaires?\b/, theme: "scrutins_ordinaires", label: "scrutins ordinaires" },
+];
+
+export function detectUnrankedUseCase(sentence: string): Unranked | null {
+    if (!ABOUT_PEOPLE.test(sentence) || !COMPARES.test(sentence)) return null;
+    if (/\bgroupes? (?:le|la|les) (?:plus|moins)\b/.test(sentence)) return null;
+
+    if (DIRECTION.test(sentence)) {
+        return {
+            answer: "La recherche ne sait pas encore classer les députés selon le sens de leurs votes.",
+            destinations: [{ label: "Les scrutins", href: "/scrutins" }],
+        };
+    }
+    const kind = BALLOT_KINDS.find(({ pattern }) => pattern.test(sentence));
+    if (!kind) return null;
+    const order = /\b(moins|pires?)\b/.test(sentence) ? "&ordre=moins-bons" : "";
+    return {
+        answer: `Le classement des ${kind.label} est sur la page Classement.`,
+        destinations: [{ label: `Classement : ${kind.label}`, href: `/classement?theme=${kind.theme}${order}` }],
+    };
+}
+
 export function detectRankingUseCase(sentence: string): RankingRequest | null {
+    if (detectUnrankedUseCase(sentence)) return null;
     if (!ABOUT_PEOPLE.test(sentence) || /\bgroupes? (?:le|la|les) (?:plus|moins)\b/.test(sentence)) return null;
 
     const [, degree, word = ""] = PRESENCE.exec(sentence) ?? [];

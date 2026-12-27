@@ -49,11 +49,18 @@ export function detectChartsUseCase(
     }
     if (groups.length > 0) {
         const sections = sectionsOf("group");
-        if (sections.length === 0) return [];
+        if (sections.length === 0) {
+            const compared = rules.find((rule) => rule.groups)?.groups;
+            return compared
+                ? [{ scope: "assembly", id: compared.theme, name: "Les groupes", sections: [compared.section] }]
+                : [];
+        }
         return groups
             .slice(0, MAX_GROUPS)
             .map((group) => ({ scope: "group", id: group.currentCode, name: group.label, sections }));
     }
-    const theme = rules.find((rule) => rule.assembly)?.assembly;
-    return theme ? [{ scope: "assembly", id: theme, name: "Assemblée nationale", sections: [] }] : [];
+    const { assembly, section } = rules.find((rule) => rule.assembly) ?? {};
+    return assembly
+        ? [{ scope: "assembly", id: assembly, name: "Assemblée nationale", sections: section ? [section] : [] }]
+        : [];
 }

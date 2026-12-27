@@ -32,7 +32,10 @@ const read = (query: string) => interpretQueryUseCase(query, lexicon, new Date("
 const SUFFIX = { deputy: " de Marine Le Pen", group: " du groupe RN", assembly: "" };
 
 describe("every chart is found by its title", () => {
-    it.each(CHART_CATALOG.map((entry) => [entry[0], entry[4], entry]))("%s : %s", (scope, title, entry) => {
+    // « Députés du groupe RN » demande des noms : la liste répond, pas un graphique.
+    const titled = CHART_CATALOG.filter((entry) => entry[4] !== "Députés du groupe");
+
+    it.each(titled.map((entry) => [entry[0], entry[4], entry]))("%s : %s", (scope, title, entry) => {
         const { charts } = read(`${title}${SUFFIX[scope]}`);
         const shown = charts.flatMap((chart) => chart.sections.map((section) => `${chart.scope}:${section}`));
 

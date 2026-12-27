@@ -278,6 +278,24 @@ export const TOPICS: Topic[] = [
     },
 ];
 
+/**
+ * Ce que seule une page affiche : quand la phrase ne demande que cela, la
+ * recherche y mène sans interroger les textes. Ancré sur la phrase entière :
+ * « ce qu'a dit le président de l'Assemblée sur l'eau » reste une recherche.
+ */
+export const PAGE_ANSWERS: { pattern: RegExp; answer: string; destinations: Destination[] }[] = [
+    {
+        pattern: new RegExp(
+            "^(?:(?:qui est|qui sont|quelle est|quel est|quand a eu lieu|liste) )?(?:(?:le|la|les|l|des) )?" +
+                "(?:dates? (?:de (?:la )?|des ))?(?:president(?:e)? de l assemblee(?: nationale)?|" +
+                "questeurs(?: de l assemblee)?|(?:ministres|composition) du gouvernement(?: \\w+)?|" +
+                "dissolution(?: de l assemblee)?|legislatures?)$",
+        ),
+        answer: "La réponse est sur la page Législatures.",
+        destinations: [{ label: "Les législatures et gouvernements", href: "/legislatures" }],
+    },
+];
+
 // ─── Calcul ─────────────────────────────────────────────────────────────────
 
 /** « le plus », « top 10 » : avec « députés » ou « qui », la phrase demande un classement. */

@@ -71,10 +71,12 @@ export function findChartUseCase(words: string[], target: ChartTarget | null, ex
     });
     const best = Math.max(...scored.map(({ score }) => score), 0);
 
-    return scored
-        .filter(({ score }) => score === best)
-        .slice(0, MAX_CHARTS)
-        .map(({ entry }) => toRequest(entry, target));
+    // Un bloc porte parfois deux titres : il n'est demandé qu'une fois.
+    const blocks = new Map(
+        scored.filter(({ score }) => score === best).map(({ entry }) => [entry.slice(0, 4).join(":"), entry]),
+    );
+
+    return [...blocks.values()].slice(0, MAX_CHARTS).map((entry) => toRequest(entry, target));
 }
 
 function toRequest([, theme, section, block, title]: ChartEntry, target: ChartTarget | null): ChartRequestDTO {
