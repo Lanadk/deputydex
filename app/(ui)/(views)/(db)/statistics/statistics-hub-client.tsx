@@ -23,7 +23,7 @@ import {typeStatCouleur, typeStatEncre} from "@/app/(ui)/_shared/adapter/stat-ty
  * Puis une tuile par catégorie de Chiffres clés. Les chiffres affichés
  * (thèmes, statistiques) sont comptés dans les registres, jamais écrits en dur.
  *
- * Voir `5.STATS-CATALOG_client_side.md` pour l'architecture des deux.
+ * Voir `docs/5.STATS-CATALOG_client_side.md` pour l'architecture des deux.
  */
 export default function StatisticsHubClient() {
     const themes = themesDisponibles();

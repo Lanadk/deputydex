@@ -3,7 +3,7 @@ import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-medi
 /**
  * Seuils de Tailwind, en rem comme Tailwind : une media query compare au rem du navigateur,
  * et des px décaleraient le seuil quand l'utilisateur agrandit la police par défaut.
- * Paliers et règles d'usage : app/10.MOBILE.md.
+ * Paliers et règles d'usage : docs/10.MOBILE.md.
  */
 export const MEDIA_QUERIES = {
     sm: "(min-width: 40rem)",

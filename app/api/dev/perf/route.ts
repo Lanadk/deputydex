@@ -5,7 +5,7 @@ import { clearDevPerf, getDevPerfSnapshot, recordClientPerf } from "@/app/_share
 import { ClientPerfRecord, WEB_VITAL_NAMES } from "@/app/_shared/dev-perf/dev-perf.types";
 
 /*
- * API de l'outil de perf (dev seulement, voir app/6.DEV-PERF.md).
+ * API de l'outil de perf (dev seulement, voir docs/6.DEV-PERF.md).
  * GET : mesures en mémoire ; POST : mesures du navigateur ; DELETE : tout vider.
  * 404 sur tout sans NEXT_PUBLIC_DEV_PERF=true (donc en production), et pour
  * toute requête qui ne vient pas de la machine elle-même (voir dev-perf.guard).

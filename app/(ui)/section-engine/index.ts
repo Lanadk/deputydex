@@ -1,4 +1,4 @@
-// API publique du moteur de sections, côté déclaration (app/4.CONFIG-DRIVEN_client_side.md) :
+// API publique du moteur de sections, côté déclaration (docs/4.CONFIG-DRIVEN_client_side.md) :
 // configs, registries et types. Le rendu (SectionBlockLoader) est dans loader.ts,
 // pour qu'une config n'entraîne pas tous les renderers de blocs avec elle.
 // Hors de app/(ui)/section-engine, on importe depuis ces deux fichiers, pas

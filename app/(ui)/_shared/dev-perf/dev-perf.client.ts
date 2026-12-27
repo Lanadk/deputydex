@@ -4,7 +4,7 @@ import { DEV_PERF_ENABLED } from "@/app/_shared/dev-perf/dev-perf.config";
 import { ClientPerfRecord, WEB_VITAL_NAMES, WebVitalName } from "@/app/_shared/dev-perf/dev-perf.types";
 
 /*
- * Outil de perf, côté navigateur (dev seulement, voir app/6.DEV-PERF.md) :
+ * Outil de perf, côté navigateur (dev seulement, voir docs/6.DEV-PERF.md) :
  * - chaque `fetch` vers /api/ est chronométré (avec l'en-tête Server-Timing reçu) ;
  * - chaque section du moteur de sections est chronométrée (`measureSection`).
  * Les mesures sont envoyées par lots à /api/dev/perf, lues par la page /dev/perf.
