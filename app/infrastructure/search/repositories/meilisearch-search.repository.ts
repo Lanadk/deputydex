@@ -152,7 +152,7 @@ function toQuery(kind: SearchKind, criteria: SearchCriteria) {
         ...(byDate && { sort: [criteria.sort === "recent" ? "date:desc" : "date:asc"] }),
         // Triés par date ou comptés, des résultats approchants fausseraient la réponse :
         // tous les mots sont exigés. Sinon les plus courants sont abandonnés d'abord.
-        matchingStrategy: byDate || criteria.facets.length > 0 ? "all" : "frequency",
+        matchingStrategy: criteria.allWords || byDate || criteria.facets.length > 0 ? "all" : "frequency",
         attributesToHighlight: ["title", "text"],
         attributesToCrop: ["text"],
         cropLength: EXCERPT_WORDS,

@@ -7,6 +7,12 @@ const list = (words: string) => words.trim().split(/\s+/);
 export const ARTICLES = new Set(list("de du des le la les l d un une au aux"));
 export const GROUP_CUES = new Set(list("groupe groupes parti depute deputes deputee deputees elu elus elue elues"));
 export const NAME_CUES = new Set(list("depute deputee m mme monsieur madame par"));
+/** Devant « EPR », ils disent qu'on parle du réacteur. */
+export const REACTOR_CUES = new Set(list("un une l les des d deux nouveau nouveaux premier futur futurs reacteur reacteurs"));
+/** Devant un sigle ou un nom, ils disent qu'on parle de ceux qui agissent. */
+export const ACTION_CUES = new Set(
+    list("amendements votes vote scrutins questions interventions propositions position positions discours dit"),
+);
 export const QUESTION_STARTS = new Set(list("quel quels quelle quelles qui que qu est lequel laquelle lesquels"));
 export const DEPUTY_WORDS = new Set(
     list("depute deputes deputee deputees elu elus elue elues parlementaire parlementaires"),

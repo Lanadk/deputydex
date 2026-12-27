@@ -11,6 +11,7 @@ import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
 import { changeKind } from "@/app/(ui)/components/search/search-filters";
 import { SearchSections } from "@/app/(ui)/components/search/search-sections";
 import { SearchRanking } from "@/app/(ui)/components/search/search-ranking";
+import { SearchVoters } from "@/app/(ui)/components/search/search-voters";
 import { SearchBreakdown, SearchTopDeputies, SearchUnderstood } from "@/app/(ui)/components/search/search-understood";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
 import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
@@ -98,6 +99,7 @@ export function SearchResults({ params, onPageChange, onRefine, onLoaded }: Prop
         <section aria-label="Résultats">
             {dossier}
             {understood}
+            {data.voters && <SearchVoters voters={data.voters} />}
             {charts}
             {data.topDeputies.length > 0 && (
                 <SearchTopDeputies deputies={data.topDeputies} onSelect={(uid) => onRefine({ deputy: uid })} />

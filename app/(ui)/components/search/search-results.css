@@ -220,6 +220,38 @@
         --search-chip-color: var(--vote-abstention);
     }
 
+    .search-voters {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .search-voters__position {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .search-voters__group {
+        font-size: 0.875rem;
+    }
+
+    .search-voters__group summary {
+        cursor: pointer;
+    }
+
+    .search-voters__names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        padding: 6px 0 6px 16px;
+    }
+
+    .search-voters__names a:hover {
+        color: var(--lana-accent);
+    }
+
     @keyframes search-hit-in {
         from {
             opacity: 0;

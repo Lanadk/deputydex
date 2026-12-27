@@ -17,6 +17,7 @@ import type {
 } from "@/app/domains/search/repositories/IPresenceRankingRepository";
 import type { IDeputeListRepository } from "@/app/domains/deputes/repositories/IDeputeListRepository";
 import { answerFactUseCase } from "@/app/domains/search/use-cases/answer-fact.use-case";
+import { findVotersUseCase, VoteRepository } from "@/app/domains/search/use-cases/find-voters.use-case";
 import { listDeputiesUseCase } from "@/app/domains/search/use-cases/list-deputies.use-case";
 import { rankPresenceUseCase } from "@/app/domains/search/use-cases/rank-presence.use-case";
 import { FacetCounts, ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
@@ -32,6 +33,8 @@ const TOP_DEPUTIES = 8;
 const MAX_TOP_DEPUTIES = 30;
 const BREAKDOWN_ROWS = 12;
 const SECTION_SIZE = 4;
+/** Parmi les scrutins trouvés, ceux où chercher les votes sur un texte entier. */
+const VOTER_CANDIDATES = 100;
 /** Les contenus qu'on partage : signés ou votés à plusieurs, ou débattus ensemble. */
 const SHARED_KINDS: SearchKind[] = ["amendments", "speeches", "ballots", "dossiers"];
 
@@ -160,9 +163,10 @@ export async function searchUseCase(
     deputeListRepository: IDeputeListRepository,
     filters: SearchFilters,
     now: Date = new Date(),
+    voteRepository: VoteRepository | null = null,
 ): Promise<Result<SearchResultDTO, "DB_ERROR">> {
     const page = { page: filters.page, pageSize: SEARCH_PAGE_SIZE };
-    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null, sections: [], deputyChoices: null };
+    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null, sections: [], deputyChoices: null, voters: null };
     // Rien à chercher : le moteur renverrait tous ses documents.
     if (!filters.query && !filters.dossier) return ok({ ...nothing, interpretation: null });
 
@@ -260,7 +264,9 @@ export async function searchUseCase(
     // Aucun député ne remplit les critères : inutile d'interroger le moteur.
     if (actorUids?.length === 0 && !filters.dossier) return ok({ ...nothing, interpretation: understood });
 
-    const wantsAuthors = interpretation.wantsDeputies && !(filters.deputy || deputy);
+    // « qui a voté » se répond par les votes, pas par les auteurs des textes.
+    const positions = text && (kind === null || kind === "ballots") ? interpretation.voters : null;
+    const wantsAuthors = !interpretation.voters && interpretation.wantsDeputies && !(filters.deputy || deputy);
     const facets: SearchFacet[] = [...interpretation.breakdowns, ...(wantsAuthors ? ["authors" as const] : [])];
     let dossier: SearchResultDTO["dossier"] = null;
     if (filters.dossier) {
@@ -269,7 +275,7 @@ export async function searchUseCase(
         if (isErr(title)) return title;
         dossier = { uid, title: title.data ?? "Dossier inconnu" };
     }
-    const asked = {
+    const wanted = {
         ...criteria,
         dossier: filters.dossier,
         companion,
@@ -281,24 +287,36 @@ export async function searchUseCase(
         ministries,
         facets,
     };
-    const kinds = kindsFor(null, asked);
-    const overview = await fromRepository(() => repository.overview({ text, page: 1, ...asked, kinds }, SECTION_SIZE));
+    const asksVotes = interpretation.first.includes("ballots");
+    const kinds = kindsFor(null, wanted, asksVotes);
+    const read = (allWords: boolean) =>
+        fromRepository(() => repository.overview({ text, page: 1, ...wanted, allWords, kinds }, SECTION_SIZE));
+    // Tous les mots d'abord : « loi Duplomb » ne doit pas ramener tout ce qui dit « loi ».
+    // Si rien ne les porte tous, le moteur en abandonne plutôt que de ne rien montrer.
+    let overview = await read(true);
     if (isErr(overview)) return overview;
+    const allWords = !text || overview.data.sections.some((section) => section.total > 0);
+    if (!allWords) {
+        overview = await read(false);
+        if (isErr(overview)) return overview;
+    }
+    const asked = { ...wanted, allWords };
     // Un seul contenu peut répondre : autant le lister en entier.
     const listed = kind ?? (kinds.length === 1 ? kinds[0] : undefined);
     let found: { items: SearchHitEntity[]; total: number; facets: FacetCounts };
     if (listed) {
-        const read = await fromRepository(() =>
-            repository.search({ text, page: filters.page, ...asked, kinds: kindsFor(listed, asked) }),
+        const list = await fromRepository(() =>
+            repository.search({ text, page: filters.page, ...asked, kinds: kindsFor(listed, asked, asksVotes) }),
         );
-        if (isErr(read)) return read;
-        found = { items: read.data.hits, total: read.data.total, facets: read.data.facets };
+        if (isErr(list)) return list;
+        found = { items: list.data.hits, total: list.data.total, facets: list.data.facets };
     } else {
         const total = overview.data.sections.reduce((sum, section) => sum + section.total, 0);
         found = { items: [], total, facets: overview.data.facets };
     }
-    // D'un député, ses votes d'abord.
-    const order: SearchKind[] = actorUids?.length === 1 ? ["ballots", ...SECTION_ORDER.filter((id) => id !== "ballots")] : SECTION_ORDER;
+    // Ce que la phrase suggère d'abord ; puis, d'un député, ses votes.
+    const usual: SearchKind[] = actorUids?.length === 1 ? ["ballots", ...SECTION_ORDER] : SECTION_ORDER;
+    const order = [...new Set([...interpretation.first, ...usual])];
     let deputyChoices: SearchResultDTO["deputyChoices"] = null;
     if (listed && (!subject || SHARED_KINDS.includes(listed))) {
         // Comptés sans le choix déjà fait, pour pouvoir en changer.
@@ -310,7 +328,7 @@ export async function searchUseCase(
             facets: [],
         };
         const counted = await fromRepository(() =>
-            repository.countPeople({ text, page: 1, ...open, kinds: kindsFor(listed, open) }, subject !== null),
+            repository.countPeople({ text, page: 1, ...open, kinds: kindsFor(listed, open, asksVotes) }, subject !== null),
         );
         if (isErr(counted)) return counted;
         deputyChoices = toTopDeputies({ authors: counted.data }, lexicon, lexicon.deputies.length)
@@ -328,14 +346,36 @@ export async function searchUseCase(
             items: listed ? [] : section.hits.map(toHit),
         }));
 
+    let voters: SearchResultDTO["voters"] = null;
+    if (positions && voteRepository && filters.page === 1) {
+        // Un scrutin n'a pas de groupe : celui de la phrase filtre les votants.
+        const matching = await fromRepository(() =>
+            repository.overview(
+                { text, page: 1, ...asked, kinds: ["ballots"], groupCodes: [], actorUids: null, sort: "relevance", allWords: true },
+                VOTER_CANDIDATES,
+            ),
+        );
+        if (isErr(matching)) return matching;
+        const [section] = matching.data.sections;
+        if (section && section.hits.length > 0) {
+            const detailed = await fromRepository(() =>
+                findVotersUseCase(voteRepository, section.hits, positions, asked.groupCodes),
+            );
+            if (isErr(detailed)) return detailed;
+            voters = { ballots: detailed.data, total: section.total };
+        }
+    }
+
     return ok({
+        voters,
         items: found.items.map(toHit),
         deputyChoices,
         total: found.total,
         sections,
         pageCount: listed ? Math.max(1, Math.ceil(found.total / SEARCH_PAGE_SIZE)) : 1,
         ...page,
-        interpretation: understood,
+        // La réponse est là : « les votes » ne sont plus à signaler comme non couverts.
+        interpretation: understood && voters ? { ...understood, notices: understood.notices.filter((notice) => notice !== "les votes"), charts: [] } : understood,
         ranking: null,
         dossier,
         topDeputies: toTopDeputies(found.facets, lexicon, Math.min(interpretation.top ?? TOP_DEPUTIES, MAX_TOP_DEPUTIES)),

@@ -23,7 +23,12 @@ export type DetectedCriteria = Partial<{
     until: number;
 }>;
 
-export type Detection = { criteria: DetectedCriteria; label: string };
+export type Detection = {
+    criteria: DetectedCriteria;
+    label: string;
+    /** Abandonnée si le contenu nommé ne sait pas appliquer le reste de la demande. */
+    yields?: boolean;
+};
 
 /** Renvoie `null` quand le texte reconnu n'a finalement pas de sens (année impossible). */
 export type QueryRule = {
@@ -140,6 +145,14 @@ const DATE_RULES: QueryRule[] = [
                 { year, month: to },
                 `au ${first ? "premier" : "second"} semestre ${year}`,
             );
+        },
+    },
+    // « scrutins de 2025 » ; « loi de 2025 » reste un sujet.
+    {
+        pattern: new RegExp(`(?<=\\b(?:amendements|scrutins|votes|questions|debats|interventions) )de ${YEAR}\\b`),
+        read: (match, now) => {
+            const when = moment(match[1], undefined, now);
+            return when && during(when, when, `en ${nameOf(when)}`);
         },
     },
     momentRule("depuis|a partir de|a compter de|des", (when) => ({
@@ -280,6 +293,11 @@ const ordered = (pattern: RegExp, sort: "recent" | "oldest", label: string): Que
 
 const ORDER_RULES: QueryRule[] = [
     ordered(
+        /\b(?:les |la |le )?(?:dernieres?|derniers?) (?=(?:motions?|votes?|scrutins?|lois?|amendements?|debats?|discours|dossiers?|commissions?|missions?|rapports?|declarations?|questions? prioritaires?)\b)/,
+        "recent",
+        "les plus récents d'abord",
+    ),
+    ordered(
         anyOf(
             "(?:les )?(?:dernieres|nouvelles|plus recentes) questions",
             "questions (?:les )?(?:plus )?recentes",
@@ -304,19 +322,22 @@ const ORDER_RULES: QueryRule[] = [
 
 // ─── Contenus ───────────────────────────────────────────────────────────────
 
+const SORT = "(?: (adoptee?s?|rejetee?s?))?";
+
 /** « amendements adoptés » : le contenu, et le sort demandé. */
 const contentRule = (words: string, kind: SearchKind, label: string): QueryRule => ({
-    pattern: new RegExp(`\\b(?:${words})(?: (adoptee?s?|rejetee?s?))?\\b`),
-    read: (match) => {
-        const sort = match[1];
-        if (!sort) return { criteria: { kind }, label };
-        const adopted = sort.startsWith("adopt");
-        return {
-            criteria: { kind, outcome: adopted ? "adopted" : "rejected" },
-            label: `${label} ${adopted ? "adoptés" : "rejetés"}`,
-        };
-    },
+    pattern: new RegExp(`\\b(?:${words})${SORT}\\b`),
+    read: (match) => detectContent(kind, label, match[1]),
 });
+
+function detectContent(kind: SearchKind, label: string, sort: string | undefined): Detection {
+    if (!sort) return { criteria: { kind }, label };
+    const adopted = sort.startsWith("adopt");
+    return {
+        criteria: { kind, outcome: adopted ? "adopted" : "rejected" },
+        label: `${label} ${adopted ? "adoptés" : "rejetés"}`,
+    };
+}
 
 const CONTENT_RULES: QueryRule[] = [
     contentRule("(?:sous )?amendements?(?! constitutionnels?)", "amendments", "amendements"),
@@ -329,6 +350,158 @@ const CONTENT_RULES: QueryRule[] = [
     ),
     contentRule("questions", "questions", "questions"),
 ];
+
+// ─── Les mots de chaque contenu ─────────────────────────────────────────────
+
+/*
+ * Trois façons pour un mot de désigner un contenu :
+ *  - `named` : en tête de phrase, seul ou suivi de « sur », « contre »…, il
+ *    demande ce contenu seul et n'est pas cherché (« votes sur l'eau ») ;
+ *  - `kept` : en tête de phrase, il demande ce contenu seul mais reste le sujet
+ *    cherché (« toutes les motions de censure ») ;
+ *  - `suggested` : n'importe où, il le fait seulement passer en premier (« la loi
+ *    Duplomb »). Les mots `named` et `kept` en font partie d'office.
+ * Les amendements, scrutins, questions et débats nommés au milieu d'une phrase
+ * sont aussi lus par `CONTENT_RULES`. L'ordre du tableau départage deux
+ * suggestions.
+ */
+type ContentWords = {
+    kind: SearchKind;
+    label: string;
+    named?: string[];
+    kept?: string[];
+    /** Le sort peut suivre : « votes rejetés ». */
+    sorted?: boolean;
+    suggested?: string[];
+};
+
+const CONTENT_WORDS: ContentWords[] = [
+    {
+        // Avant les scrutins : une « explication de vote » est une prise de parole.
+        kind: "speeches",
+        label: "débats",
+        named: [
+            "debats?",
+            "discours",
+            "interventions?",
+            "allocutions?",
+            "comptes? rendus?",
+            "explications? de votes?",
+            "rappels? au reglement",
+            "discussions? generales?",
+        ],
+        kept: ["declarations? de politique generale"],
+        suggested: ["prises? de parole", "(?:a|ont) (?:dit|declare)", "orateurs?", "oratrices?", "hemicycle", "seances?"],
+    },
+    {
+        kind: "ballots",
+        label: "scrutins",
+        named: ["votes?", "ce qui (?:a ete|s est) vote"],
+        kept: [
+            "motions? de (?:censure|rejet|renvoi)(?: prealable)?",
+            "motions? referendaires?",
+            "motions? d ajournement",
+            "votes? de confiance",
+        ],
+        sorted: true,
+        suggested: [
+            "scrutins?",
+            "(?:a|ont|avait|avaient|qui) vote(?:nt)?",
+            "abstentions?",
+            "abstenue?s?",
+            "censures?",
+            "49 ?3",
+        ],
+    },
+    {
+        kind: "dossiers",
+        label: "dossiers",
+        named: ["lois?", "textes? de loi", "dossiers?", "legislations?"],
+        kept: [
+            "lois? de finances",
+            "lois? de financement",
+            "lois? organiques?",
+            "lois? constitutionnelles?",
+            "lois? de programmation",
+            "commissions? d enquete",
+            "missions? d information",
+            "rapports? d information",
+        ],
+        suggested: [
+            "textes?",
+            "(?:projets?|propositions?) de (?:loi|resolution)",
+            "plf",
+            "plfss",
+            "traites?",
+            "conventions? internationales?",
+            "navette",
+            "promulguee?s?",
+            "promulgation",
+            "ratification",
+        ],
+    },
+    {
+        kind: "questions",
+        label: "questions",
+        named: ["questions?", "interrogations?", "interpellations?"],
+        kept: ["questions? prioritaires? de constitutionnalite"],
+        suggested: ["qag", "qosd", "qe", "reponses? (?:du|des) (?:gouvernement|ministres?)"],
+    },
+    {
+        kind: "amendments",
+        label: "amendements",
+        suggested: ["(?:sous )?amendements?", "amender", "amendee?s?"],
+    },
+];
+
+const either = (words: string[]) => `(?:${words.join("|")})`;
+
+/** La tête de phrase ; `_` : un mot déjà lu (« montre-moi », une date) ne la retire pas. */
+const HEAD = "^(?:_ )*(?:(?:toutes|tous|toute|tout) )?(?:(?:les|la|le|l|des|une|un) )?";
+/** Ce qui peut suivre un mot qui nomme : un sujet annoncé, une date déjà lue, ou rien. */
+const AFTER_NAME = "(?= (?:sur|contre|pour|concernant|a propos|au sujet|_)\\b|$)";
+
+/** « débat à l'Assemblée sur… » : le lieu ne change pas le sujet. */
+const PLACE = "(?: (?:a l assemblee(?: nationale)?|en seance|dans l hemicycle))?";
+
+const namedRule = (pattern: string, kind: SearchKind, label: string): QueryRule => ({
+    pattern: new RegExp(pattern),
+    read: (match) => ({ ...detectContent(kind, label, match[1]), yields: true }),
+});
+
+/** « motions de censure adoptées » : le sort seul, les mots qui précèdent restent cherchés. */
+const KEPT_OUTCOME_RULES: QueryRule[] = CONTENT_WORDS.filter(({ kept, sorted }) => kept && sorted).map(
+    ({ kept = [] }) => ({
+        pattern: new RegExp(`(?<=${HEAD}${either(kept)} )(adoptee?s?|rejetee?s?)\\b`),
+        read: (match) => {
+            const adopted = match[1]?.startsWith("adopt");
+            return {
+                criteria: { outcome: adopted ? "adopted" : "rejected" },
+                label: adopted ? "adoptés" : "rejetés",
+            };
+        },
+    }),
+);
+
+/* Les mots gardés d'abord : « loi de finances » ne doit pas être lu comme « loi ». */
+const NAMED_RULES: QueryRule[] = [
+    ...KEPT_OUTCOME_RULES,
+    ...CONTENT_WORDS.flatMap(({ kind, label, kept }) =>
+        kept ? [namedRule(`${HEAD}(?=${either(kept)}\\b)`, kind, label)] : [],
+    ),
+    ...CONTENT_WORDS.flatMap(({ kind, label, named, sorted }) =>
+        named ? [namedRule(`${HEAD}${either(named)}${PLACE}${sorted ? SORT : ""}${AFTER_NAME}`, kind, label)] : [],
+    ),
+];
+
+/** La phrase porte des mots qui sont son sujet : aucune autre règle ne doit les retirer. */
+export const KEPT_SUBJECT = new RegExp(`\\b${either(CONTENT_WORDS.flatMap(({ kept = [] }) => kept))}\\b`);
+
+/** Les contenus que la phrase suggère, à placer en premier sans écarter les autres. */
+export const suggestedKinds = (sentence: string): SearchKind[] =>
+    CONTENT_WORDS.filter(({ named = [], kept = [], suggested = [] }) =>
+        new RegExp(`\\b${either([...named, ...kept, ...suggested])}\\b`).test(sentence),
+    ).map(({ kind }) => kind);
 
 // ─── Gouvernements ──────────────────────────────────────────────────────────
 
@@ -350,6 +523,15 @@ const GOVERNMENT_RULES: QueryRule[] = GOVERNMENTS.map(({ name, words, from, to }
         `gouvernement ${name}`,
     ),
 );
+/** « amendements sur l'eau adoptés » : le sort rejeté en fin de phrase. */
+const TRAILING_OUTCOME_RULE: QueryRule = {
+    pattern: /(?<=^(?:_ )*(?:les )?(?:amendements|scrutins|votes) .+ )(?<!\b(?:enfants|animaux) )(adoptee?s?|rejetee?s?)$/,
+    read: (match) => {
+        const adopted = match[1]?.startsWith("adopt");
+        return { criteria: { outcome: adopted ? "adopted" : "rejected" }, label: adopted ? "adoptés" : "rejetés" };
+    },
+};
+
 /** L'ordre compte : une expression lue retire ses mots aux suivantes. */
 export const QUERY_RULES: QueryRule[] = [
     ...GOVERNMENT_RULES,
@@ -357,7 +539,9 @@ export const QUERY_RULES: QueryRule[] = [
     ...ANSWER_RULES,
     ...DATE_RULES,
     ...ORDER_RULES,
+    TRAILING_OUTCOME_RULE,
     ...CONTENT_RULES,
+    ...NAMED_RULES,
 ];
 
 // ─── Demandes ───────────────────────────────────────────────────────────────

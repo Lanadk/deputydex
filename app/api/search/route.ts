@@ -4,6 +4,7 @@ import { searchUseCase } from "@/app/domains/search/use-cases/search.use-case";
 import { meilisearchSearchLexiconRepository } from "@/app/infrastructure/search/repositories/meilisearch-search-lexicon.repository";
 import { meilisearchSearchRepository } from "@/app/infrastructure/search/repositories/meilisearch-search.repository";
 import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
+import { prismaScrutinDetailRepository } from "@/app/infrastructure/scrutins/repositories/prisma-scrutin-detail.repository";
 import { prismaPresenceRankingRepository } from "@/app/infrastructure/search/repositories/prisma-presence-ranking.repository";
 
 /**
@@ -23,6 +24,8 @@ export async function GET(req: Request): Promise<Response> {
             prismaPresenceRankingRepository,
             prismaDeputeListRepository,
             filters,
+            new Date(),
+            prismaScrutinDetailRepository,
         ),
     );
 }

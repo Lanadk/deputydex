@@ -69,6 +69,8 @@ export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "leg
     ministries: string[];
     /** Dimensions à compter parmi les résultats. */
     facets: SearchFacet[];
+    /** Tous les mots exigés, même par pertinence. */
+    allWords?: boolean;
 };
 
 type Params = Partial<Record<keyof SearchFilters | "q", string | null>>;

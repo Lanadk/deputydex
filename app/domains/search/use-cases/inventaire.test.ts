@@ -127,6 +127,8 @@ const ANSWERED: Case[] = [
     [16, "fidélité de Mathilde Panot à son groupe", chart("deputy:PA1:votes-comportement")],
     [17, "derniers votes de Gabriel Attal", chart("deputy:PA2:votes-recents")],
     [18, "scrutins sur les retraites", searches({ text: "retraites", kinds: ["ballots"] })],
+    [19, "motions de censure adoptées", searches({ kinds: ["ballots"], outcome: "adopted" })],
+    [20, "qui a voté contre la réforme des retraites", searches({ kinds: including("ballots") })],
     [21, "comment Gabriel Attal a voté sur les retraites", { ...pages("/deputes/PA2"), ...notice("les votes") }],
     [22, "comment le RN a voté sur les retraites", { ...pages("/groupes/RN"), ...notice("les votes") }],
     [24, "présence de Mathilde Panot", chart("deputy:PA1:presence-synthese")],
@@ -181,10 +183,6 @@ const ANSWERED: Case[] = [
 const GAPS: Case[] = [
     // Classe sur le taux de participation, pas sur le nombre de votes.
     [12, "quel député a le plus voté", { ranking: expect.stringContaining("nombre") }],
-    // « adoptées » reste cherché comme un mot, dans tous les contenus.
-    [19, "motions de censure adoptées", searches({ kinds: ["ballots"], outcome: "adopted" })],
-    // Les scrutins sont exclus d'une question sur un vote.
-    [20, "qui a voté contre la réforme des retraites", searches({ kinds: including("ballots") })],
     // « plus serré » est cherché dans les titres.
     [23, "le scrutin le plus serré", { engine: null }],
 ];

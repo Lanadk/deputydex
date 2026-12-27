@@ -24,7 +24,7 @@ export const SECTION_ORDER: SearchKind[] = ["dossiers", "ballots", "questions", 
 const votedOn = ({ actorUids, facets }: Asked) => actorUids?.length === 1 && !facets.includes("authors");
 
 /** Les contenus qui peuvent répondre : un filtre qu'un contenu ignore l'écarte. */
-export function kindsFor(chosen: SearchKind | null, asked: Asked): SearchKind[] {
+export function kindsFor(chosen: SearchKind | null, asked: Asked, asksVotes = false): SearchKind[] {
     const { facets } = asked;
     const needed: (Capability | false)[] = [
         asked.type !== null && "type",
@@ -42,7 +42,8 @@ export function kindsFor(chosen: SearchKind | null, asked: Asked): SearchKind[] 
             (capability) =>
                 !capability ||
                 CAPABILITIES[kind].includes(capability) ||
-                (kind === "ballots" && capability === "authors" && votedOn(asked)),
+                // « qui a voté contre… » : les députés demandés se lisent sur la page du scrutin.
+                (kind === "ballots" && capability === "authors" && (votedOn(asked) || (asksVotes && asked.actorUids === null))),
         ),
     );
 }

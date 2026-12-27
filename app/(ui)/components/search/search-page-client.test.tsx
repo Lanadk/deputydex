@@ -48,7 +48,7 @@ const results = {
     ranking: null,
     dossier: null,
     sections: [],
-    deputyChoices: null,
+    deputyChoices: null, voters: null,
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */

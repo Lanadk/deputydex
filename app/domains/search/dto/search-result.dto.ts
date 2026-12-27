@@ -1,6 +1,7 @@
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import type { SearchHitDTO } from "@/app/domains/search/dto/search-hit.dto";
 import type { SearchKind } from "@/app/domains/search/filters/search.filters";
+import type { VotePosition } from "@/app/domains/votes/vote-position";
 
 /** Des graphiques du site à montrer dans les résultats. */
 export interface PersonDTO {
@@ -63,7 +64,27 @@ export interface RankingDTO {
     rows: { uid: string; name: string; group: string | null; rate: number }[];
 }
 
+export interface VoterGroupDTO {
+    /** Groupe du député le jour du vote ; `null` : non renseigné. */
+    code: string | null;
+    label: string;
+    deputies: { uid: string; name: string }[];
+}
+
+/** Qui a voté quoi sur un scrutin. Jamais additionné : « contre » change de sens d'un texte à l'autre. */
+export interface BallotVotersDTO {
+    uid: string;
+    title: string;
+    date: string | null;
+    result: string | null;
+    /** Motion de censure : seuls les votes pour sont comptés. */
+    censure: boolean;
+    positions: { position: VotePosition; total: number; groups: VoterGroupDTO[] }[];
+}
+
 export interface SearchResultDTO extends PaginatedResult<SearchHitDTO> {
+    /** « qui a voté… » : les premiers scrutins qui répondent, et leur nombre total. */
+    voters: { ballots: BallotVotersDTO[]; total: number } | null;
     interpretation: InterpretationDTO | null;
     /** Les auteurs les plus présents, quand la phrase demande « quels députés ». */
     topDeputies: DeputyCountDTO[];

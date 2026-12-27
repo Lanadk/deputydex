@@ -48,7 +48,8 @@ export const sentenceOf = (tokens: Token[]) => tokens.map((token) => (token.used
 /** Attribue les mots couverts par une correspondance dans `sentenceOf(tokens)`. */
 export function consumeMatch(tokens: Token[], match: RegExpExecArray) {
     const wordsBefore = sentenceOf(tokens).slice(0, match.index).split(" ").length - 1;
-    consume(tokens, wordsBefore, match[0].trim().split(" ").length);
+    const covered = match[0].trim();
+    consume(tokens, wordsBefore, covered ? covered.split(" ").length : 0);
 }
 
 /** Lit une expression et attribue ses mots ; `null` si elle est absente. */
