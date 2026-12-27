@@ -7,10 +7,12 @@ import type { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/sear
 function Highlighted({ segments }: { segments: TextSegmentDTO[] }) {
     return segments.map((segment, index) =>
         segment.match ? (
-            <mark key={index} className="search-hit__match">{segment.text}</mark>
+            <mark key={index} className="search-hit__match">
+                {segment.text}
+            </mark>
         ) : (
             <span key={index}>{segment.text}</span>
-        )
+        ),
     );
 }
 

@@ -35,7 +35,9 @@
         border-radius: 999px;
         font-size: 1.0625rem;
         box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
-        transition: box-shadow 0.2s ease, translate 0.2s ease;
+        transition:
+            box-shadow 0.2s ease,
+            translate 0.2s ease;
     }
 
     .search-box:hover .input-lib,
@@ -78,7 +80,9 @@
         border: 1px solid transparent;
         border-radius: 12px;
         animation: search-hit-in 0.35s ease both;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease;
     }
 
     .search-hit:hover {

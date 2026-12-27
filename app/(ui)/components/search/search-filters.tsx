@@ -42,7 +42,7 @@ function FilterList({ values, onChange }: Props) {
     const groups = data?.groups ?? [];
     const groupCodes = groups.find((group) => group.id === values.group)?.codes;
     const deputies = (data?.deputies ?? []).filter(
-        (deputy) => !groupCodes || deputy.groupCodes.some((code) => groupCodes.includes(code))
+        (deputy) => !groupCodes || deputy.groupCodes.some((code) => groupCodes.includes(code)),
     );
 
     const filters: { key: SearchFilterKey; label: string; options: SelectOption[] }[] = [

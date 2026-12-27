@@ -14,7 +14,12 @@ import { SearchTitle } from "@/app/(ui)/components/search/search-title";
 const TYPING_DELAY_MS = 400;
 
 /** Proposées tant que rien n'est saisi. */
-const SUGGESTIONS = ["Quels députés EPR sur les pesticides ?", "Hôpitaux ruraux", "Pouvoir d'achat", "Transition énergétique"];
+const SUGGESTIONS = [
+    "Quels députés EPR sur les pesticides ?",
+    "Hôpitaux ruraux",
+    "Pouvoir d'achat",
+    "Transition énergétique",
+];
 
 export default function SearchPageClient() {
     // La requête et la page sont dans l'adresse : lien partageable, retour du navigateur.
@@ -62,7 +67,7 @@ export default function SearchPageClient() {
     const literal = read("literal");
     // Les paramètres envoyés à l'API, sans les filtres laissés par défaut.
     const params = Object.fromEntries(
-        Object.entries({ q: query, page: String(page), literal, ...filters }).filter(([, value]) => value)
+        Object.entries({ q: query, page: String(page), literal, ...filters }).filter(([, value]) => value),
     );
     const search = new URLSearchParams(params).toString();
 

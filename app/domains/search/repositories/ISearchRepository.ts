@@ -1,14 +1,16 @@
 import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
-import type { SearchCriteria } from "@/app/domains/search/filters/search.filters";
+import type { SearchCriteria, SearchFacet } from "@/app/domains/search/filters/search.filters";
+
+export type FacetCounts = Partial<Record<SearchFacet, { value: string; count: number }[]>>;
 
 export interface ISearchRepository {
-  /**
-   * Une page de résultats, dans l'ordre demandé. `authorCounts` n'est rempli
-   * que si `criteria.countAuthors`, du plus présent au moins présent.
-   */
-  search(criteria: SearchCriteria): Promise<{
-    hits: SearchHitEntity[];
-    total: number;
-    authorCounts: { uid: string; count: number }[];
-  }>;
+    /**
+     * Une page de résultats, dans l'ordre demandé. `facets` compte les résultats
+     * pour chaque dimension de `criteria.facets`, du plus présent au moins présent.
+     */
+    search(criteria: SearchCriteria): Promise<{
+        hits: SearchHitEntity[];
+        total: number;
+        facets: FacetCounts;
+    }>;
 }

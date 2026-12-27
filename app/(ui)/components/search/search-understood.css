@@ -8,6 +8,45 @@
         color: var(--lana-foreground);
     }
 
+    .search-understood__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-block: 4px;
+    }
+
+    .search-understood__link {
+        color: var(--lana-accent);
+    }
+
+    .search-understood__link:hover {
+        text-decoration: underline;
+    }
+
+    .search-breakdown {
+        margin-block: 12px;
+        font-size: 0.875rem;
+    }
+
+    .search-breakdown__row {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .search-breakdown__row > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .search-breakdown__bar {
+        width: 100%;
+        height: 10px;
+    }
+
     .search-deputies {
         margin-block: 12px;
     }

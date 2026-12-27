@@ -6,7 +6,8 @@ const TIMEOUT_MS = 3000;
 function readConfig() {
     const url = process.env.MEILI_URL;
     const key = process.env.MEILI_SEARCH_KEY;
-    if (!url || !key) throw new Error("Search engine is not configured", { cause: "MEILI_URL or MEILI_SEARCH_KEY is missing" });
+    if (!url || !key)
+        throw new Error("Search engine is not configured", { cause: "MEILI_URL or MEILI_SEARCH_KEY is missing" });
     return { url, key };
 }
 

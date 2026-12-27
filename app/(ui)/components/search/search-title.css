@@ -18,7 +18,9 @@
         text-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
         animation: search-title-drop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
         animation-delay: calc(var(--letter) * 60ms);
-        transition: translate 0.2s ease, rotate 0.2s ease;
+        transition:
+            translate 0.2s ease,
+            rotate 0.2s ease;
     }
 
     .search-title__letter:hover {
@@ -26,9 +28,15 @@
         rotate: -6deg;
     }
 
-    .search-title__letter--blue { color: var(--search-title-blue); }
-    .search-title__letter--white { color: var(--search-title-white); }
-    .search-title__letter--red { color: var(--search-title-red); }
+    .search-title__letter--blue {
+        color: var(--search-title-blue);
+    }
+    .search-title__letter--white {
+        color: var(--search-title-white);
+    }
+    .search-title__letter--red {
+        color: var(--search-title-red);
+    }
 
     /* Pendant une recherche, le titre laisse la place aux résultats. */
     .search-page:not(.search-page--home) .search-title {

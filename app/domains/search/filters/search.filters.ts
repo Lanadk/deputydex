@@ -1,11 +1,5 @@
-import {
-  TYPES_QUESTION,
-  TypeQuestion,
-} from "@/app/domains/questions/question-type";
-import {
-  SEARCH_MAX_PAGE,
-  SEARCH_QUERY_MAX_LENGTH,
-} from "@/app/domains/search/constants/search.constants";
+import { TYPES_QUESTION, TypeQuestion } from "@/app/domains/questions/question-type";
+import { SEARCH_MAX_PAGE, SEARCH_QUERY_MAX_LENGTH } from "@/app/domains/search/constants/search.constants";
 
 export const SEARCH_SORTS = ["relevance", "recent", "oldest"] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
@@ -15,67 +9,67 @@ export type SearchPeriod = (typeof SEARCH_PERIODS)[number];
 
 /** Ce que demande le visiteur. */
 export type SearchFilters = {
-  query: string;
-  page: number;
-  sort: SearchSort;
-  period: SearchPeriod;
-  type: TypeQuestion | null;
-  legislature: number | null;
-  answered: boolean | null;
-  /** Famille de groupe (`SOC`), choisie dans les filtres. */
-  group: string | null;
-  /** Uid du député choisi dans les filtres. */
-  deputy: string | null;
-  /** La phrase telle quelle : rien n'en est déduit. */
-  literal: boolean;
+    query: string;
+    page: number;
+    sort: SearchSort;
+    period: SearchPeriod;
+    type: TypeQuestion | null;
+    legislature: number | null;
+    answered: boolean | null;
+    /** Famille de groupe (`SOC`), choisie dans les filtres. */
+    group: string | null;
+    /** Uid du député choisi dans les filtres. */
+    deputy: string | null;
+    /** La phrase telle quelle : rien n'en est déduit. */
+    literal: boolean;
 };
 
+/** Ce sur quoi les résultats peuvent être comptés. */
+export type SearchFacet = "authors" | "years" | "groups" | "ministries";
+
 /** Ce que le repository cherche, une fois la phrase interprétée. */
-export type SearchCriteria = Pick<
-  SearchFilters,
-  "page" | "sort" | "type" | "legislature" | "answered"
-> & {
-  text: string;
-  /** Secondes depuis 1970 : rien de plus ancien. */
-  since: number | null;
-  /** Secondes depuis 1970 : rien de plus récent. */
-  until: number | null;
-  /** Vide : tous les groupes. */
-  groupCodes: string[];
-  actorUid: string | null;
-  countAuthors: boolean;
+export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "legislature" | "answered"> & {
+    text: string;
+    /** Secondes depuis 1970 : rien de plus ancien. */
+    since: number | null;
+    /** Secondes depuis 1970 : rien de plus récent. */
+    until: number | null;
+    /** Vide : tous les groupes. */
+    groupCodes: string[];
+    /** `null` : tous les auteurs. */
+    actorUids: string[] | null;
+    /** Intitulés de ministères ; vide : tous. */
+    ministries: string[];
+    /** Dimensions à compter parmi les résultats. */
+    facets: SearchFacet[];
 };
 
 type Params = Partial<Record<keyof SearchFilters | "q", string | null>>;
 
-const oneOf = <T extends string>(
-  values: readonly T[],
-  value: string | null | undefined,
-): T | undefined => values.find((candidate) => candidate === value);
+const oneOf = <T extends string>(values: readonly T[], value: string | null | undefined): T | undefined =>
+    values.find((candidate) => candidate === value);
 
 const positiveInteger = (value: string | null | undefined): number | null => {
-  const number = Number(value);
-  return Number.isInteger(number) && number > 0 ? number : null;
+    const number = Number(value);
+    return Number.isInteger(number) && number > 0 ? number : null;
 };
 
-const matching = (
-  pattern: RegExp,
-  value: string | null | undefined,
-): string | null => (value && pattern.test(value) ? value : null);
+const matching = (pattern: RegExp, value: string | null | undefined): string | null =>
+    value && pattern.test(value) ? value : null;
 
 /** Lit les paramètres d'URL ; une valeur absente ou invalide est remplacée, jamais refusée. */
 export function parseSearchFilters(params: Params): SearchFilters {
-  const answered = oneOf(["yes", "no"], params.answered);
-  return {
-    query: (params.q ?? "").trim().slice(0, SEARCH_QUERY_MAX_LENGTH),
-    page: Math.min(positiveInteger(params.page) ?? 1, SEARCH_MAX_PAGE),
-    sort: oneOf(SEARCH_SORTS, params.sort) ?? "relevance",
-    period: oneOf(SEARCH_PERIODS, params.period) ?? "all",
-    type: oneOf(TYPES_QUESTION, params.type) ?? null,
-    legislature: positiveInteger(params.legislature),
-    answered: answered ? answered === "yes" : null,
-    group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
-    deputy: matching(/^PA\d{1,10}$/, params.deputy),
-    literal: params.literal === "yes",
-  };
+    const answered = oneOf(["yes", "no"], params.answered);
+    return {
+        query: (params.q ?? "").trim().slice(0, SEARCH_QUERY_MAX_LENGTH),
+        page: Math.min(positiveInteger(params.page) ?? 1, SEARCH_MAX_PAGE),
+        sort: oneOf(SEARCH_SORTS, params.sort) ?? "relevance",
+        period: oneOf(SEARCH_PERIODS, params.period) ?? "all",
+        type: oneOf(TYPES_QUESTION, params.type) ?? null,
+        legislature: positiveInteger(params.legislature),
+        answered: answered ? answered === "yes" : null,
+        group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
+        deputy: matching(/^PA\d{1,10}$/, params.deputy),
+        literal: params.literal === "yes",
+    };
 }

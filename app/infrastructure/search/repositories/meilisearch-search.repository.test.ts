@@ -12,8 +12,9 @@ const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
     answered: null,
     groupCodes: [],
     until: null,
-    actorUid: null,
-    countAuthors: false,
+    actorUids: null,
+    ministries: [],
+    facets: [],
     ...changes,
 });
 
@@ -69,7 +70,7 @@ describe("meilisearchSearchRepository", () => {
             .mockResolvedValue(new Response(JSON.stringify({ hits: [], totalHits: 0 })));
 
         await meilisearchSearchRepository.search(
-            criteria({ sort, since: 100, type: "QG", legislature: 17, answered: false })
+            criteria({ sort, since: 100, type: "QG", legislature: 17, answered: false }),
         );
 
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
@@ -80,21 +81,30 @@ describe("meilisearchSearchRepository", () => {
     });
 
     it("filters on groups and deputy and counts the authors", async () => {
-        const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(
-            new Response(JSON.stringify({ hits: [], totalHits: 0, facetDistribution: { actorUids: { PA1: 1, PA2: 5 } } }))
-        );
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(
+                new Response(
+                    JSON.stringify({ hits: [], totalHits: 0, facetDistribution: { actorUids: { PA1: 1, PA2: 5 } } }),
+                ),
+            );
 
         const result = await meilisearchSearchRepository.search(
-            criteria({ groupCodes: ["SOC", "SOC-NUPES"], actorUid: "PA1", countAuthors: true })
+            criteria({
+                groupCodes: ["SOC", "SOC-NUPES"],
+                actorUids: ["PA1"],
+                ministries: ["Justice"],
+                facets: ["authors"],
+            }),
         );
 
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
-            filter: ['groupCodes IN ["SOC","SOC-NUPES"]', 'actorUids = "PA1"'],
+            filter: ['groupCodes IN ["SOC","SOC-NUPES"]', 'actorUids IN ["PA1"]', 'ministry IN ["Justice"]'],
             facets: ["actorUids"],
         });
-        expect(result.authorCounts).toEqual([
-            { uid: "PA2", count: 5 },
-            { uid: "PA1", count: 1 },
+        expect(result.facets.authors).toEqual([
+            { value: "PA2", count: 5 },
+            { value: "PA1", count: 1 },
         ]);
     });
 

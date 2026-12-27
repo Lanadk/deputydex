@@ -5,9 +5,9 @@ import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinn
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
-import { SearchTopDeputies, SearchUnderstood } from "@/app/(ui)/components/search/search-understood";
+import { SearchBreakdown, SearchTopDeputies, SearchUnderstood } from "@/app/(ui)/components/search/search-understood";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
-import { formatNombreFr } from"@/app/_shared/utils/number";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 
 export function SearchPending() {
     return (
@@ -32,13 +32,17 @@ type Props = {
 export function SearchResults({ params, onPageChange, onRefine }: Props) {
     const { data, loading, error, retry } = useAsyncData(
         () => searchGateway.search(params),
-        new URLSearchParams(params).toString()
+        new URLSearchParams(params).toString(),
     );
 
     if (error) return <ErrorStateLib message="La recherche est indisponible pour le moment." onRetry={retry} />;
     if (loading || !data) return <SearchPending />;
     const understood = data.interpretation && (
-        <SearchUnderstood interpretation={data.interpretation} onLiteral={() => onRefine({ literal: "yes" })} />
+        <SearchUnderstood
+            query={params.q ?? ""}
+            interpretation={data.interpretation}
+            onLiteral={() => onRefine({ literal: "yes" })}
+        />
     );
     if (data.total === 0) {
         return (
@@ -55,6 +59,9 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
             {data.topDeputies.length > 0 && (
                 <SearchTopDeputies deputies={data.topDeputies} onSelect={(uid) => onRefine({ deputy: uid })} />
             )}
+            {data.breakdowns.map((breakdown) => (
+                <SearchBreakdown key={breakdown.title} breakdown={breakdown} />
+            ))}
             <p className="search-results__count">
                 {formatNombreFr(data.total, { max: 0 })} résultat{data.total > 1 ? "s" : ""}
             </p>

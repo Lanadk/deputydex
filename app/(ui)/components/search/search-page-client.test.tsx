@@ -41,6 +41,7 @@ const results = {
     pageCount: 1,
     interpretation: null,
     topDeputies: [],
+    breakdowns: [],
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -136,7 +137,14 @@ describe("SearchPageClient", () => {
     it("says what was understood, ranks the deputies and can search the words as typed", async () => {
         search.mockResolvedValue({
             ...results,
-            interpretation: { groups: [{ id: "EPR", label: "Ensemble" }], deputy: null, labels: [], text: "eau", notices: ["votes"] },
+            interpretation: {
+                groups: [{ id: "EPR", label: "Ensemble" }],
+                deputy: null,
+                labels: [],
+                text: "eau",
+                notices: ["les votes"],
+                destinations: [{ label: "Les scrutins", href: "/scrutins" }],
+            },
             topDeputies: [{ uid: "PA1", name: "Ada Martin", group: "EPR", count: 3 }],
         });
         let page!: ReturnType<typeof renderPage>;
@@ -146,6 +154,7 @@ describe("SearchPageClient", () => {
 
         expect(screen.getByText(/Compris : groupe Ensemble/)).toBeInTheDocument();
         expect(screen.getByText(/ne couvre pas encore les votes/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Les scrutins" })).toHaveAttribute("href", "/scrutins");
 
         fireEvent.click(screen.getByRole("button", { name: /Ada Martin/ }));
         await act(async () => page.rerender());
