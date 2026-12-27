@@ -48,9 +48,10 @@ function toEntity({ _formatted, ...document }: Response["hits"][number]): Search
 }
 
 /** Les textes sont échappés par `JSON.stringify` ; les autres valeurs sont des nombres ou des listes fermées. */
-function toFilter({ since, type, legislature, answered, groupCodes, actorUid }: SearchCriteria): string[] {
+function toFilter({ since, until, type, legislature, answered, groupCodes, actorUid }: SearchCriteria): string[] {
     return [
         since === null ? null : `date >= ${since}`,
+        until === null ? null : `date <= ${until}`,
         type === null ? null : `category = ${type}`,
         legislature === null ? null : `legislature = ${legislature}`,
         answered === null ? null : `answered = ${answered}`,

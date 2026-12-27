@@ -4,6 +4,9 @@ import type { DeputyCountDTO, InterpretationDTO, SearchNotice } from "@/app/doma
 const NOTICES: Record<SearchNotice, string> = {
     votes: "La recherche ne couvre pas encore les votes : voici les questions posées.",
     amendments: "La recherche ne couvre pas encore les amendements : voici les questions posées.",
+    debates: "La recherche ne couvre pas encore les débats : voici les questions posées.",
+    texts: "La recherche ne couvre pas encore les textes de loi : voici les questions posées.",
+    statistics: "La recherche ne mène pas encore aux statistiques : voici les questions posées.",
 };
 
 type Props = {
@@ -13,10 +16,11 @@ type Props = {
 
 /** Dit ce qui a été déduit de la phrase, et laisse revenir aux mots tels quels. */
 export function SearchUnderstood({ interpretation, onLiteral }: Props) {
-    const { groups, deputy, text, notices } = interpretation;
+    const { groups, deputy, labels, text, notices } = interpretation;
     const understood = [
         deputy && `député ${deputy.name}`,
         groups.length > 0 && `groupe ${groups.map((group) => group.label).join(", ")}`,
+        ...labels,
         text && `mots « ${text} »`,
     ].filter(Boolean);
 

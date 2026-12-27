@@ -5,16 +5,16 @@ import type { TypeQuestion } from "@/app/domains/questions/question-type";
  * `deputydex-search`). `title` et `excerpt` portent les marques de surlignage.
  */
 export interface SearchHitEntity {
-    id: string;
-    type: "question";
-    title: string;
-    excerpt: string;
-    category: TypeQuestion | null;
-    author: string | null;
-    groupCodes: string[];
-    legislature: number | null;
-    /** Secondes depuis 1970, à minuit UTC. */
-    date: number | null;
-    answered: boolean;
-    url: string;
+  id: string;
+  type: "question";
+  title: string;
+  excerpt: string;
+  category: TypeQuestion | null;
+  author: string | null;
+  groupCodes: string[];
+  legislature: number | null;
+  /** Secondes depuis 1970, à minuit UTC. */
+  date: number | null;
+  answered: boolean;
+  url: string;
 }

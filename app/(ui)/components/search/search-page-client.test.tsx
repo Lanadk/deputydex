@@ -136,7 +136,7 @@ describe("SearchPageClient", () => {
     it("says what was understood, ranks the deputies and can search the words as typed", async () => {
         search.mockResolvedValue({
             ...results,
-            interpretation: { groups: [{ id: "EPR", label: "Ensemble" }], deputy: null, text: "eau", notices: ["votes"] },
+            interpretation: { groups: [{ id: "EPR", label: "Ensemble" }], deputy: null, labels: [], text: "eau", notices: ["votes"] },
             topDeputies: [{ uid: "PA1", name: "Ada Martin", group: "EPR", count: 3 }],
         });
         let page!: ReturnType<typeof renderPage>;
