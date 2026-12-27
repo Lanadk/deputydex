@@ -113,6 +113,37 @@ export const PARLIAMENTARY_GROUP_THEME_REGISTRY: GroupThemeRegistry = {
         badgeText: "#ffffff",
     },
 
+    // Familles propres à la 15e législature
+    UDI: {
+        bg: ["#0f766e", "#115e59", "#0f766e"],
+        text: "#ffffff",
+        border: "#0f766e",
+        holo: ["#042f2e", "#134e4a", "#042f2e"],
+        chart: "#0f766e",
+        badgeBg: "#0f766e",
+        badgeText: "#ffffff",
+    },
+
+    AGIR_E: {
+        bg: ["#a16207", "#854d0e", "#a16207"],
+        text: "#ffffff",
+        border: "#a16207",
+        holo: ["#422006", "#713f12", "#422006"],
+        chart: "#a16207",
+        badgeBg: "#a16207",
+        badgeText: "#ffffff",
+    },
+
+    EDS: {
+        bg: ["#65a30d", "#4d7c0f", "#65a30d"],
+        text: "#ffffff",
+        border: "#65a30d",
+        holo: ["#1a2e05", "#365314", "#1a2e05"],
+        chart: "#65a30d",
+        badgeBg: "#65a30d",
+        badgeText: "#ffffff",
+    },
+
     DEFAULT: {
         bg: ["#6b7280", "#4b5563", "#6b7280"],
         text: "#ffffff",

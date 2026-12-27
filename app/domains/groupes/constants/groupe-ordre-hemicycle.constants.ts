@@ -3,7 +3,7 @@
  *
  * Chaque entrée regroupe les codes BRUTS (tels qu'en base, `ref_groupes.code`
  * / `agg_deputes_cards.depute_groupe_code`) d'une même "famille" sur les
- * législatures couvertes (16ᵉ et 17ᵉ) : le rang ne dépend que de la famille.
+ * législatures couvertes (15ᵉ à 17ᵉ) : le rang ne dépend que de la famille.
  * Aucun effectif ici — ils viennent de l'API.
  *
  * Les non-inscrits sont placés en dernier. Un code inconnu (nouveau groupe pas
@@ -11,14 +11,15 @@
  * l'ordre des groupes connus.
  */
 const GROUPES_GAUCHE_DROITE: readonly (readonly string[])[] = [
-    ["LFI-NFP", "LFI-NUPES"],
+    ["LFI-NFP", "LFI-NUPES", "FI"],
     ["GDR", "GDR-NUPES"],
-    ["ECOS", "ECOLO-NUPES"],
-    ["SOC", "SOC-NUPES"],
-    ["DEM"],
-    ["EPR", "RE"],
-    ["HOR"],
-    ["LIOT"],
+    ["ECOS", "ECOLO-NUPES", "EDS"],
+    ["SOC", "SOC-NUPES", "NG"],
+    ["DEM", "MODEM"],
+    ["EPR", "RE", "LAREM"],
+    ["HOR", "AGIR-E"],
+    ["LIOT", "LT"],
+    ["LC", "UDI-AGIR", "UDI-A-I", "UDI-I", "UDI_I"],
     ["DR", "LR"],
     ["UDDPLR", "UDR"],
     ["RN"],

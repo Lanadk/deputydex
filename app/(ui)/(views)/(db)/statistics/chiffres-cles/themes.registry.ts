@@ -138,7 +138,7 @@ export const KEY_FIGURE_THEMES: KeyFigureTheme[] = [
         slug: "femmes-assemblee",
         color: "bleu",
         title: "Les femmes à l'Assemblée nationale",
-        teaser: "Répartition actuelle et évolution de la part de femmes élues, législature après législature.",
+        teaser: "La part de femmes députées au fil d'une législature, sa moyenne, et d'une législature à l'autre.",
         icon: Venus,
         category: "humain",
         sections: FEMMES_ASSEMBLEE_SECTIONS,

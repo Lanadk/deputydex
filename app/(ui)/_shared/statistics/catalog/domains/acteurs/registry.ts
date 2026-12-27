@@ -1,3 +1,4 @@
+import { AGE_RULE } from "@/app/_shared/statistics/age-rule";
 import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 import { PRESENCE_METHODOLOGIE, presenceMoyenneStats } from "@/app/(ui)/_shared/statistics/catalog/domains/presence-moyenne.stats";
@@ -92,8 +93,8 @@ export const ACTEURS_STATS: StatDefinition[] = [
         keywords: ["âge", "démographie", "tranche d'âge", "députés"],
         description: "Répartition des député·es par tranche d'âge, des plus jeunes aux plus expérimenté·es.",
         methodology:
-            "Âge calculé à partir de la date de naissance déclarée de chaque député actuellement recensé, " +
-            "regroupé par tranches de 10 ans (moins de 30 ans, 30-39, 40-49, 50-59, 60-69, 70 ans et plus).",
+            "Âge calculé à partir de la date de naissance déclarée de chaque député, " +
+            "regroupé par tranches de 10 ans (moins de 30 ans, 30-39, 40-49, 50-59, 60-69, 70 ans et plus). " + AGE_RULE,
         dataShape: "distribution",
         unit: "députés",
     }),

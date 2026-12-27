@@ -35,6 +35,8 @@ export const LISTE_COMPOSITION: ListeDuTheme = {
         ["Répartition par tranche d'âge", "acteurs.age-distribution"],
         ["Part de femmes à l'Assemblée", "stats:kpi-femmes-part-actuelle"],
         ["Femmes et hommes à l'Assemblée", "stats:chart-femmes-repartition-actuelle", "acteurs.parite"],
+        ["Part moyenne de femmes sur la législature", "stats:kpi-femmes-part-moyenne"],
+        ["Part de femmes au fil de la législature", "stats:chart-femmes-evolution-legislature"],
         ["Évolution de la parité", "stats:chart-femmes-evolution-legislatures", "legislatures.parite"],
         ["Nombre de mandats cumulés", "acteurs.mandats"],
         ["Catégorie socio-professionnelle dominante", "stats:kpi-categorie-socio-pro-dominante"],

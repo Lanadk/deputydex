@@ -115,7 +115,7 @@ export const DEPUTE_REMUNERATION_SECTION = defineSection({
         const { mensuel, cumul } = remuneration;
 
         return {
-            "remuneration-avertissement": {},
+            "remuneration-avertissement": { legislature: leg },
             "kpi-remuneration-mensuel": kpi(remuneration.enMandat ? "brut par mois, aujourd'hui" : "brut par mois, en fin de mandat", euros(mensuel.brut, { centimes: true })),
             "kpi-remuneration-annuel": kpi("brut par an, à ce rythme", euros(remuneration.brutAnnuel)),
             "kpi-remuneration-moyen": kpi(`brut mensuel moyen · ${leg}ᵉ législature`, euros(remuneration.brutMensuelMoyen)),
@@ -144,7 +144,7 @@ export const DEPUTE_REMUNERATION_SECTION = defineSection({
         };
     },
     blocks: [
-        { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: () => avertissementRemuneration() },
+        { type: "paragraph", colSpan: 4, dataId: "remuneration-avertissement", render: (data) => avertissementRemuneration(data?.legislature) },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-mensuel") },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-annuel") },
         { type: "card", colSpan: 1, config: card("kpi-remuneration-moyen") },
