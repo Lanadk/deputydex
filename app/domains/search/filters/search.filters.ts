@@ -26,6 +26,8 @@ ull : tous les contenus. */
     type: TypeQuestion | null;
     legislature: number | null;
     answered: boolean | null;
+    /** Adoptés ou rejetés : amendements et scrutins. */
+    outcome: SearchOutcome | null;
     /** Famille de groupe (`SOC`), choisie dans les filtres. */
     group: string | null;
     /** Uid du député choisi dans les filtres. */
@@ -87,6 +89,7 @@ export function parseSearchFilters(params: Params): SearchFilters {
         type: oneOf(TYPES_QUESTION, params.type) ?? null,
         legislature: positiveInteger(params.legislature),
         answered: answered ? answered === "yes" : null,
+        outcome: oneOf(["adopted", "rejected"] as const, params.outcome) ?? null,
         group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
         deputy: matching(/^PA\d{1,10}$/, params.deputy),
         dossier: matching(/^DLR\w{1,30}$/, params.dossier),

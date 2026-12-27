@@ -4,11 +4,12 @@ import { assertNever } from "@/app/_shared/utils/assert-never";
 import { SEARCH_PAGE_SIZE } from "@/app/domains/search/constants/search.constants";
 import { BreakdownDTO, DeputyCountDTO, SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
 import { LexiconEntity } from "@/app/domains/search/entities/lexicon.entity";
-import { SearchFacet, SearchFilters, SearchPeriod } from "@/app/domains/search/filters/search.filters";
+import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
+import { SearchFacet, SearchFilters, SearchKind, SearchPeriod } from "@/app/domains/search/filters/search.filters";
 import { mapEntityToSearchHitDTO } from "@/app/domains/search/mappers/search-hit.mapper";
 import { deputyName } from "@/app/domains/search/mappers/search-options.mapper";
 import { DetectedCriteria, Detection, legislatureAt } from "@/app/domains/search/references/query-dictionary";
-import { kindsFor } from "@/app/domains/search/references/search-kinds";
+import { kindsFor, SECTION_ORDER } from "@/app/domains/search/references/search-kinds";
 import { ISearchLexiconRepository } from "@/app/domains/search/repositories/ISearchLexiconRepository";
 import type {
     IPresenceRankingRepository,
@@ -30,6 +31,7 @@ const SECONDS_PER_DAY = 86_400;
 const TOP_DEPUTIES = 8;
 const MAX_TOP_DEPUTIES = 30;
 const BREAKDOWN_ROWS = 12;
+const SECTION_SIZE = 4;
 
 function periodInDays(period: SearchPeriod): number | null {
     switch (period) {
@@ -56,7 +58,7 @@ export function periodStart(period: SearchPeriod, now: Date): number | null {
 function applyDetections(filters: SearchFilters, detections: Detection[], now: Date) {
     const chosen: Record<keyof DetectedCriteria, boolean> = {
         kind: filters.kind !== null,
-        outcome: false,
+        outcome: filters.outcome !== null,
         type: filters.type !== null,
         legislature: filters.legislature !== null,
         answered: filters.answered !== null,
@@ -72,7 +74,7 @@ function applyDetections(filters: SearchFilters, detections: Detection[], now: D
         labels: applied.map(({ label }) => label),
         criteria: {
             kind: detected.kind ?? filters.kind,
-            outcome: detected.outcome ?? null,
+            outcome: detected.outcome ?? filters.outcome,
             type: detected.type ?? filters.type,
             legislature: detected.legislature ?? filters.legislature,
             answered: detected.answered ?? filters.answered,
@@ -158,7 +160,7 @@ export async function searchUseCase(
     now: Date = new Date(),
 ): Promise<Result<SearchResultDTO, "DB_ERROR">> {
     const page = { page: filters.page, pageSize: SEARCH_PAGE_SIZE };
-    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null };
+    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null, sections: [] };
     // Rien à chercher : le moteur renverrait tous ses documents.
     if (!filters.query && !filters.dossier) return ok({ ...nothing, interpretation: null });
 
@@ -271,27 +273,44 @@ export async function searchUseCase(
         ministries,
         facets,
     };
-    const read = await fromRepository(() =>
-        repository.search({ text, page: filters.page, ...asked, kinds: kindsFor(kind, asked) }),
-    );
-    if (isErr(read)) return read;
-    const { hits, total } = read.data;
+    const kinds = kindsFor(null, asked);
+    const overview = await fromRepository(() => repository.overview({ text, page: 1, ...asked, kinds }, SECTION_SIZE));
+    if (isErr(overview)) return overview;
+    // Un seul contenu peut répondre : autant le lister en entier.
+    const listed = kind ?? (kinds.length === 1 ? kinds[0] : undefined);
+    let found: { items: SearchHitEntity[]; total: number; facets: FacetCounts };
+    if (listed) {
+        const read = await fromRepository(() =>
+            repository.search({ text, page: filters.page, ...asked, kinds: kindsFor(listed, asked) }),
+        );
+        if (isErr(read)) return read;
+        found = { items: read.data.hits, total: read.data.total, facets: read.data.facets };
+    } else {
+        const total = overview.data.sections.reduce((sum, section) => sum + section.total, 0);
+        found = { items: [], total, facets: overview.data.facets };
+    }
+    // D'un député, ses votes d'abord.
+    const order: SearchKind[] = actorUids?.length === 1 ? ["ballots", ...SECTION_ORDER.filter((id) => id !== "ballots")] : SECTION_ORDER;
+    const sections = order.flatMap((id) => overview.data.sections.filter((section) => section.kind === id))
+        .filter((section) => section.total > 0)
+        .map((section) => ({
+            kind: section.kind,
+            total: section.total,
+            items: listed ? [] : section.hits.map(mapEntityToSearchHitDTO),
+        }));
 
     return ok({
-        items: hits.map(mapEntityToSearchHitDTO),
-        total,
-        pageCount: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)),
+        items: found.items.map(mapEntityToSearchHitDTO),
+        total: found.total,
+        sections,
+        pageCount: listed ? Math.max(1, Math.ceil(found.total / SEARCH_PAGE_SIZE)) : 1,
         ...page,
         interpretation: understood,
         ranking: null,
         dossier,
-        topDeputies: toTopDeputies(
-            read.data.facets,
-            lexicon,
-            Math.min(interpretation.top ?? TOP_DEPUTIES, MAX_TOP_DEPUTIES),
-        ),
+        topDeputies: toTopDeputies(found.facets, lexicon, Math.min(interpretation.top ?? TOP_DEPUTIES, MAX_TOP_DEPUTIES)),
         breakdowns: interpretation.breakdowns
-            .map((breakdown) => toBreakdown(breakdown, read.data.facets, lexicon))
+            .map((breakdown) => toBreakdown(breakdown, found.facets, lexicon))
             .filter((breakdown) => breakdown.rows.length > 0),
     });
 }

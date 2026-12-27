@@ -102,6 +102,7 @@
 
 /* Recherche */
 @import "../components/search/search.css";
+@import "../components/search/search-results.css";
 @import "../components/search/search-title.css";
 @import "../components/search/search-filters.css";
 @import "../components/search/search-understood.css";

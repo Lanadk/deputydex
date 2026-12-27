@@ -19,6 +19,7 @@ const hit: SearchHitEntity = {
     results: [],
     copies: null,
     votes: null,
+    position: null,
     url: "/debats/question/Q1",
 };
 
@@ -29,6 +30,11 @@ const filtersFor = (query: string, page = 1): SearchFilters => ({
 
 const repositoryWith = (search: ISearchRepository["search"]): ISearchRepository => ({
     search,
+    // La vue d'ensemble voit les mêmes critères et les mêmes résultats, rangés dans une section.
+    overview: async (criteria) => {
+        const { hits, total, facets } = await search({ ...criteria });
+        return { sections: [{ kind: "questions", hits, total }], facets };
+    },
     getDossierTitle: async () => "Fin de vie",
 });
 
@@ -65,7 +71,42 @@ const deputeListRepository = { getDeputesList: async () => [] };
 const found = { hits: [hit], total: 21, facets: {} };
 
 describe("searchUseCase", () => {
-    it("lists the amendments and ballots of a dossier without any word", async () => {
+    it("applies the outcome chosen in the filters", async () => {
+        const search = jest.fn<ReturnType<ISearchRepository["search"]>, Parameters<ISearchRepository["search"]>>(
+            async () => found,
+        );
+
+        await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            { ...filtersFor("eau"), outcome: "rejected" },
+        );
+
+        expect(search).toHaveBeenCalledWith(
+            expect.objectContaining({ outcome: "rejected", kinds: ["amendments", "ballots"] }),
+        );
+    });
+
+    it("groups the first results of each content when none is chosen", async () => {
+        const repository = repositoryWith(async () => found);
+
+        const result = await searchUseCase(
+            repository,
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor("pollution"),
+        );
+
+        expect(isOk(result) && result.data).toMatchObject({
+            items: [],
+            total: 21,
+            pageCount: 1,
+            sections: [{ kind: "questions", total: 21, items: [{ id: "Q1" }] }],
+        });
+    });    it("lists the amendments and ballots of a dossier without any word", async () => {
         const search = jest.fn<ReturnType<ISearchRepository["search"]>, Parameters<ISearchRepository["search"]>>(
             async () => found,
         );
@@ -102,7 +143,7 @@ describe("searchUseCase", () => {
             lexiconRepository,
             presenceRepository,
             deputeListRepository,
-            filtersFor("pollution", 2),
+            { ...filtersFor("pollution", 2), kind: "questions" },
         );
 
         expect(isOk(result) && result.data).toMatchObject({

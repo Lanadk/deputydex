@@ -1,5 +1,7 @@
 import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 
+export type VotePosition = "for" | "against" | "abstention";
+
 /**
  * Un document trouvé, tel que le moteur de recherche le renvoie (schéma écrit par
  * `deputydex-search`). `title` et `excerpt` portent les marques de surlignage.
@@ -23,5 +25,7 @@ export interface SearchHitEntity {
     /** Nombre de dépôts d'un même amendement. */
     copies: number | null;
     votes: { for: number; against: number } | null;
+    /** Le vote du député cherché, sur un scrutin. */
+    position: VotePosition | null;
     url: string | null;
 }

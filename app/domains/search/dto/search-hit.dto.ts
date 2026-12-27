@@ -1,3 +1,4 @@
+import type { VotePosition } from "@/app/domains/search/entities/search-hit.entity";
 import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 
 export interface TextSegmentDTO {
@@ -19,5 +20,11 @@ export interface SearchHitDTO {
     date: string | null;
     /** Précisions propres au contenu : réponse, nombre de dépôts, voix. */
     details: string[];
+    /** Scrutins seulement. */
+    votes: { for: number; against: number } | null;
+    /** « A voté pour » : le vote du député cherché. */
+    position: { value: VotePosition; label: string } | null;
+    /** Couleur du résultat d'un scrutin. */
+    tone: "success" | "danger" | null;
     url: string | null;
 }

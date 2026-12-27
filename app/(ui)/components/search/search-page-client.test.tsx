@@ -33,6 +33,9 @@ const results = {
             date: "2024-01-02",
             details: ["Sans réponse"],
             url: "/debats/question/Q1",
+            votes: null,
+            position: null,
+            tone: null,
         },
     ],
     total: 1,
@@ -44,6 +47,7 @@ const results = {
     breakdowns: [],
     ranking: null,
     dossier: null,
+    sections: [],
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -134,7 +138,6 @@ describe("SearchPageClient", () => {
             await act(async () => page.rerender());
         };
 
-        fireEvent.click(screen.getByRole("button", { name: "Outils" }));
         await act(async () => {});
         await choose("Trier", "recent");
         await choose("Législature", "17");
@@ -146,6 +149,25 @@ describe("SearchPageClient", () => {
         await act(async () => page.rerender());
 
         expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1" });
+    });
+
+    it("offers the filters of the tab, and drops those the next tab cannot use", async () => {
+        search.mockResolvedValue(results);
+        let page!: ReturnType<typeof renderPage>;
+        await act(async () => {
+            page = renderPage("/search?q=eau&kind=questions&answered=yes&legislature=17");
+        });
+
+        expect(screen.getByRole("combobox", { name: "Réponse" })).toHaveValue("yes");
+        expect(screen.getByRole("combobox", { name: "Type de question" })).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: /Scrutins/ }));
+        await act(async () => page.rerender());
+
+        expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1", kind: "ballots", legislature: "17" });
+        expect(screen.queryByRole("combobox", { name: "Réponse" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("combobox", { name: "Type de question" })).not.toBeInTheDocument();
+        expect(screen.getByRole("combobox", { name: "Résultat" })).toBeInTheDocument();
     });
 
     it("says what was understood, ranks the deputies and can search the words as typed", async () => {
@@ -170,7 +192,7 @@ describe("SearchPageClient", () => {
             page = renderPage("/search?q=eau");
         });
 
-        expect(screen.getByText(/Compris : groupe Ensemble/)).toBeInTheDocument();
+        expect(screen.getByText("groupe Ensemble")).toBeInTheDocument();
         expect(screen.getByText(/ne couvre pas encore les votes/)).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Les scrutins" })).toHaveAttribute("href", "/scrutins");
 

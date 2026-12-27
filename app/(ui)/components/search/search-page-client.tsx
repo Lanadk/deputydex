@@ -1,12 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
-import { SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
+import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { SearchKind } from "@/app/domains/search/filters/search.filters";
+import { changeKind, SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
 import { SearchKinds } from "@/app/(ui)/components/search/search-kinds";
 import { SearchPending, SearchResults } from "@/app/(ui)/components/search/search-results";
 import { SearchTitle } from "@/app/(ui)/components/search/search-title";
@@ -50,6 +52,11 @@ export default function SearchPageClient() {
         if (window.matchMedia?.("(pointer: fine)").matches) form.current?.querySelector("input")?.focus();
     }, []);
 
+    // Les compteurs des onglets viennent de la dernière réponse à cette phrase.
+    const [loaded, setLoaded] = useState<{ query: string; sections: SearchResultDTO["sections"] }>();
+    const onLoaded = useCallback((sections: SearchResultDTO["sections"]) => setLoaded({ query, sections }), [query]);
+    const counts = loaded?.query === query ? loaded.sections : undefined;
+
     const submit = (event: FormEvent) => {
         event.preventDefault();
         flush();
@@ -69,6 +76,8 @@ export default function SearchPageClient() {
     >;
     const literal = read("literal");
     const kind = read("kind");
+    // Un seul contenu répond : ses filtres sont utiles, même sur « Tout ».
+    const shownKind = (kind || (counts?.length === 1 ? counts[0]?.kind : "") || "") as SearchKind | "";
     // Les paramètres envoyés à l'API, sans les filtres laissés par défaut.
     const params = Object.fromEntries(
         Object.entries({ q: query, page: String(page), literal, kind, ...filters }).filter(([, value]) => value),
@@ -99,8 +108,8 @@ export default function SearchPageClient() {
             )}
             {!home && (
                 <>
-                    <SearchKinds value={kind} onChange={(next) => write({ kind: next })} />
-                    <SearchFilters values={filters} onChange={write} />
+                    <SearchKinds value={kind} onChange={(next) => write(changeKind(next))} counts={counts} />
+                    <SearchFilters kind={shownKind} values={filters} onChange={write} />
                 </>
             )}
             {input.trim() !== query ? (
@@ -112,6 +121,7 @@ export default function SearchPageClient() {
                         params={params}
                         onPageChange={(next) => write({ page: String(next) })}
                         onRefine={write}
+                        onLoaded={onLoaded}
                     />
                 )
             )}

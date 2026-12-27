@@ -2,29 +2,32 @@
     .search-filters {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
-        column-gap: 18px;
-        row-gap: 4px;
-        margin-top: -16px;
-        padding-inline: 16px;
+        gap: 8px;
+        margin-top: -28px;
     }
 
-    /* Des menus en simple texte, sans cadre ni fond. */
     .search-filters .select-lib {
         field-sizing: content;
-        max-width: 220px;
-        padding: 2px 14px 2px 0;
-        border: 0;
-        border-radius: 4px;
+        max-width: 240px;
+        padding: 5px 28px 5px 12px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 999px;
         background-color: transparent !important;
-        color: var(--lana-text-muted);
+        color: var(--lana-foreground);
         font-size: 0.8125rem;
         cursor: pointer;
     }
 
     .search-filters .select-lib:hover,
     .search-filters .search-filters__item--active .select-lib {
-        color: var(--lana-accent);
+        border-color: var(--lana-accent);
+    }
+
+    .search-filters .search-filters__item--active .select-lib {
+        background-color: color-mix(in srgb, var(--lana-accent) 14%, transparent) !important;
+        font-weight: 700;
     }
 
     .search-filters__item {
@@ -35,13 +38,12 @@
         content: "▾";
         position: absolute;
         top: 50%;
-        right: 0;
+        right: 11px;
         translate: 0 -50%;
         color: var(--lana-text-muted);
         font-size: 0.75rem;
         pointer-events: none;
     }
-
     .search-link {
         display: inline-flex;
         align-items: center;

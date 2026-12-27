@@ -1,5 +1,6 @@
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import type { SearchHitDTO } from "@/app/domains/search/dto/search-hit.dto";
+import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 
 /** Des graphiques du site à montrer dans les résultats. */
 export interface PersonDTO {
@@ -70,6 +71,8 @@ export interface SearchResultDTO extends PaginatedResult<SearchHitDTO> {
     /** Répartition des résultats : par année, par groupe, par ministère. */
     breakdowns: BreakdownDTO[];
     ranking: RankingDTO | null;
+    /** Par contenu : ses premiers résultats sur « Tout », son seul compte quand un contenu est choisi. */
+    sections: { kind: SearchKind; total: number; items: SearchHitDTO[] }[];
     /** Le dossier auquel la recherche est limitée. */
     dossier: { uid: string; title: string } | null;
 }

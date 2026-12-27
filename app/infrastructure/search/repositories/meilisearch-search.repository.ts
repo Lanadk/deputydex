@@ -1,7 +1,7 @@
 import "server-only";
 
 import { HIGHLIGHT_END, HIGHLIGHT_START, SEARCH_PAGE_SIZE } from "@/app/domains/search/constants/search.constants";
-import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
+import type { SearchHitEntity, VotePosition } from "@/app/domains/search/entities/search-hit.entity";
 import type { SearchCriteria, SearchFacet, SearchKind } from "@/app/domains/search/filters/search.filters";
 import type { ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
 import { searchIndex, searchIndexes } from "@/app/infrastructure/search/meilisearch-client";
@@ -25,6 +25,9 @@ type Document = {
     copies?: number;
     votesFor?: number | null;
     votesAgainst?: number | null;
+    forUids?: string[];
+    againstUids?: string[];
+    abstentionUids?: string[];
 };
 
 type Hit = Document & {
@@ -46,11 +49,29 @@ const FACET_FIELDS: Record<SearchFacet, string> = {
     ministries: "ministry",
 };
 
-function toEntity({ _formatted, _federation, ...document }: Hit): SearchHitEntity {
+/** Le champ d'un scrutin qui liste les votants de chaque position. */
+const VOTERS: [VotePosition, "forUids" | "againstUids" | "abstentionUids"][] = [
+    ["for", "forUids"],
+    ["against", "againstUids"],
+    ["abstention", "abstentionUids"],
+];
+
+function positionOf(document: Document, actorUids: string[] | null): VotePosition | null {
+    const [uid, ...others] = actorUids ?? [];
+    if (!uid || others.length > 0) return null;
+    return VOTERS.find(([, field]) => document[field]?.includes(uid))?.[0] ?? null;
+}
+
+function toEntity(
+    { _formatted, ...document }: Omit<Hit, "_federation">,
+    kind: SearchKind,
+    actorUids: string[] | null,
+): SearchHitEntity {
     const { votesFor, votesAgainst } = document;
     return {
         id: document.id,
-        kind: _federation.indexUid,
+        kind,
+        position: positionOf(document, actorUids),
         title: _formatted.title,
         excerpt: _formatted.text,
         category: document.category,
@@ -74,6 +95,14 @@ function outcomeFilter(kind: SearchKind, outcome: SearchCriteria["outcome"]): st
 }
 
 /** Les textes sont échappés par `JSON.stringify` ; les autres valeurs sont des nombres ou des listes fermées. */
+/** Les auteurs d'un contenu ; sur un scrutin, ceux qui ont voté. */
+function actorFilter(kind: SearchKind, actorUids: string[] | null): string | null {
+    if (actorUids === null) return null;
+    const uids = JSON.stringify(actorUids);
+    if (kind !== "ballots") return `actorUids IN ${uids}`;
+    return VOTERS.map(([, field]) => `${field} IN ${uids}`).join(" OR ");
+}
+
 function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
     const { since, until, type, legislature, answered, groupCodes, actorUids, ministries, outcome, dossier } = criteria;
     return [
@@ -83,7 +112,7 @@ function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
         legislature === null ? null : `legislature = ${legislature}`,
         answered === null ? null : `answered = ${answered}`,
         groupCodes.length === 0 ? null : `groupCodes IN ${JSON.stringify(groupCodes)}`,
-        actorUids === null ? null : `actorUids IN ${JSON.stringify(actorUids)}`,
+        actorFilter(kind, actorUids),
         ministries.length === 0 ? null : `ministry IN ${JSON.stringify(ministries)}`,
         outcomeFilter(kind, outcome),
         dossier === null ? null : `dossierUid = ${JSON.stringify(dossier)}`,
@@ -123,7 +152,48 @@ function toRequest(criteria: SearchCriteria) {
     };
 }
 
+function toFacets(criteria: SearchCriteria, distributions: Response["facetDistribution"][]) {
+    return Object.fromEntries(
+        criteria.facets.map((facet) => {
+            const counts = new Map<string, number>();
+            for (const distribution of distributions) {
+                for (const [value, count] of Object.entries(distribution?.[FACET_FIELDS[facet]] ?? {})) {
+                    counts.set(value, (counts.get(value) ?? 0) + count);
+                }
+            }
+            const rows = [...counts].map(([value, count]) => ({ value, count }));
+            return [facet, rows.sort((a, b) => b.count - a.count)];
+        }),
+    );
+}
+
 export const meilisearchSearchRepository: ISearchRepository = {
+    async overview(criteria, size) {
+        if (criteria.kinds.length === 0) return { sections: [], facets: {} };
+        const fields = criteria.facets.map((facet) => FACET_FIELDS[facet]);
+        const queries = criteria.kinds.map((kind) => ({
+            ...toQuery(kind, criteria),
+            page: 1,
+            hitsPerPage: size,
+            ...(fields.length > 0 && { facets: fields }),
+        }));
+        try {
+            const { results } = await searchIndexes<{ results: (Response & { indexUid: SearchKind })[] }>({ queries });
+            return {
+                sections: results.map(({ indexUid, hits, totalHits }) => ({
+                    kind: indexUid,
+                    total: totalHits,
+                    hits: hits.map((hit) => toEntity(hit, indexUid, criteria.actorUids)),
+                })),
+                facets: toFacets(
+                    criteria,
+                    results.map((result) => result.facetDistribution),
+                ),
+            };
+        } catch (error) {
+            throw new Error("Failed to search", { cause: error });
+        }
+    },
     async getDossierTitle(uid) {
         try {
             const filter = `dossierUid = ${JSON.stringify(uid)}`;
@@ -137,15 +207,8 @@ export const meilisearchSearchRepository: ISearchRepository = {
         if (criteria.kinds.length === 0) return { hits: [], total: 0, facets: {} };
         try {
             const body = await searchIndexes<Response>(toRequest(criteria));
-            const facets = Object.fromEntries(
-                criteria.facets.map((facet) => [
-                    facet,
-                    Object.entries(body.facetDistribution?.[FACET_FIELDS[facet]] ?? {})
-                        .map(([value, count]) => ({ value, count }))
-                        .sort((a, b) => b.count - a.count),
-                ]),
-            );
-            return { hits: body.hits.map(toEntity), total: body.totalHits, facets };
+            const hits = body.hits.map((hit) => toEntity(hit, hit._federation.indexUid, criteria.actorUids));
+            return { hits, total: body.totalHits, facets: toFacets(criteria, [body.facetDistribution]) };
         } catch (error) {
             throw new Error("Failed to search", { cause: error });
         }

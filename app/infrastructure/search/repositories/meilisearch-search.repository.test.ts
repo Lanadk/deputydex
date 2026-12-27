@@ -147,6 +147,46 @@ describe("meilisearchSearchRepository", () => {
         expect(fetchMock.mock.calls[1]?.[0]).toBe("http://engine/indexes/dossiers/search");
     });
 
+    it("finds the ballots a deputy voted on, and says how", async () => {
+        const ballot = { ...document, againstUids: ["PA1"], _federation: { indexUid: "ballots" } };
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(new Response(JSON.stringify({ hits: [ballot], totalHits: 1 })));
+
+        const result = await meilisearchSearchRepository.search(criteria({ kinds: ["ballots"], actorUids: ["PA1"] }));
+
+        expect(result.hits[0]?.position).toBe("against");
+        expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+            queries: [{ filter: ['forUids IN ["PA1"] OR againstUids IN ["PA1"] OR abstentionUids IN ["PA1"]'] }],
+        });
+    });
+
+    it("reads the first results of each content and adds up their counts", async () => {
+        const facetDistribution = { actorUids: { PA1: 2 } };
+        jest.spyOn(global, "fetch").mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    results: [
+                        { indexUid: "questions", hits: [document], totalHits: 7, facetDistribution },
+                        { indexUid: "speeches", hits: [], totalHits: 0, facetDistribution },
+                    ],
+                }),
+            ),
+        );
+
+        const read = await meilisearchSearchRepository.overview(
+            criteria({ kinds: ["questions", "speeches"], facets: ["authors"] }),
+            4,
+        );
+
+        expect(read.sections.map(({ kind, total }) => [kind, total])).toEqual([
+            ["questions", 7],
+            ["speeches", 0],
+        ]);
+        expect(read.sections[0]?.hits[0]).toMatchObject({ kind: "questions" });
+        expect(read.facets.authors).toEqual([{ value: "PA1", count: 4 }]);
+    });
+
     it("does not call the engine when no content can answer", async () => {
         const fetchMock = jest.spyOn(global, "fetch");
 

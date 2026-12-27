@@ -1,18 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { SelectLib, SelectOption } from "@/app/(ui)/component-library/molecules/select/select-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
-import type { SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";
+import type { SearchKind, SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";
 
 /** Les filtres gardés dans l'adresse ; la première valeur d'une liste est celle par défaut (absente de l'adresse). */
-export const SEARCH_FILTER_KEYS = ["sort", "period", "group", "deputy", "type", "legislature", "answered", "dossier"] as const;
+export const SEARCH_FILTER_KEYS = [
+    "sort",
+    "period",
+    "legislature",
+    "group",
+    "deputy",
+    "type",
+    "answered",
+    "outcome",
+    "dossier",
+] as const;
 export type SearchFilterKey = (typeof SEARCH_FILTER_KEYS)[number];
+
+const COMMON: SearchFilterKey[] = ["sort", "period", "legislature"];
+
+/** Les filtres qui ont un sens sur chaque onglet ; `""` : « Tout ». */
+const FILTERS_BY_KIND: Record<SearchKind | "", SearchFilterKey[]> = {
+    "": [...COMMON, "dossier"],
+    questions: [...COMMON, "group", "deputy", "type", "answered"],
+    amendments: [...COMMON, "group", "deputy", "outcome", "dossier"],
+    speeches: [...COMMON, "group", "deputy"],
+    ballots: [...COMMON, "deputy", "outcome", "dossier"],
+    dossiers: [...COMMON, "deputy"],
+};
+
+/**
+ * Ce qu'écrit un changement d'onglet : les filtres sans objet là-bas sont retirés,
+ * sinon la liste serait vide sans raison visible. « Tout » garde le député et le groupe.
+ */
+export function changeKind(kind: string): Record<string, string> {
+    const kept = FILTERS_BY_KIND[kind as SearchKind | ""] ?? COMMON;
+    const dropped = SEARCH_FILTER_KEYS.filter(
+        (key) => !kept.includes(key) && !(kind === "" && (key === "group" || key === "deputy")),
+    );
+    return { kind, ...Object.fromEntries(dropped.map((key) => [key, ""])) };
+}
+
+/** Ce que désigne le choix d'un député, selon le contenu. */
+const DEPUTY_DEFAULT: Partial<Record<SearchKind | "", string>> = {
+    ballots: "Le vote d'un député",
+    dossiers: "Tous les auteurs",
+};
 
 const SORT_LABELS: Record<SearchSort, string> = {
     relevance: "Les plus pertinentes",
@@ -31,11 +69,13 @@ const toOptions = (labels: Record<string, string>): SelectOption[] =>
     Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 type Props = {
+    /** L'onglet affiché. */
+    kind: SearchKind | "";
     values: Record<SearchFilterKey, string>;
     onChange: (changes: Partial<Record<SearchFilterKey, string>>) => void;
 };
 
-function FilterList({ values, onChange }: Props) {
+function FilterList({ kind, values, onChange }: Props) {
     const legislatures = useLegislaturesList();
     // Sans les listes (moteur indisponible), les autres filtres restent utilisables.
     const { data } = useAsyncData(() => searchGateway.getOptions(), "search-options");
@@ -60,7 +100,7 @@ function FilterList({ values, onChange }: Props) {
             key: "deputy",
             label: "Député",
             options: [
-                { value: "all", label: "Tous les députés" },
+                { value: "all", label: DEPUTY_DEFAULT[kind] ?? "Tous les députés" },
                 ...deputies.map((deputy) => ({ value: deputy.uid, label: deputy.name })),
             ],
         },
@@ -85,9 +125,16 @@ function FilterList({ values, onChange }: Props) {
             label: "Réponse",
             options: toOptions({ all: "Avec ou sans réponse", yes: "Avec réponse", no: "Sans réponse" }),
         },
+        {
+            key: "outcome",
+            label: "Résultat",
+            options: toOptions({ all: "Adoptés ou rejetés", adopted: "Adoptés", rejected: "Rejetés" }),
+        },
     ];
 
-    return filters.map(({ key, label, options }) => {
+    // Un filtre déjà choisi reste visible, pour pouvoir le retirer.
+    const shown = filters.filter(({ key }) => FILTERS_BY_KIND[kind].includes(key) || values[key]);
+    return shown.map(({ key, label, options }) => {
         const byDefault = options[0]?.value ?? "";
         return (
             <SelectLib
@@ -103,18 +150,14 @@ function FilterList({ values, onChange }: Props) {
     });
 }
 
-/** Comme « Outils » sur Google : les filtres sont repliés tant qu'on n'en a pas besoin. */
-export function SearchFilters({ values, onChange }: Props) {
+/** Les filtres de l'onglet, sous la barre des onglets. */
+export function SearchFilters(props: Props) {
+    const { values, onChange } = props;
     const active = SEARCH_FILTER_KEYS.some((key) => values[key]);
-    const [opened, setOpened] = useState(false);
-    const shown = opened || active;
 
     return (
         <div className="search-filters">
-            <BareButtonLib className="search-link" aria-expanded={shown} onClick={() => setOpened(!shown)}>
-                <SlidersHorizontal size={14} aria-hidden="true" /> Outils
-            </BareButtonLib>
-            {shown && <FilterList values={values} onChange={onChange} />}
+            <FilterList {...props} />
             {active && (
                 <BareButtonLib
                     className="search-link"

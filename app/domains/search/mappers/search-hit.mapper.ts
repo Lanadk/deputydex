@@ -2,7 +2,7 @@ import { toISODateOnly } from "@/app/_shared/utils/date";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
 import { HIGHLIGHT_END, HIGHLIGHT_START } from "@/app/domains/search/constants/search.constants";
 import { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/search-hit.dto";
-import { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
+import { SearchHitEntity, VotePosition } from "@/app/domains/search/entities/search-hit.entity";
 
 /** Découpe un texte marqué en passages trouvés et non trouvés. */
 export function toTextSegments(marked: string): TextSegmentDTO[] {
@@ -39,11 +39,22 @@ function badgeOf({ kind, category, results }: SearchHitEntity): string | null {
     return category && capitalized(category);
 }
 
-function detailsOf({ answered, copies, votes }: SearchHitEntity): string[] {
+const POSITION_LABELS: Record<VotePosition, string> = {
+    for: "A voté pour",
+    against: "A voté contre",
+    abstention: "S'est abstenu",
+};
+
+function toneOf({ kind, category }: SearchHitEntity) {
+    if (kind !== "ballots") return null;
+    if (category === "adopté") return "success";
+    return category === "rejeté" ? "danger" : null;
+}
+
+function detailsOf({ answered, copies }: SearchHitEntity): string[] {
     return [
         answered === null ? null : answered ? "Avec réponse" : "Sans réponse",
         copies !== null && copies > 1 ? `Déposé ${copies} fois` : null,
-        votes && `${votes.for} pour, ${votes.against} contre`,
     ].filter((detail) => detail !== null);
 }
 
@@ -60,5 +71,8 @@ export function mapEntityToSearchHitDTO(entity: SearchHitEntity): SearchHitDTO {
         date: toISODateOnly(entity.date === null ? null : new Date(entity.date * 1000)),
         details: detailsOf(entity),
         url: entity.url,
+        votes: entity.votes,
+        position: entity.position && { value: entity.position, label: POSITION_LABELS[entity.position] },
+        tone: toneOf(entity),
     };
 }

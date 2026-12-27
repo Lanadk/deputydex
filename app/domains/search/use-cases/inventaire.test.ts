@@ -65,6 +65,7 @@ async function ask(question: string) {
     const result = await searchUseCase(
         {
             search: async (criteria) => ((engine = criteria), { hits: [], total: 0, facets: {} }),
+            overview: async (criteria) => ((engine = criteria), { sections: [], facets: {} }),
             getDossierTitle: async () => null,
         },
         { getLexicon: async () => lexicon },

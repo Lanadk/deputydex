@@ -17,6 +17,12 @@ type Asked = Pick<
     "type" | "answered" | "ministries" | "groupCodes" | "actorUids" | "outcome" | "dossier" | "facets"
 >;
 
+/** L'ordre des sections de la page de résultats. */
+export const SECTION_ORDER: SearchKind[] = ["dossiers", "ballots", "questions", "amendments", "speeches"];
+
+/** Un scrutin n'a pas d'auteur : il ne répond que pour le vote d'un seul député. */
+const votedOn = ({ actorUids, facets }: Asked) => actorUids?.length === 1 && !facets.includes("authors");
+
 /** Les contenus qui peuvent répondre : un filtre qu'un contenu ignore l'écarte. */
 export function kindsFor(chosen: SearchKind | null, asked: Asked): SearchKind[] {
     const { facets } = asked;
@@ -30,6 +36,11 @@ export function kindsFor(chosen: SearchKind | null, asked: Asked): SearchKind[] 
         asked.dossier !== null && "dossier",
     ];
     return (chosen ? [chosen] : [...SEARCH_KINDS]).filter((kind) =>
-        needed.every((capability) => !capability || CAPABILITIES[kind].includes(capability)),
+        needed.every(
+            (capability) =>
+                !capability ||
+                CAPABILITIES[kind].includes(capability) ||
+                (kind === "ballots" && capability === "authors" && votedOn(asked)),
+        ),
     );
 }

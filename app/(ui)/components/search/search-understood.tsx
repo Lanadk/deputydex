@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import type { BreakdownDTO, DeputyCountDTO, InterpretationDTO } from "@/app/domains/search/dto/search-result.dto";
 
@@ -10,7 +11,9 @@ type Props = {
 
 /** Dit ce qui a été déduit de la phrase, mène aux pages qui répondent, et laisse revenir aux mots tels quels. */
 export function SearchUnderstood({ query, interpretation, onLiteral }: Props) {
-    const { groups, deputy, labels, text, notices, destinations, answer, people } = interpretation;
+    // Des listes vides par défaut : une réponse d'une version plus ancienne du serveur ne casse pas la page.
+    const { groups = [], deputy, labels = [], text, notices = [], destinations = [], answer, people = [] } =
+        interpretation;
     const understood = [
         deputy && `député ${deputy.name}`,
         groups.length > 0 && `groupe ${groups.map((group) => group.label).join(", ")}`,
@@ -40,17 +43,22 @@ export function SearchUnderstood({ query, interpretation, onLiteral }: Props) {
             )}
             {destinations.length > 0 && (
                 <nav className="search-understood__links" aria-label="Pages qui répondent">
-                    <span>Voir aussi :</span>
                     {destinations.map((destination) => (
-                        <Link key={destination.href} href={destination.href} className="search-understood__link">
+                        <Link key={destination.href} href={destination.href} className="search-pill">
                             {destination.label}
+                            <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                     ))}
                 </nav>
             )}
             {deduced && (
-                <p>
-                    Compris : {understood.join(" · ")}.{" "}
+                <p className="search-understood__chips">
+                    <span>Compris :</span>
+                    {understood.map((part) => (
+                        <span key={String(part)} className="search-chip">
+                            {part}
+                        </span>
+                    ))}
                     <BareButtonLib className="search-link" onClick={onLiteral}>
                         Chercher la phrase telle quelle
                     </BareButtonLib>
@@ -103,7 +111,7 @@ export function SearchTopDeputies({
                             <strong>{deputy.name}</strong>
                             <span>
                                 {deputy.group ? `${deputy.group} · ` : ""}
-                                {deputy.count} question{deputy.count > 1 ? "s" : ""}
+                                {deputy.count} résultat{deputy.count > 1 ? "s" : ""}
                             </span>
                         </BareButtonLib>
                     </li>

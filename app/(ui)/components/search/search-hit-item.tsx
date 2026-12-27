@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
-import { SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
+import { SEARCH_KIND_ICONS, SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
 import type { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/search-hit.dto";
 
 function Highlighted({ segments }: { segments: TextSegmentDTO[] }) {
@@ -34,7 +33,21 @@ function HitLink({ url, children }: { url: string | null; children: ReactNode })
     );
 }
 
+/** Les voix pour et contre d'un scrutin, en une barre. */
+function VoteBar({ votes }: { votes: NonNullable<SearchHitDTO["votes"]> }) {
+    const share = (votes.for / Math.max(1, votes.for + votes.against)) * 100;
+    return (
+        <div className="search-hit__votes">
+            <div className="search-hit__bar" aria-hidden="true">
+                <span style={{ width: `${share}%` }} />
+            </div>
+            <span>{`${votes.for} pour, ${votes.against} contre`}</span>
+        </div>
+    );
+}
+
 export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
+    const Icon = SEARCH_KIND_ICONS[hit.kind];
     const details = [
         hit.author && (hit.groupCode ? `${hit.author} (${hit.groupCode})` : hit.author),
         hit.date && formatJourLongFr(hit.date),
@@ -43,26 +56,37 @@ export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
     ].filter(Boolean);
 
     return (
-        <article className="search-hit">
-            <h2 className="search-hit__title">
+        <article className={`search-hit search-hit--${hit.kind}`}>
+            <p className="search-hit__meta">
+                <span className="search-hit__kind">
+                    <Icon size={14} aria-hidden="true" />
+                    {SEARCH_KIND_LABELS[hit.kind]}
+                </span>
+                {hit.badge && (
+                    <span className={hit.tone ? `search-chip search-chip--${hit.tone}` : "search-chip"}>
+                        {hit.badge}
+                    </span>
+                )}
+                {hit.position && (
+                    <span className={`search-chip search-chip--${hit.position.value}`}>{hit.position.label}</span>
+                )}
+            </p>
+            <h3 className="search-hit__title">
                 <HitLink url={hit.url}>
                     <Highlighted segments={hit.title} />
                 </HitLink>
-            </h2>
-            <p className="search-hit__meta">
-                <BadgeLib text={SEARCH_KIND_LABELS[hit.kind]} variant="secondary" />
-                {hit.badge && <BadgeLib text={hit.badge} variant="secondary" />}
-                <span>{details.join(" · ")}</span>
-            </p>
-            {hit.kind === "dossiers" && (
-                <Link className="search-link" href={`/search?dossier=${hit.id}`} prefetch={false}>
-                    Voir ses amendements et scrutins
-                </Link>
-            )}
+            </h3>
             {hit.excerpt.length > 0 && (
                 <p className="search-hit__excerpt">
                     <Highlighted segments={hit.excerpt} />
                 </p>
+            )}
+            {hit.votes && <VoteBar votes={hit.votes} />}
+            <p className="search-hit__details">{details.join(" · ")}</p>
+            {hit.kind === "dossiers" && (
+                <Link className="search-pill search-hit__action" href={`/search?dossier=${hit.id}`} prefetch={false}>
+                    Voir ses amendements et scrutins
+                </Link>
             )}
         </article>
     );
