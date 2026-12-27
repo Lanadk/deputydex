@@ -4,6 +4,9 @@ import SearchPageClient from "@/app/(ui)/components/search/search-page-client";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
 
 jest.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
+jest.mock("@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list", () => ({
+    useLegislaturesList: () => [{ id: 1, number: 17, startDate: null, endDate: null }],
+}));
 jest.mock("@/app/(ui)/gateways/search/search.gateway", () => ({ searchGateway: { search: jest.fn() } }));
 
 const search = jest.mocked(searchGateway.search);
@@ -53,7 +56,7 @@ describe("SearchPageClient", () => {
         fireEvent.click(screen.getByRole("button", { name: "Pesticides" }));
         await act(async () => page.rerender());
 
-        expect(search).toHaveBeenCalledWith("Pesticides", 1);
+        expect(search).toHaveBeenCalledWith({ q: "Pesticides", page: "1" });
         expect(screen.getByRole("searchbox")).toHaveValue("Pesticides");
     });
 
@@ -90,9 +93,32 @@ describe("SearchPageClient", () => {
         await act(async () => page.rerender());
 
         expect(search).toHaveBeenCalledTimes(1);
-        expect(search).toHaveBeenCalledWith("pollution", 1);
+        expect(search).toHaveBeenCalledWith({ q: "pollution", page: "1" });
         expect(screen.getByRole("link", { name: "Pollution" })).toHaveAttribute("href", "/debats/question/Q1");
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("searches again with the chosen filters, then resets them", async () => {
+        search.mockResolvedValue(results);
+        let page!: ReturnType<typeof renderPage>;
+        await act(async () => {
+            page = renderPage("/search?q=eau&page=3");
+        });
+        const choose = async (name: string, value: string) => {
+            fireEvent.change(screen.getByRole("combobox", { name }), { target: { value } });
+            await act(async () => page.rerender());
+        };
+
+        await choose("Trier", "recent");
+        await choose("Législature", "17");
+
+        // Changer un filtre ramène à la première page.
+        expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1", sort: "recent", legislature: "17" });
+
+        fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }));
+        await act(async () => page.rerender());
+
+        expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1" });
     });
 
     it("says when the search is unavailable", async () => {

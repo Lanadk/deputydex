@@ -1,5 +1,17 @@
 /** @jest-environment node */
+import type { SearchCriteria } from "@/app/domains/search/filters/search.filters";
 import { meilisearchSearchRepository } from "@/app/infrastructure/search/repositories/meilisearch-search.repository";
+
+const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
+    query: "eau",
+    page: 1,
+    sort: "relevance",
+    since: null,
+    type: null,
+    legislature: null,
+    answered: null,
+    ...changes,
+});
 
 const document = {
     id: "Q1",
@@ -33,7 +45,7 @@ describe("meilisearchSearchRepository", () => {
             .spyOn(global, "fetch")
             .mockResolvedValue(new Response(JSON.stringify({ hits: [document], totalHits: 1 })));
 
-        const result = await meilisearchSearchRepository.search({ query: "pollution", page: 2 });
+        const result = await meilisearchSearchRepository.search(criteria({ query: "pollution", page: 2 }));
 
         expect(result.total).toBe(1);
         expect(result.hits[0]).toMatchObject({ title: "\u0002Pollution\u0003", excerpt: "…extrait" });
@@ -43,10 +55,29 @@ describe("meilisearchSearchRepository", () => {
         expect(JSON.parse(String(init?.body))).toMatchObject({ q: "pollution", page: 2, hitsPerPage: 10 });
     });
 
+    it.each([
+        ["recent", "date:desc"],
+        ["oldest", "date:asc"],
+    ] as const)("sorts by date (%s) and applies the filters", async (sort, expected) => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(new Response(JSON.stringify({ hits: [], totalHits: 0 })));
+
+        await meilisearchSearchRepository.search(
+            criteria({ sort, since: 100, type: "QG", legislature: 17, answered: false })
+        );
+
+        expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+            sort: [expected],
+            matchingStrategy: "all",
+            filter: ["date >= 100", "category = QG", "legislature = 17", "answered = false"],
+        });
+    });
+
     it("throws with the cause when the engine refuses", async () => {
         jest.spyOn(global, "fetch").mockResolvedValue(new Response("nope", { status: 500 }));
 
-        await expect(meilisearchSearchRepository.search({ query: "eau", page: 1 })).rejects.toMatchObject({
+        await expect(meilisearchSearchRepository.search(criteria())).rejects.toMatchObject({
             message: "Failed to search",
             cause: expect.objectContaining({ message: "Search engine answered 500" }),
         });
@@ -55,7 +86,7 @@ describe("meilisearchSearchRepository", () => {
     it("throws when the engine is not configured", async () => {
         delete process.env.MEILI_URL;
 
-        await expect(meilisearchSearchRepository.search({ query: "eau", page: 1 })).rejects.toThrow(
+        await expect(meilisearchSearchRepository.search(criteria())).rejects.toThrow(
             "Search engine is not configured"
         );
     });

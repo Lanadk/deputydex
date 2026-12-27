@@ -17,8 +17,8 @@ export function SearchPending() {
 }
 
 type Props = {
-    query: string;
-    page: number;
+    /** Paramètres de la recherche : `q`, `page` et les filtres actifs. */
+    params: Record<string, string>;
     onPageChange: (page: number) => void;
 };
 
@@ -26,12 +26,15 @@ type Props = {
  * Résultats d'une recherche. À monter avec une `key` par requête : chaque
  * recherche repart du spinner, sans montrer les résultats de la précédente.
  */
-export function SearchResults({ query, page, onPageChange }: Props) {
-    const { data, loading, error, retry } = useAsyncData(() => searchGateway.search(query, page), `${page}|${query}`);
+export function SearchResults({ params, onPageChange }: Props) {
+    const { data, loading, error, retry } = useAsyncData(
+        () => searchGateway.search(params),
+        new URLSearchParams(params).toString()
+    );
 
     if (error) return <ErrorStateLib message="La recherche est indisponible pour le moment." onRetry={retry} />;
     if (loading || !data) return <SearchPending />;
-    if (data.total === 0) return <p className="search-results__count">Aucun résultat pour « {query} ».</p>;
+    if (data.total === 0) return <p className="search-results__count">Aucun résultat pour « {params.q} ».</p>;
 
     return (
         <section aria-label="Résultats">

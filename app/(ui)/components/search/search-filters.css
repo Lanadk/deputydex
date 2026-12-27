@@ -1,0 +1,23 @@
+@layer components {
+    .search-filters {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .search-filters .select-lib {
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.875rem;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    /* Un filtre actif se voit. */
+    .search-filters .search-filters__active .select-lib {
+        border-color: var(--lana-accent);
+        color: var(--lana-accent);
+    }
+}

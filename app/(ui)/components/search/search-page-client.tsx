@@ -6,6 +6,7 @@ import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib"
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
+import { SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
 import { SearchPending, SearchResults } from "@/app/(ui)/components/search/search-results";
 import { SearchTitle } from "@/app/(ui)/components/search/search-title";
 
@@ -53,6 +54,15 @@ export default function SearchPageClient() {
     };
 
     const home = !input.trim() && !query;
+    const filters = Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, read(key)])) as Record<
+        (typeof SEARCH_FILTER_KEYS)[number],
+        string
+    >;
+    // Les paramètres envoyés à l'API, sans les filtres laissés par défaut.
+    const params = Object.fromEntries(
+        Object.entries({ q: query, page: String(page), ...filters }).filter(([, value]) => value)
+    );
+    const search = new URLSearchParams(params).toString();
 
     return (
         <div className={home ? "search-page search-page--home" : "search-page"}>
@@ -81,10 +91,13 @@ export default function SearchPageClient() {
                     ))}
                 </div>
             )}
+            {!home && <SearchFilters values={filters} onChange={write} />}
             {input.trim() !== query ? (
                 <SearchPending />
             ) : (
-                query && <SearchResults key={`${page}|${query}`} query={query} page={page} onPageChange={(next) => write({ page: String(next) })} />
+                query && (
+                    <SearchResults key={search} params={params} onPageChange={(next) => write({ page: String(next) })} />
+                )
             )}
         </div>
     );
