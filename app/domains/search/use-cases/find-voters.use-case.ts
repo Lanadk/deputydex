@@ -1,4 +1,5 @@
 import type { IScrutinDetailRepository } from "@/app/domains/scrutins/repositories/IScrutinDetailRepository";
+import { HIGHLIGHT_END, HIGHLIGHT_START } from "@/app/domains/search/constants/search.constants";
 import type { BallotVotersDTO, VoterGroupDTO } from "@/app/domains/search/dto/search-result.dto";
 import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
 import type { VotePosition } from "@/app/domains/votes/vote-position";
@@ -12,7 +13,7 @@ const WHOLE_TEXT = /^(?:l['’]ensemble|la proposition de résolution|la motion 
 export type VoteRepository = Pick<IScrutinDetailRepository, "getScrutinVotes">;
 
 /** Le titre sans les marques de surlignage du moteur. */
-const plain = (title: string) => title.replace(/[\u0002\u0003]/g, "");
+const plain = (title: string) => title.replaceAll(HIGHLIGHT_START, "").replaceAll(HIGHLIGHT_END, "");
 
 const byWholeTextThenDate = (a: SearchHitEntity, b: SearchHitEntity) =>
     Number(WHOLE_TEXT.test(plain(b.title))) - Number(WHOLE_TEXT.test(plain(a.title))) || (b.date ?? 0) - (a.date ?? 0);

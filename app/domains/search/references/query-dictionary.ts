@@ -523,11 +523,20 @@ const GOVERNMENT_RULES: QueryRule[] = GOVERNMENTS.map(({ name, words, from, to }
         `gouvernement ${name}`,
     ),
 );
+/** Devant le mot final : le contenu, puis un sujet ; « enfants adoptés » reste un sujet. */
+const takesOutcome = (before: string[]) => {
+    const words = before.filter((word) => word !== "_" && word !== "les");
+    const [content = ""] = words;
+    const last = words.at(-1) ?? "";
+    return ["amendements", "scrutins", "votes"].includes(content) && words.length > 1 && !["enfants", "animaux"].includes(last);
+};
+
 /** « amendements sur l'eau adoptés » : le sort rejeté en fin de phrase. */
 const TRAILING_OUTCOME_RULE: QueryRule = {
-    pattern: /(?<=^(?:_ )*(?:les )?(?:amendements|scrutins|votes) .+ )(?<!\b(?:enfants|animaux) )(adoptee?s?|rejetee?s?)$/,
+    pattern: /\b(?:adoptee?s?|rejetee?s?)$/,
     read: (match) => {
-        const adopted = match[1]?.startsWith("adopt");
+        if (!takesOutcome(match.input.slice(0, match.index).trim().split(" "))) return null;
+        const adopted = match[0].startsWith("adopt");
         return { criteria: { outcome: adopted ? "adopted" : "rejected" }, label: adopted ? "adoptés" : "rejetés" };
     },
 };
