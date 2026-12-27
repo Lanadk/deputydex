@@ -16,7 +16,7 @@ const MAX_CHARTS = 2;
 
 const stem = (word: string) => {
     const singular = word.length > 3 ? word.replace(/[sx]$/, "") : word;
-    return singular.length > 4 ? singular.replace(/e+$/, "") : singular;
+    return singular.length > 4 ? singular.replace(/(?<!e)e+$/, "") : singular;
 };
 
 const isWord = (word: string) => !IGNORED.has(word) && !/^\d+(?:e|eme)?$/.test(word);

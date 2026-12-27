@@ -135,7 +135,7 @@ export const GROUP_COMPARISON = {
     subject: /\b(groupes?|partis?)\b/,
     superlative: /\b(plus|moins|mieux|majorite|classement|palmares|top)\b/,
     /** « quels députés du groupe… » parle de personnes, pas de groupes. */
-    people: /^qui\b|\b(?:quels?|quelles?) (?:sont les )?(?:deputes?|deputees?|elus?|elues?)\b/,
+    people: /(?:^qui\b)|(?:\b(?:quels?|quelles?) (?:sont les )?(?:deputes?|deputees?|elus?|elues?)\b)/,
 };
 
 /** Mots d'une comparaison qui n'en sont pas le sujet. */
