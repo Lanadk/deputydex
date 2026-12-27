@@ -2,22 +2,57 @@
     .search-filters {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
         align-items: center;
-        gap: 8px;
+        column-gap: 18px;
+        row-gap: 4px;
+        margin-top: -16px;
+        padding-inline: 16px;
     }
 
+    /* Des menus en simple texte, sans cadre ni fond. */
     .search-filters .select-lib {
-        padding: 6px 14px;
-        border-radius: 999px;
-        font-size: 0.875rem;
-        text-align: center;
+        field-sizing: content;
+        max-width: 220px;
+        padding: 2px 14px 2px 0;
+        border: 0;
+        border-radius: 4px;
+        background-color: transparent !important;
+        color: var(--lana-text-muted);
+        font-size: 0.8125rem;
         cursor: pointer;
     }
 
-    /* Un filtre actif se voit. */
-    .search-filters .search-filters__active .select-lib {
-        border-color: var(--lana-accent);
+    .search-filters .select-lib:hover,
+    .search-filters .search-filters__item--active .select-lib {
         color: var(--lana-accent);
+    }
+
+    .search-filters__item {
+        position: relative;
+    }
+
+    .search-filters__item::after {
+        content: "▾";
+        position: absolute;
+        top: 50%;
+        right: 0;
+        translate: 0 -50%;
+        color: var(--lana-text-muted);
+        font-size: 0.75rem;
+        pointer-events: none;
+    }
+
+    .search-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--lana-text-muted);
+        font-size: 0.8125rem;
+        cursor: pointer;
+    }
+
+    .search-link:hover {
+        color: var(--lana-accent);
+        text-decoration: underline;
     }
 }

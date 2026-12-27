@@ -1,0 +1,44 @@
+@layer components {
+    .search-understood {
+        color: var(--lana-text-muted);
+        font-size: 0.875rem;
+    }
+
+    .search-understood__notice {
+        color: var(--lana-foreground);
+    }
+
+    .search-deputies {
+        margin-block: 12px;
+    }
+
+    .search-deputies__title {
+        font-size: 0.875rem;
+        color: var(--lana-text-muted);
+    }
+
+    .search-deputies__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 4px 12px;
+        margin-top: 6px;
+    }
+
+    .search-deputies__item {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .search-deputies__item span {
+        color: var(--lana-text-muted);
+        font-size: 0.8125rem;
+    }
+
+    .search-deputies__item:hover strong {
+        color: var(--lana-accent);
+        text-decoration: underline;
+    }
+}

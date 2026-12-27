@@ -7,7 +7,15 @@ jest.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams
 jest.mock("@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list", () => ({
     useLegislaturesList: () => [{ id: 1, number: 17, startDate: null, endDate: null }],
 }));
-jest.mock("@/app/(ui)/gateways/search/search.gateway", () => ({ searchGateway: { search: jest.fn() } }));
+jest.mock("@/app/(ui)/gateways/search/search.gateway", () => ({
+    searchGateway: {
+        search: jest.fn(),
+        getOptions: jest.fn().mockResolvedValue({
+            groups: [{ id: "EPR", label: "Ensemble", codes: ["EPR"] }],
+            deputies: [{ uid: "PA1", name: "Martin Ada", groupCodes: ["EPR"] }],
+        }),
+    },
+}));
 
 const search = jest.mocked(searchGateway.search);
 
@@ -31,6 +39,8 @@ const results = {
     page: 1,
     pageSize: 10,
     pageCount: 1,
+    interpretation: null,
+    topDeputies: [],
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -53,11 +63,11 @@ describe("SearchPageClient", () => {
         search.mockResolvedValue(results);
         const page = renderPage();
 
-        fireEvent.click(screen.getByRole("button", { name: "Pesticides" }));
+        fireEvent.click(screen.getByRole("button", { name: "Hôpitaux ruraux" }));
         await act(async () => page.rerender());
 
-        expect(search).toHaveBeenCalledWith({ q: "Pesticides", page: "1" });
-        expect(screen.getByRole("searchbox")).toHaveValue("Pesticides");
+        expect(search).toHaveBeenCalledWith({ q: "Hôpitaux ruraux", page: "1" });
+        expect(screen.getByRole("searchbox")).toHaveValue("Hôpitaux ruraux");
     });
 
     it("empties the input when the menu brings back the empty page", async () => {
@@ -109,16 +119,41 @@ describe("SearchPageClient", () => {
             await act(async () => page.rerender());
         };
 
+        fireEvent.click(screen.getByRole("button", { name: "Outils" }));
+        await act(async () => {});
         await choose("Trier", "recent");
         await choose("Législature", "17");
 
         // Changer un filtre ramène à la première page.
         expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1", sort: "recent", legislature: "17" });
 
-        fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }));
+        fireEvent.click(screen.getByRole("button", { name: "Effacer" }));
         await act(async () => page.rerender());
 
         expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1" });
+    });
+
+    it("says what was understood, ranks the deputies and can search the words as typed", async () => {
+        search.mockResolvedValue({
+            ...results,
+            interpretation: { groups: [{ id: "EPR", label: "Ensemble" }], deputy: null, text: "eau", notices: ["votes"] },
+            topDeputies: [{ uid: "PA1", name: "Ada Martin", group: "EPR", count: 3 }],
+        });
+        let page!: ReturnType<typeof renderPage>;
+        await act(async () => {
+            page = renderPage("/search?q=eau");
+        });
+
+        expect(screen.getByText(/Compris : groupe Ensemble/)).toBeInTheDocument();
+        expect(screen.getByText(/ne couvre pas encore les votes/)).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: /Ada Martin/ }));
+        await act(async () => page.rerender());
+        expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1", deputy: "PA1" });
+
+        fireEvent.click(screen.getByRole("button", { name: "Chercher la phrase telle quelle" }));
+        await act(async () => page.rerender());
+        expect(search).toHaveBeenLastCalledWith({ q: "eau", page: "1", deputy: "PA1", literal: "yes" });
     });
 
     it("says when the search is unavailable", async () => {

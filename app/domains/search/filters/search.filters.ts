@@ -16,12 +16,23 @@ export type SearchFilters = {
     type: TypeQuestion | null;
     legislature: number | null;
     answered: boolean | null;
+    /** Famille de groupe (`SOC`), choisie dans les filtres. */
+    group: string | null;
+    /** Uid du député choisi dans les filtres. */
+    deputy: string | null;
+    /** La phrase telle quelle : rien n'en est déduit. */
+    literal: boolean;
 };
 
-/** Ce que le repository cherche : la période est devenue une date. */
-export type SearchCriteria = Omit<SearchFilters, "period"> & {
+/** Ce que le repository cherche, une fois la phrase interprétée. */
+export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "legislature" | "answered"> & {
+    text: string;
     /** Secondes depuis 1970 : rien de plus ancien. */
     since: number | null;
+    /** Vide : tous les groupes. */
+    groupCodes: string[];
+    actorUid: string | null;
+    countAuthors: boolean;
 };
 
 type Params = Partial<Record<keyof SearchFilters | "q", string | null>>;
@@ -34,6 +45,9 @@ const positiveInteger = (value: string | null | undefined): number | null => {
     return Number.isInteger(number) && number > 0 ? number : null;
 };
 
+const matching = (pattern: RegExp, value: string | null | undefined): string | null =>
+    value && pattern.test(value) ? value : null;
+
 /** Lit les paramètres d'URL ; une valeur absente ou invalide est remplacée, jamais refusée. */
 export function parseSearchFilters(params: Params): SearchFilters {
     const answered = oneOf(["yes", "no"], params.answered);
@@ -45,5 +59,8 @@ export function parseSearchFilters(params: Params): SearchFilters {
         type: oneOf(TYPES_QUESTION, params.type) ?? null,
         legislature: positiveInteger(params.legislature),
         answered: answered ? answered === "yes" : null,
+        group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
+        deputy: matching(/^PA\d{1,10}$/, params.deputy),
+        literal: params.literal === "yes",
     };
 }

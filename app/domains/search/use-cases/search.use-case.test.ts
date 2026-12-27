@@ -1,6 +1,7 @@
 import { isErr, isOk } from "@/app/_shared/result-pattern/result";
 import { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
 import { parseSearchFilters, SearchFilters } from "@/app/domains/search/filters/search.filters";
+import { ISearchLexiconRepository } from "@/app/domains/search/repositories/ISearchLexiconRepository";
 import { ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
 import { periodStart, searchUseCase } from "@/app/domains/search/use-cases/search.use-case";
 
@@ -22,11 +23,18 @@ const filtersFor = (query: string, page = 1): SearchFilters => ({ ...parseSearch
 
 const repositoryWith = (search: ISearchRepository["search"]): ISearchRepository => ({ search });
 
+const lexicon = {
+    groups: [{ id: "EPR", label: "Ensemble", codes: ["EPR"], aliases: [{ text: "EPR", match: "any" as const, unless: [] }] }],
+    deputies: [{ id: "PA1", firstName: "Ada", lastName: "Martin", currentGroup: "EPR", groupCodes: ["EPR"] }],
+};
+const lexiconRepository: ISearchLexiconRepository = { getLexicon: async () => lexicon };
+const found = { hits: [hit], total: 21, authorCounts: [] };
+
 describe("searchUseCase", () => {
     it("maps the hits and computes the pagination", async () => {
-        const repository = repositoryWith(async () => ({ hits: [hit], total: 21 }));
+        const repository = repositoryWith(async () => found);
 
-        const result = await searchUseCase(repository, filtersFor("pollution", 2));
+        const result = await searchUseCase(repository, lexiconRepository, filtersFor("pollution", 2));
 
         expect(isOk(result) && result.data).toMatchObject({ total: 21, page: 2, pageSize: 10, pageCount: 3 });
         expect(isOk(result) && result.data.items[0]).toMatchObject({
@@ -43,7 +51,7 @@ describe("searchUseCase", () => {
     it("does not query the engine when there is nothing to search", async () => {
         const search = jest.fn();
 
-        const result = await searchUseCase(repositoryWith(search), filtersFor(""));
+        const result = await searchUseCase(repositoryWith(search), lexiconRepository, filtersFor(""));
 
         expect(isOk(result) && result.data).toMatchObject({ items: [], total: 0, pageCount: 1 });
         expect(search).not.toHaveBeenCalled();
@@ -55,9 +63,41 @@ describe("searchUseCase", () => {
             throw new Error("down");
         });
 
-        const result = await searchUseCase(repository, filtersFor("eau"));
+        const result = await searchUseCase(repository, lexiconRepository, filtersFor("eau"));
 
         expect(isErr(result) && result.error).toBe("DB_ERROR");
+    });
+});
+
+describe("searchUseCase, understanding the query", () => {
+    const run = async (changes: Partial<SearchFilters>, authorCounts: { uid: string; count: number }[] = []) => {
+        const search = jest.fn().mockResolvedValue({ ...found, authorCounts });
+        const result = await searchUseCase(repositoryWith(search), lexiconRepository, { ...filtersFor(""), ...changes });
+        return { criteria: search.mock.calls[0]?.[0], data: isOk(result) ? result.data : undefined };
+    };
+
+    it("filters on the group named in the sentence and ranks the deputies", async () => {
+        const { criteria, data } = await run({ query: "Quels députés EPR sur l'eau" }, [
+            { uid: "PA1", count: 4 },
+            { uid: "PA999", count: 2 },
+        ]);
+
+        expect(criteria).toMatchObject({ text: "eau", groupCodes: ["EPR"], actorUid: null, countAuthors: true });
+        expect(data?.interpretation).toMatchObject({ groups: [{ id: "EPR", label: "Ensemble" }], text: "eau" });
+        expect(data?.topDeputies).toEqual([{ uid: "PA1", count: 4, name: "Ada Martin", group: "EPR" }]);
+    });
+
+    it("searches the words as typed when asked to", async () => {
+        const { criteria, data } = await run({ query: "Quels députés EPR", literal: true });
+
+        expect(criteria).toMatchObject({ text: "Quels députés EPR", groupCodes: [], countAuthors: false });
+        expect(data?.interpretation).toBeNull();
+    });
+
+    it("lets the chosen filters win", async () => {
+        const { criteria } = await run({ query: "eau", group: "EPR", deputy: "PA1" });
+
+        expect(criteria).toMatchObject({ text: "eau", groupCodes: ["EPR"], actorUid: "PA1" });
     });
 });
 
@@ -73,7 +113,7 @@ describe("periodStart", () => {
 });
 
 describe("parseSearchFilters", () => {
-    const defaults = { sort: "relevance", period: "all", type: null, legislature: null, answered: null };
+    const defaults = { sort: "relevance", period: "all", type: null, legislature: null, answered: null, group: null, deputy: null, literal: false };
 
     it("reads the filters and ignores unknown values", () => {
         expect(

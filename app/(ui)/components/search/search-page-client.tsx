@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
@@ -14,7 +14,7 @@ import { SearchTitle } from "@/app/(ui)/components/search/search-title";
 const TYPING_DELAY_MS = 400;
 
 /** Proposées tant que rien n'est saisi. */
-const SUGGESTIONS = ["Transition énergétique", "Pouvoir d'achat", "Hôpitaux ruraux", "Pesticides", "Logement étudiant"];
+const SUGGESTIONS = ["Quels députés EPR sur les pesticides ?", "Hôpitaux ruraux", "Pouvoir d'achat", "Transition énergétique"];
 
 export default function SearchPageClient() {
     // La requête et la page sont dans l'adresse : lien partageable, retour du navigateur.
@@ -35,7 +35,8 @@ export default function SearchPageClient() {
 
     useEffect(() => {
         // Ne rien écrire si la requête n'a pas changé : cela ramènerait à la page 1.
-        if (typed !== (new URLSearchParams(window.location.search).get("q") ?? "")) write({ q: typed });
+        // Une nouvelle phrase est de nouveau interprétée.
+        if (typed !== (new URLSearchParams(window.location.search).get("q") ?? "")) write({ q: typed, literal: "" });
     }, [typed, write]);
 
     useEffect(() => {
@@ -50,7 +51,7 @@ export default function SearchPageClient() {
 
     const suggest = (suggestion: string) => {
         setInput(suggestion);
-        write({ q: suggestion });
+        write({ q: suggestion, literal: "" });
     };
 
     const home = !input.trim() && !query;
@@ -58,9 +59,10 @@ export default function SearchPageClient() {
         (typeof SEARCH_FILTER_KEYS)[number],
         string
     >;
+    const literal = read("literal");
     // Les paramètres envoyés à l'API, sans les filtres laissés par défaut.
     const params = Object.fromEntries(
-        Object.entries({ q: query, page: String(page), ...filters }).filter(([, value]) => value)
+        Object.entries({ q: query, page: String(page), literal, ...filters }).filter(([, value]) => value)
     );
     const search = new URLSearchParams(params).toString();
 
@@ -80,14 +82,9 @@ export default function SearchPageClient() {
             {home && (
                 <div className="search-suggestions">
                     {SUGGESTIONS.map((suggestion) => (
-                        <ButtonLib
-                            key={suggestion}
-                            text={suggestion}
-                            size="small"
-                            variant="tertiary"
-                            type="button"
-                            onClick={() => suggest(suggestion)}
-                        />
+                        <BareButtonLib key={suggestion} className="search-link" onClick={() => suggest(suggestion)}>
+                            {suggestion}
+                        </BareButtonLib>
                     ))}
                 </div>
             )}
@@ -96,7 +93,12 @@ export default function SearchPageClient() {
                 <SearchPending />
             ) : (
                 query && (
-                    <SearchResults key={search} params={params} onPageChange={(next) => write({ page: String(next) })} />
+                    <SearchResults
+                        key={search}
+                        params={params}
+                        onPageChange={(next) => write({ page: String(next) })}
+                        onRefine={write}
+                    />
                 )
             )}
         </div>

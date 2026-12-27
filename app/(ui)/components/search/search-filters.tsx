@@ -1,13 +1,17 @@
 "use client";
 
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { SelectLib, SelectOption } from "@/app/(ui)/component-library/molecules/select/select-lib";
+import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
+import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
 import type { SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";
 
 /** Les filtres gardés dans l'adresse ; la première valeur d'une liste est celle par défaut (absente de l'adresse). */
-export const SEARCH_FILTER_KEYS = ["sort", "period", "type", "legislature", "answered"] as const;
+export const SEARCH_FILTER_KEYS = ["sort", "period", "group", "deputy", "type", "legislature", "answered"] as const;
 export type SearchFilterKey = (typeof SEARCH_FILTER_KEYS)[number];
 
 const SORT_LABELS: Record<SearchSort, string> = {
@@ -31,12 +35,35 @@ type Props = {
     onChange: (changes: Partial<Record<SearchFilterKey, string>>) => void;
 };
 
-export function SearchFilters({ values, onChange }: Props) {
+function FilterList({ values, onChange }: Props) {
     const legislatures = useLegislaturesList();
+    // Sans les listes (moteur indisponible), les autres filtres restent utilisables.
+    const { data } = useAsyncData(() => searchGateway.getOptions(), "search-options");
+    const groups = data?.groups ?? [];
+    const groupCodes = groups.find((group) => group.id === values.group)?.codes;
+    const deputies = (data?.deputies ?? []).filter(
+        (deputy) => !groupCodes || deputy.groupCodes.some((code) => groupCodes.includes(code))
+    );
 
     const filters: { key: SearchFilterKey; label: string; options: SelectOption[] }[] = [
         { key: "sort", label: "Trier", options: toOptions(SORT_LABELS) },
         { key: "period", label: "Période", options: toOptions(PERIOD_LABELS) },
+        {
+            key: "group",
+            label: "Groupe politique",
+            options: [
+                { value: "all", label: "Tous les groupes" },
+                ...groups.map((group) => ({ value: group.id, label: group.label })),
+            ],
+        },
+        {
+            key: "deputy",
+            label: "Député",
+            options: [
+                { value: "all", label: "Tous les députés" },
+                ...deputies.map((deputy) => ({ value: deputy.uid, label: deputy.name })),
+            ],
+        },
         {
             key: "type",
             label: "Type de question",
@@ -60,30 +87,41 @@ export function SearchFilters({ values, onChange }: Props) {
         },
     ];
 
+    return filters.map(({ key, label, options }) => {
+        const byDefault = options[0]?.value ?? "";
+        return (
+            <SelectLib
+                key={key}
+                ariaLabel={label}
+                placeholder=""
+                className={values[key] ? "search-filters__item search-filters__item--active" : "search-filters__item"}
+                options={options}
+                value={values[key] || byDefault}
+                onChange={(value) => onChange({ [key]: value === byDefault ? "" : value })}
+            />
+        );
+    });
+}
+
+/** Comme « Outils » sur Google : les filtres sont repliés tant qu'on n'en a pas besoin. */
+export function SearchFilters({ values, onChange }: Props) {
+    const active = SEARCH_FILTER_KEYS.some((key) => values[key]);
+    const [opened, setOpened] = useState(false);
+    const shown = opened || active;
+
     return (
         <div className="search-filters">
-            {filters.map(({ key, label, options }) => {
-                const byDefault = options[0]?.value ?? "";
-                return (
-                    <SelectLib
-                        key={key}
-                        ariaLabel={label}
-                        placeholder=""
-                        className={values[key] ? "search-filters__active" : undefined}
-                        options={options}
-                        value={values[key] || byDefault}
-                        onChange={(value) => onChange({ [key]: value === byDefault ? "" : value })}
-                    />
-                );
-            })}
-            {SEARCH_FILTER_KEYS.some((key) => values[key]) && (
-                <ButtonLib
-                    text="Réinitialiser"
-                    size="small"
-                    variant="tertiary"
-                    type="button"
+            <BareButtonLib className="search-link" aria-expanded={shown} onClick={() => setOpened(!shown)}>
+                <SlidersHorizontal size={14} aria-hidden="true" /> Outils
+            </BareButtonLib>
+            {shown && <FilterList values={values} onChange={onChange} />}
+            {active && (
+                <BareButtonLib
+                    className="search-link"
                     onClick={() => onChange(Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, ""])))}
-                />
+                >
+                    Effacer
+                </BareButtonLib>
             )}
         </div>
     );
