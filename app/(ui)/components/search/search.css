@@ -235,3 +235,14 @@
         opacity: 0.75;
     }
 }
+
+@layer components {
+    /* Le dossier auquel la liste est limitée. */
+    .search-results__dossier {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        font-weight: 600;
+    }
+}

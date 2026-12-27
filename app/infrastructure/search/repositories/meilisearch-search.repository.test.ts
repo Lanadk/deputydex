@@ -17,6 +17,7 @@ const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
     actorUids: null,
     ministries: [],
     facets: [],
+    dossier: null,
     ...changes,
 });
 
@@ -129,6 +130,21 @@ describe("meilisearchSearchRepository", () => {
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
             queries: [{ filter: ["results = adopted"] }, { filter: ['category = "adopté"'] }],
         });
+    });
+
+    it("limits to a dossier and reads its title", async () => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValueOnce(new Response(JSON.stringify({ hits: [], totalHits: 0 })))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ hits: [{ title: "Fin de vie" }] })));
+
+        await meilisearchSearchRepository.search(criteria({ kinds: ["ballots"], dossier: "D1" }));
+        await expect(meilisearchSearchRepository.getDossierTitle("D1")).resolves.toBe("Fin de vie");
+
+        expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+            queries: [{ filter: ['dossierUid = "D1"'] }],
+        });
+        expect(fetchMock.mock.calls[1]?.[0]).toBe("http://engine/indexes/dossiers/search");
     });
 
     it("does not call the engine when no content can answer", async () => {

@@ -30,6 +30,8 @@ ull : tous les contenus. */
     group: string | null;
     /** Uid du député choisi dans les filtres. */
     deputy: string | null;
+    /** Uid du dossier dont on veut les amendements et les scrutins. */
+    dossier: string | null;
     /** La phrase telle quelle : rien n'en est déduit. */
     literal: boolean;
 };
@@ -40,6 +42,9 @@ export type SearchFacet = "authors" | "years" | "groups" | "ministries";
 /** Ce que le repository cherche, une fois la phrase interprétée. */
 export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "legislature" | "answered"> & {
     text: string;
+    /** 
+ull : tous les dossiers. */
+    dossier: string | null;
     /** Les index à interroger ; vide : aucun ne peut répondre à ces filtres. */
     kinds: SearchKind[];
     outcome: SearchOutcome | null;
@@ -84,6 +89,7 @@ export function parseSearchFilters(params: Params): SearchFilters {
         answered: answered ? answered === "yes" : null,
         group: matching(/^[A-Z0-9-]{1,20}$/, params.group),
         deputy: matching(/^PA\d{1,10}$/, params.deputy),
+        dossier: matching(/^DLR\w{1,30}$/, params.dossier),
         literal: params.literal === "yes",
     };
 }

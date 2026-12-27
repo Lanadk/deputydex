@@ -43,6 +43,7 @@ const results = {
     topDeputies: [],
     breakdowns: [],
     ranking: null,
+    dossier: null,
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -60,6 +61,18 @@ describe("SearchPageClient", () => {
         search.mockReset();
     });
     afterEach(() => jest.useRealTimers());
+
+    it("shows the dossier it is limited to, and lets it go", async () => {
+        search.mockResolvedValue({ ...results, dossier: { uid: "DLR5L17N1", title: "Fin de vie" } });
+        const page = renderPage("/search?dossier=DLR5L17N1");
+
+        await act(async () => page.rerender());
+
+        expect(search).toHaveBeenCalledWith({ page: "1", dossier: "DLR5L17N1" });
+        expect(screen.getByText(/du dossier « Fin de vie »/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Retirer" }));
+        expect(window.location.search).toBe("");
+    });
 
     it("searches a suggestion on click", async () => {
         search.mockResolvedValue(results);

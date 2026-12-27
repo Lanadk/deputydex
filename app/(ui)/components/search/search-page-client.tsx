@@ -60,7 +60,9 @@ export default function SearchPageClient() {
         write({ q: suggestion, literal: "" });
     };
 
-    const home = !input.trim() && !query;
+    // Un dossier choisi se consulte sans rien saisir.
+    const dossier = read("dossier");
+    const home = !input.trim() && !query && !dossier;
     const filters = Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, read(key)])) as Record<
         (typeof SEARCH_FILTER_KEYS)[number],
         string
@@ -104,7 +106,7 @@ export default function SearchPageClient() {
             {input.trim() !== query ? (
                 <SearchPending />
             ) : (
-                query && (
+                (query || dossier) && (
                     <SearchResults
                         key={search}
                         params={params}

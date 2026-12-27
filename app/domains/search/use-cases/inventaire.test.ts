@@ -63,7 +63,10 @@ const sitting = lexicon.deputies.map((one) => ({
 async function ask(question: string) {
     let engine: SearchCriteria | null = null;
     const result = await searchUseCase(
-        { search: async (criteria) => ((engine = criteria), { hits: [], total: 0, facets: {} }) },
+        {
+            search: async (criteria) => ((engine = criteria), { hits: [], total: 0, facets: {} }),
+            getDossierTitle: async () => null,
+        },
         { getLexicon: async () => lexicon },
         { getRates: async () => [], getLegislatures: async () => [16, 17] },
         { getDeputesList: async () => sitting as never },

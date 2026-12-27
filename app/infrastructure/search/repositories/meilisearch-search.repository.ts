@@ -4,7 +4,7 @@ import { HIGHLIGHT_END, HIGHLIGHT_START, SEARCH_PAGE_SIZE } from "@/app/domains/
 import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
 import type { SearchCriteria, SearchFacet, SearchKind } from "@/app/domains/search/filters/search.filters";
 import type { ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
-import { searchIndexes } from "@/app/infrastructure/search/meilisearch-client";
+import { searchIndex, searchIndexes } from "@/app/infrastructure/search/meilisearch-client";
 
 /** Les index, alimentés par `deputydex-search`, portent le nom du contenu. */
 const EXCERPT_WORDS = 40;
@@ -75,7 +75,7 @@ function outcomeFilter(kind: SearchKind, outcome: SearchCriteria["outcome"]): st
 
 /** Les textes sont échappés par `JSON.stringify` ; les autres valeurs sont des nombres ou des listes fermées. */
 function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
-    const { since, until, type, legislature, answered, groupCodes, actorUids, ministries, outcome } = criteria;
+    const { since, until, type, legislature, answered, groupCodes, actorUids, ministries, outcome, dossier } = criteria;
     return [
         since === null ? null : `date >= ${since}`,
         until === null ? null : `date <= ${until}`,
@@ -86,6 +86,7 @@ function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
         actorUids === null ? null : `actorUids IN ${JSON.stringify(actorUids)}`,
         ministries.length === 0 ? null : `ministry IN ${JSON.stringify(ministries)}`,
         outcomeFilter(kind, outcome),
+        dossier === null ? null : `dossierUid = ${JSON.stringify(dossier)}`,
     ].filter((clause) => clause !== null);
 }
 
@@ -123,6 +124,15 @@ function toRequest(criteria: SearchCriteria) {
 }
 
 export const meilisearchSearchRepository: ISearchRepository = {
+    async getDossierTitle(uid) {
+        try {
+            const filter = `dossierUid = ${JSON.stringify(uid)}`;
+            const body = await searchIndex<{ hits: { title: string }[] }>("dossiers", { q: "", filter, limit: 1 });
+            return body.hits[0]?.title ?? null;
+        } catch (error) {
+            throw new Error("Failed to read a dossier", { cause: error });
+        }
+    },
     async search(criteria) {
         if (criteria.kinds.length === 0) return { hits: [], total: 0, facets: {} };
         try {

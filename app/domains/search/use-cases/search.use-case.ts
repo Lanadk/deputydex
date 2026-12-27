@@ -158,14 +158,14 @@ export async function searchUseCase(
     now: Date = new Date(),
 ): Promise<Result<SearchResultDTO, "DB_ERROR">> {
     const page = { page: filters.page, pageSize: SEARCH_PAGE_SIZE };
-    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null };
+    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null, dossier: null };
     // Rien à chercher : le moteur renverrait tous ses documents.
-    if (!filters.query) return ok({ ...nothing, interpretation: null });
+    if (!filters.query && !filters.dossier) return ok({ ...nothing, interpretation: null });
 
     const known = await fromRepository(() => lexiconRepository.getLexicon());
     if (isErr(known)) return known;
     const lexicon = known.data;
-    const interpretation = filters.literal
+    const interpretation = filters.literal || !filters.query
         ? asTyped(filters.query)
         : interpretQueryUseCase(filters.query, lexicon, now);
     const applied = applyDetections(filters, interpretation.detections, now);
@@ -250,12 +250,22 @@ export async function searchUseCase(
         return ok({ ...nothing, interpretation: understood });
     }
     // Aucun député ne remplit les critères : inutile d'interroger le moteur.
-    if (actorUids?.length === 0) return ok({ ...nothing, interpretation: understood });
+    if (actorUids?.length === 0 && !filters.dossier) return ok({ ...nothing, interpretation: understood });
 
     const wantsAuthors = interpretation.wantsDeputies && !(filters.deputy || deputy);
     const facets: SearchFacet[] = [...interpretation.breakdowns, ...(wantsAuthors ? ["authors" as const] : [])];
+    let dossier: SearchResultDTO["dossier"] = null;
+    if (filters.dossier) {
+        const uid = filters.dossier;
+        const title = await fromRepository(() => repository.getDossierTitle(uid));
+        if (isErr(title)) return title;
+        dossier = { uid, title: title.data ?? "Dossier inconnu" };
+    }
     const asked = {
         ...criteria,
+        dossier: filters.dossier,
+        // Sans mots, aucune pertinence : un dossier se lit du plus récent au plus ancien.
+        sort: !text && filters.dossier && criteria.sort === "relevance" ? ("recent" as const) : criteria.sort,
         groupCodes: groups.flatMap((group) => group.codes),
         actorUids,
         ministries,
@@ -274,6 +284,7 @@ export async function searchUseCase(
         ...page,
         interpretation: understood,
         ranking: null,
+        dossier,
         topDeputies: toTopDeputies(
             read.data.facets,
             lexicon,

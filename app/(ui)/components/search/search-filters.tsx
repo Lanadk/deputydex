@@ -11,7 +11,7 @@ import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/qu
 import type { SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";
 
 /** Les filtres gardés dans l'adresse ; la première valeur d'une liste est celle par défaut (absente de l'adresse). */
-export const SEARCH_FILTER_KEYS = ["sort", "period", "group", "deputy", "type", "legislature", "answered"] as const;
+export const SEARCH_FILTER_KEYS = ["sort", "period", "group", "deputy", "type", "legislature", "answered", "dossier"] as const;
 export type SearchFilterKey = (typeof SEARCH_FILTER_KEYS)[number];
 
 const SORT_LABELS: Record<SearchSort, string> = {

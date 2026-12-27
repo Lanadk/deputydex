@@ -70,4 +70,6 @@ export interface SearchResultDTO extends PaginatedResult<SearchHitDTO> {
     /** Répartition des résultats : par année, par groupe, par ministère. */
     breakdowns: BreakdownDTO[];
     ranking: RankingDTO | null;
+    /** Le dossier auquel la recherche est limitée. */
+    dossier: { uid: string; title: string } | null;
 }

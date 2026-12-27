@@ -2,19 +2,19 @@
 import type { SearchCriteria, SearchKind } from "@/app/domains/search/filters/search.filters";
 import { SEARCH_KINDS } from "@/app/domains/search/filters/search.filters";
 
-type Capability = "type" | "answered" | "ministries" | "groups" | "authors" | "outcome";
+type Capability = "type" | "answered" | "ministries" | "groups" | "authors" | "outcome" | "dossier";
 
 const CAPABILITIES: Record<SearchKind, Capability[]> = {
     questions: ["type", "answered", "ministries", "groups", "authors"],
-    amendments: ["groups", "authors", "outcome"],
+    amendments: ["groups", "authors", "outcome", "dossier"],
     speeches: ["groups", "authors"],
-    ballots: ["outcome"],
+    ballots: ["outcome", "dossier"],
     dossiers: ["authors"],
 };
 
 type Asked = Pick<
     SearchCriteria,
-    "type" | "answered" | "ministries" | "groupCodes" | "actorUids" | "outcome" | "facets"
+    "type" | "answered" | "ministries" | "groupCodes" | "actorUids" | "outcome" | "dossier" | "facets"
 >;
 
 /** Les contenus qui peuvent répondre : un filtre qu'un contenu ignore l'écarte. */
@@ -27,6 +27,7 @@ export function kindsFor(chosen: SearchKind | null, asked: Asked): SearchKind[] 
         (asked.groupCodes.length > 0 || facets.includes("groups")) && "groups",
         (asked.actorUids !== null || facets.includes("authors")) && "authors",
         asked.outcome !== null && "outcome",
+        asked.dossier !== null && "dossier",
     ];
     return (chosen ? [chosen] : [...SEARCH_KINDS]).filter((kind) =>
         needed.every((capability) => !capability || CAPABILITIES[kind].includes(capability)),

@@ -54,6 +54,11 @@ export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
                 {hit.badge && <BadgeLib text={hit.badge} variant="secondary" />}
                 <span>{details.join(" · ")}</span>
             </p>
+            {hit.kind === "dossiers" && (
+                <Link className="search-link" href={`/search?dossier=${hit.id}`} prefetch={false}>
+                    Voir ses amendements et scrutins
+                </Link>
+            )}
             {hit.excerpt.length > 0 && (
                 <p className="search-hit__excerpt">
                     <Highlighted segments={hit.excerpt} />

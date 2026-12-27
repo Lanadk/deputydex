@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
@@ -60,13 +61,24 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
             </section>
         );
     }
+    const dossier = data.dossier && (
+        <p className="search-results__dossier">
+            Amendements et scrutins du dossier « {data.dossier.title} »
+            <BareButtonLib className="search-link" onClick={() => onRefine({ dossier: "" })}>
+                Retirer
+            </BareButtonLib>
+        </p>
+    );
     if (data.total === 0) {
         return (
             <section aria-label="Résultats">
+                {dossier}
                 {understood}
                 {charts}
                 {!charts && !data.interpretation?.answer && (
-                    <p className="search-results__count">Aucun résultat pour « {params.q} ».</p>
+                    <p className="search-results__count">
+                        {params.q ? `Aucun résultat pour « ${params.q} ».` : "Aucun amendement ni scrutin."}
+                    </p>
                 )}
             </section>
         );
@@ -74,6 +86,7 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
 
     return (
         <section aria-label="Résultats">
+            {dossier}
             {understood}
             {charts}
             {data.topDeputies.length > 0 && (

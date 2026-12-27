@@ -27,7 +27,10 @@ const filtersFor = (query: string, page = 1): SearchFilters => ({
     page,
 });
 
-const repositoryWith = (search: ISearchRepository["search"]): ISearchRepository => ({ search });
+const repositoryWith = (search: ISearchRepository["search"]): ISearchRepository => ({
+    search,
+    getDossierTitle: async () => "Fin de vie",
+});
 
 const lexicon = {
     ministries: ["Intérieur"],
@@ -62,7 +65,36 @@ const deputeListRepository = { getDeputesList: async () => [] };
 const found = { hits: [hit], total: 21, facets: {} };
 
 describe("searchUseCase", () => {
-    it("maps the hits and computes the pagination", async () => {
+    it("lists the amendments and ballots of a dossier without any word", async () => {
+        const search = jest.fn<ReturnType<ISearchRepository["search"]>, Parameters<ISearchRepository["search"]>>(
+            async () => found,
+        );
+
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            parseSearchFilters({ dossier: "DLR5L17N51234" }),
+        );
+
+        expect(search).toHaveBeenCalledWith(
+            expect.objectContaining({
+                text: "",
+                dossier: "DLR5L17N51234",
+                kinds: ["amendments", "ballots"],
+                sort: "recent",
+            }),
+        );
+        expect(isOk(result) && result.data).toMatchObject({
+            dossier: { uid: "DLR5L17N51234", title: "Fin de vie" },
+            interpretation: null,
+        });
+    });
+
+    it("ignores a dossier number that is not one", () => {
+        expect(parseSearchFilters({ dossier: 'DLR" OR 1' }).dossier).toBeNull();
+    });    it("maps the hits and computes the pagination", async () => {
         const repository = repositoryWith(async () => found);
 
         const result = await searchUseCase(
