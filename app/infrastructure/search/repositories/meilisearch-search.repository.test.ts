@@ -182,6 +182,21 @@ describe("meilisearchSearchRepository", () => {
         expect(query.filter.at(-1)).toBe(clause);
     });
 
+    it("finds where a second deputy spoke on the same item", async () => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValueOnce(new Response(JSON.stringify({ hits: [], totalHits: 0 })))
+            .mockResolvedValueOnce(new Response(JSON.stringify({ results: [] })));
+        const asked = criteria({ kinds: ["speeches"], actorUids: ["PA1"] });
+
+        await meilisearchSearchRepository.search({ ...asked, companion: "PA2" });
+        await meilisearchSearchRepository.countPeople(asked, true);
+
+        const [searched, counted] = fetchMock.mock.calls.map((call) => JSON.parse(String(call[1]?.body)).queries[0]);
+        expect(searched.filter).toEqual(['actorUids IN ["PA1"]', 'discussionUids = "PA2"']);
+        expect(counted.facets).toEqual(["discussionUids"]);
+    });
+
     it("counts who signed or voted, across the fields", async () => {
         jest.spyOn(global, "fetch").mockResolvedValue(
             new Response(
@@ -193,7 +208,7 @@ describe("meilisearchSearchRepository", () => {
             ),
         );
 
-        await expect(meilisearchSearchRepository.countPeople(criteria({ kinds: ["ballots"] }))).resolves.toEqual([
+        await expect(meilisearchSearchRepository.countPeople(criteria({ kinds: ["ballots"] }), false)).resolves.toEqual([
             { value: "PA1", count: 5 },
             { value: "PA2", count: 1 },
         ]);

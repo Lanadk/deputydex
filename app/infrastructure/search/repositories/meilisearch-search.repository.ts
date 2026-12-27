@@ -107,6 +107,8 @@ function actorFilter(kind: SearchKind, actorUids: string[] | null): string | nul
 function companionFilter(kind: SearchKind, { companion, vote, actorUids }: SearchCriteria): string | null {
     if (companion === null) return null;
     const other = JSON.stringify(companion);
+    // Une prise de parole n'a qu'un auteur : le second est l'un des orateurs de la même discussion.
+    if (kind === "speeches") return `discussionUids = ${other}`;
     if (kind !== "ballots") return `actorUids = ${other}`;
     const [subject] = actorUids ?? [];
     if (vote === null || !subject) return VOTERS.map(([, field]) => `${field} = ${other}`).join(" OR ");
@@ -116,6 +118,12 @@ function companionFilter(kind: SearchKind, { companion, vote, actorUids }: Searc
             ([, otherField]) => `(${field} = ${first} AND ${otherField} = ${other})`,
         ),
     ).join(" OR ");
+}
+
+/** Les champs qui listent les députés d'un contenu ; `shared` : ceux qui accompagnent le sujet. */
+function peopleFields(kind: SearchKind, shared: boolean): string[] {
+    if (kind === "ballots") return VOTERS.map(([, field]) => field);
+    return [kind === "speeches" && shared ? "discussionUids" : FACET_FIELDS.authors];
 }
 
 function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
@@ -184,12 +192,12 @@ function toFacets(criteria: SearchCriteria, distributions: Response["facetDistri
 }
 
 export const meilisearchSearchRepository: ISearchRepository = {
-    async countPeople(criteria) {
+    async countPeople(criteria, shared) {
         if (criteria.kinds.length === 0) return [];
         const queries = criteria.kinds.map((kind) => ({
             ...toQuery(kind, criteria),
             limit: 0,
-            facets: kind === "ballots" ? VOTERS.map(([, field]) => field) : [FACET_FIELDS.authors],
+            facets: peopleFields(kind, shared),
         }));
         try {
             const { results } = await searchIndexes<{ results: Response[] }>({ queries });

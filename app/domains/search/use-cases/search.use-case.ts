@@ -32,8 +32,8 @@ const TOP_DEPUTIES = 8;
 const MAX_TOP_DEPUTIES = 30;
 const BREAKDOWN_ROWS = 12;
 const SECTION_SIZE = 4;
-/** Les contenus signés ou votés à plusieurs. */
-const SHARED_KINDS: SearchKind[] = ["amendments", "ballots", "dossiers"];
+/** Les contenus qu'on partage : signés ou votés à plusieurs, ou débattus ensemble. */
+const SHARED_KINDS: SearchKind[] = ["amendments", "speeches", "ballots", "dossiers"];
 
 function periodInDays(period: SearchPeriod): number | null {
     switch (period) {
@@ -310,7 +310,7 @@ export async function searchUseCase(
             facets: [],
         };
         const counted = await fromRepository(() =>
-            repository.countPeople({ text, page: 1, ...open, kinds: kindsFor(listed, open) }),
+            repository.countPeople({ text, page: 1, ...open, kinds: kindsFor(listed, open) }, subject !== null),
         );
         if (isErr(counted)) return counted;
         deputyChoices = toTopDeputies({ authors: counted.data }, lexicon, lexicon.deputies.length)

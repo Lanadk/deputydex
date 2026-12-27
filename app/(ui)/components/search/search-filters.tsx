@@ -33,7 +33,7 @@ const FILTERS_BY_KIND: Record<SearchKind | "", SearchFilterKey[]> = {
     "": [...COMMON, "dossier"],
     questions: [...COMMON, "group", "deputy", "type", "answered"],
     amendments: [...COMMON, "group", "deputy", "with", "outcome", "dossier"],
-    speeches: [...COMMON, "group", "deputy"],
+    speeches: [...COMMON, "group", "deputy", "with"],
     ballots: [...COMMON, "deputy", "with", "vote", "outcome", "dossier"],
     dossiers: [...COMMON, "deputy", "with"],
 };
@@ -54,6 +54,7 @@ export function changeKind(kind: string): Record<string, string> {
 const WITH_DEFAULT: Partial<Record<SearchKind | "", string>> = {
     amendments: "Cosignés avec…",
     ballots: "Comparer avec…",
+    speeches: "Dans la même discussion que…",
     dossiers: "Portés avec…",
 };
 

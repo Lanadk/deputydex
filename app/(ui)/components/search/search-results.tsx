@@ -106,7 +106,7 @@ export function SearchResults({ params, onPageChange, onRefine, onLoaded }: Prop
                 <SearchBreakdown key={breakdown.title} breakdown={breakdown} />
             ))}
             {data.items.length === 0 ? (
-                <SearchSections sections={data.sections} onSelect={(kind) => onRefine(changeKind(kind))} />
+                <SearchSections sections={data.sections ?? []} onSelect={(kind) => onRefine(changeKind(kind))} />
             ) : (
                 <>
                     <p className="search-results__count">

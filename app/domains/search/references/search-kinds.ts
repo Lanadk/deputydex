@@ -7,7 +7,7 @@ type Capability = "type" | "answered" | "ministries" | "groups" | "authors" | "o
 const CAPABILITIES: Record<SearchKind, Capability[]> = {
     questions: ["type", "answered", "ministries", "groups", "authors"],
     amendments: ["groups", "authors", "outcome", "dossier", "companion"],
-    speeches: ["groups", "authors"],
+    speeches: ["groups", "authors", "companion"],
     ballots: ["outcome", "dossier", "companion", "vote"],
     dossiers: ["authors", "companion"],
 };

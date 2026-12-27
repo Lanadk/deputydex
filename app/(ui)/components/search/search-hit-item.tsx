@@ -48,6 +48,8 @@ function VoteBar({ votes }: { votes: NonNullable<SearchHitDTO["votes"]> }) {
 
 export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
     const Icon = SEARCH_KIND_ICONS[hit.kind];
+    // Vide par défaut : une réponse d'une version plus ancienne du serveur ne casse pas la page.
+    const { positions = [] } = hit;
     const details = [
         hit.author && (hit.groupCode ? `${hit.author} (${hit.groupCode})` : hit.author),
         hit.date && formatJourLongFr(hit.date),
@@ -67,7 +69,7 @@ export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
                         {hit.badge}
                     </span>
                 )}
-                {hit.positions.map(({ value, label }) => (
+                {positions.map(({ value, label }) => (
                     <span key={label} className={`search-chip search-chip--${value}`}>
                         {label}
                     </span>
