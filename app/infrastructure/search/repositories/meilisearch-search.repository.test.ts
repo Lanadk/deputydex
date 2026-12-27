@@ -1,0 +1,62 @@
+/** @jest-environment node */
+import { meilisearchSearchRepository } from "@/app/infrastructure/search/repositories/meilisearch-search.repository";
+
+const document = {
+    id: "Q1",
+    type: "question",
+    title: "Pollution",
+    text: "Texte complet",
+    category: "QE",
+    author: null,
+    groupCodes: [],
+    legislature: 17,
+    date: null,
+    answered: false,
+    url: "/debats/question/Q1",
+    _formatted: { title: "\u0002Pollution\u0003", text: "…extrait" },
+};
+
+describe("meilisearchSearchRepository", () => {
+    const env = process.env;
+
+    beforeEach(() => {
+        process.env = { ...env, MEILI_URL: "http://engine", MEILI_SEARCH_KEY: "key" };
+    });
+
+    afterEach(() => {
+        process.env = env;
+        jest.restoreAllMocks();
+    });
+
+    it("asks for one page and returns the highlighted hits", async () => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(new Response(JSON.stringify({ hits: [document], totalHits: 1 })));
+
+        const result = await meilisearchSearchRepository.search({ query: "pollution", page: 2 });
+
+        expect(result.total).toBe(1);
+        expect(result.hits[0]).toMatchObject({ title: "\u0002Pollution\u0003", excerpt: "…extrait" });
+        expect(result.hits[0]).not.toHaveProperty("_formatted");
+        const [url, init] = fetchMock.mock.calls[0] ?? [];
+        expect(url).toBe("http://engine/indexes/questions/search");
+        expect(JSON.parse(String(init?.body))).toMatchObject({ q: "pollution", page: 2, hitsPerPage: 10 });
+    });
+
+    it("throws with the cause when the engine refuses", async () => {
+        jest.spyOn(global, "fetch").mockResolvedValue(new Response("nope", { status: 500 }));
+
+        await expect(meilisearchSearchRepository.search({ query: "eau", page: 1 })).rejects.toMatchObject({
+            message: "Failed to search",
+            cause: expect.objectContaining({ message: "Search engine answered 500" }),
+        });
+    });
+
+    it("throws when the engine is not configured", async () => {
+        delete process.env.MEILI_URL;
+
+        await expect(meilisearchSearchRepository.search({ query: "eau", page: 1 })).rejects.toThrow(
+            "Search engine is not configured"
+        );
+    });
+});

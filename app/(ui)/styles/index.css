@@ -99,3 +99,6 @@
 @import "../components/debats/debat.css";
 @import "../components/debats/prises-de-parole.css";
 @import "../components/debats/debats-mobile.css";
+
+/* Recherche */
+@import "../components/search/search.css";
