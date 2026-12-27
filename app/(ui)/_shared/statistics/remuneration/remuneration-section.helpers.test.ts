@@ -1,4 +1,6 @@
 import {
+    unappliedRetenueWarning,
+    avertissementRemuneration,
     compositionMensuelle,
     euros,
     explicationRetenues,
@@ -57,5 +59,13 @@ describe("rémunération — mise en forme", () => {
         expect(retenueSessionCourante(session(true, "tiers"))).toBe("session 2026-2027 (en cours, provisoire) : 1/3 de l'indemnité de fonction");
         expect(retenueSessionCourante(session(false, "aucune"))).toBe("session 2026-2027 : aucune");
         expect(retenueSessionCourante({ sessions: [] } as unknown as DeputeRemunerationDTO)).toBe("pas de scrutin solennel sur la session");
+    });
+});
+
+describe("alerte sur les retenues de l'été 2017", () => {
+    it("ne concerne que la 15e législature", () => {
+        expect(unappliedRetenueWarning(15)).not.toHaveLength(0);
+        expect(unappliedRetenueWarning(17)).toEqual([]);
+        expect(avertissementRemuneration(17)).toHaveLength(1);
     });
 });

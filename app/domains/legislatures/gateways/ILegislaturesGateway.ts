@@ -5,7 +5,11 @@ import {LegislatureOrganisationDTO} from "@/app/domains/legislatures/dto/legisla
 import {LegislatureChiffresDTO} from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
 
 
+import {LegislaturePariteMensuelleDTO} from "@/app/domains/legislatures/dto/legislature-parite-mensuelle.dto";
+
 export interface ILegislaturesGateway {
+    /** Null si la législature n'a pas de données de parité. */
+    getPariteMensuelle(legislature: number): Promise<LegislaturePariteMensuelleDTO | null>;
     getCurrent(): Promise<LegislatureDTO | null>;
     getAll(): Promise<LegislatureDTO[]>;
     /** Null si aucune présidence n'est connue pour la législature. */

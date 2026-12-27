@@ -47,15 +47,20 @@ export const prismaActeursStatsRepository: IActeursStatsRepository = {
                 FROM (
                     SELECT
                         CASE
-                            WHEN EXTRACT(YEAR FROM AGE(date_naissance)) < 30 THEN '<30'
-                            WHEN EXTRACT(YEAR FROM AGE(date_naissance)) BETWEEN 30 AND 39 THEN '30-39'
-                            WHEN EXTRACT(YEAR FROM AGE(date_naissance)) BETWEEN 40 AND 49 THEN '40-49'
-                            WHEN EXTRACT(YEAR FROM AGE(date_naissance)) BETWEEN 50 AND 59 THEN '50-59'
-                            WHEN EXTRACT(YEAR FROM AGE(date_naissance)) BETWEEN 60 AND 69 THEN '60-69'
+                            WHEN EXTRACT(YEAR FROM AGE(reference.jour, date_naissance)) < 30 THEN '<30'
+                            WHEN EXTRACT(YEAR FROM AGE(reference.jour, date_naissance)) BETWEEN 30 AND 39 THEN '30-39'
+                            WHEN EXTRACT(YEAR FROM AGE(reference.jour, date_naissance)) BETWEEN 40 AND 49 THEN '40-49'
+                            WHEN EXTRACT(YEAR FROM AGE(reference.jour, date_naissance)) BETWEEN 50 AND 59 THEN '50-59'
+                            WHEN EXTRACT(YEAR FROM AGE(reference.jour, date_naissance)) BETWEEN 60 AND 69 THEN '60-69'
                             ELSE '70+'
                         END AS tranche_age,
                         COUNT(*)::int AS nb_acteurs
                     FROM acteurs a
+                    -- Âge à la fin d'une législature terminée, à aujourd'hui pour celle en cours.
+                    CROSS JOIN (
+                        SELECT COALESCE(end_date, CURRENT_DATE) AS jour
+                        FROM param_legislatures WHERE number = ${legislature}
+                    ) reference
                     WHERE a.date_naissance IS NOT NULL
                       AND EXISTS (SELECT 1 FROM mandats m WHERE m.acteur_uid = a.uid AND m.legislature = ${legislature})
                     GROUP BY tranche_age

@@ -1,3 +1,4 @@
+import { AGE_RULE } from "@/app/_shared/statistics/age-rule";
 import {MdOutlineGroups2} from "react-icons/md";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
@@ -51,7 +52,7 @@ export const GROUPE_MEMBRES_SECTION = defineSection({
     id: 'groupe-members',
     label: 'Membres du groupe',
     icon: MdOutlineGroups2,
-    description: 'Parcourer la liste de tous les membres du groupe parlementaire',
+    description: 'Parcourer la liste de tous les membres du groupe parlementaire. ' + AGE_RULE,
     cols: 4,
     lazy: true,
     fetch: async ({code, legislature}: GroupeParams) => {

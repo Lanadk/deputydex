@@ -13,7 +13,7 @@ export const prismaGroupeMembersRepository: IGroupeMembersRepository = {
                                       a.prenom                                                    AS first_name,
                                       a.nom                                                       AS last_name,
                                       ag.date_debut                                               AS since,
-                                      DATE_PART('year', AGE(CURRENT_DATE, a.date_naissance))::int AS age,
+                                      DATE_PART('year', AGE(COALESCE(pl.end_date, CURRENT_DATE), a.date_naissance))::int AS age,
                                       CONCAT(m.election_departement, ' - ', m.election_num_circo, 'e circ.') AS circonscription
                                   FROM acteurs_groupes ag
                                       INNER JOIN acteurs a ON a.uid = ag.acteur_uid

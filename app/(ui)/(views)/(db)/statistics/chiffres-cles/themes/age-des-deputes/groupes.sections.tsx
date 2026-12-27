@@ -1,3 +1,4 @@
+import { AGE_RULE } from "@/app/_shared/statistics/age-rule";
 import { Users } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, GroupCardData, RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
@@ -85,7 +86,7 @@ export const AGE_GROUPES_SECTION = defineSection({
         label: "L'âge moyen par groupe",
         icon: Users,
         description: "La moyenne d'âge des groupes parlementaires n'est pas la même d'un groupe à l'autre — " +
-            "moyenne calculée sur l'âge actuel de chaque membre du groupe, pas sur l'âge qu'ils avaient à leur élection.",
+            "moyenne calculée sur l'âge de chaque membre du groupe, pas sur l'âge à son élection. " + AGE_RULE,
         cols: 4,
         lazy: false,
         fetch: async ({ legislature: leg }: ThemeParams) => {
