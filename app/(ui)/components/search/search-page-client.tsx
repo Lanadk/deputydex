@@ -7,6 +7,7 @@ import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
 import { SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
+import { SearchKinds } from "@/app/(ui)/components/search/search-kinds";
 import { SearchPending, SearchResults } from "@/app/(ui)/components/search/search-results";
 import { SearchTitle } from "@/app/(ui)/components/search/search-title";
 
@@ -65,9 +66,10 @@ export default function SearchPageClient() {
         string
     >;
     const literal = read("literal");
+    const kind = read("kind");
     // Les paramètres envoyés à l'API, sans les filtres laissés par défaut.
     const params = Object.fromEntries(
-        Object.entries({ q: query, page: String(page), literal, ...filters }).filter(([, value]) => value),
+        Object.entries({ q: query, page: String(page), literal, kind, ...filters }).filter(([, value]) => value),
     );
     const search = new URLSearchParams(params).toString();
 
@@ -93,7 +95,12 @@ export default function SearchPageClient() {
                     ))}
                 </div>
             )}
-            {!home && <SearchFilters values={filters} onChange={write} />}
+            {!home && (
+                <>
+                    <SearchKinds value={kind} onChange={(next) => write({ kind: next })} />
+                    <SearchFilters values={filters} onChange={write} />
+                </>
+            )}
             {input.trim() !== query ? (
                 <SearchPending />
             ) : (

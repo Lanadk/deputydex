@@ -10,8 +10,11 @@
  * (`shared/dictionary.py`), appliqués par le moteur.
  */
 import type { TypeQuestion } from "@/app/domains/questions/question-type";
+import type { SearchKind, SearchOutcome } from "@/app/domains/search/filters/search.filters";
 
 export type DetectedCriteria = Partial<{
+    kind: SearchKind;
+    outcome: SearchOutcome;
     type: TypeQuestion;
     legislature: number;
     answered: boolean;
@@ -222,6 +225,10 @@ const DATE_RULES: QueryRule[] = [
     },
 ];
 
+/** La législature en place à cette date (secondes) ; 2024 finit sous la 17e. */
+export const legislatureAt = (seconds: number): number =>
+    LEGISLATURE_STARTS.find((legislature) => legislature.start <= seconds * 1000)?.number ?? 14;
+
 // ─── Type, réponse, ordre ───────────────────────────────────────────────────
 
 const fixed = (pattern: RegExp, criteria: DetectedCriteria, label: string): QueryRule => ({
@@ -265,8 +272,14 @@ const ANSWER_RULES: QueryRule[] = [
     ),
 ];
 
+/** « les dernières questions » : l'ordre, et le contenu nommé. */
+const ordered = (pattern: RegExp, sort: "recent" | "oldest", label: string): QueryRule => ({
+    pattern,
+    read: (match) => ({ criteria: { sort, ...(match[0].includes("question") && { kind: "questions" }) }, label }),
+});
+
 const ORDER_RULES: QueryRule[] = [
-    fixed(
+    ordered(
         anyOf(
             "(?:les )?(?:dernieres|nouvelles|plus recentes) questions",
             "questions (?:les )?(?:plus )?recentes",
@@ -274,19 +287,47 @@ const ORDER_RULES: QueryRule[] = [
             "recemment|dernierement",
             "(?:classees?|triees?) par date",
         ),
-        { sort: "recent" },
+        "recent",
         "les plus récentes d'abord",
     ),
-    fixed(
+    ordered(
         anyOf(
             "(?:les )?(?:premieres|plus anciennes) questions",
             "questions les plus anciennes",
             "(?:les )?plus ancien(?:nes?|s)?(?: d abord)?",
             "(?:par )?ordre chronologique",
         ),
-        { sort: "oldest" },
+        "oldest",
         "les plus anciennes d'abord",
     ),
+];
+
+// ─── Contenus ───────────────────────────────────────────────────────────────
+
+/** « amendements adoptés » : le contenu, et le sort demandé. */
+const contentRule = (words: string, kind: SearchKind, label: string): QueryRule => ({
+    pattern: new RegExp(`\\b(?:${words})(?: (adoptee?s?|rejetee?s?))?\\b`),
+    read: (match) => {
+        const sort = match[1];
+        if (!sort) return { criteria: { kind }, label };
+        const adopted = sort.startsWith("adopt");
+        return {
+            criteria: { kind, outcome: adopted ? "adopted" : "rejected" },
+            label: `${label} ${adopted ? "adoptés" : "rejetés"}`,
+        };
+    },
+});
+
+const CONTENT_RULES: QueryRule[] = [
+    contentRule("(?:sous )?amendements?(?! constitutionnels?)", "amendments", "amendements"),
+    contentRule("scrutins?(?: publics?| solennels?| ordinaires?)?", "ballots", "scrutins"),
+    contentRule("dossiers? legislatifs?|(?:projets?|propositions?) de (?:loi|resolution)", "dossiers", "dossiers"),
+    contentRule(
+        "prises? de parole|interventions? (?:en seance|a l assemblee)|(?:dans les )?debats",
+        "speeches",
+        "débats",
+    ),
+    contentRule("questions", "questions", "questions"),
 ];
 
 // ─── Gouvernements ──────────────────────────────────────────────────────────
@@ -316,6 +357,7 @@ export const QUERY_RULES: QueryRule[] = [
     ...ANSWER_RULES,
     ...DATE_RULES,
     ...ORDER_RULES,
+    ...CONTENT_RULES,
 ];
 
 // ─── Demandes ───────────────────────────────────────────────────────────────

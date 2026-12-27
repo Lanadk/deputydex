@@ -1,7 +1,7 @@
 /*
  * Les briques « Quoi », « Mesure », « Action », « Résultat » et « Calcul ».
- * La recherche porte sur les questions ; pour le reste, elle mène à la page du
- * site qui répond.
+ * Ce que la recherche ne trouve pas elle-même, elle le mène à la page du site
+ * qui répond.
  */
 export type Destination = { label: string; href: string };
 
@@ -33,25 +33,21 @@ export const TOPICS: Topic[] = [
     // ─── Quoi ───
     {
         brick: "Quoi",
-        uncovered: "les amendements",
         destinations: [AMENDMENTS],
         pattern: anyOf("amendements?(?! constitutionnels?)", "sous amendements?"),
     },
     {
         brick: "Quoi",
-        uncovered: "les scrutins",
         destinations: [SCRUTINS],
         pattern: anyOf("scrutins?(?: publics?| solennels?| ordinaires?)?", "motions? de (?:censure|rejet)"),
     },
     {
         brick: "Quoi",
-        uncovered: "les débats",
         destinations: [DEBATES, SPEECH],
         pattern: anyOf("^(?:les )?debats", "seances? (?:publiques?|du)", "comptes? rendus?", "hemicycle"),
     },
     {
         brick: "Quoi",
-        uncovered: "les textes et les dossiers législatifs",
         destinations: [SCRUTINS],
         pattern: anyOf(
             "(?:projets?|propositions?) de (?:loi|resolution)",
@@ -137,7 +133,6 @@ export const TOPICS: Topic[] = [
     },
     {
         brick: "Mesure",
-        uncovered: "les amendements adoptés",
         destinations: [AMENDMENTS],
         pattern: anyOf("amendements? (?:adoptes?|rejetes?|retires?|tombes?|irrecevables?)", "taux d adoption"),
     },
@@ -258,7 +253,6 @@ export const TOPICS: Topic[] = [
     },
     {
         brick: "Action",
-        uncovered: "les prises de parole",
         destinations: [SPEECH, DEBATES],
         pattern: anyOf(
             "qui a (?:dit|declare)",
@@ -275,7 +269,6 @@ export const TOPICS: Topic[] = [
     // ─── Résultat ───
     {
         brick: "Résultat",
-        uncovered: "le sort des textes (adopté, rejeté, retiré)",
         destinations: [SCRUTINS, AMENDMENTS],
         pattern: anyOf(
             "(?:a |ont )?ete (?:adoptee?s?|rejetee?s?|retiree?s?)",

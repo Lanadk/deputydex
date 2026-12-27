@@ -23,15 +23,15 @@ const results = {
     items: [
         {
             id: "Q1",
-            type: "question" as const,
+            kind: "questions" as const,
             title: [{ text: "Pollution", match: true }],
             excerpt: [],
-            category: "QE" as const,
+            badge: "Question écrite",
             author: "Ada Martin",
             groupCode: "ABC",
             legislature: 17,
             date: "2024-01-02",
-            answered: false,
+            details: ["Sans réponse"],
             url: "/debats/question/Q1",
         },
     ],
@@ -42,6 +42,7 @@ const results = {
     interpretation: null,
     topDeputies: [],
     breakdowns: [],
+    ranking: null,
 };
 
 /** La page lit la requête dans l'adresse : on la re-rend comme le ferait Next après `replaceState`. */
@@ -144,6 +145,10 @@ describe("SearchPageClient", () => {
                 text: "eau",
                 notices: ["les votes"],
                 destinations: [{ label: "Les scrutins", href: "/scrutins" }],
+                charts: [],
+                answer: null,
+                people: [],
+                legislature: null,
             },
             topDeputies: [{ uid: "PA1", name: "Ada Martin", group: "EPR", count: 3 }],
         });

@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
-import { TYPE_QUESTION_LABELS } from "@/app/domains/questions/question-type";
+import { SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
 import type { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/search-hit.dto";
 
 function Highlighted({ segments }: { segments: TextSegmentDTO[] }) {
@@ -16,23 +17,41 @@ function Highlighted({ segments }: { segments: TextSegmentDTO[] }) {
     );
 }
 
+/** Page du site, page officielle de l'Assemblée, ou aucune. */
+function HitLink({ url, children }: { url: string | null; children: ReactNode }) {
+    if (!url) return children;
+    if (url.startsWith("http")) {
+        return (
+            <a href={url} target="_blank" rel="noreferrer">
+                {children}
+            </a>
+        );
+    }
+    return (
+        <Link href={url} prefetch={false}>
+            {children}
+        </Link>
+    );
+}
+
 export function SearchHitItem({ hit }: { hit: SearchHitDTO }) {
     const details = [
         hit.author && (hit.groupCode ? `${hit.author} (${hit.groupCode})` : hit.author),
         hit.date && formatJourLongFr(hit.date),
         hit.legislature && `${hit.legislature}e législature`,
-        hit.answered ? "Avec réponse" : "Sans réponse",
+        ...hit.details,
     ].filter(Boolean);
 
     return (
         <article className="search-hit">
             <h2 className="search-hit__title">
-                <Link href={hit.url} prefetch={false}>
+                <HitLink url={hit.url}>
                     <Highlighted segments={hit.title} />
-                </Link>
+                </HitLink>
             </h2>
             <p className="search-hit__meta">
-                {hit.category && <BadgeLib text={TYPE_QUESTION_LABELS[hit.category]} variant="secondary" />}
+                <BadgeLib text={SEARCH_KIND_LABELS[hit.kind]} variant="secondary" />
+                {hit.badge && <BadgeLib text={hit.badge} variant="secondary" />}
                 <span>{details.join(" · ")}</span>
             </p>
             {hit.excerpt.length > 0 && (

@@ -1,6 +1,7 @@
 @layer components {
     .search-page {
-        max-width: 720px;
+        width: 100%;
+        max-width: 1152px;
         margin-inline: auto;
         display: flex;
         flex-direction: column;
@@ -11,6 +12,7 @@
 
     /* Rien de saisi : tout est au centre de l'écran. */
     .search-page--home {
+        max-width: 720px;
         padding-top: 18vh;
         gap: 32px;
     }
@@ -55,6 +57,66 @@
         justify-content: center;
         gap: 8px 20px;
         margin-top: -12px;
+    }
+
+    .search-kinds {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 20px;
+        margin-top: -8px;
+        border-bottom: 1px solid var(--lana-border-main);
+    }
+
+    .search-kinds__tab {
+        padding-block: 8px;
+        border-bottom: 3px solid transparent;
+        color: var(--lana-text-muted);
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .search-kinds__tab--active {
+        border-bottom-color: var(--lana-accent);
+        color: var(--lana-accent);
+    }
+
+    .search-charts {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding: 16px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 12px;
+    }
+
+    .search-charts__title {
+        font-size: 1.125rem;
+    }
+
+    .search-charts__link {
+        align-self: flex-end;
+        color: var(--lana-accent);
+        font-size: 0.875rem;
+    }
+
+    .search-ranking {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .search-ranking__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 4.5rem;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.875rem;
+    }
+
+    .search-ranking__row meter {
+        width: 100%;
     }
 
     .search-results__pending {
@@ -142,5 +204,34 @@
         .search-hit {
             animation: none;
         }
+    }
+
+    .search-understood__answer {
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .search-people {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 0.5rem;
+        margin-block: 0.75rem;
+    }
+
+    .search-people__item {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+        border-radius: 0.5rem;
+    }
+
+    .search-people__item:hover {
+        border-color: currentcolor;
+    }
+
+    .search-people__item span {
+        font-size: 0.8rem;
+        opacity: 0.75;
     }
 }

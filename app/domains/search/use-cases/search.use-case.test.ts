@@ -7,7 +7,7 @@ import { periodStart, searchUseCase } from "@/app/domains/search/use-cases/searc
 
 const hit: SearchHitEntity = {
     id: "Q1",
-    type: "question",
+    kind: "questions",
     title: "\u0002Pollution\u0003 des rivières",
     excerpt: "…les nitrates",
     category: "QE",
@@ -16,6 +16,9 @@ const hit: SearchHitEntity = {
     legislature: 17,
     date: 1704153600,
     answered: false,
+    results: [],
+    copies: null,
+    votes: null,
     url: "/debats/question/Q1",
 };
 
@@ -54,13 +57,21 @@ const lexicon = {
 const lexiconRepository: ISearchLexiconRepository = {
     getLexicon: async () => lexicon,
 };
+const presenceRepository = { getRates: async () => [], getLegislatures: async () => [16, 17] };
+const deputeListRepository = { getDeputesList: async () => [] };
 const found = { hits: [hit], total: 21, facets: {} };
 
 describe("searchUseCase", () => {
     it("maps the hits and computes the pagination", async () => {
         const repository = repositoryWith(async () => found);
 
-        const result = await searchUseCase(repository, lexiconRepository, filtersFor("pollution", 2));
+        const result = await searchUseCase(
+            repository,
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor("pollution", 2),
+        );
 
         expect(isOk(result) && result.data).toMatchObject({
             total: 21,
@@ -82,7 +93,13 @@ describe("searchUseCase", () => {
     it("does not query the engine when there is nothing to search", async () => {
         const search = jest.fn();
 
-        const result = await searchUseCase(repositoryWith(search), lexiconRepository, filtersFor(""));
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor(""),
+        );
 
         expect(isOk(result) && result.data).toMatchObject({
             items: [],
@@ -98,7 +115,13 @@ describe("searchUseCase", () => {
             throw new Error("down");
         });
 
-        const result = await searchUseCase(repository, lexiconRepository, filtersFor("eau"));
+        const result = await searchUseCase(
+            repository,
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor("eau"),
+        );
 
         expect(isErr(result) && result.error).toBe("DB_ERROR");
     });
@@ -107,10 +130,16 @@ describe("searchUseCase", () => {
 describe("searchUseCase, understanding the query", () => {
     const run = async (changes: Partial<SearchFilters>, authors: { value: string; count: number }[] = []) => {
         const search = jest.fn().mockResolvedValue({ ...found, facets: { authors } });
-        const result = await searchUseCase(repositoryWith(search), lexiconRepository, {
-            ...filtersFor(""),
-            ...changes,
-        });
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            {
+                ...filtersFor(""),
+                ...changes,
+            },
+        );
         return {
             criteria: search.mock.calls[0]?.[0],
             data: isOk(result) ? result.data : undefined,
@@ -170,7 +199,14 @@ describe("searchUseCase, dates and kinds read in the sentence", () => {
         const search = jest.fn().mockResolvedValue(found);
         const now = new Date("2026-12-27T12:00:00Z");
         const filters = { ...filtersFor(""), ...changes };
-        const result = await searchUseCase(repositoryWith(search), lexiconRepository, filters, now);
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filters,
+            now,
+        );
         return {
             criteria: search.mock.calls[0]?.[0],
             data: isOk(result) ? result.data : undefined,
@@ -207,7 +243,13 @@ describe("searchUseCase, dates and kinds read in the sentence", () => {
 describe("searchUseCase, authors and breakdowns", () => {
     const run = async (query: string, facets = {}) => {
         const search = jest.fn().mockResolvedValue({ ...found, facets });
-        const result = await searchUseCase(repositoryWith(search), lexiconRepository, filtersFor(query));
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor(query),
+        );
         return { search, data: isOk(result) ? result.data : undefined };
     };
 
@@ -233,6 +275,44 @@ describe("searchUseCase, authors and breakdowns", () => {
     });
 });
 
+describe("searchUseCase, the legislature behind a year", () => {
+    const run = async (query: string) => {
+        const search = jest.fn().mockResolvedValue(found);
+        const now = new Date("2026-12-27T12:00:00Z");
+        const result = await searchUseCase(
+            repositoryWith(search),
+            lexiconRepository,
+            presenceRepository,
+            deputeListRepository,
+            filtersFor(query),
+            now,
+        );
+        return isOk(result) ? result.data.interpretation : null;
+    };
+
+    it.each([
+        ["eau en 2023", 16],
+        ["eau en 2024", 17],
+        ["eau en 2025", 17],
+    ])("reads it in « %s »", async (query, legislature) => {
+        expect((await run(query))?.legislature).toBe(legislature);
+    });
+
+    it("needs no change once an older legislature is loaded", async () => {
+        const loaded = jest.spyOn(presenceRepository, "getLegislatures").mockResolvedValueOnce([15, 16, 17]);
+
+        expect((await run("eau en 2018"))?.notices).toEqual([]);
+        loaded.mockRestore();
+    });
+
+    it("says when the legislature of that year is not loaded", async () => {
+        const read = await run("eau en 2018");
+
+        expect(read?.legislature).toBe(15);
+        expect(read?.notices).toEqual(["les législatures dont les données ne sont pas chargées"]);
+    });
+});
+
 describe("periodStart", () => {
     const now = new Date("2024-01-31T15:00:00Z");
 
@@ -248,6 +328,7 @@ describe("parseSearchFilters", () => {
     const defaults = {
         sort: "relevance",
         period: "all",
+        kind: null,
         type: null,
         legislature: null,
         answered: null,

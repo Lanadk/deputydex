@@ -12,6 +12,20 @@ export const normalizedWords = (value: string) => words(value).map(normalizeForS
 export const toTokens = (value: string): Token[] =>
     words(value).map((raw) => ({ raw, norm: normalizeForSearch(raw), used: false }));
 
+/** Nombre de lettres à changer pour passer d'un texte à l'autre. */
+export function editDistance(from: string, to: string): number {
+    let previous = Array.from({ length: to.length + 1 }, (_, column) => column);
+    for (let row = 1; row <= from.length; row += 1) {
+        const current = [row];
+        for (let column = 1; column <= to.length; column += 1) {
+            const substitution = (previous[column - 1] ?? 0) + (from[row - 1] === to[column - 1] ? 0 : 1);
+            current.push(Math.min(substitution, (previous[column] ?? 0) + 1, (current[column - 1] ?? 0) + 1));
+        }
+        previous = current;
+    }
+    return previous[to.length] ?? 0;
+}
+
 /** Positions où la suite de mots `wanted` apparaît, sur des mots pas encore attribués. */
 export function positions(tokens: Token[], wanted: string[]): number[] {
     if (wanted.length === 0) return [];

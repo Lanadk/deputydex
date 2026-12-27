@@ -7,12 +7,22 @@ export type SearchSort = (typeof SEARCH_SORTS)[number];
 export const SEARCH_PERIODS = ["all", "month", "year", "two-years"] as const;
 export type SearchPeriod = (typeof SEARCH_PERIODS)[number];
 
+/** Les contenus cherchés, chacun dans son index. */
+export const SEARCH_KINDS = ["questions", "amendments", "speeches", "ballots", "dossiers"] as const;
+export type SearchKind = (typeof SEARCH_KINDS)[number];
+
+/** Le sort d'un amendement ou d'un scrutin, lu dans la phrase. */
+export type SearchOutcome = "adopted" | "rejected";
+
 /** Ce que demande le visiteur. */
 export type SearchFilters = {
     query: string;
     page: number;
     sort: SearchSort;
     period: SearchPeriod;
+    /** 
+ull : tous les contenus. */
+    kind: SearchKind | null;
     type: TypeQuestion | null;
     legislature: number | null;
     answered: boolean | null;
@@ -30,6 +40,9 @@ export type SearchFacet = "authors" | "years" | "groups" | "ministries";
 /** Ce que le repository cherche, une fois la phrase interprétée. */
 export type SearchCriteria = Pick<SearchFilters, "page" | "sort" | "type" | "legislature" | "answered"> & {
     text: string;
+    /** Les index à interroger ; vide : aucun ne peut répondre à ces filtres. */
+    kinds: SearchKind[];
+    outcome: SearchOutcome | null;
     /** Secondes depuis 1970 : rien de plus ancien. */
     since: number | null;
     /** Secondes depuis 1970 : rien de plus récent. */
@@ -65,6 +78,7 @@ export function parseSearchFilters(params: Params): SearchFilters {
         page: Math.min(positiveInteger(params.page) ?? 1, SEARCH_MAX_PAGE),
         sort: oneOf(SEARCH_SORTS, params.sort) ?? "relevance",
         period: oneOf(SEARCH_PERIODS, params.period) ?? "all",
+        kind: oneOf(SEARCH_KINDS, params.kind) ?? null,
         type: oneOf(TYPES_QUESTION, params.type) ?? null,
         legislature: positiveInteger(params.legislature),
         answered: answered ? answered === "yes" : null,

@@ -1,32 +1,39 @@
 import "server-only";
 
-import type { TypeQuestion } from "@/app/domains/questions/question-type";
 import { HIGHLIGHT_END, HIGHLIGHT_START, SEARCH_PAGE_SIZE } from "@/app/domains/search/constants/search.constants";
 import type { SearchHitEntity } from "@/app/domains/search/entities/search-hit.entity";
-import type { SearchCriteria, SearchFacet } from "@/app/domains/search/filters/search.filters";
+import type { SearchCriteria, SearchFacet, SearchKind } from "@/app/domains/search/filters/search.filters";
 import type { ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
-import { searchIndex } from "@/app/infrastructure/search/meilisearch-client";
+import { searchIndexes } from "@/app/infrastructure/search/meilisearch-client";
 
-/** Index alimenté par `deputydex-search`. */
-const INDEX = "questions";
+/** Les index, alimentés par `deputydex-search`, portent le nom du contenu. */
 const EXCERPT_WORDS = 40;
+const MAX_FACET_VALUES = 2000;
 
 type Document = {
     id: string;
-    type: "question";
     title: string;
     text: string;
-    category: TypeQuestion | null;
+    category: string | null;
     author: string | null;
     groupCodes: string[];
     legislature: number | null;
     date: number | null;
-    answered: boolean;
-    url: string;
+    url: string | null;
+    answered?: boolean;
+    results?: string[];
+    copies?: number;
+    votesFor?: number | null;
+    votesAgainst?: number | null;
+};
+
+type Hit = Document & {
+    _formatted: { title: string; text: string };
+    _federation: { indexUid: SearchKind };
 };
 
 type Response = {
-    hits: (Document & { _formatted: { title: string; text: string } })[];
+    hits: Hit[];
     totalHits: number;
     facetDistribution?: Record<string, Record<string, number>>;
 };
@@ -39,10 +46,11 @@ const FACET_FIELDS: Record<SearchFacet, string> = {
     ministries: "ministry",
 };
 
-function toEntity({ _formatted, ...document }: Response["hits"][number]): SearchHitEntity {
+function toEntity({ _formatted, _federation, ...document }: Hit): SearchHitEntity {
+    const { votesFor, votesAgainst } = document;
     return {
         id: document.id,
-        type: document.type,
+        kind: _federation.indexUid,
         title: _formatted.title,
         excerpt: _formatted.text,
         category: document.category,
@@ -50,22 +58,24 @@ function toEntity({ _formatted, ...document }: Response["hits"][number]): Search
         groupCodes: document.groupCodes,
         legislature: document.legislature,
         date: document.date,
-        answered: document.answered,
+        answered: document.answered ?? null,
+        results: document.results ?? [],
+        copies: document.copies ?? null,
+        votes: votesFor == null || votesAgainst == null ? null : { for: votesFor, against: votesAgainst },
         url: document.url,
     };
 }
 
+/** Un amendement liste ses sorts, un scrutin n'a qu'un résultat. */
+function outcomeFilter(kind: SearchKind, outcome: SearchCriteria["outcome"]): string | null {
+    if (outcome === null) return null;
+    if (kind === "amendments") return `results = ${outcome}`;
+    return `category = ${JSON.stringify(outcome === "adopted" ? "adopté" : "rejeté")}`;
+}
+
 /** Les textes sont échappés par `JSON.stringify` ; les autres valeurs sont des nombres ou des listes fermées. */
-function toFilter({
-    since,
-    until,
-    type,
-    legislature,
-    answered,
-    groupCodes,
-    actorUids,
-    ministries,
-}: SearchCriteria): string[] {
+function toFilter(kind: SearchKind, criteria: SearchCriteria): string[] {
+    const { since, until, type, legislature, answered, groupCodes, actorUids, ministries, outcome } = criteria;
     return [
         since === null ? null : `date >= ${since}`,
         until === null ? null : `date <= ${until}`,
@@ -75,18 +85,17 @@ function toFilter({
         groupCodes.length === 0 ? null : `groupCodes IN ${JSON.stringify(groupCodes)}`,
         actorUids === null ? null : `actorUids IN ${JSON.stringify(actorUids)}`,
         ministries.length === 0 ? null : `ministry IN ${JSON.stringify(ministries)}`,
+        outcomeFilter(kind, outcome),
     ].filter((clause) => clause !== null);
 }
 
-function toRequest(criteria: SearchCriteria) {
+function toQuery(kind: SearchKind, criteria: SearchCriteria) {
     const byDate = criteria.sort !== "relevance";
     return {
+        indexUid: kind,
         q: criteria.text,
-        page: criteria.page,
-        hitsPerPage: SEARCH_PAGE_SIZE,
-        filter: toFilter(criteria),
+        filter: toFilter(kind, criteria),
         ...(byDate && { sort: [criteria.sort === "recent" ? "date:desc" : "date:asc"] }),
-        ...(criteria.facets.length > 0 && { facets: criteria.facets.map((facet) => FACET_FIELDS[facet]) }),
         // Triés par date ou comptés, des résultats approchants fausseraient la réponse :
         // tous les mots sont exigés. Sinon les plus courants sont abandonnés d'abord.
         matchingStrategy: byDate || criteria.facets.length > 0 ? "all" : "frequency",
@@ -98,10 +107,26 @@ function toRequest(criteria: SearchCriteria) {
     };
 }
 
+function toRequest(criteria: SearchCriteria) {
+    const fields = criteria.facets.map((facet) => FACET_FIELDS[facet]);
+    return {
+        federation: {
+            page: criteria.page,
+            hitsPerPage: SEARCH_PAGE_SIZE,
+            ...(fields.length > 0 && {
+                facetsByIndex: Object.fromEntries(criteria.kinds.map((kind) => [kind, fields])),
+                mergeFacets: { maxValuesPerFacet: MAX_FACET_VALUES },
+            }),
+        },
+        queries: criteria.kinds.map((kind) => toQuery(kind, criteria)),
+    };
+}
+
 export const meilisearchSearchRepository: ISearchRepository = {
     async search(criteria) {
+        if (criteria.kinds.length === 0) return { hits: [], total: 0, facets: {} };
         try {
-            const body = await searchIndex<Response>(INDEX, toRequest(criteria));
+            const body = await searchIndexes<Response>(toRequest(criteria));
             const facets = Object.fromEntries(
                 criteria.facets.map((facet) => [
                     facet,

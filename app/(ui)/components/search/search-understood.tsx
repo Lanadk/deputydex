@@ -10,21 +10,33 @@ type Props = {
 
 /** Dit ce qui a été déduit de la phrase, mène aux pages qui répondent, et laisse revenir aux mots tels quels. */
 export function SearchUnderstood({ query, interpretation, onLiteral }: Props) {
-    const { groups, deputy, labels, text, notices, destinations } = interpretation;
-    const deduced = deputy !== null || groups.length > 0 || labels.length > 0 || text !== query;
+    const { groups, deputy, labels, text, notices, destinations, answer, people } = interpretation;
     const understood = [
         deputy && `député ${deputy.name}`,
         groups.length > 0 && `groupe ${groups.map((group) => group.label).join(", ")}`,
         ...labels,
         text && `mots « ${text} »`,
     ].filter(Boolean);
+    const deduced =
+        understood.length > 0 && (deputy !== null || groups.length > 0 || labels.length > 0 || text !== query);
 
     return (
         <div className="search-understood">
+            {answer && <p className="search-understood__answer">{answer}</p>}
+            {people.length > 0 && (
+                <ul className="search-people">
+                    {people.map((person) => (
+                        <li key={person.uid}>
+                            <Link className="search-people__item" href={`/deputes/${person.uid}`} prefetch={false}>
+                                <strong>{person.name}</strong>
+                                <span>{[person.group, person.departments].filter(Boolean).join(" · ")}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
             {notices.length > 0 && (
-                <p className="search-understood__notice">
-                    La recherche porte sur les questions : elle ne couvre pas encore {notices.join(", ")}.
-                </p>
+                <p className="search-understood__notice">La recherche ne couvre pas encore {notices.join(", ")}.</p>
             )}
             {destinations.length > 0 && (
                 <nav className="search-understood__links" aria-label="Pages qui répondent">

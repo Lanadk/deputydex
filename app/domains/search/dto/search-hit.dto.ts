@@ -1,6 +1,5 @@
-import type { TypeQuestion } from "@/app/domains/questions/question-type";
+import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 
-/** Un morceau de texte, trouvé par la recherche ou non. */
 export interface TextSegmentDTO {
     text: string;
     match: boolean;
@@ -8,15 +7,17 @@ export interface TextSegmentDTO {
 
 export interface SearchHitDTO {
     id: string;
-    type: "question";
+    kind: SearchKind;
     title: TextSegmentDTO[];
     excerpt: TextSegmentDTO[];
-    category: TypeQuestion | null;
+    /** Type, résultat ou sort, prêt à afficher. */
+    badge: string | null;
     author: string | null;
     groupCode: string | null;
     legislature: number | null;
-    /** AAAA-MM-JJ */
+    /** `AAAA-MM-JJ`. */
     date: string | null;
-    answered: boolean;
-    url: string;
+    /** Précisions propres au contenu : réponse, nombre de dépôts, voix. */
+    details: string[];
+    url: string | null;
 }

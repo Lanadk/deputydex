@@ -4,6 +4,8 @@ import { meilisearchSearchRepository } from "@/app/infrastructure/search/reposit
 
 const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
     text: "eau",
+    kinds: ["questions"],
+    outcome: null,
     page: 1,
     sort: "relevance",
     since: null,
@@ -20,7 +22,6 @@ const criteria = (changes: Partial<SearchCriteria> = {}): SearchCriteria => ({
 
 const document = {
     id: "Q1",
-    type: "question",
     title: "Pollution",
     text: "Texte complet",
     category: "QE",
@@ -32,6 +33,7 @@ const document = {
     answered: false,
     url: "/debats/question/Q1",
     _formatted: { title: "\u0002Pollution\u0003", text: "…extrait" },
+    _federation: { indexUid: "questions" },
 };
 
 describe("meilisearchSearchRepository", () => {
@@ -57,8 +59,11 @@ describe("meilisearchSearchRepository", () => {
         expect(result.hits[0]).toMatchObject({ title: "\u0002Pollution\u0003", excerpt: "…extrait" });
         expect(result.hits[0]).not.toHaveProperty("_formatted");
         const [url, init] = fetchMock.mock.calls[0] ?? [];
-        expect(url).toBe("http://engine/indexes/questions/search");
-        expect(JSON.parse(String(init?.body))).toMatchObject({ q: "pollution", page: 2, hitsPerPage: 10 });
+        expect(url).toBe("http://engine/multi-search");
+        expect(JSON.parse(String(init?.body))).toMatchObject({
+            federation: { page: 2, hitsPerPage: 10 },
+            queries: [{ indexUid: "questions", q: "pollution" }],
+        });
     });
 
     it.each([
@@ -74,9 +79,13 @@ describe("meilisearchSearchRepository", () => {
         );
 
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
-            sort: [expected],
-            matchingStrategy: "all",
-            filter: ["date >= 100", "category = QG", "legislature = 17", "answered = false"],
+            queries: [
+                {
+                    sort: [expected],
+                    matchingStrategy: "all",
+                    filter: ["date >= 100", "category = QG", "legislature = 17", "answered = false"],
+                },
+            ],
         });
     });
 
@@ -99,13 +108,34 @@ describe("meilisearchSearchRepository", () => {
         );
 
         expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
-            filter: ['groupCodes IN ["SOC","SOC-NUPES"]', 'actorUids IN ["PA1"]', 'ministry IN ["Justice"]'],
-            facets: ["actorUids"],
+            federation: { facetsByIndex: { questions: ["actorUids"] } },
+            queries: [
+                { filter: ['groupCodes IN ["SOC","SOC-NUPES"]', 'actorUids IN ["PA1"]', 'ministry IN ["Justice"]'] },
+            ],
         });
         expect(result.facets.authors).toEqual([
             { value: "PA2", count: 5 },
             { value: "PA1", count: 1 },
         ]);
+    });
+
+    it("applies the outcome as each content stores it", async () => {
+        const fetchMock = jest
+            .spyOn(global, "fetch")
+            .mockResolvedValue(new Response(JSON.stringify({ hits: [], totalHits: 0 })));
+
+        await meilisearchSearchRepository.search(criteria({ kinds: ["amendments", "ballots"], outcome: "adopted" }));
+
+        expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+            queries: [{ filter: ["results = adopted"] }, { filter: ['category = "adopté"'] }],
+        });
+    });
+
+    it("does not call the engine when no content can answer", async () => {
+        const fetchMock = jest.spyOn(global, "fetch");
+
+        await expect(meilisearchSearchRepository.search(criteria({ kinds: [] }))).resolves.toMatchObject({ total: 0 });
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("throws with the cause when the engine refuses", async () => {

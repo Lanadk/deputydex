@@ -10,6 +10,31 @@
         transition: font-size 0.35s ease;
     }
 
+    /* Le logo prend la largeur du nom : la mention se cale sur sa dernière lettre. */
+    .search-logo {
+        position: relative;
+        width: fit-content;
+        margin-inline: auto;
+    }
+
+    .search-logo__beta {
+        position: absolute;
+        /* Après le nom, jamais sur lui : le titre rétrécit pendant une recherche. */
+        left: 100%;
+        bottom: 0.4rem;
+        margin-left: 0.5rem;
+        padding: 0.1rem 0.4rem;
+        border: 1.5px solid currentcolor;
+        border-radius: 999px;
+        color: var(--search-title-blue);
+        font-size: 0.65rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        user-select: none;
+    }
+
     .search-title__letter {
         display: inline-block;
         /* Le contour est peint sous le remplissage : la lettre garde sa forme. */

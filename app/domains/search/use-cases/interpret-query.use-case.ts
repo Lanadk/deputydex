@@ -1,4 +1,5 @@
 import { normalizeForSearch } from "@/app/_shared/utils/string";
+import type { ChartRequestDTO } from "@/app/domains/search/dto/search-result.dto";
 import type {
     AliasEntity,
     DeputyEntity,
@@ -8,6 +9,7 @@ import type {
 import {
     consume,
     consumeMatch,
+    editDistance,
     normalizedWords,
     positions,
     sentenceOf,
@@ -33,6 +35,14 @@ import {
     YEARS_PATTERN,
 } from "@/app/domains/search/references/query-topics";
 import { ARTICLES, FILLERS, GROUP_CUES, NAME_CUES, QUESTION_STARTS } from "@/app/domains/search/references/query-words";
+import { detectChartsUseCase } from "@/app/domains/search/use-cases/detect-charts.use-case";
+import { ASKS_PEOPLE, ROSTER_WORDS } from "@/app/domains/search/references/query-facts";
+import { ChartTarget, findChartUseCase } from "@/app/domains/search/use-cases/find-chart.use-case";
+import {
+    detectDeputyRankingUseCase,
+    detectGroupRankingUseCase,
+} from "@/app/domains/search/use-cases/detect-group-ranking.use-case";
+import { detectRankingUseCase, RankingRequest } from "@/app/domains/search/use-cases/detect-ranking.use-case";
 import { Authors, detectAuthorsUseCase } from "@/app/domains/search/use-cases/detect-authors.use-case";
 
 /*
@@ -51,6 +61,8 @@ export type Interpretation = Authors & {
     deputy: DeputyEntity | null;
     /** La phrase demande qui : « quels députés… ». */
     wantsDeputies: boolean;
+    /** « liste des députés LFI » : des noms, pas des textes. */
+    roster: boolean;
     /** « top 15 » ; `null` : le nombre habituel. */
     top: number | null;
     /** Répartitions demandées : par année, par groupe, par ministère. */
@@ -61,6 +73,10 @@ export type Interpretation = Authors & {
     notices: string[];
     /** Les pages du site qui répondent à la demande. */
     destinations: Destination[];
+    /** Les graphiques qui répondent à la phrase. */
+    charts: ChartRequestDTO[];
+    /** Le classement de députés demandé. */
+    ranking: RankingRequest | null;
 };
 
 export const asTyped = (text: string): Interpretation => ({
@@ -68,11 +84,14 @@ export const asTyped = (text: string): Interpretation => ({
     groups: [],
     deputy: null,
     wantsDeputies: false,
+    roster: false,
     top: null,
     breakdowns: [],
     detections: [],
     notices: [],
     destinations: [],
+    charts: [],
+    ranking: null,
     criteria: [],
     ministries: [],
     ministryLabel: null,
@@ -127,6 +146,27 @@ function findGroups(tokens: Token[], groups: GroupEntity[]): GroupEntity[] {
     return [...found];
 }
 
+/** Le nom de famille mal orthographié, derrière un prénom exact (« Marine Le Peine »). */
+function findMisspelled(tokens: Token[], named: { deputy: DeputyEntity; first: string[]; last: string[] }[]) {
+    const matches = named.flatMap(({ deputy, first, last }) => {
+        const wanted = last.join(" ");
+        if (first.length === 0 || wanted.length < 5) return [];
+        return positions(tokens, first).flatMap((start) => {
+            const written = tokens.slice(start + first.length, start + first.length + last.length);
+            const typed = written.map((token) => token.norm).join(" ");
+            const close = written.every((token) => !token.used) && editDistance(typed, wanted) <= 2;
+            return written.length === last.length && close
+                ? [{ deputy, start, length: first.length + last.length }]
+                : [];
+        });
+    });
+    // Deux députés aussi proches : on ne devine pas.
+    const [match, other] = matches;
+    if (!match || other) return null;
+    consume(tokens, match.start, match.length);
+    return match.deputy;
+}
+
 /** Un député nommé en entier ; ou par son seul nom, unique et annoncé (« le député Attal »). */
 function findDeputy(tokens: Token[], deputies: DeputyEntity[]): DeputyEntity | null {
     const named = deputies.map((deputy) => ({
@@ -147,6 +187,9 @@ function findDeputy(tokens: Token[], deputies: DeputyEntity[]): DeputyEntity | n
             }
         }
     }
+
+    const misspelled = findMisspelled(tokens, named);
+    if (misspelled) return misspelled;
 
     for (const { deputy, last } of named) {
         const [start] = positions(tokens, last);
@@ -212,7 +255,18 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
     const deputy = findDeputy(tokens, lexicon.deputies);
     const groups = findGroups(tokens, lexicon.groups);
     const authors = detectAuthorsUseCase(tokens, lexicon, now);
+    // « liste des députés LFI » : rien d'autre que des personnes, un groupe ou leurs qualités.
+    const asksRoster =
+        deputy === null &&
+        quoted.length === 0 &&
+        detections.length === 0 &&
+        authors.ministries.length === 0 &&
+        ASKS_PEOPLE.test(sentence) &&
+        // « les plus jeunes » classe, ce n'est pas une liste ; « les membres du groupe » a son tableau.
+        !/\b(les?|la) (plus|moins)\b/.test(sentence) &&
+        tokens.every(({ used, norm }) => used || ROSTER_WORDS.has(norm));
     const understood =
+        asksRoster ||
         opens ||
         requests ||
         counts ||
@@ -226,8 +280,43 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
     const topics = readTopics(tokens, sentence, hasEntity, understood);
     const pages = topics.destinations.length > 0 ? entityPages(deputy, groups) : [];
 
-    if (!understood) {
-        return { ...asTyped(query), destinations: unique(topics.destinations, (d) => d.href) };
+    // « quel groupe… » ou « le député le plus… » sans nom : un bloc des chiffres clés répond.
+    const named = deputy !== null || groups.length > 0 || quoted.length > 0;
+    const groupRanking = named ? null : detectGroupRankingUseCase(sentence, tokens);
+    const compared = groupRanking ?? (named ? null : detectDeputyRankingUseCase(sentence, tokens));
+
+    // Le catalogue des graphiques lit la phrase entière, moins le nom de la personne ou du groupe.
+    const [onlyGroup] = groups;
+    const target: ChartTarget | null = deputy
+        ? { scope: "deputy", id: deputy.id, name: `${deputy.firstName} ${deputy.lastName}` }
+        : onlyGroup && groups.length === 1
+          ? { scope: "group", id: onlyGroup.currentCode, name: onlyGroup.label }
+          : null;
+    const nameWords = new Set(
+        toTokens(
+            [deputy?.firstName, deputy?.lastName, ...groups.flatMap((g) => [g.label, ...g.codes])]
+                .filter(Boolean)
+                .join(" "),
+        ).map(({ norm }) => norm),
+    );
+    const chartWords = toTokens(query)
+        .map(({ norm }) => norm)
+        .filter((word) => !nameWords.has(word));
+    const titled = quoted.length > 0 ? [] : findChartUseCase(chartWords, target, true);
+    // Le titre exact d'un tableau l'emporte sur la liste.
+    const roster = asksRoster && titled.length === 0;
+
+    if (!understood && !compared && titled.length === 0) {
+        const themed = detectChartsUseCase(sentence, tokens, null, []);
+        const found = themed.some((chart) => chart.sections.length > 0)
+            ? []
+            : findChartUseCase(chartWords, null, false);
+        if (found.length > 0) return { ...asTyped(query), text: "", charts: found };
+        return {
+            ...asTyped(query),
+            destinations: unique(topics.destinations, (d) => d.href),
+            charts: themed,
+        };
     }
 
     const breakdowns: Breakdown[] = [];
@@ -236,8 +325,8 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
     if (take(tokens, BY_GROUP_PATTERN) || groups.length > 1) breakdowns.push("groups");
 
     const asksWho = /\b(qui|deputes?|deputees?|elus?|elues?)\b/.test(sentence);
-    const ranking = asksWho ? take(tokens, RANKING_PATTERN) : null;
-    const top = ranking ? Number(ranking.slice(1).find(Boolean)) || null : null;
+    const superlative = asksWho ? take(tokens, RANKING_PATTERN) : null;
+    const top = superlative ? Number(superlative.slice(1).find(Boolean)) || null : null;
     const least = take(tokens, LEAST_PATTERN) !== null;
     const average = take(tokens, AVERAGE_PATTERN) !== null;
 
@@ -249,17 +338,53 @@ export function interpretQueryUseCase(query: string, lexicon: LexiconEntity, now
         ...(average ? [{ label: "Les statistiques", href: "/statistics" }] : []),
     ];
 
+    const wantsDeputies = !compared && (startsWithDeputies || superlative !== null);
+    // Une personne nommée a son graphique ; sinon « le plus absent » se classe.
+    const ranking =
+        deputy || compared || titled.length > 0 || quoted.length > 0 ? null : detectRankingUseCase(sentence);
+    // « Quels députés… » demande des noms, pas un graphique.
+    const comparison: ChartRequestDTO[] = compared?.chart
+        ? [
+              {
+                  scope: "assembly",
+                  id: compared.chart.theme,
+                  name: groupRanking ? "Les groupes" : "Les députés",
+                  sections: [compared.chart.section],
+              },
+          ]
+        : [];
+    const ruled = compared
+        ? comparison
+        : quoted.length > 0 || wantsDeputies
+          ? []
+          : detectChartsUseCase(sentence, tokens, deputy, groups);
+    // Le titre exact l'emporte ; sinon le catalogue complète quand aucune règle n'est précise.
+    const precise =
+        compared !== null || ranking !== null || ruled.some((c) => c.scope !== "assembly" || c.sections.length > 0);
+    const covering = precise || wantsDeputies || quoted.length > 0 ? [] : findChartUseCase(chartWords, target, false);
+    const charts = roster ? [] : titled.length > 0 ? titled : covering.length > 0 ? covering : ruled;
+    // Le graphique d'une personne ou d'un groupe répond à toute la phrase : rien d'autre à chercher.
+    // Une fiche, ou une section précise des chiffres clés, répond à toute la phrase.
+    const answered =
+        compared !== null ||
+        ranking !== null ||
+        charts.some((chart) => chart.scope !== "assembly" || chart.sections.length > 0);
     const rest = tokens.filter((token) => !token.used && !FILLERS.has(token.norm)).map((token) => token.raw);
     return {
         ...authors,
-        text: [...rest, ...quoted].join(" "),
+        // Le bloc couvre toute l'Assemblée : « jeune » n'est pas un filtre sur les auteurs.
+        ...(compared && { criteria: [] }),
+        charts,
+        ranking,
+        text: answered ? "" : [...rest, ...quoted].join(" "),
         groups,
         deputy,
-        wantsDeputies: startsWithDeputies || ranking !== null,
+        wantsDeputies,
+        roster,
         top,
-        breakdowns,
+        breakdowns: answered ? [] : breakdowns,
         detections,
-        notices: unique(notices, (notice) => notice),
+        notices: compared?.uncovered ? [compared.uncovered] : answered ? [] : unique(notices, (notice) => notice),
         destinations: unique(destinations, (destination) => destination.href),
     };
 }

@@ -1,13 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
+import { SearchRanking } from "@/app/(ui)/components/search/search-ranking";
 import { SearchBreakdown, SearchTopDeputies, SearchUnderstood } from "@/app/(ui)/components/search/search-understood";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
 import { formatNombreFr } from "@/app/_shared/utils/number";
+
+// Les fiches et leurs sections ne sont chargées que si un graphique est demandé.
+const SearchCharts = dynamic(() => import("@/app/(ui)/(views)/search/search-charts"), { ssr: false });
 
 export function SearchPending() {
     return (
@@ -44,11 +49,25 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
             onLiteral={() => onRefine({ literal: "yes" })}
         />
     );
+    const charts = data.interpretation && data.interpretation.charts?.length > 0 && (
+        <SearchCharts charts={data.interpretation.charts} legislature={data.interpretation.legislature} />
+    );
+    if (data.ranking) {
+        return (
+            <section aria-label="Résultats">
+                {understood}
+                <SearchRanking ranking={data.ranking} />
+            </section>
+        );
+    }
     if (data.total === 0) {
         return (
             <section aria-label="Résultats">
                 {understood}
-                <p className="search-results__count">Aucun résultat pour « {params.q} ».</p>
+                {charts}
+                {!charts && !data.interpretation?.answer && (
+                    <p className="search-results__count">Aucun résultat pour « {params.q} ».</p>
+                )}
             </section>
         );
     }
@@ -56,6 +75,7 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
     return (
         <section aria-label="Résultats">
             {understood}
+            {charts}
             {data.topDeputies.length > 0 && (
                 <SearchTopDeputies deputies={data.topDeputies} onSelect={(uid) => onRefine({ deputy: uid })} />
             )}
@@ -67,7 +87,7 @@ export function SearchResults({ params, onPageChange, onRefine }: Props) {
             </p>
             <ul className="search-results__list">
                 {data.items.map((hit) => (
-                    <li key={hit.id}>
+                    <li key={`${hit.kind}-${hit.id}`}>
                         <SearchHitItem hit={hit} />
                     </li>
                 ))}

@@ -3,6 +3,8 @@ import { parseSearchFilters } from "@/app/domains/search/filters/search.filters"
 import { searchUseCase } from "@/app/domains/search/use-cases/search.use-case";
 import { meilisearchSearchLexiconRepository } from "@/app/infrastructure/search/repositories/meilisearch-search-lexicon.repository";
 import { meilisearchSearchRepository } from "@/app/infrastructure/search/repositories/meilisearch-search.repository";
+import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
+import { prismaPresenceRankingRepository } from "@/app/infrastructure/search/repositories/prisma-presence-ranking.repository";
 
 /**
  * GET /api/search?q=&page=&sort=&period=&type=&legislature=&answered=&group=&deputy=&literal=
@@ -15,6 +17,12 @@ import { meilisearchSearchRepository } from "@/app/infrastructure/search/reposit
 export async function GET(req: Request): Promise<Response> {
     const filters = parseSearchFilters(Object.fromEntries(new URL(req.url).searchParams));
     return resultToResponse(
-        await searchUseCase(meilisearchSearchRepository, meilisearchSearchLexiconRepository, filters)
+        await searchUseCase(
+            meilisearchSearchRepository,
+            meilisearchSearchLexiconRepository,
+            prismaPresenceRankingRepository,
+            prismaDeputeListRepository,
+            filters,
+        ),
     );
 }

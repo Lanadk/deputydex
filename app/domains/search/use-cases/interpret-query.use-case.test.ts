@@ -131,7 +131,7 @@ describe("interpretQueryUseCase", () => {
         ["hôpitaux ces six derniers mois", ["depuis 6 mois"], "hôpitaux"],
         ["SNCF l'année dernière", ["en 2025"], "SNCF"],
         ["retraites XVIe législature", ["16e législature"], "retraites"],
-        ["combien de questions sur les loups", [], "loups"],
+        ["combien de questions sur les loups", ["questions"], "loups"],
     ])("reads « %s »", (query, labels, text) => {
         expect(interpret(query)).toMatchObject({ labels, text });
     });
@@ -159,10 +159,10 @@ describe("interpretQueryUseCase", () => {
         ["inflation qui ont obtenu une réponse", ["avec réponse"], "inflation"],
         ["inflation récemment", ["les plus récentes d'abord"], "inflation"],
         ["inflation par ordre chronologique", ["les plus anciennes d'abord"], "inflation"],
-        ["montre-moi les questions sur les loups", [], "loups"],
+        ["montre-moi les questions sur les loups", ["questions"], "loups"],
         ["je voudrais savoir qui parle des loups", [], "loups"],
         ["liste des questions écrites sur les loups", ["questions écrites"], "loups"],
-        ["y a-t-il des questions sur les loups ?", [], "loups"],
+        ["y a-t-il des questions sur les loups ?", ["questions"], "loups"],
     ])("reads the phrasing « %s »", (query, labels, text) => {
         expect(interpret(query)).toMatchObject({ labels, text });
     });
@@ -183,13 +183,25 @@ describe("interpretQueryUseCase", () => {
     });
 
     it.each([
-        ["les amendements sur le logement", "les amendements"],
-        ["qui a dit pouvoir d'achat", "les prises de parole"],
         ["quelle est la participation des députés", "la participation aux votes"],
-        ["où en est la proposition de loi sur les loups", "les textes et les dossiers législatifs"],
-        ["quels députés ont voté la motion de censure", "les scrutins"],
+        ["quels députés ont voté la motion de censure", "les votes"],
     ])("says what is not covered in « %s »", (query, notice) => {
         expect(interpret(query).notices).toContain(notice);
+    });
+
+    it.each([
+        ["les amendements sur le logement", "amendments", undefined],
+        ["amendements adoptés sur le logement", "amendments", "adopted"],
+        ["scrutins rejetés sur le logement", "ballots", "rejected"],
+        ["prises de parole sur le logement", "speeches", undefined],
+        ["où en est la proposition de loi sur le logement", "dossiers", undefined],
+        ["les dernières questions sur le logement", "questions", undefined],
+    ])("looks for the content named in « %s »", (query, kind, outcome) => {
+        const [first, ...others] = interpretQueryUseCase(query, lexicon, now).detections;
+        const criteria = Object.assign({}, first?.criteria, ...others.map((detection) => detection.criteria));
+
+        expect(criteria.kind).toBe(kind);
+        expect(criteria.outcome).toBe(outcome);
     });
 
     it("does not interpret what is between quotes", () => {
@@ -285,7 +297,8 @@ describe("interpretQueryUseCase, what and how much", () => {
         const found = read("participation de Gabriel Attal");
 
         expect(found.text).toBe("");
-        expect(found.notices).toEqual(["la participation aux votes"]);
+        expect(found.notices).toEqual([]);
+        expect(found.charts).toMatchObject([{ scope: "deputy", id: "PA1", sections: ["participation-scrutins"] }]);
         expect(found.destinations.map((destination) => destination.href)).toEqual([
             "/deputes/PA1",
             "/statistics/chiffres-cles/participation-presence",
@@ -293,9 +306,14 @@ describe("interpretQueryUseCase, what and how much", () => {
         ]);
     });
 
+    it("shows the chart when the words name one, with the page", () => {
+        const found = read("cohésion des groupes");
+
+        expect(found.charts.length).toBeGreaterThan(0);
+        expect(found.text).toBe("");
+    });
     it.each([
         ["la rémunération des députés", "/statistics/chiffres-cles/remuneration-deputes"],
-        ["cohésion des groupes", "/statistics/chiffres-cles/cohesion-groupes"],
         ["amendement constitutionnel", undefined],
         ["âge de départ à la retraite", undefined],
     ])("suggests a page for « %s » without changing the words", (query, href) => {

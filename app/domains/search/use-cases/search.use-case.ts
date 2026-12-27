@@ -7,8 +7,17 @@ import { LexiconEntity } from "@/app/domains/search/entities/lexicon.entity";
 import { SearchFacet, SearchFilters, SearchPeriod } from "@/app/domains/search/filters/search.filters";
 import { mapEntityToSearchHitDTO } from "@/app/domains/search/mappers/search-hit.mapper";
 import { deputyName } from "@/app/domains/search/mappers/search-options.mapper";
-import { DetectedCriteria, Detection } from "@/app/domains/search/references/query-dictionary";
+import { DetectedCriteria, Detection, legislatureAt } from "@/app/domains/search/references/query-dictionary";
+import { kindsFor } from "@/app/domains/search/references/search-kinds";
 import { ISearchLexiconRepository } from "@/app/domains/search/repositories/ISearchLexiconRepository";
+import type {
+    IPresenceRankingRepository,
+    PresencePeriod,
+} from "@/app/domains/search/repositories/IPresenceRankingRepository";
+import type { IDeputeListRepository } from "@/app/domains/deputes/repositories/IDeputeListRepository";
+import { answerFactUseCase } from "@/app/domains/search/use-cases/answer-fact.use-case";
+import { listDeputiesUseCase } from "@/app/domains/search/use-cases/list-deputies.use-case";
+import { rankPresenceUseCase } from "@/app/domains/search/use-cases/rank-presence.use-case";
 import { FacetCounts, ISearchRepository } from "@/app/domains/search/repositories/ISearchRepository";
 import {
     asTyped,
@@ -46,6 +55,8 @@ export function periodStart(period: SearchPeriod, now: Date): number | null {
 /** Les filtres choisis, complétés par ce que dit la phrase : un choix explicite l'emporte. */
 function applyDetections(filters: SearchFilters, detections: Detection[], now: Date) {
     const chosen: Record<keyof DetectedCriteria, boolean> = {
+        kind: filters.kind !== null,
+        outcome: false,
         type: filters.type !== null,
         legislature: filters.legislature !== null,
         answered: filters.answered !== null,
@@ -60,6 +71,8 @@ function applyDetections(filters: SearchFilters, detections: Detection[], now: D
     return {
         labels: applied.map(({ label }) => label),
         criteria: {
+            kind: detected.kind ?? filters.kind,
+            outcome: detected.outcome ?? null,
             type: detected.type ?? filters.type,
             legislature: detected.legislature ?? filters.legislature,
             answered: detected.answered ?? filters.answered,
@@ -127,14 +140,25 @@ function toBreakdown(breakdown: Breakdown, facets: FacetCounts, lexicon: Lexicon
     }
 }
 
+/** Une année civile si les dates demandées en couvrent exactement une ; sinon la législature. */
+function presencePeriod(since: number | null, until: number | null, legislature: number): PresencePeriod {
+    if (since !== null && until !== null) {
+        const year = new Date(since * 1000).getUTCFullYear();
+        if (since === Date.UTC(year, 0, 1) / 1000 && until === Date.UTC(year, 11, 31) / 1000) return { year };
+    }
+    return { legislature };
+}
+
 export async function searchUseCase(
     repository: ISearchRepository,
     lexiconRepository: ISearchLexiconRepository,
+    presenceRepository: IPresenceRankingRepository,
+    deputeListRepository: IDeputeListRepository,
     filters: SearchFilters,
     now: Date = new Date(),
 ): Promise<Result<SearchResultDTO, "DB_ERROR">> {
     const page = { page: filters.page, pageSize: SEARCH_PAGE_SIZE };
-    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [] };
+    const nothing = { items: [], total: 0, pageCount: 1, ...page, topDeputies: [], breakdowns: [], ranking: null };
     // Rien à chercher : le moteur renverrait tous ses documents.
     if (!filters.query) return ok({ ...nothing, interpretation: null });
 
@@ -144,24 +168,47 @@ export async function searchUseCase(
     const interpretation = filters.literal
         ? asTyped(filters.query)
         : interpretQueryUseCase(filters.query, lexicon, now);
-    const { criteria, labels } = applyDetections(filters, interpretation.detections, now);
+    const applied = applyDetections(filters, interpretation.detections, now);
+    const { labels } = applied;
+    const { kind, ...criteria } = applied.criteria;
     // Un filtre choisi à la main l'emporte sur ce qui a été déduit de la phrase.
     const chosen = lexicon.groups.filter((group) => group.id === filters.group);
     const groups = chosen.length > 0 ? chosen : interpretation.groups;
     const actorUids = authorsOf(filters, interpretation, lexicon);
+    // « en 2024 » désigne aussi une législature, pour les graphiques qui ne connaissent qu'elle.
+    const legislature = criteria.legislature ?? (criteria.until === null ? null : legislatureAt(criteria.until));
+    // Lues dans la base : charger une législature de plus suffit pour qu'elle soit reconnue.
+    const available = await fromRepository(() => presenceRepository.getLegislatures());
+    if (isErr(available)) return available;
+    const tooOld = legislature !== null && legislature < Math.min(...available.data);
 
-    const { deputy, notices, text, destinations, ministries, ministryLabel } = interpretation;
+    const { deputy, notices, text, destinations, charts, ranking, ministries, ministryLabel } = interpretation;
     const authorLabels = [
         ...(filters.deputy || deputy ? [] : interpretation.criteria.map((criterion) => criterion.label)),
         ...(ministryLabel ? [ministryLabel] : []),
     ];
+    // Un fait ou une liste répond à toute la phrase ; un filtre choisi à la main demande des textes.
+    const fact = deputy && charts.length === 0 ? answerFactUseCase(filters.query, deputy, lexicon.groups, now) : null;
+    let list: ReturnType<typeof listDeputiesUseCase> | null = null;
+    if (interpretation.roster && kind === null && !filters.deputy) {
+        const current = legislature ?? Math.max(...available.data);
+        const sitting = await fromRepository(() => deputeListRepository.getDeputesList(current));
+        if (isErr(sitting)) return sitting;
+        const request = { groups, criteria: interpretation.criteria };
+        list = listDeputiesUseCase(sitting.data, lexicon.deputies, request);
+    }
+    const answer = fact ?? list?.answer ?? null;
     const deduced =
+        answer !== null ||
+        tooOld ||
         labels.length > 0 ||
         authorLabels.length > 0 ||
         interpretation.groups.length > 0 ||
         deputy !== null ||
         notices.length > 0 ||
         destinations.length > 0 ||
+        charts.length > 0 ||
+        ranking !== null ||
         text !== filters.query;
     const understood = deduced
         ? {
@@ -169,25 +216,53 @@ export async function searchUseCase(
               deputy: deputy && { uid: deputy.id, name: deputyName(deputy) },
               labels: [...authorLabels, ...labels],
               text,
-              notices,
+              notices: answer
+                  ? []
+                  : tooOld
+                    ? [...notices, "les législatures dont les données ne sont pas chargées"]
+                    : notices,
               destinations,
+              charts: tooOld ? [] : charts,
+              answer,
+              people: list?.people ?? [],
+              // Sans période demandée, les graphiques montrent la législature en cours.
+              legislature: legislature ?? Math.max(...available.data),
           }
         : null;
+    // Un classement ne se lit pas dans les textes : le moteur n'est pas interrogé.
+    if (ranking) {
+        const current = Math.max(...available.data);
+        const period = presencePeriod(criteria.since, criteria.until, legislature ?? current);
+        const rates = await fromRepository(() => presenceRepository.getRates(period));
+        if (isErr(rates)) return rates;
+        const groupCodes = groups.flatMap((group) => group.codes);
+        const options = { period, groupCodes, actorUids, top: interpretation.top };
+        return ok({
+            ...nothing,
+            interpretation: understood,
+            ranking: rankPresenceUseCase(rates.data, ranking, options),
+        });
+    }
+    if (answer) return ok({ ...nothing, interpretation: understood });
+    // Le graphique est toute la réponse : sans mots ni type de contenu, la liste serait quelconque.
+    const drawn = understood?.charts.some((chart) => chart.sections.length > 0) ?? false;
+    if (drawn && !text && kind === null && !interpretation.wantsDeputies) {
+        return ok({ ...nothing, interpretation: understood });
+    }
     // Aucun député ne remplit les critères : inutile d'interroger le moteur.
     if (actorUids?.length === 0) return ok({ ...nothing, interpretation: understood });
 
     const wantsAuthors = interpretation.wantsDeputies && !(filters.deputy || deputy);
     const facets: SearchFacet[] = [...interpretation.breakdowns, ...(wantsAuthors ? ["authors" as const] : [])];
+    const asked = {
+        ...criteria,
+        groupCodes: groups.flatMap((group) => group.codes),
+        actorUids,
+        ministries,
+        facets,
+    };
     const read = await fromRepository(() =>
-        repository.search({
-            text,
-            page: filters.page,
-            ...criteria,
-            groupCodes: groups.flatMap((group) => group.codes),
-            actorUids,
-            ministries,
-            facets,
-        }),
+        repository.search({ text, page: filters.page, ...asked, kinds: kindsFor(kind, asked) }),
     );
     if (isErr(read)) return read;
     const { hits, total } = read.data;
@@ -198,6 +273,7 @@ export async function searchUseCase(
         pageCount: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)),
         ...page,
         interpretation: understood,
+        ranking: null,
         topDeputies: toTopDeputies(
             read.data.facets,
             lexicon,

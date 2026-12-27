@@ -13,12 +13,13 @@ export const GENDERS: { gender: "F" | "M"; label: string; pattern: RegExp }[] = 
         gender: "F",
         label: "femmes",
         pattern:
-            /\b(?:femmes (?:deputees?|elues?|parlementaires)|(?:deputees?|elues?) femmes|quelles? femmes|deputees|elues)\b/,
+            /\b(?:femmes (?:deputees?|elues?|parlementaires)|(?:deputees?|elues?) femmes|quelles? femmes|deputees|elues)\b|^(?:(?:_|combien|liste|y|a|t|il|de|des) )+femmes$/,
     },
     {
         gender: "M",
         label: "hommes",
-        pattern: /\b(?:hommes (?:deputes?|elus?|parlementaires)|(?:deputes?|elus?) hommes|quels? hommes)\b/,
+        pattern:
+            /\b(?:hommes (?:deputes?|elus?|parlementaires)|(?:deputes?|elus?) hommes|quels? hommes)\b|^(?:(?:_|combien|liste|y|a|t|il|de|des) )+hommes$/,
     },
 ];
 

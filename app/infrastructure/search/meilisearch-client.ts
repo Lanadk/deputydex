@@ -11,10 +11,10 @@ function readConfig() {
     return { url, key };
 }
 
-/** `POST /indexes/{index}/search` ; lève si le moteur est injoignable ou refuse. */
-export async function searchIndex<T>(index: string, request: Record<string, unknown>): Promise<T> {
+/** `POST` sur le moteur ; lève s'il est injoignable ou refuse. */
+async function post<T>(path: string, request: Record<string, unknown>): Promise<T> {
     const { url, key } = readConfig();
-    const response = await fetch(`${url}/indexes/${index}/search`, {
+    const response = await fetch(`${url}${path}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify(request),
@@ -26,3 +26,9 @@ export async function searchIndex<T>(index: string, request: Record<string, unkn
     }
     return (await response.json()) as T;
 }
+
+export const searchIndex = <T>(index: string, request: Record<string, unknown>) =>
+    post<T>(`/indexes/${index}/search`, request);
+
+/** Plusieurs index à la fois, résultats fusionnés par pertinence. */
+export const searchIndexes = <T>(request: Record<string, unknown>) => post<T>("/multi-search", request);
