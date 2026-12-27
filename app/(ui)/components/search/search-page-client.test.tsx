@@ -46,8 +46,32 @@ describe("SearchPageClient", () => {
     });
     afterEach(() => jest.useRealTimers());
 
-    it("shows only the input until something is typed", () => {
+    it("searches a suggestion on click", async () => {
+        search.mockResolvedValue(results);
+        const page = renderPage();
+
+        fireEvent.click(screen.getByRole("button", { name: "Pesticides" }));
+        await act(async () => page.rerender());
+
+        expect(search).toHaveBeenCalledWith("Pesticides", 1);
+        expect(screen.getByRole("searchbox")).toHaveValue("Pesticides");
+    });
+
+    it("empties the input when the menu brings back the empty page", async () => {
+        search.mockResolvedValue(results);
+        const page = renderPage("/search?q=eau");
+
+        window.history.replaceState(null, "", "/search");
+        await act(async () => page.rerender());
+
+        expect(screen.getByRole("searchbox")).toHaveValue("");
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("shows the title, the input and suggestions until something is typed", () => {
         renderPage();
+
+        expect(screen.getByRole("heading", { name: "Députédex" })).toBeInTheDocument();
 
         expect(screen.getByRole("searchbox")).toHaveValue("");
         expect(screen.queryByRole("status")).not.toBeInTheDocument();

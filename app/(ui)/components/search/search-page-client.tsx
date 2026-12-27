@@ -1,13 +1,19 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
 import { SearchPending, SearchResults } from "@/app/(ui)/components/search/search-results";
+import { SearchTitle } from "@/app/(ui)/components/search/search-title";
 
 /** Temps sans frappe avant de lancer la recherche. */
 const TYPING_DELAY_MS = 400;
+
+/** Proposées tant que rien n'est saisi. */
+const SUGGESTIONS = ["Transition énergétique", "Pouvoir d'achat", "Hôpitaux ruraux", "Pesticides", "Logement étudiant"];
 
 export default function SearchPageClient() {
     // La requête et la page sont dans l'adresse : lien partageable, retour du navigateur.
@@ -17,29 +23,64 @@ export default function SearchPageClient() {
 
     const [input, setInput] = useState(query);
     const [typed, flush] = useDebouncedValue(input.trim(), TYPING_DELAY_MS);
+    const [seenQuery, setSeenQuery] = useState(query);
+    const form = useRef<HTMLFormElement>(null);
+
+    // L'adresse a changé sans venir de la saisie (menu, retour du navigateur) : le champ la suit.
+    if (query !== seenQuery) {
+        setSeenQuery(query);
+        if (query !== typed && query !== input.trim()) setInput(query);
+    }
 
     useEffect(() => {
         // Ne rien écrire si la requête n'a pas changé : cela ramènerait à la page 1.
         if (typed !== (new URLSearchParams(window.location.search).get("q") ?? "")) write({ q: typed });
     }, [typed, write]);
 
+    useEffect(() => {
+        // À la souris et au clavier seulement : au doigt, le clavier virtuel masquerait la page.
+        if (window.matchMedia?.("(pointer: fine)").matches) form.current?.querySelector("input")?.focus();
+    }, []);
+
     const submit = (event: FormEvent) => {
         event.preventDefault();
         flush();
     };
 
+    const suggest = (suggestion: string) => {
+        setInput(suggestion);
+        write({ q: suggestion });
+    };
+
+    const home = !input.trim() && !query;
+
     return (
-        <div className="search-page">
-            <h1 className="sr-only">Recherche</h1>
-            <form role="search" onSubmit={submit}>
+        <div className={home ? "search-page search-page--home" : "search-page"}>
+            <SearchTitle />
+            <form ref={form} role="search" className="search-box" onSubmit={submit}>
+                <Search className="search-box__icon" size={20} aria-hidden="true" />
                 <InputLib
                     type="search"
                     value={input}
                     onChange={setInput}
                     ariaLabel="Rechercher sur Députédex"
-                    placeholder="Rechercher une question, un sujet, un député…"
+                    placeholder="Une question, un sujet, un député…"
                 />
             </form>
+            {home && (
+                <div className="search-suggestions">
+                    {SUGGESTIONS.map((suggestion) => (
+                        <ButtonLib
+                            key={suggestion}
+                            text={suggestion}
+                            size="small"
+                            variant="tertiary"
+                            type="button"
+                            onClick={() => suggest(suggestion)}
+                        />
+                    ))}
+                </div>
+            )}
             {input.trim() !== query ? (
                 <SearchPending />
             ) : (

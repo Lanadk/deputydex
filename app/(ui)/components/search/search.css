@@ -5,6 +5,53 @@
         display: flex;
         flex-direction: column;
         gap: 24px;
+        padding-top: 0;
+        transition: padding-top 0.35s ease;
+    }
+
+    /* Rien de saisi : tout est au centre de l'écran. */
+    .search-page--home {
+        padding-top: 18vh;
+        gap: 32px;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box__icon {
+        position: absolute;
+        top: 50%;
+        left: 20px;
+        translate: 0 -50%;
+        color: var(--lana-text-muted);
+        pointer-events: none;
+    }
+
+    .search-box .input-lib {
+        width: 100%;
+        height: 56px;
+        padding-inline: 52px 20px;
+        border-radius: 999px;
+        font-size: 1.0625rem;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+        transition: box-shadow 0.2s ease, translate 0.2s ease;
+    }
+
+    .search-box:hover .input-lib,
+    .search-box:focus-within .input-lib {
+        box-shadow: 0 8px 28px color-mix(in srgb, var(--lana-accent) 28%, transparent);
+    }
+
+    .search-box:focus-within .input-lib {
+        translate: 0 -2px;
+    }
+
+    .search-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
     }
 
     .search-results__pending {
@@ -21,8 +68,21 @@
     .search-results__list {
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 12px;
         margin-block: 16px;
+    }
+
+    .search-hit {
+        padding: 14px 16px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        animation: search-hit-in 0.35s ease both;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .search-hit:hover {
+        background: color-mix(in srgb, var(--lana-accent) 6%, transparent);
+        border-color: var(--lana-border-main);
     }
 
     .search-hit__title {
@@ -55,5 +115,27 @@
         background: color-mix(in srgb, var(--lana-accent) 22%, transparent);
         color: inherit;
         border-radius: 2px;
+    }
+
+    @keyframes search-hit-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .search-page,
+        .search-box .input-lib {
+            transition: none;
+        }
+
+        .search-hit {
+            animation: none;
+        }
     }
 }
