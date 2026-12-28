@@ -2,6 +2,7 @@ import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { isErr } from "@/app/_shared/result-pattern/result";
 import { lirePerimetreLegislature, TOUTES_LEGISLATURES } from "@/app/_shared/statistics/perimetre-legislature";
 import type { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
+import { withLegislature } from "@/app/_shared/legislature/legislature-link";
 import { assertNever } from "@/app/_shared/utils/assert-never";
 import { readId, readNumber, readPositive, readText, type ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
 import type { FigureRow } from "@/app/domains/assistant/answer-displays";
@@ -86,10 +87,11 @@ export async function readStatisticUseCase(
     const end = start + PAGE_ROWS;
     const id = [statistic.id, theme, legislature, subjectId].filter(Boolean).join(".");
     const period = typeof legislature === "number" ? `${legislature}e législature` : "toutes législatures";
+    const page = statistic.subject ? `${statistic.url}/${subjectId}${statistic.section ? `#${statistic.section}` : ""}` : statistic.url;
     sources.addPage(id, {
         title: statistic.title,
         detail: [theme, subjectName, period].filter(Boolean).join(" · "),
-        url: statistic.subject ? `${statistic.url}/${subjectId}${statistic.section ? `#${statistic.section}` : ""}` : statistic.url,
+        url: typeof legislature === "number" ? withLegislature(page, legislature) : page,
         statistic: { id: statistic.id, legislature: legislature ?? undefined, subjectId: subjectId ?? undefined, subjectName },
     }, { title: [statistic.title, subjectName].filter(Boolean).join(" · "), unit: statistic.unit, period, rows: toFigureRows(result.data, rows) });
     return done({

@@ -30,7 +30,7 @@ it("rend les valeurs avec leur unité et leur calcul, et une source citable", as
     });
     expect(sources.number("122 membres [groupes.effectifs.17].")).toMatchObject({
         text: "122 membres [1].",
-        sources: [{ ref: 1, origin: "Statistique", title: "Effectifs par groupe", detail: "17e législature", excerpt: null, url: "/statistics", statistic: { id: "groupes.effectifs", legislature: 17 } }],
+        sources: [{ ref: 1, origin: "Statistique", title: "Effectifs par groupe", detail: "17e législature", excerpt: null, url: "/statistics?legislature=17", statistic: { id: "groupes.effectifs", legislature: 17 } }],
     });
 });
 
@@ -56,6 +56,14 @@ it("nomme le député et renvoie vers sa fiche", async () => {
         url: "/deputes/PA1#presence-mois",
         statistic: { id: "acteurs.presence", legislature: "toutes", subjectId: "PA1", subjectName: "Ada Martin" },
     }]);
+});
+
+it("ouvre la fiche sur la législature du chiffre", async () => {
+    const { read, sources } = setup();
+
+    await read({ statistique: "acteurs.presence", sujet: "PA1", legislature: 16 });
+
+    expect(sources.number("[acteurs.presence.16.PA1]").sources[0]?.url).toBe("/deputes/PA1?legislature=16#presence-mois");
 });
 
 it("annonce toutes les législatures quand le calcul les couvre toutes", async () => {

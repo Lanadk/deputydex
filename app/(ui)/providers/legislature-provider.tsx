@@ -1,11 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, useEffect } from "react";
+import { createContext, Suspense, useCallback, useContext, useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { LEGISLATURE_PARAM } from "@/app/_shared/legislature/legislature-link";
+import { maxBy } from "@/app/_shared/utils/max-by";
 import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 
 type LegislatureContextType = {
+    /** Celle de l'adresse, sinon celle du sélecteur ; la plus récente possible si la page ne peut pas la montrer. */
     legislature: LegislatureDTO | null;
     legislatures: LegislatureDTO[];
     setLegislature: (l: LegislatureDTO) => void;
@@ -39,8 +43,23 @@ const LegislatureContext = createContext<LegislatureContextType>({
     setUnavailableLegislatureNumbers: () => {},
 });
 
+/** À part, sous Suspense : `useSearchParams` ôterait sinon toute la page du rendu serveur. */
+function UrlLegislature({ onChange }: Readonly<{ onChange: (number: number | null) => void }>) {
+    const asked = Number(useSearchParams()?.get(LEGISLATURE_PARAM)) || null;
+    useEffect(() => onChange(asked), [asked, onChange]);
+    return null;
+}
+
+function forgetUrlLegislature() {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(LEGISLATURE_PARAM)) return;
+    url.searchParams.delete(LEGISLATURE_PARAM);
+    window.history.replaceState(null, "", url);
+}
+
 export function LegislatureProvider({ children }: { children: React.ReactNode }) {
-    const [legislature, setLegislature] = useState<LegislatureDTO | null>(null);
+    const [chosen, setChosen] = useState<LegislatureDTO | null>(null);
+    const [asked, setAsked] = useState<number | null>(null);
     const [legislatures, setLegislatures] = useState<LegislatureDTO[]>([]);
     const [loading, setLoading] = useState(true);
     const [unavailableLegislatureNumbers, setUnavailableLegislatureNumbers] = useState<Set<number>>(new Set());
@@ -49,6 +68,18 @@ export function LegislatureProvider({ children }: { children: React.ReactNode })
     const retry = useCallback(() => setRetryToken((n) => n + 1), []);
     const { notify } = useNotifications();
 
+    const legislature = useMemo(() => {
+        const wanted = legislatures.find((l) => l.number === asked) ?? chosen;
+        if (!wanted || !unavailableLegislatureNumbers.has(wanted.number)) return wanted;
+        return maxBy(legislatures.filter((l) => !unavailableLegislatureNumbers.has(l.number)), (l) => l.number) ?? wanted;
+    }, [asked, chosen, legislatures, unavailableLegislatureNumbers]);
+
+    const setLegislature = useCallback((l: LegislatureDTO) => {
+        setChosen(l);
+        setAsked(null);
+        forgetUrlLegislature();
+    }, []);
+
     useEffect(() => {
         let cancelled = false;
         Promise.all([
@@ -56,7 +87,7 @@ export function LegislatureProvider({ children }: { children: React.ReactNode })
             legislaturesGateway.getAll(),
         ]).then(([current, all]) => {
             if (cancelled) return;
-            setLegislature(current);
+            setChosen(current);
             setLegislatures(all);
             setError(false);
         }).catch(() => {
@@ -87,6 +118,7 @@ export function LegislatureProvider({ children }: { children: React.ReactNode })
             unavailableLegislatureNumbers,
             setUnavailableLegislatureNumbers,
         }}>
+            <Suspense><UrlLegislature onChange={setAsked} /></Suspense>
             {children}
         </LegislatureContext.Provider>
     );
