@@ -19,6 +19,12 @@ export function votePositionLabel(position: string): string {
     return VOTE_POSITION_LABELS[position as VotePosition] ?? position;
 }
 
+/** Position majoritaire d'un groupe, ou pourquoi il n'en a pas : personne n'a voté, ou les voix sont à égalité. */
+export function groupPositionLabel(position: string | null, votes: number): string {
+    if (position) return votePositionLabel(position);
+    return votes === 0 ? "Aucun vote" : "Partagé";
+}
+
 /**
  * Vote rebelle : le député a exprimé une position (pour / contre / abstention)
  * différente de la position majoritaire de son groupe sur ce scrutin.
