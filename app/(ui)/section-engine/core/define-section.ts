@@ -54,7 +54,7 @@ import type {StackedBarDatum} from "@/app/(ui)/component-library/molecules/chart
 /** Échoue à la compilation si `T` n'a pas une clé pour chaque `K`. */
 type WithKeys<T extends Record<K, unknown>, K extends PropertyKey> = T;
 
-/** Donnée attendue par chaque type de carte (voir `BlockCardRenderer`). */
+/** Donnée attendue par chaque type de carte (voir `CardRenderers`). */
 export type CardDataByType = WithKeys<{
     "kpi-card": { data: KpiCardData };
     "kpi-bar-card": { data: KpiBarCardData };
