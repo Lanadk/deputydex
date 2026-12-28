@@ -7,11 +7,11 @@ import {BlockSectionRenderer} from "@/app/(ui)/section-engine/runtime/block-sect
 import {useFetchSectionData} from "@/app/(ui)/section-engine/runtime/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
 import {blockAnchors} from "@/app/(ui)/section-engine/core/sommaire";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
+import type {BlockRenderers, BlockType, SectionOf} from "@/app/(ui)/section-engine/core/block-renderer.types";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
-interface SectionBlockLoaderProps {
-    section: PageSection;
+export interface SectionBlockLoaderProps<TType extends BlockType> {
+    section: SectionOf<TType>;
     params: Record<string, unknown>;
     /**
      * Masque l'en-tête propre à la section (icône/titre/description) — pour
@@ -23,7 +23,9 @@ interface SectionBlockLoaderProps {
     hideHeader?: boolean;
 }
 
-export function SectionBlockLoader({ section, params, hideHeader = false }: SectionBlockLoaderProps) {
+export function SectionBlockLoader<TType extends BlockType>(
+    { section, params, hideHeader = false, renderers }: SectionBlockLoaderProps<TType> & { renderers: BlockRenderers<TType> }
+) {
     // Outil de perf (dev seulement) : chronomètre le chargement de la section ; sinon gatewayFn inchangé.
     const gatewayFn = useMemo(
         () => section.gatewayFn && measureSection(section.id, section.gatewayFn),
@@ -42,6 +44,7 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
     ) : section.blocks.map((block, i) => (
         <BlockSectionRenderer
             key={i}
+            renderers={renderers}
             anchorId={anchors.find((anchor) => anchor.index === i)?.id}
             block={block}
             dataMap={dataMap}

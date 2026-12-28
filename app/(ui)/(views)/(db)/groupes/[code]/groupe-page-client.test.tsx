@@ -20,7 +20,7 @@ jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => ({ GROUPE_ONGLETS: [], GROUPES_SECTIONS: [] }));
-jest.mock("@/app/(ui)/section-engine/runtime/section-block-loader", () => ({
+jest.mock("@/app/(ui)/section-engine/loader", () => ({
     SectionBlockLoader: () => null,
 }));
 jest.mock("@/app/(ui)/components/groups/fiche/groupe-arena-roof", () => ({

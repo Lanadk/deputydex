@@ -32,6 +32,8 @@ jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/config", () => {
     return { GROUPE_ONGLETS: [{ id: "onglet", label: "Onglet", icon: () => null, sections }], GROUPES_SECTIONS: sections };
 });
 // Rendu des blocs remplacé (ses graphiques importent des modules ESM) : affiche l'état de chargement ou la donnée du bloc.
+// react-activity-calendar est publié en ESM seul.
+jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib", () => ({ ActivityCalendarLib: () => null }));
 jest.mock("@/app/(ui)/section-engine/runtime/block-section-renderer", () => ({
     BlockSectionRenderer: ({ block, dataMap, loading }: { block: { dataId: string }; dataMap: Record<string, string>; loading: boolean }) =>
         <p>{loading ? `Chargement de ${block.dataId}` : dataMap[block.dataId]}</p>,
