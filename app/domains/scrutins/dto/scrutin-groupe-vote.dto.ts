@@ -9,5 +9,6 @@ export type ScrutinGroupeVoteDTO = {
     nonVotants: number;
     /** Position brute ("pour", "contre", "abstention"), null si le groupe n'en a pas */
     positionMajoritaire: string | null;
-    positionMajoritaireLabel: string | null;
+    /** « Aucun vote » ou « Partagé » sans position */
+    positionMajoritaireLabel: string;
 };
