@@ -68,7 +68,7 @@ import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
 import { BlockHemicycleRenderer } from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
 import { BlockEntityChartRenderer } from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
-import { BlockSectionRenderer } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { BlockSectionRenderer } from "@/app/(ui)/section-engine/site-engine";
 import type { SectionBlock } from "@/app/(ui)/section-engine/core/section-block.types";
 import type { ChartConfig, ChartDataWrapper } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
