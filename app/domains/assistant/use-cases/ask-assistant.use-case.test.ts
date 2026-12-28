@@ -7,12 +7,14 @@ const search: ModelTurn = { kind: "tools", usage, calls: [{ id: "t1", name: "che
 function setup(...turns: ModelTurn[]) {
     const next = jest.fn();
     for (const turn of turns) next.mockResolvedValueOnce(turn);
-    const open = jest.fn(() => ({ next }));
+    const revise = jest.fn();
+    const open = jest.fn(() => ({ next, revise }));
     const contents = {
         search: jest.fn().mockResolvedValue({ total: 2, items: [{ id: "PA1", firstName: "Ada", lastName: "Martin" }, { id: "PA2", firstName: "Bea", lastName: "Martin" }] }),
         findByIds: jest.fn(),
+        tally: jest.fn(),
     };
-    return { next, open, contents, ask: () => askAssistantUseCase({ open }, { contents, statistics: { list: () => [], read: jest.fn() } }, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
+    return { next, revise, open, contents, ask: () => askAssistantUseCase({ open }, { contents, statistics: { list: () => [], read: jest.fn() } }, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
 }
 
 it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
@@ -48,10 +50,40 @@ it("garde la réponse quand les noms ne peuvent pas être lus", async () => {
 });
 
 it("signale un nombre absent des données lues et de la question", async () => {
-    const { ask, contents } = setup(search, { kind: "answer", text: "En 2026, 340 députés, dont 57 absents.", usage });
+    const answer: ModelTurn = { kind: "answer", text: "En 2026, 340 députés, dont 57 absents.", usage };
+    const { ask, contents, revise } = setup(search, answer);
+    revise.mockResolvedValue(answer);
     contents.search.mockResolvedValue({ total: 340, items: [] });
 
     expect(await ask()).toMatchObject({ data: { unverifiedNumbers: ["57"] } });
+});
+
+describe("relecture", () => {
+    const ranking: ModelTurn = { kind: "answer", text: "Bea Martin est la plus active.", usage };
+
+    it("fait reprendre une seule fois un classement tiré d'un échantillon", async () => {
+        const { ask, revise } = setup(search, ranking);
+        revise.mockResolvedValue({ kind: "answer", text: "Bea Martin est intervenue.", usage });
+
+        expect(await ask()).toMatchObject({ data: { status: "answered", text: "Bea Martin est intervenue.", usage: { costEuros: 0.75 } } });
+        expect(revise).toHaveBeenCalledTimes(1);
+        expect(revise).toHaveBeenCalledWith(expect.stringContaining("compter"));
+    });
+
+    it("garde la première réponse si la reprise n'aboutit pas", async () => {
+        const { ask, revise } = setup(search, ranking);
+        revise.mockResolvedValue({ kind: "stopped", reason: "too-long", usage });
+
+        expect(await ask()).toMatchObject({ data: { status: "answered", text: "Bea Martin est la plus active." } });
+    });
+
+    it("laisse les outils servir à la reprise", async () => {
+        const { ask, next, revise } = setup(search, ranking, { kind: "answer", text: "Vérifié.", usage });
+        revise.mockResolvedValue(search);
+
+        expect(await ask()).toMatchObject({ data: { text: "Vérifié." } });
+        expect(next).toHaveBeenLastCalledWith([expect.objectContaining({ id: "t1" })]);
+    });
 });
 
 it("ne donne pas de prix quand celui d'un appel est inconnu", async () => {

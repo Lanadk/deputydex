@@ -20,10 +20,14 @@ const INDEXES: Record<ContentKind, string> = {
 interface EngineResponse {
     hits: ContentEntity[];
     estimatedTotalHits?: number;
+    facetDistribution?: Record<string, Record<string, number>>;
 }
 
+/** Le titre d'un débat est répété sur chaque intervention : une expression se compte dans le texte. */
+const textOnly = (kind: ContentKind, phrase: string) => phrase && CONTENT_KINDS[kind].countable && { attributesToSearchOn: ["text"] };
+
 export const meilisearchContentRepository: IContentRepository = {
-    async search(kind, { words, phrase, filters, sort, offset, limit }) {
+    async search(kind, { words, phrase, filters, sort, offset, limit, fields }) {
         try {
             const { hits, estimatedTotalHits } = await searchIndex<EngineResponse>(INDEXES[kind], {
                 q: [phrase && `"${phrase}"`, words].filter(Boolean).join(" "),
@@ -32,12 +36,29 @@ export const meilisearchContentRepository: IContentRepository = {
                 matchingStrategy: phrase ? "all" : "frequency",
                 ...(filters.length && { filter: filters }),
                 ...(sort.length && { sort }),
-                // Le titre d'un débat est répété sur chaque intervention : une expression se compte dans le texte.
-                ...(phrase && CONTENT_KINDS[kind].countable && { attributesToSearchOn: ["text"] }),
+                ...(fields && { attributesToRetrieve: fields }),
+                ...textOnly(kind, phrase),
             });
             return { total: estimatedTotalHits ?? hits.length, items: hits };
         } catch (error) {
             throw new Error(`Failed to search ${kind} for the assistant`, { cause: error });
+        }
+    },
+
+    async tally(kind, { phrase, filters, field }) {
+        try {
+            const { estimatedTotalHits, facetDistribution } = await searchIndex<EngineResponse>(INDEXES[kind], {
+                q: phrase && `"${phrase}"`,
+                limit: 0,
+                matchingStrategy: "all",
+                ...(filters.length && { filter: filters }),
+                ...(field && { facets: [field] }),
+                ...textOnly(kind, phrase),
+            });
+            const counts = Object.entries((field && facetDistribution?.[field]) || {}).map(([value, count]) => ({ value, count }));
+            return { total: estimatedTotalHits ?? 0, counts: counts.sort((a, b) => b.count - a.count) };
+        } catch (error) {
+            throw new Error(`Failed to count ${kind} for the assistant`, { cause: error });
         }
     },
 

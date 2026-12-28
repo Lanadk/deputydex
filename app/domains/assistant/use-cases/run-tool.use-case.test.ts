@@ -24,6 +24,7 @@ function setup(items: ContentEntity[] = [], total = items.length) {
     const repository: jest.Mocked<IContentRepository> = {
         search: jest.fn().mockResolvedValue({ total, items }),
         findByIds: jest.fn().mockResolvedValue(items),
+        tally: jest.fn().mockResolvedValue({ total, counts: [] }),
     };
     const sources = createSourceBook();
     const run = async (name: string, input: unknown) => {
@@ -51,6 +52,12 @@ describe("chercher", () => {
             content: { resultats: [{ votes_des_groupes: VOTES, votes_des_deputes_demandes: { PA1: "pour", PA3: "non-votant", PA4: "n'a pas voté" }, forUids: "1 députés" }] },
         });
         expect(JSON.stringify(result)).not.toContain("groupVotes");
+    });
+
+    it("dit qu'une page de résultats est un échantillon, et qu'un extrait est coupé", async () => {
+        const result = await setup([speech("1", "loup ".repeat(300)), speech("2", "loup")], 40).run("chercher", { contenu: "debats", mots: "loup" });
+
+        expect(result).toMatchObject({ content: { echantillon: expect.stringContaining("compter"), resultats: [{ extrait_partiel: true }, { extrait_partiel: undefined }] } });
     });
 
     it("prévient quand il y a trop de textes à relire", async () => {
@@ -134,6 +141,10 @@ describe("suivre", () => {
     ])("dit qu'un lien n'existe pas (%s de %s)", async (lien, contenu) => {
         expect(await setup([speech("1", "Bravo")]).run("suivre", { contenu, id: "1", lien })).toMatchObject({ failed: true });
     });
+});
+
+it("compte les documents demandés", async () => {
+    expect(await setup([], 12).run("compter", { contenu: "questions" })).toMatchObject({ failed: false, content: { total: 12 } });
 });
 
 it.each([["chercher", {}], ["effacer", { contenu: "debats" }], ["chiffrer", {}], ["lire", { contenu: "debats", id: "a b" }], ["lire", null]])(

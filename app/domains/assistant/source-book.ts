@@ -54,8 +54,8 @@ export interface SourceBook {
     add(kind: ContentKind, item: ContentEntity): void;
     /** Retient un texte de ce document tel que le modèle l'a reçu : l'extrait montré n'en sort pas. */
     show(id: string, text: string): void;
-    /** De même pour une statistique du site. */
-    addPage(id: string, page: { title: string; detail: string; url: string; statistic?: AssistantStatisticDTO }, figures?: FigureTable): void;
+    /** De même pour une statistique du site ou un comptage. */
+    addPage(id: string, page: { origin?: string; title: string; detail: string; url: string | null; statistic?: AssistantStatisticDTO }, figures?: FigureTable): void;
     /** Remplace les identifiants cités par des numéros, dans l'ordre du texte, et les marques par ce qu'elles désignent. */
     number(answer: string): Pick<AssistantAnswerDTO, "text" | "memory" | "sources" | "figures" | "cards">;
 }
@@ -89,7 +89,7 @@ export function createSourceBook(): SourceBook {
         },
         addPage(id, page, figures) {
             known.set(id, { origin: "Statistique", ...page });
-            if (figures) tables.set(id, { ...figures, url: page.url });
+            if (figures && page.url) tables.set(id, { ...figures, url: page.url });
         },
         number(marked) {
             const { text: answer, marks } = splitMarks(marked);

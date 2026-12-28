@@ -12,7 +12,7 @@ const LIST: StatisticEntity[] = [
 
 function setup() {
     const statistics = { list: () => LIST, read: jest.fn().mockResolvedValue(ok({ shape: "distribution", items: [{ label: "RN", value: 122.456 }] })) };
-    const contents = { search: jest.fn(), findByIds: jest.fn().mockResolvedValue([{ id: "PA1", firstName: "Ada", lastName: "Martin" }]) };
+    const contents = { search: jest.fn(), tally: jest.fn(), findByIds: jest.fn().mockResolvedValue([{ id: "PA1", firstName: "Ada", lastName: "Martin" }]) };
     const sources = createSourceBook();
     const read = async (input: Record<string, unknown>) => {
         const result = await readStatisticUseCase(statistics, contents, sources, input);

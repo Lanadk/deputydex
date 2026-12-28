@@ -10,12 +10,15 @@ import type { IContentRepository } from "@/app/domains/assistant/repositories/IC
 import type { IStatisticRepository } from "@/app/domains/assistant/repositories/IStatisticRepository";
 import { isoDay, SourceBook } from "@/app/domains/assistant/source-book";
 import { done, refused, type ToolResult } from "@/app/domains/assistant/tool-result";
+import { countContentUseCase } from "@/app/domains/assistant/use-cases/count-content.use-case";
 import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-statistic.use-case";
 
 const PAGE_SIZE = 10;
 /** Au-delà, les textes trouvés ne sont pas relus : le total vient du moteur seul. */
 const REREAD_LIMIT = 1000;
 const READ_LENGTH = 8000;
+/** Une intervention tient souvent dedans : elle n'est alors plus à lire. */
+const EXCERPT_LENGTH = 700;
 const CONTEXT_SIZE = 6;
 const LINKED_SIZE = 10;
 
@@ -75,12 +78,13 @@ async function searchContent(repository: IContentRepository, sources: SourceBook
     const shown = phrase && rule.countable ? items.filter((item) => countPhrase(textOf(item), phrase) > 0) : items;
     return done({
         ...count,
+        echantillon: total > PAGE_SIZE ? "Ces résultats sont un échantillon. Pour savoir qui, quel groupe, quand ou combien : « compter »." : undefined,
         page,
         pages: Math.ceil(total / PAGE_SIZE),
         resultats: shown.map((item) => {
-            const extract = excerpt(textOf(item), phrase || words);
+            const extract = excerpt(textOf(item), phrase || words, EXCERPT_LENGTH);
             sources.show(item.id, extract);
-            return { ...describe(kind, item, sources), ...votesOf(item), extrait: extract || undefined };
+            return { ...describe(kind, item, sources), ...votesOf(item), extrait: extract || undefined, extrait_partiel: textOf(item).length > EXCERPT_LENGTH || undefined };
         }),
     });
 }
@@ -201,6 +205,7 @@ export async function runToolUseCase({ contents: repository, statistics }: ToolR
     if (call.name === "chiffrer") return readStatisticUseCase(statistics, repository, sources, input);
     const kind = readKind(input.contenu);
     if (!kind) return refused("« contenu » est absent ou inconnu.");
+    if (call.name === "compter") return countContentUseCase(repository, sources, kind, input);
     if (call.name === "chercher") return searchContent(repository, sources, kind, input);
     if (call.name !== "lire" && call.name !== "suivre") return refused(`Outil inconnu : ${call.name}.`);
 

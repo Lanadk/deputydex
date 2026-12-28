@@ -86,6 +86,14 @@ export function readFilters(kind: ContentKind, input: ToolInput): { filters: str
         else filters.push(`(${POSITIONS.map((position) => allVoted(position, voters)).join(" OR ")})`);
     }
 
+    for (const [name, value] of Object.entries(asInput(input.avec))) {
+        const values = (Array.isArray(value) ? value : [value]).filter((one) => ["string", "number", "boolean"].includes(typeof one)).map(String);
+        const field = Object.hasOwn(rule.groupings, name) ? rule.groupings[name]?.field : undefined;
+        if (!field) problems.push(`« avec » : « ${name} » n'existe pas pour « ${kind} » (${Object.keys(rule.groupings).join(", ")}).`);
+        else if (!values.length) problems.push(`« avec » : « ${name} » attend une valeur.`);
+        else filters.push(oneOf(field, values));
+    }
+
     const legislature = readNumber(input.legislature);
     if (legislature !== undefined) {
         if (rule.legislature && Number.isInteger(legislature)) filters.push(`legislature = ${legislature}`);

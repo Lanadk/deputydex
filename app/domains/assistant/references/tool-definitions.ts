@@ -1,3 +1,4 @@
+import type { ContentKind } from "@/app/domains/assistant/entities/content.entity";
 import type { ToolDefinition } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { StatisticEntity } from "@/app/domains/assistant/entities/statistic.entity";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
@@ -5,13 +6,49 @@ import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds"
 const KINDS = Object.keys(CONTENT_KINDS);
 const kind = { type: "string", enum: KINDS };
 
+const COUNTED_KINDS = KINDS.filter((name) => Object.keys(CONTENT_KINDS[name as ContentKind].groupings).length);
+const groupingsText = COUNTED_KINDS.map((name) => `${name} : ${Object.keys(CONTENT_KINDS[name as ContentKind].groupings).join(", ")}`).join(" ; ");
+
 const voters = { type: "array", items: { type: "string" } };
+
+/** Les filtres communs à la recherche et au comptage. */
+const FILTERS = {
+    deputes: { type: "array", items: { type: "string" }, description: "Identifiants de députés (PA…)." },
+    groupes: { type: "array", items: { type: "string" }, description: "Codes de groupes." },
+    pour: { ...voters, description: "scrutins : députés (PA…) ou groupes (codes) qui ont tous voté pour." },
+    contre: { ...voters, description: "De même, contre." },
+    abstention: { ...voters, description: "De même, abstention." },
+    meme_vote: { ...voters, description: "scrutins : députés ou groupes, deux au moins, qui ont tous pris la même position." },
+    avec: { type: "object", description: "Restreint à une valeur d'un des critères de « par », telle que « compter » l'écrit. Exemple, amendements : {\"sort\": \"adopted\"}." },
+    dossier: { type: "string", description: "Identifiant d'un dossier législatif." },
+    legislature: { type: "integer" },
+    depuis: { type: "string", description: "AAAA-MM-JJ" },
+    jusqu_au: { type: "string", description: "AAAA-MM-JJ" },
+};
 
 const CONTENT_TOOLS: ToolDefinition[] = [
     {
+        name: "compter",
+        description:
+            "Compte TOUS les documents d'un contenu, et les range par auteur, groupe, année… du plus fréquent au moins fréquent. " +
+            "C'est l'outil de « qui a le plus », « combien de fois », « quel groupe », « quand », sur n'importe quel sujet. " +
+            "Plusieurs expressions : un document qui en contient au moins une compte une fois. Sans expression : tous les documents des filtres. " +
+            `« par », selon le contenu : ${groupingsText}. Sans « par » : le total seul.`,
+        parameters: {
+            type: "object",
+            properties: {
+                contenu: { type: "string", enum: COUNTED_KINDS },
+                expressions: { type: "array", items: { type: "string" }, description: "1 à 12 expressions exactes qui cernent le sujet : synonymes, cas précis, singulier et pluriel." },
+                par: { type: "string" },
+                ...FILTERS,
+            },
+            required: ["contenu"],
+        },
+    },
+    {
         name: "chercher",
         description:
-            "Cherche dans un contenu et donne le total, puis des extraits. debats : chaque intervention en séance, interruptions comprises. " +
+            "Trouve des documents à lire et à citer : le total, puis 10 extraits, un échantillon. debats : chaque intervention en séance, interruptions comprises. " +
             "amendements, questions (écrites et au Gouvernement), reunions (agenda, commissions), scrutins (titre, résultat, position et voix de chaque groupe), " +
             "dossiers (titres des projets et propositions de loi, pas leur texte), deputes et groupes (pour trouver un identifiant). " +
             "Une expression exacte est comptée : nombre de documents et nombre de fois où elle est dite.",
@@ -21,16 +58,7 @@ const CONTENT_TOOLS: ToolDefinition[] = [
                 contenu: kind,
                 mots: { type: "string", description: "Les mots du sujet, sans noms de députés ni dates. Ou le nom cherché, pour deputes et groupes." },
                 expression: { type: "string", description: "Expression exacte à retrouver mot pour mot." },
-                deputes: { type: "array", items: { type: "string" }, description: "Identifiants de députés (PA…)." },
-                groupes: { type: "array", items: { type: "string" }, description: "Codes de groupes." },
-                pour: { ...voters, description: "scrutins : députés (PA…) ou groupes (codes) qui ont tous voté pour." },
-                contre: { ...voters, description: "De même, contre." },
-                abstention: { ...voters, description: "De même, abstention." },
-                meme_vote: { ...voters, description: "scrutins : députés ou groupes, deux au moins, qui ont tous pris la même position." },
-                dossier: { type: "string", description: "Identifiant d'un dossier législatif." },
-                legislature: { type: "integer" },
-                depuis: { type: "string", description: "AAAA-MM-JJ" },
-                jusqu_au: { type: "string", description: "AAAA-MM-JJ" },
+                ...FILTERS,
                 tri: { type: "string", enum: ["pertinence", "recent", "ancien"] },
                 page: { type: "integer", description: "À partir de 1, 10 résultats par page." },
             },

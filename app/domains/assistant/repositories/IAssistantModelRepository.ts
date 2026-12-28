@@ -9,4 +9,6 @@ export interface IAssistantModelRepository {
 export interface IModelSession {
     /** Le tour suivant, avec les réponses aux outils demandés au tour précédent. */
     next(answers: ToolAnswer[]): Promise<ModelTurn>;
+    /** Fait reprendre au modèle la réponse qu'il vient de donner. */
+    revise(remark: string): Promise<ModelTurn>;
 }

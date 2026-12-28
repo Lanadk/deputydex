@@ -21,6 +21,21 @@ export interface ContentQuery {
     sort: string[];
     offset: number;
     limit: number;
+    /** Champs à rendre ; absent : tous. */
+    fields?: string[];
+}
+
+export interface TallyQuery {
+    phrase: string;
+    filters: string[];
+    /** Le champ dont chaque valeur est comptée ; absent : le total seul. */
+    field?: string;
+}
+
+/** Le nombre de documents, en tout puis par valeur, de la plus fréquente à la plus rare. */
+export interface ContentTally {
+    total: number;
+    counts: { value: string; count: number }[];
 }
 
 export interface ContentPage {

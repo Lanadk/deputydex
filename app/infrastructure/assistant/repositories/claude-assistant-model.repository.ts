@@ -42,42 +42,35 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
         const model = process.env.ASSISTANT_MODEL || DEFAULT_MODEL;
         const saveLog = openExchangeLog(new Date());
         let client: Anthropic | undefined;
+        const send = async (content?: Anthropic.MessageParam["content"]): Promise<ModelTurn> => {
+            try {
+                client ??= new Anthropic({ timeout: TIMEOUT_MS });
+                if (content) messages.push({ role: "user", content });
+                const request: Anthropic.MessageCreateParamsNonStreaming = {
+                    model,
+                    max_tokens: MAX_TOKENS,
+                    output_config: { effort: "medium" },
+                    // Deux repères de cache : la fin de l'échange, relue d'un tour à l'autre, et la fin
+                    // des consignes (outils compris), relue d'une question à l'autre.
+                    cache_control: { type: "ephemeral" },
+                    system: [{ type: "text", text: instructions, cache_control: { type: "ephemeral" } }],
+                    tools: tools.map(({ name, description, parameters }) => ({ name, description, input_schema: parameters })),
+                    messages,
+                };
+                await saveLog(request);
+                const message = await client.messages.create(request);
+                // Rendu tel quel au tour suivant, réflexion comprise : l'API refuse un échange modifié.
+                messages.push({ role: "assistant", content: message.content });
+                await saveLog(request);
+                return toTurn(message, model);
+            } catch (error) {
+                throw new Error("The assistant model did not answer", { cause: error });
+            }
+        };
         return {
-            async next(answers) {
-                try {
-                    client ??= new Anthropic({ timeout: TIMEOUT_MS });
-                    if (answers.length) {
-                        messages.push({
-                            role: "user",
-                            content: answers.map(({ id, content, failed }) => ({
-                                type: "tool_result",
-                                tool_use_id: id,
-                                content,
-                                is_error: failed,
-                            })),
-                        });
-                    }
-                    const request: Anthropic.MessageCreateParamsNonStreaming = {
-                        model,
-                        max_tokens: MAX_TOKENS,
-                        output_config: { effort: "medium" },
-                        // Deux repères de cache : la fin de l'échange, relue d'un tour à l'autre, et la fin
-                        // des consignes (outils compris), relue d'une question à l'autre.
-                        cache_control: { type: "ephemeral" },
-                        system: [{ type: "text", text: instructions, cache_control: { type: "ephemeral" } }],
-                        tools: tools.map(({ name, description, parameters }) => ({ name, description, input_schema: parameters })),
-                        messages,
-                    };
-                    await saveLog(request);
-                    const message = await client.messages.create(request);
-                    // Rendu tel quel au tour suivant, réflexion comprise : l'API refuse un échange modifié.
-                    messages.push({ role: "assistant", content: message.content });
-                    await saveLog(request);
-                    return toTurn(message, model);
-                } catch (error) {
-                    throw new Error("The assistant model did not answer", { cause: error });
-                }
-            },
+            next: (answers) =>
+                send(answers.length ? answers.map(({ id, content, failed }) => ({ type: "tool_result", tool_use_id: id, content, is_error: failed })) : undefined),
+            revise: (remark) => send(remark),
         };
     },
 };

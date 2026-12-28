@@ -1,8 +1,9 @@
 import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
+import { reviewAnswer } from "@/app/domains/assistant/answer-review";
 import { mentionsIn, NO_MENTIONS } from "@/app/domains/assistant/answer-mentions";
 import type { AssistantAnswerDTO, AssistantMentionsDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
-import type { ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
+import type { ModelTurn, ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
 import { numbersIn, unverifiedNumbers } from "@/app/domains/assistant/number-check";
 import { assistantInstructions } from "@/app/domains/assistant/references/assistant-instructions";
@@ -16,6 +17,9 @@ import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/u
 export const MAX_TURNS = 10;
 
 const LAST_CALL = "C'était la dernière recherche possible. Réponds maintenant avec ce que tu as trouvé, et dis ce qui manque.";
+const REVISE = "Relecture automatique de ta réponse, avant de l'afficher. Corrige ces points, puis réécris la réponse entière, sans parler de cette relecture :";
+/** Ces outils portent sur tous les documents, pas sur un échantillon. */
+const MEASURES = ["compter", "chiffrer"];
 const REFUSED = "Je ne peux pas répondre à cette question.";
 const INCOMPLETE = "Je n'ai pas pu terminer la recherche. Essayez une question plus précise.";
 
@@ -49,11 +53,23 @@ export async function askAssistantUseCase(
         history,
     });
 
+    const finish = async (text: string): Promise<Result<AssistantAnswerDTO, "DB_ERROR">> => {
+        const numbered = sources.number(text);
+        const mentions = await readMentions(repositories.contents, numbered.text);
+        return ok({ status: "answered", ...numbered, mentions, unverifiedNumbers: unverifiedNumbers(numbered.text, known), usage });
+    };
+
     let answers: ToolAnswer[] = [];
+    let measured = false;
+    /** La réponse relue, gardée si le modèle n'en donne pas une meilleure. */
+    let draft: string | null = null;
+    let remark: string | null = null;
     for (let round = 0; round < MAX_TURNS; round++) {
         const given = answers;
-        const next = await fromRepository(() => session.next(given));
-        if (isErr(next)) return next;
+        const toRevise: string | null = remark;
+        remark = null;
+        const next: Result<ModelTurn, "DB_ERROR"> = await fromRepository((): Promise<ModelTurn> => (toRevise ? session.revise(toRevise) : session.next(given)));
+        if (isErr(next)) return draft ? finish(draft) : next;
         const turn = next.data;
         usage.inputTokens += turn.usage.inputTokens;
         usage.outputTokens += turn.usage.outputTokens;
@@ -61,11 +77,15 @@ export async function askAssistantUseCase(
         usage.costEuros = usage.costEuros === null || turn.usage.costEuros === null ? null : usage.costEuros + turn.usage.costEuros;
 
         if (turn.kind === "answer") {
-            const numbered = sources.number(turn.text);
-            const mentions = await readMentions(repositories.contents, numbered.text);
-            return ok({ status: "answered", ...numbered, mentions, unverifiedNumbers: unverifiedNumbers(numbered.text, known), usage });
+            const unverified = unverifiedNumbers(sources.number(turn.text).text, known);
+            const remarks = draft === null && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0 }) : [];
+            if (!remarks.length) return finish(turn.text);
+            draft = turn.text;
+            remark = [REVISE, ...remarks.map((line) => `- ${line}`)].join("\n");
+            continue;
         }
         if (turn.kind === "stopped") {
+            if (draft) return finish(draft);
             const refused = turn.reason === "refusal";
             return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, memory: "", sources: [], figures: [], cards: [], mentions: NO_MENTIONS, unverifiedNumbers: [], usage });
         }
@@ -79,9 +99,11 @@ export async function askAssistantUseCase(
             // Une panne du moteur arrête tout : le modèle y verrait une absence de résultat.
             if (isErr(result)) return result;
             usage.documents = sources.size();
+            if (!result.data.failed && MEASURES.includes(call.name)) measured = true;
             if (!result.data.failed) for (const found of numbersIn(result.data.content)) known.push(found);
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });
         }
     }
+    if (draft) return finish(draft);
     return ok({ status: "incomplete", text: INCOMPLETE, memory: "", sources: [], figures: [], cards: [], mentions: NO_MENTIONS, unverifiedNumbers: [], usage });
 }
