@@ -145,6 +145,7 @@ export const prismaActeursStatsRepository: IActeursStatsRepository = {
             SELECT COUNT(*)::int AS nb_mandats
             FROM mandats
             WHERE acteur_uid = ${acteurUid}
+              AND type_organe = 'ASSEMBLEE'
         `;
         return rows[0]?.nb_mandats ?? 0;
     },

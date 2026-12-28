@@ -103,20 +103,21 @@ export const ACTEURS_STATS: StatDefinition[] = [
         title: "Parité femmes / hommes",
         category: "Démographie",
         keywords: ["parité", "genre", "démographie", "députés"],
-        description: "Indique l'équilibre entre hommes et femmes parmi l'ensemble des députés actuellement " +
-            "en fonction. Taux de féminisation = femmes / (femmes + hommes) × 100.",
-        methodology: "Répartition par genre déclaré (homme/femme), sur l'ensemble des député·es actuellement " +
-            "en mandat pour la législature sélectionnée.",
+        description: "Nombre d'hommes et de femmes parmi les député·es de la législature choisie.",
+        methodology: "Nombre de député·es par genre déclaré (homme/femme), tous groupes confondus : ceux en fonction aujourd'hui " +
+            "pour la législature en cours, ceux en fonction au dernier jour pour une législature terminée.",
         dataShape: "distribution",
-        unit: "%",
+        unit: "députés",
     }),
     defineStat("acteurs", "mandats", {
         scope: "entity",
         title: "Nombre de mandats cumulés",
         category: "Profil",
         keywords: ["mandat", "ancienneté", "profil", "député"],
-        description: "Ancienneté politique de ce député : nombre de mandats de député exercés à l'Assemblée nationale.",
-        methodology: "Nombre de mandats de député détenus (mandat actuel compris) par ce député précis.",
+        description: "Nombre de mandats de député exercés à l'Assemblée nationale par ce député, dans les législatures présentes sur le site.",
+        methodology: "Mandats de député seulement, mandat actuel compris. Les législatures absentes du site ne sont pas comptées : " +
+            "ce n'est pas toute l'ancienneté. Un retour en cours de législature, après un passage au Gouvernement par exemple, compte comme un nouveau mandat.",
+        allLegislatures: true,
         dataShape: "scalar",
         unit: "mandats",
         entityIdLabel: "Choisir un député",
