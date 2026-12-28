@@ -8,8 +8,8 @@ import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-
 import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
 
 function PositionCell({ position, label }: { position: string | null; label: string | null }) {
-    if (!position || !label) return <>—</>;
-    return <span style={{ color: votePositionColor(position), fontWeight: 600 }}>{label}</span>;
+    if (!position) return <>{label ?? "—"}</>;
+    return <span style={{ color: votePositionColor(position), fontWeight: 600 }}>{label ?? position}</span>;
 }
 
 /** Options du filtre "Groupe" (sigles, comme la colonne), calculées depuis les votes chargés (groupes présents sur CE scrutin). */

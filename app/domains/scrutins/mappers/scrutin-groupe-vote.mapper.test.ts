@@ -35,9 +35,12 @@ describe("mapScrutinGroupeVoteEntityToDTO", () => {
         expect(dto).toMatchObject({ groupeLabel: "RN", pour: 0, contre: 0, abstentions: 0, nonVotants: 0 });
     });
 
-    it("n'invente pas de position quand le groupe n'en a pas", () => {
-        const dto = mapScrutinGroupeVoteEntityToDTO({ ...baseEntity, position_majoritaire: null });
+    it.each([
+        ["Aucun vote", { pour: 0, contre: 0, abstentions: 0, non_votants: 4 }],
+        ["Partagé", { pour: 5, contre: 5, abstentions: 0 }],
+    ])("dit pourquoi le groupe n'a pas de position (%s)", (label, counts) => {
+        const dto = mapScrutinGroupeVoteEntityToDTO({ ...baseEntity, position_majoritaire: null, ...counts });
 
-        expect(dto).toMatchObject({ positionMajoritaire: null, positionMajoritaireLabel: null });
+        expect(dto).toMatchObject({ positionMajoritaire: null, positionMajoritaireLabel: label });
     });
 });
