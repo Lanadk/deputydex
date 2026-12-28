@@ -9,7 +9,7 @@ const DEFAULT_COLOR = getCanonicalGroupTheme(null).chart;
 
 /** La couleur du groupe que nomme le libellé, par son sigle ou son nom ; sinon celle du site. */
 function accentOf(label: string): string {
-    const color = [getCanonicalGroupTheme(label), getGroupCardTheme(label)].map(({ chart }) => chart).find((chart) => chart !== DEFAULT_COLOR);
+    const color = [label, ...label.split(" · ")].flatMap((name) => [getCanonicalGroupTheme(name), getGroupCardTheme(name)]).map(({ chart }) => chart).find((chart) => chart !== DEFAULT_COLOR);
     return color ?? "var(--lana-accent)";
 }
 
@@ -26,7 +26,7 @@ export function AnswerFigures({ figures }: Readonly<{ figures: AssistantFigureDT
             {figures.map((figure) => (
                 <li key={`${figure.title}|${figure.label}`}>
                     <Link href={figure.url} className="assistant-figure" style={{ "--assistant-figure-color": accentOf(figure.label) } as CSSProperties}>
-                        <KpiCardLib kpiValue={valueOf(figure)} kpiLabel={figure.label === figure.title ? figure.title : `${figure.label} · ${figure.title}`} />
+                        <KpiCardLib kpiValue={valueOf(figure)} kpiLabel={[...new Set([figure.label, figure.title, figure.period])].filter(Boolean).join(" · ")} />
                     </Link>
                 </li>
             ))}

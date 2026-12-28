@@ -106,6 +106,7 @@ async function readContext(repository: IContentRepository, sources: SourceBook, 
     return done({
         interventions: found.data.items.map((near) => ({
             id: near.id,
+            legislature: near.legislature,
             orateur: near.author,
             groupes: near.groupCodes,
             preside: near.isChair,
@@ -146,6 +147,7 @@ async function readVotes(repository: IContentRepository, sources: SourceBook, it
     sources.add("scrutins", item);
     return done({
         id: item.id,
+        legislature: item.legislature,
         ...Object.fromEntries(
             Object.entries(positions).map(([position, uids]) => [position, { nombre: uids.length, deputes: uids.map((uid) => names.get(uid) ?? uid) }]),
         ),

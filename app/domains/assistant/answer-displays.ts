@@ -45,8 +45,9 @@ export function findRow(rows: FigureRow[], label: string): FigureRow | null {
     return found.length === 1 ? (found[0] ?? null) : null;
 }
 
-/** « 1. Ada Martin (SOC, PA1) » : l'identifiant ne sert qu'au modèle. */
-export const readableLabel = (label: string) => label.replace(/,? ?\bPA\d+\b/g, "").replace(" ()", "");
+/** « 1. Ada Martin (SOC, PA1) », « 1 · En séance | RN » : l'identifiant et le numéro d'ordre ne servent pas au lecteur. */
+export const readableLabel = (label: string) =>
+    label.replace(/,? ?\bPA\d+\b/g, "").replace(" ()", "").split(" | ").map((part) => part.replace(/^\d+ · /, "")).join(" · ");
 
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 const count = (value: unknown) => (typeof value === "number" ? value : 0);

@@ -12,6 +12,8 @@ export interface StatisticEntity {
     subject?: "deputes" | "groupes";
     /** Accepte toutes les législatures à la fois. */
     allLegislatures: boolean;
+    /** Couvre toujours toutes les législatures, même quand une seule est demandée. */
+    everyLegislature?: boolean;
     /** Se décline par thème du score d'activité. */
     themed?: boolean;
     /** Page du site où retrouver le chiffre. */

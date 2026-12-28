@@ -6,6 +6,7 @@ import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-sta
 const LIST: StatisticEntity[] = [
     { id: "groupes.effectifs", title: "Effectifs par groupe", methodology: "Membres en fin de période.", unit: "membres", allLegislatures: false, url: "/statistics" },
     { id: "acteurs.presence", title: "Taux de présence", methodology: "Jours présents ÷ attendus.", subject: "deputes", allLegislatures: true, url: "/deputes" },
+    { id: "scrutins.participation", title: "Participation", methodology: "Par mois.", allLegislatures: true, everyLegislature: true, url: "/statistics" },
     { id: "classement.deputes", title: "Classement", methodology: "Score.", themed: true, allLegislatures: false, url: "/classement" },
 ];
 
@@ -25,7 +26,7 @@ it("rend les valeurs avec leur unité et leur calcul, et une source citable", as
 
     expect(await read({ statistique: "groupes.effectifs", legislature: 17 })).toMatchObject({
         failed: false,
-        content: { id: "groupes.effectifs.17", unite: "membres", calcul: "Membres en fin de période.", lignes: [["RN", 122.46]], nombre_de_lignes: 1 },
+        content: { id: "groupes.effectifs.17", legislature: "17e législature", unite: "membres", calcul: "Membres en fin de période.", lignes: [["RN", 122.46]], nombre_de_lignes: 1 },
     });
     expect(sources.number("122 membres [groupes.effectifs.17].")).toMatchObject({
         text: "122 membres [1].",
@@ -50,11 +51,17 @@ it("nomme le député et renvoie vers sa fiche", async () => {
         ref: 1,
         origin: "Statistique",
         title: "Taux de présence",
-        detail: "Ada Martin",
+        detail: "Ada Martin · toutes législatures",
         excerpt: null,
         url: "/deputes/PA1",
         statistic: { id: "acteurs.presence", legislature: "toutes", subjectId: "PA1", subjectName: "Ada Martin" },
     }]);
+});
+
+it("annonce toutes les législatures quand le calcul les couvre toutes", async () => {
+    const { read } = setup();
+
+    expect(await read({ statistique: "scrutins.participation", legislature: 17 })).toMatchObject({ content: { id: "scrutins.participation.toutes", legislature: "toutes législatures" } });
 });
 
 it("rend une longue série par parties", async () => {

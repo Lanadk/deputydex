@@ -7,7 +7,7 @@ function setup() {
     sources.addPage(
         STATISTIC,
         { title: "Effectifs", detail: "", url: "/statistics", statistic: { id: "groupes.effectifs", legislature: 17 } },
-        { title: "Effectifs par groupe", unit: "membres", rows: [{ label: "Socialistes et apparentés", value: 67 }, { label: "Double", value: 17 }, { label: "Double", value: 0 }] },
+        { title: "Effectifs par groupe", unit: "membres", period: "17e législature", rows: [{ label: "Socialistes et apparentés", value: 67 }, { label: "Double", value: 17 }, { label: "Double", value: 0 }] },
     );
     sources.add("deputes", { id: "PA1", firstName: "Ada", lastName: "Martin", currentGroup: "SOC" });
     sources.add("scrutins", { id: "V1", title: "Le budget", url: "/scrutins/V1", category: "adopté", votesFor: 135, votesAgainst: 64, abstentions: 89, date: 1685923200 });
@@ -19,7 +19,7 @@ it("relit le chiffre désigné dans la statistique, et ajoute celle-ci aux sourc
     expect(setup().number(`{{chiffre ${STATISTIC} | socialistes et  apparentes}}\n\nIls sont 67.`)).toMatchObject({
         text: "Ils sont 67.",
         memory: "Ils sont 67.",
-        figures: [{ label: "Socialistes et apparentés", value: 67, unit: "membres", title: "Effectifs par groupe", url: "/statistics" }],
+        figures: [{ label: "Socialistes et apparentés", value: 67, unit: "membres", period: "17e législature", title: "Effectifs par groupe", url: "/statistics" }],
         sources: [{ ref: 1, title: "Effectifs" }],
     });
 });
@@ -44,10 +44,10 @@ it("mène une intervention à son débat, et une réunion à aucune page", () =>
 
 it("dit de quel domaine vient chaque source, avec ce qui la situe", () => {
     const sources = setup();
-    sources.add("amendements", { id: "AM1", title: "Article 2", author: "Ada Martin", groupCodes: ["SOC"], date: 1685923200 });
+    sources.add("amendements", { id: "AM1", title: "Article 2", author: "Ada Martin", groupCodes: ["SOC"], date: 1685923200, legislature: 16 });
 
     expect(sources.number(`[AM1] [V1] [D1] [${STATISTIC}]`).sources).toMatchObject([
-        { origin: "Amendement", title: "Article 2", detail: "Ada Martin · SOC · 05/06/2023" },
+        { origin: "Amendement", title: "Article 2", detail: "Ada Martin · SOC · 05/06/2023 · 16e législature" },
         { origin: "Scrutin", title: "Le budget", detail: "05/06/2023 · adopté" },
         { origin: "Intervention en séance", title: "Intervention en séance", detail: "Ada Martin" },
         { origin: "Statistique", title: "Effectifs" },

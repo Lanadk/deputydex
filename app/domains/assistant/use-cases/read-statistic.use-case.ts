@@ -51,8 +51,9 @@ export async function readStatisticUseCase(
     const statistic = statistics.list().find(({ id }) => id === wanted);
     if (!statistic) return refused(`Statistique inconnue : « ${wanted} ». Prends un identifiant de la liste.`);
 
-    const legislature = lirePerimetreLegislature(readNumber(input.legislature));
-    if (input.legislature !== undefined && !legislature) return refused(`« legislature » attend un numéro ou « ${TOUTES_LEGISLATURES} ».`);
+    const asked = lirePerimetreLegislature(readNumber(input.legislature));
+    const legislature = statistic.everyLegislature ? TOUTES_LEGISLATURES : asked;
+    if (input.legislature !== undefined && !asked) return refused(`« legislature » attend un numéro ou « ${TOUTES_LEGISLATURES} ».`);
     if (typeof legislature !== "number" && !statistic.allLegislatures) {
         return refused("Cette statistique se lit une législature à la fois : donne son numéro.");
     }
@@ -84,17 +85,18 @@ export async function readStatisticUseCase(
     const start = readPositive(input.a_partir_de, 0);
     const end = start + PAGE_ROWS;
     const id = [statistic.id, theme, legislature, subjectId].filter(Boolean).join(".");
-    const period = typeof legislature === "number" ? `${legislature}e législature` : null;
+    const period = typeof legislature === "number" ? `${legislature}e législature` : "toutes législatures";
     sources.addPage(id, {
         title: statistic.title,
         detail: [theme, subjectName, period].filter(Boolean).join(" · "),
         url: statistic.subject ? `${statistic.url}/${subjectId}` : statistic.url,
         statistic: { id: statistic.id, legislature: legislature ?? undefined, subjectId: subjectId ?? undefined, subjectName },
-    }, { title: [statistic.title, subjectName].filter(Boolean).join(" · "), unit: statistic.unit, rows: toFigureRows(result.data, rows) });
+    }, { title: [statistic.title, subjectName].filter(Boolean).join(" · "), unit: statistic.unit, period, rows: toFigureRows(result.data, rows) });
     return done({
         id,
         titre: statistic.title,
         sujet: subjectName,
+        legislature: period,
         unite: statistic.unit,
         description: statistic.description,
         calcul: statistic.methodology,

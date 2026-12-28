@@ -7,9 +7,10 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({ deputesGateway: { getDeputeLegislatures: jest.fn(), getDeputeIdentity: jest.fn() } }));
 
 it("affiche un chiffre clé avec son unité, aux couleurs du groupe nommé", () => {
-    render(<AnswerFigures figures={[{ label: "Rassemblement National", value: 58.5, unit: "%", title: "Présence", url: "/statistics" }]} />);
+    render(<AnswerFigures figures={[{ label: "Rassemblement National", value: 58.5, unit: "%", period: "17e législature", title: "Présence", url: "/statistics" }]} />);
 
     expect(screen.getByText("58,5 %")).toBeInTheDocument();
+    expect(screen.getByText("Rassemblement National · Présence · 17e législature")).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveStyle({ "--assistant-figure-color": "#003189" });
 });
 

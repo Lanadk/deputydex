@@ -17,11 +17,14 @@ const DEFINITIONS = [...ACTEURS_STATS, ...GROUPES_STATS, ...LEGISLATURES_STATS, 
     ({ domain, slug }) => !(domain === "legislatures" && slug.startsWith("presence-moyenne")),
 );
 
+/** Leur calcul couvre toujours toutes les législatures, quelle que soit celle demandée. */
+const EVERY_LEGISLATURE = new Set(["acteurs.mandats", "legislatures.parite", "legislatures.presence", "scrutins.participation"]);
+
 const SUBJECTS = { acteurs: "deputes", groupes: "groupes" } as const;
 
 function toStatistic({ id, domain, scope, title, description, methodology, unit, allLegislatures }: StatDefinition): StatisticEntity {
     const subject = scope === "entity" && (domain === "acteurs" || domain === "groupes") ? SUBJECTS[domain] : undefined;
-    return { id, title, description, methodology, unit, subject, allLegislatures: allLegislatures ?? false, url: subject ? `/${subject}` : statisticPage(id) };
+    return { id, title, description, methodology, unit, subject, allLegislatures: allLegislatures ?? false, everyLegislature: EVERY_LEGISLATURE.has(id), url: subject ? `/${subject}` : statisticPage(id) };
 }
 
 const STATISTICS = [...DEFINITIONS.map(toStatistic), ...RANKING_STATISTICS];

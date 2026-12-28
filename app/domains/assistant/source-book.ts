@@ -32,13 +32,15 @@ function detailOf(kind: ContentKind, item: ContentEntity): string {
     if (kind === "deputes") return text(item.currentGroup) ?? "";
     if (kind === "groupes") return text(item.currentCode) ?? "";
     const groups = Array.isArray(item.groupCodes) ? item.groupCodes.join(", ") : null;
-    return [text(item.author), groups, frenchDay(item.date), kind === "scrutins" ? text(item.category) : null].filter(Boolean).join(" · ");
+    const legislature = typeof item.legislature === "number" ? `${item.legislature}e législature` : null;
+    return [text(item.author), groups, frenchDay(item.date), kind === "scrutins" ? text(item.category) : null, legislature].filter(Boolean).join(" · ");
 }
 
 /** Les valeurs d'une statistique, parmi lesquelles la réponse choisit ses chiffres clés. */
 interface FigureTable {
     title: string;
     unit?: string;
+    period: string;
     rows: FigureRow[];
 }
 
@@ -111,7 +113,7 @@ export function createSourceBook(): SourceBook {
                 const table = kind === "chiffre" ? tables.get(id) : undefined;
                 const found = table && findRow(table.rows, row);
                 if (!table || !found || figures.size >= MAX_FIGURES) continue;
-                figures.set(`${id}|${found.label}`, { label: readableLabel(found.label), value: found.value, unit: table.unit, title: table.title, url: table.url });
+                figures.set(`${id}|${found.label}`, { label: readableLabel(found.label), value: found.value, unit: table.unit, period: table.period, title: table.title, url: table.url });
                 if (!order.includes(id)) order.push(id);
             }
             const memory = rewrite((id) => id);

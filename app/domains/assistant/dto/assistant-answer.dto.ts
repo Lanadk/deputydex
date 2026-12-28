@@ -28,6 +28,8 @@ export interface AssistantFigureDTO {
     label: string;
     value: number | string;
     unit?: string;
+    /** « 17e législature » ou « toutes législatures ». */
+    period: string;
     /** Le titre de la statistique. */
     title: string;
     url: string;
