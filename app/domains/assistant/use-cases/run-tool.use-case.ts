@@ -1,4 +1,4 @@
-import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
+import { isErr } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import type { ContentEntity, ContentKind } from "@/app/domains/assistant/entities/content.entity";
 import type { ToolCall } from "@/app/domains/assistant/entities/model-turn.entity";
@@ -6,7 +6,10 @@ import { asInput, readFilters, readId, readKind, readPositive, readText, ToolInp
 import { countPhrase, excerpt } from "@/app/domains/assistant/phrase-count";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
+import type { IStatisticRepository } from "@/app/domains/assistant/repositories/IStatisticRepository";
 import { isoDay, SourceBook } from "@/app/domains/assistant/source-book";
+import { done, refused, type ToolResult } from "@/app/domains/assistant/tool-result";
+import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-statistic.use-case";
 
 const PAGE_SIZE = 10;
 /** Au-delà, les textes trouvés ne sont pas relus : le total vient du moteur seul. */
@@ -14,11 +17,6 @@ const REREAD_LIMIT = 1000;
 const READ_LENGTH = 8000;
 const CONTEXT_SIZE = 6;
 const LINKED_SIZE = 10;
-
-type ToolResult = Result<{ content: Record<string, unknown>; failed: boolean }, "DB_ERROR">;
-
-const done = (content: Record<string, unknown>): ToolResult => ok({ content, failed: false });
-const refused = (...problems: string[]): ToolResult => ok({ content: { erreurs: problems }, failed: true });
 
 const textOf = (item: ContentEntity) => (typeof item.text === "string" ? item.text : "");
 const uidsOf = (item: ContentEntity, field: string) => (Array.isArray(item[field]) ? (item[field] as string[]) : []);
@@ -160,12 +158,18 @@ async function follow(repository: IContentRepository, sources: SourceBook, kind:
     return refused(`Le lien « ${String(link)} » n'existe pas pour « ${kind} ».`);
 }
 
+export interface ToolRepositories {
+    contents: IContentRepository;
+    statistics: IStatisticRepository;
+}
+
 /**
  * Exécute un outil demandé par le modèle. Un paramètre invalide n'est pas une
  * panne : le modèle reçoit l'explication et corrige.
  */
-export async function runToolUseCase(repository: IContentRepository, sources: SourceBook, call: ToolCall): Promise<ToolResult> {
+export async function runToolUseCase({ contents: repository, statistics }: ToolRepositories, sources: SourceBook, call: ToolCall): Promise<ToolResult> {
     const input = asInput(call.input);
+    if (call.name === "chiffrer") return readStatisticUseCase(statistics, repository, sources, input);
     const kind = readKind(input.contenu);
     if (!kind) return refused("« contenu » est absent ou inconnu.");
     if (call.name === "chercher") return searchContent(repository, sources, kind, input);

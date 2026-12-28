@@ -17,6 +17,10 @@ describe("readFilters", () => {
         });
     });
 
+    it("accepte un numéro de législature écrit en texte", () => {
+        expect(readFilters("debats", { legislature: "17" })).toEqual({ filters: ["legislature = 17"], problems: [] });
+    });
+
     it.each([
         ["scrutins", { groupes: ["RN"] }],
         ["debats", { dossier: "D1" }],

@@ -12,7 +12,7 @@ function setup(...turns: ModelTurn[]) {
         search: jest.fn().mockResolvedValue({ total: 2, items: [{ id: "PA1", firstName: "Ada", lastName: "Martin" }, { id: "PA2", firstName: "Bea", lastName: "Martin" }] }),
         findByIds: jest.fn(),
     };
-    return { next, open, contents, ask: () => askAssistantUseCase({ open }, contents, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
+    return { next, open, contents, ask: () => askAssistantUseCase({ open }, { contents, statistics: { list: () => [], read: jest.fn() } }, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
 }
 
 it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
@@ -41,6 +41,8 @@ it("s'arrête après un nombre d'allers-retours limité", async () => {
 
     expect(await ask()).toMatchObject({ data: { status: "incomplete" } });
     expect(next).toHaveBeenCalledTimes(MAX_TURNS);
+    const told = next.mock.calls.map(([answers]) => JSON.stringify(answers).includes("dernière recherche"));
+    expect(told.indexOf(true)).toBe(MAX_TURNS - 1);
 });
 
 it.each([["refusal", "refused"], ["too-long", "incomplete"]] as const)("dit pourquoi il n'y a pas de réponse (%s)", async (reason, status) => {

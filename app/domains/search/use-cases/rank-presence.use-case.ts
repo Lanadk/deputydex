@@ -8,6 +8,12 @@ const MAX_ROWS = 30;
 /** Un mandat de quelques jours donne des taux sans signification. */
 const MIN_SHARE_OF_DAYS = 1 / 3;
 
+/** Les députés dont le mandat est assez long pour être comparés. */
+export function comparableRates(rates: PresenceRateEntity[]): PresenceRateEntity[] {
+    const threshold = Math.max(0, ...rates.map((rate) => rate.expectedDays)) * MIN_SHARE_OF_DAYS;
+    return rates.filter((rate) => rate.expectedDays >= threshold);
+}
+
 type Options = {
     period: PresencePeriod;
     /** Vide : tous les groupes. */
@@ -33,13 +39,11 @@ export function rankPresenceUseCase(
     { period, groupCodes, actorUids, top }: Options,
 ): RankingDTO {
     const { measure, order } = request;
-    const threshold = Math.max(0, ...rates.map((rate) => rate.expectedDays)) * MIN_SHARE_OF_DAYS;
     // Demander les absents, c'est lire le complément du taux de présence.
     const asAbsence = measure === "presence" && order === "lowest";
     const unit = measure === "participation" ? "de participation" : asAbsence ? "d'absence" : "de présence";
 
-    const rows = rates
-        .filter((rate) => rate.expectedDays >= threshold)
+    const rows = comparableRates(rates)
         .filter((rate) => groupCodes.length === 0 || groupCodes.includes(rate.groupCode ?? ""))
         .filter((rate) => actorUids === null || actorUids.includes(rate.uid))
         .flatMap((rate) => {

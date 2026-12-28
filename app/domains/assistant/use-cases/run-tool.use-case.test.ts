@@ -14,7 +14,7 @@ function setup(items: ContentEntity[] = [], total = items.length) {
     };
     const sources = createSourceBook();
     const run = async (name: string, input: unknown) => {
-        const result = await runToolUseCase(repository, sources, { id: "t1", name, input });
+        const result = await runToolUseCase({ contents: repository, statistics: { list: () => [], read: jest.fn() } }, sources, { id: "t1", name, input });
         return result.success ? result.data : result.error;
     };
     return { repository, sources, run };
@@ -95,7 +95,7 @@ describe("suivre", () => {
     });
 });
 
-it.each([["chercher", {}], ["effacer", { contenu: "debats" }], ["lire", { contenu: "debats", id: "a b" }], ["lire", null]])(
+it.each([["chercher", {}], ["effacer", { contenu: "debats" }], ["chiffrer", {}], ["lire", { contenu: "debats", id: "a b" }], ["lire", null]])(
     "refuse un appel mal formé (%s %j)",
     async (name, input) => {
         expect(await setup().run(name, input)).toMatchObject({ failed: true });

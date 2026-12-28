@@ -1,10 +1,11 @@
 import type { ToolDefinition } from "@/app/domains/assistant/entities/model-turn.entity";
+import type { StatisticEntity } from "@/app/domains/assistant/entities/statistic.entity";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
 
 const KINDS = Object.keys(CONTENT_KINDS);
 const kind = { type: "string", enum: KINDS };
 
-export const TOOL_DEFINITIONS: ToolDefinition[] = [
+const CONTENT_TOOLS: ToolDefinition[] = [
     {
         name: "chercher",
         description:
@@ -57,3 +58,31 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
         },
     },
 ];
+
+/** Une ligne par statistique ; son calcul est rendu avec ses valeurs. */
+const describeStatistic = ({ id, title, unit, subject, allLegislatures, themed }: StatisticEntity) =>
+    [`${id} : ${title}`, unit && `(${unit})`, subject && "[sujet]", themed && "[theme]", allLegislatures && "[toutes]"].filter(Boolean).join(" ");
+
+const statisticTool = (statistics: StatisticEntity[]): ToolDefinition => ({
+    name: "chiffrer",
+    description:
+        "Lit une statistique déjà calculée par Députédex, avec son unité et son calcul. " +
+        "[sujet] : porte sur un seul député (PA…) ou groupe (code), « sujet » est obligatoire. " +
+        "[theme] : accepte un thème du score. [toutes] : accepte « toutes » comme législature. " +
+        "Un classement va du premier au dernier : les derniers se lisent avec « depuis_la_fin ». Les statistiques :\n" +
+        statistics.map(describeStatistic).join("\n"),
+    parameters: {
+        type: "object",
+        properties: {
+            statistique: { type: "string", description: "L'identifiant, avant les deux-points." },
+            legislature: { type: ["integer", "string"], description: "Son numéro, ou « toutes »." },
+            sujet: { type: "string" },
+            theme: { type: "string" },
+            depuis_la_fin: { type: "boolean", description: "Lignes de la dernière à la première." },
+            a_partir_de: { type: "integer", description: "Ligne où reprendre une longue statistique." },
+        },
+        required: ["statistique"],
+    },
+});
+
+export const toolDefinitions = (statistics: StatisticEntity[]): ToolDefinition[] => [...CONTENT_TOOLS, statisticTool(statistics)];

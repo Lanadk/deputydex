@@ -4,22 +4,22 @@ import type { AssistantAnswerDTO } from "@/app/domains/assistant/dto/assistant-a
 import type { ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
 import { assistantInstructions } from "@/app/domains/assistant/references/assistant-instructions";
-import { TOOL_DEFINITIONS } from "@/app/domains/assistant/references/tool-definitions";
+import { toolDefinitions } from "@/app/domains/assistant/references/tool-definitions";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
-import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import { createSourceBook } from "@/app/domains/assistant/source-book";
-import { runToolUseCase } from "@/app/domains/assistant/use-cases/run-tool.use-case";
+import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/use-cases/run-tool.use-case";
 
 /** Allers-retours avec le modèle pour une question : chacun est facturé. */
 export const MAX_TURNS = 10;
 
+const LAST_CALL = "C'était la dernière recherche possible. Réponds maintenant avec ce que tu as trouvé, et dis ce qui manque.";
 const REFUSED = "Je ne peux pas répondre à cette question.";
 const INCOMPLETE = "Je n'ai pas pu terminer la recherche. Essayez une question plus précise.";
 
 /** Le modèle demande des outils jusqu'à pouvoir répondre à la question. */
 export async function askAssistantUseCase(
     model: IAssistantModelRepository,
-    contents: IContentRepository,
+    repositories: ToolRepositories,
     { question, history }: AssistantRequest,
     now: Date,
 ): Promise<Result<AssistantAnswerDTO, "DB_ERROR">> {
@@ -27,7 +27,7 @@ export async function askAssistantUseCase(
     const usage = { inputTokens: 0, outputTokens: 0, toolCalls: 0 };
     const session = model.open({
         instructions: assistantInstructions(now.toISOString().slice(0, 10)),
-        tools: TOOL_DEFINITIONS,
+        tools: toolDefinitions(repositories.statistics.list()),
         question,
         history,
     });
@@ -48,13 +48,14 @@ export async function askAssistantUseCase(
         }
 
         answers = [];
+        const lastCall = round === MAX_TURNS - 2 ? { consigne: LAST_CALL } : {};
         // L'un après l'autre : les numéros de source suivent l'ordre des demandes.
         for (const call of turn.calls) {
             usage.toolCalls++;
-            const result = await runToolUseCase(contents, sources, call);
+            const result = await runToolUseCase(repositories, sources, call);
             // Une panne du moteur arrête tout : le modèle y verrait une absence de résultat.
             if (isErr(result)) return result;
-            answers.push({ id: call.id, content: JSON.stringify(result.data.content), failed: result.data.failed });
+            answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });
         }
     }
     return ok({ status: "incomplete", text: INCOMPLETE, memory: "", sources: [], usage });

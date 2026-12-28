@@ -16,8 +16,13 @@ export const readId = (value: unknown) => (typeof value === "string" && ID.test(
 
 export const readKind = (value: unknown): ContentKind | null => (isContentKind(value) ? value : null);
 
-export const readPositive = (value: unknown, fallback: number) =>
-    typeof value === "number" && Number.isInteger(value) && value > 0 ? value : fallback;
+export const readPositive = (value: unknown, fallback: number) => {
+    const number = readNumber(value);
+    return typeof number === "number" && Number.isInteger(number) && number > 0 ? number : fallback;
+};
+
+/** Le modèle écrit un numéro tantôt en nombre, tantôt en texte (« "17" »). */
+export const readNumber = (value: unknown): unknown => (typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value);
 
 function readDay(value: unknown): number | null {
     if (typeof value !== "string" || !DAY.test(value)) return null;
@@ -48,7 +53,7 @@ export function readFilters(kind: ContentKind, input: ToolInput): { filters: str
     list("groupes", rule.group ? [rule.group] : undefined);
     list("dossier", rule.dossier ? [rule.dossier] : undefined);
 
-    const { legislature } = input;
+    const legislature = readNumber(input.legislature);
     if (legislature !== undefined) {
         if (rule.legislature && Number.isInteger(legislature)) filters.push(`legislature = ${legislature}`);
         else problems.push(`Le filtre « legislature » est invalide pour « ${kind} ».`);

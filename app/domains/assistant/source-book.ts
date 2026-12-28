@@ -25,11 +25,13 @@ function titleOf(kind: ContentKind, item: ContentEntity): string {
 export interface SourceBook {
     /** Retient un document donné au modèle : lui seul peut ensuite être cité. */
     add(kind: ContentKind, item: ContentEntity): void;
+    /** De même pour une page du site qui n'est pas un document du moteur. */
+    addPage(id: string, page: { title: string; url: string }): void;
     /** Remplace les identifiants cités par des numéros, dans l'ordre du texte. */
     number(answer: string): { text: string; memory: string; sources: AssistantSourceDTO[] };
 }
 
-const CITATION = /\s?\[([\w-]+(?:\s*[,;]\s*[\w-]+)*)\]/g;
+const CITATION = /\s?\[([\w.-]+(?:\s*[,;]\s*[\w.-]+)*)\]/g;
 
 /**
  * Le modèle cite l'identifiant du document, et les numéros sont posés ici : il
@@ -41,6 +43,9 @@ export function createSourceBook(): SourceBook {
     return {
         add(kind, item) {
             if (!known.has(item.id)) known.set(item.id, { title: titleOf(kind, item), url: urlOf(kind, item) });
+        },
+        addPage(id, page) {
+            known.set(id, page);
         },
         number(answer) {
             const rewrite = (labelOf: (id: string) => string | number) =>
