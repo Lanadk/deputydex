@@ -3,8 +3,8 @@
  * (`mandats.mandature_place_hemicycle`) et son vote s'il a pris part au scrutin.
  */
 export type ScrutinSiegeEntity = {
-    /** Numéro de siège AN (1 → 650) ; les numéros élevés sont à gauche */
-    place: number;
+    /** Numéro de siège AN (1 → 650) ; les numéros élevés sont à gauche. null : inconnu, le mandat est terminé */
+    place: number | null;
     depute_uid: string;
     prenom: string | null;
     nom: string | null;

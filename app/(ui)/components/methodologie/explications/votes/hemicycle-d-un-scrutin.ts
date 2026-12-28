@@ -17,7 +17,7 @@ export const HEMICYCLE_D_UN_SCRUTIN: ExplicationGraphique = {
         { nom: "La position dans la salle", definition: "Celle du numéro de siège, de la gauche vers la droite." },
     ],
     etapes: [
-        etape("Prendre les députés en mandat ce jour-là", "Tous ceux qui avaient un mandat et un siège à la date du scrutin, votants ou non.",
+        etape("Prendre les députés en mandat ce jour-là", "Tous ceux qui avaient pris leurs fonctions à la date du scrutin et n'avaient pas quitté leur mandat, votants ou non.",
             CALCUL_SQL.siegesScrutin, "deputes-en-mandat", cases("40 députés en mandat.", [40, "neutral", "députés en mandat"])),
         etape("Garder un député par siège", "Au jour d'un remplacement, deux mandats se chevauchent : on garde celui qui a voté.",
             CALCUL_SQL.hemicycle, "un-siege-par-numero", cases("39 sièges : un doublon écarté.", [39, "neutral", "un par siège"], [1, "struck", "doublon écarté"])),
@@ -32,7 +32,7 @@ export const HEMICYCLE_D_UN_SCRUTIN: ExplicationGraphique = {
     limites: [
         "« Absent » veut dire sans vote enregistré, pas forcément hors de l'hémicycle.",
         "Un vote par délégation est affiché comme un vote en personne.",
-        "Le siège est celui du mandat tel que publié par l'Assemblée.",
+        "L'Assemblée ne publie plus le siège d'un député parti : il est placé au siège actuel de sa circonscription ou, à défaut, au milieu de son groupe.",
     ],
     formules: [],
 };

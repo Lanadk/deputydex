@@ -39,6 +39,9 @@ describe("prismaScrutinDetailRepository", () => {
 
     it("lit les sièges du jour du scrutin", async () => {
         await expect(repository.getScrutinSieges("VTANR5L17V1")).resolves.toEqual([]);
-        expect(requete().valeurs).toEqual(["VTANR5L17V1"]);
+
+        const { sql, valeurs } = requete();
+        expect(valeurs).toEqual(["VTANR5L17V1"]);
+        expect(sql).toContain("COALESCE(m.mandature_date_prise_fonction, m.date_debut) <= s.date_scrutin");
     });
 });

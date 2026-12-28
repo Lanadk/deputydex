@@ -43,7 +43,7 @@ export const REGLES_VOTES = {
     siegeAuScrutin: {
         id: "siege-au-scrutin",
         title: "Qui siège le jour d'un scrutin ?",
-        resume: "Les députés qui avaient un mandat et un siège à la date du scrutin, qu'ils aient voté ou non.",
+        resume: "Les députés en fonction à la date du scrutin, qu'ils aient voté ou non, y compris ceux partis depuis.",
         regles: [
             "Un seul député par siège : au jour d'un remplacement, on garde celui qui a voté.",
             "Sans vote enregistré, le député est affiché « absent ».",
