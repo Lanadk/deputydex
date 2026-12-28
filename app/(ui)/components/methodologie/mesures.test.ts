@@ -1,4 +1,5 @@
-import { avecMesures, remplir, valeursDe } from "@/app/(ui)/components/methodologie/mesures";
+import { avecMesures } from "@/app/(ui)/components/methodologie/mesures";
+import { remplir, valeursDe } from "@/app/domains/datasets/mesures-texte";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import type { MesuresLegislatureDTO } from "@/app/domains/datasets/dto/mesures-methodologie.dto";
 

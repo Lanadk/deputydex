@@ -1,8 +1,9 @@
-import { REGLES_PAROLES } from "@/app/(ui)/components/methodologie/regles/paroles";
+import { REGLES_PAROLES } from "@/app/domains/datasets/references/regles-paroles";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PAROLE_DES_ORATEURS: ExplicationGraphique = {
     id: "parole-des-orateurs",
@@ -26,9 +27,6 @@ export const PAROLE_DES_ORATEURS: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi garder les ministres et les invités ?", reponse: "Ils parlent dans l'hémicycle. Le filtre par camp permet de ne regarder que les députés d'un groupe." },
     ],
-    limites: [
-        "Les rapporteurs et les ministres arrivent en tête par fonction.",
-        "Le nombre de paroles ne dit rien de leur contenu ni de leur effet.",
-    ],
+    limites: LIMITES_GRAPHIQUES["parole-des-orateurs"],
     formules: [],
 };

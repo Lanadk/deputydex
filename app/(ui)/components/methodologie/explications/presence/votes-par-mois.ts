@@ -1,5 +1,5 @@
 import { REGLES_PRESENCE } from "@/app/(ui)/components/methodologie/regles/presence";
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
@@ -9,6 +9,7 @@ import {
     SANS_MOC,
     CENSURE,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const VOTES_PAR_MOIS: ExplicationGraphique = {
     id: "votes-par-mois",
@@ -38,6 +39,6 @@ export const VOTES_PAR_MOIS: ExplicationGraphique = {
         },
         CENSURE,
     ],
-    limites: ["Un nombre de votes n'est pas un taux : une journée de budget peut en compter des centaines."],
+    limites: LIMITES_GRAPHIQUES["votes-par-mois"],
     formules: [],
 };

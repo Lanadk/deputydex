@@ -81,7 +81,3 @@ export const REUNIONS: Choix = {
     question: "Quelles réunions comptent ?",
     reponse: "Les réunions confirmées, déjà tenues et dotées d'une liste de présence. Une réunion saisie deux fois n'est comptée qu'une fois.",
 };
-
-export const BORNE_BASSE = "Un député assis en séance qui ne vote pas et ne parle pas n'est pas vu.";
-
-export const CIRCONSCRIPTION = "Le travail en circonscription n'est pas mesuré.";

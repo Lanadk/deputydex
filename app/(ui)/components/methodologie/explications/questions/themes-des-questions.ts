@@ -1,8 +1,9 @@
-import { REGLES_QUESTIONS } from "@/app/(ui)/components/methodologie/regles/questions";
+import { REGLES_QUESTIONS } from "@/app/domains/datasets/references/regles-questions";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const THEMES_DES_QUESTIONS: ExplicationGraphique = {
     id: "themes-des-questions",
@@ -24,8 +25,6 @@ export const THEMES_DES_QUESTIONS: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi la rubrique plutôt que le ministère ?", reponse: "Le nom des ministères change à chaque gouvernement. La rubrique se compare sur toute la législature." },
     ],
-    limites: [
-        "Une question n'a qu'une rubrique, même si elle touche plusieurs sujets.",
-    ],
+    limites: LIMITES_GRAPHIQUES["themes-des-questions"],
     formules: [],
 };

@@ -1,8 +1,9 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const HEMICYCLE_D_UN_SCRUTIN: ExplicationGraphique = {
     id: "hemicycle-d-un-scrutin",
@@ -29,10 +30,6 @@ export const HEMICYCLE_D_UN_SCRUTIN: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi montrer aussi ceux qui n'ont pas voté ?", reponse: "Afficher les seuls votants laisserait croire que tous les députés se sont prononcés." },
     ],
-    limites: [
-        "« Absent » veut dire sans vote enregistré, pas forcément hors de l'hémicycle.",
-        "Un vote par délégation est affiché comme un vote en personne.",
-        "Le siège est celui du mandat tel que publié par l'Assemblée.",
-    ],
+    limites: LIMITES_GRAPHIQUES["hemicycle-d-un-scrutin"],
     formules: [],
 };

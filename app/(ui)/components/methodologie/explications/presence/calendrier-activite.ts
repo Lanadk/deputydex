@@ -1,8 +1,9 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const CALENDRIER_ACTIVITE: ExplicationGraphique = {
     id: "calendrier-activite",
@@ -29,10 +30,6 @@ export const CALENDRIER_ACTIVITE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi des niveaux plutôt qu'une couleur proportionnelle ?", reponse: "Un jour à plusieurs centaines d'amendements rendrait tous les autres jours presque invisibles." },
     ],
-    limites: [
-        "Les prises de parole et les réunions de commission n'y sont pas : une case vide n'est pas une absence.",
-        "Un vote par délégation colore la case alors que le député n'était pas là.",
-        "La date d'un amendement est celle de son dépôt, pas celle du travail qu'il a demandé.",
-    ],
+    limites: LIMITES_GRAPHIQUES["calendrier-activite"],
     formules: [],
 };

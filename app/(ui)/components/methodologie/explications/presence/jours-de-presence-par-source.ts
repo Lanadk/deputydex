@@ -8,9 +8,8 @@ import {
     PRESENTS,
     SANS_DELEGATION,
     REUNIONS,
-    BORNE_BASSE,
-    CIRCONSCRIPTION,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const JOURS_DE_PRESENCE_PAR_SOURCE: ExplicationGraphique = {
     id: "jours-de-presence-par-source",
@@ -42,6 +41,6 @@ export const JOURS_DE_PRESENCE_PAR_SOURCE: ExplicationGraphique = {
         SANS_DELEGATION,
         REUNIONS,
     ],
-    limites: ["Une barre basse ne dit pas que le travail manque, seulement qu'il laisse peu de traces de ce type.", BORNE_BASSE, CIRCONSCRIPTION],
+    limites: LIMITES_GRAPHIQUES["jours-de-presence-par-source"],
     formules: [F_DEPUTE_SOURCES],
 };

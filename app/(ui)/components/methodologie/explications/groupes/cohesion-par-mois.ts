@@ -1,8 +1,9 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const COHESION_PAR_MOIS: ExplicationGraphique = {
     id: "cohesion-par-mois",
@@ -27,9 +28,6 @@ export const COHESION_PAR_MOIS: ExplicationGraphique = {
         { question: "Pourquoi au moins 5 votants ?", reponse: "Avec très peu de votants, le chiffre n'est pas significatif : un votant seul est toujours aligné à 100 %." },
         { question: "Pourquoi garder les mois où il y a peu de scrutins ?", reponse: "Un scrutin serré isolé est un événement réel, non une anomalie à écarter." },
     ],
-    limites: [
-        "Avec trois positions possibles, le chiffre ne peut pas descendre sous 33 %.",
-        "Les absents ne comptent pas : un groupe peu présent peut paraître très uni.",
-    ],
+    limites: LIMITES_GRAPHIQUES["cohesion-par-mois"],
     formules: [],
 };

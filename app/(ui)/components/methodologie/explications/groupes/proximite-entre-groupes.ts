@@ -1,4 +1,4 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
@@ -7,6 +7,7 @@ import {
     cases,
     etape,
 } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PROXIMITE_ENTRE_GROUPES: ExplicationGraphique = {
     id: "proximite-entre-groupes",
@@ -32,10 +33,6 @@ export const PROXIMITE_ENTRE_GROUPES: ExplicationGraphique = {
         { question: "Pourquoi recalculer la position au lieu de lire celle publiée ?", reponse: "La position publiée vaut « pour » quand aucun membre n'a voté, et contredit parfois le décompte. Exemple : au scrutin 10307, « pour » avec 2 voix pour et 13 contre.", cle: { valeur: "{positionsContredites}", legende: "des positions publiées contredisent le décompte en {legislature} législature" } },
         { question: "Pourquoi écarter les motions de censure et le Congrès ?", reponse: "Une motion de censure ne recense que les « pour » : les groupes y paraîtraient tous d'accord. Au Congrès, les groupes du Sénat votent aussi." },
     ],
-    limites: [
-        "Voter de la même façon ne signifie pas être allié : les raisons peuvent être opposées.",
-        "Un seul vote exprimé suffit à donner la position d'un groupe.",
-        "Deux groupes sans aucun scrutin comparable apparaissent à 0.",
-    ],
+    limites: LIMITES_GRAPHIQUES["proximite-entre-groupes"],
     formules: [],
 };

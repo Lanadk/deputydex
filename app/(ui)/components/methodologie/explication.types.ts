@@ -1,33 +1,10 @@
+import type { GraphiqueId } from "@/app/domains/datasets/graphique-id";
 import type { LanaTone } from "@/app/(ui)/component-library/_core/utils/tones";
 import type { MethodologieFiche, MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 import type { CalculSqlFile } from "@/app/domains/datasets/calcul-sql";
 import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 
-export type GraphiqueId =
-    | "presence-comparaison"
-    | "presence-par-mois"
-    | "jours-de-presence-par-mois"
-    | "jours-de-presence-par-source"
-    | "presence-par-annee-de-mandat"
-    | "participation-par-mois"
-    | "votes-par-mois"
-    | "fidelite-au-groupe"
-    | "repartition-des-votes"
-    | "calendrier-activite"
-    | "proximite-entre-groupes"
-    | "cohesion-par-mois"
-    | "participation-autour-du-seuil"
-    | "hemicycle-d-un-scrutin"
-    | "score-d-activite"
-    | "remuneration-par-mois"
-    | "questions-par-type"
-    | "themes-des-questions"
-    | "questions-par-groupe"
-    | "delais-de-reponse"
-    | "questions-par-ministere"
-    | "prises-de-parole-par-camp"
-    | "mots-par-camp"
-    | "parole-des-orateurs";
+export type { GraphiqueId };
 
 /** Forme de ce qui est affiché : sert à ranger les explications. */
 export type FormeGraphique = "Barres" | "Courbes" | "Anneau" | "Radar" | "Nuage de points" | "Calendrier" | "Hémicycle" | "Chiffre clé" | "Tableau";

@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
+import type { MethodologieTexte } from "@/app/domains/datasets/methodologie-texte";
 
 export const REGLES_VOTES = {
     voteExprime: {
@@ -58,4 +58,4 @@ export const REGLES_VOTES = {
             "Les prises de parole et les réunions de commission ne sont pas comptées ici.",
         ],
     },
-} satisfies Record<string, MethodologieFiche>;
+} satisfies Record<string, MethodologieTexte>;

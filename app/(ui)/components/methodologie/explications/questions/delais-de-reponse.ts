@@ -1,8 +1,9 @@
-import { REGLES_QUESTIONS } from "@/app/(ui)/components/methodologie/regles/questions";
+import { REGLES_QUESTIONS } from "@/app/domains/datasets/references/regles-questions";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const DELAIS_DE_REPONSE: ExplicationGraphique = {
     id: "delais-de-reponse",
@@ -25,9 +26,6 @@ export const DELAIS_DE_REPONSE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi un délai médian plutôt qu'une moyenne ?", reponse: "Quelques réponses très tardives tireraient la moyenne. La médiane dit ce que vit la question du milieu." },
     ],
-    limites: [
-        "Le délai médian ne porte que sur les questions qui ont reçu une réponse.",
-        "Sur une législature en cours, les questions récentes n'ont pas encore eu le temps d'en recevoir.",
-    ],
+    limites: LIMITES_GRAPHIQUES["delais-de-reponse"],
     formules: [],
 };

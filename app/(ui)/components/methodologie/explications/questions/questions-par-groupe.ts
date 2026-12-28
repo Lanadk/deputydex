@@ -1,8 +1,9 @@
-import { REGLES_QUESTIONS } from "@/app/(ui)/components/methodologie/regles/questions";
+import { REGLES_QUESTIONS } from "@/app/domains/datasets/references/regles-questions";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const QUESTIONS_PAR_GROUPE: ExplicationGraphique = {
     id: "questions-par-groupe",
@@ -23,9 +24,6 @@ export const QUESTIONS_PAR_GROUPE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi ne pas diviser par le nombre de membres ?", reponse: "Le graphique montre un volume. Pour comparer des députés, le classement rapporte les questions aux mois de mandat." },
     ],
-    limites: [
-        "Un grand groupe pose plus de questions : les barres ne sont pas rapportées à sa taille.",
-        "Les non-inscrits ne forment pas un groupe. En 16ᵉ législature, leur total inclut les questions publiées juste après la dissolution.",
-    ],
+    limites: LIMITES_GRAPHIQUES["questions-par-groupe"],
     formules: [],
 };

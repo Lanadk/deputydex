@@ -1,8 +1,9 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const FIDELITE_AU_GROUPE: ExplicationGraphique = {
     id: "fidelite-au-groupe",
@@ -25,11 +26,6 @@ export const FIDELITE_AU_GROUPE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi les absences ne font-elles pas baisser la fidélité ?", reponse: "La fidélité mesure le sens du vote, pas la présence. Ne pas voter n'est ni suivre son groupe ni s'en écarter." },
     ],
-    limites: [
-        "Les votes par délégation sont comptés.",
-        "Un député non inscrit n'a pas de fidélité : il n'a pas de groupe à suivre.",
-        "Un taux élevé peut reposer sur très peu de votes si le député vote rarement.",
-        "Voter comme son groupe ne dit rien des convictions, ni des débats internes.",
-    ],
+    limites: LIMITES_GRAPHIQUES["fidelite-au-groupe"],
     formules: [],
 };

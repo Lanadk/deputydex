@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
+import type { MethodologieTexte } from "@/app/domains/datasets/methodologie-texte";
 
 export const REGLES_PAROLES = {
     parolesRetenues: {
@@ -20,4 +20,4 @@ export const REGLES_PAROLES = {
             "Les personnes invitées et les orateurs sans groupe ce jour-là sont rangés dans « autres ».",
         ],
     },
-} satisfies Record<string, MethodologieFiche>;
+} satisfies Record<string, MethodologieTexte>;

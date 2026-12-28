@@ -1,8 +1,9 @@
-import { REGLES_QUESTIONS } from "@/app/(ui)/components/methodologie/regles/questions";
+import { REGLES_QUESTIONS } from "@/app/domains/datasets/references/regles-questions";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const QUESTIONS_PAR_MINISTERE: ExplicationGraphique = {
     id: "questions-par-ministere",
@@ -24,9 +25,6 @@ export const QUESTIONS_PAR_MINISTERE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi ne pas suivre un portefeuille d'un gouvernement à l'autre ?", reponse: "Les portefeuilles fusionnent et se séparent : les rapprocher demanderait des choix que la source ne fait pas." },
     ],
-    limites: [
-        "Un ministère récent a eu moins de temps pour répondre.",
-        "La part répondue d'un ministère disparu ne montera plus.",
-    ],
+    limites: LIMITES_GRAPHIQUES["questions-par-ministere"],
     formules: [],
 };
