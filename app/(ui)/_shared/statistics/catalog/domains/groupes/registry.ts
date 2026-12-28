@@ -57,10 +57,11 @@ export const GROUPES_STATS: StatDefinition[] = [
         title: "Parité au sein du groupe",
         category: "Composition",
         keywords: ["parité", "genre", "groupe", "composition"],
-        description: "Indique l'équilibre entre hommes et femmes au sein de ce groupe parlementaire précis.",
-        methodology: "Répartition par genre déclaré des membres du groupe sélectionné.",
+        description: "Nombre d'hommes et de femmes au sein de ce groupe parlementaire précis.",
+        methodology: "Nombre de membres du groupe par genre déclaré : ceux d'aujourd'hui pour la législature en cours, " +
+            "ceux du dernier jour pour une législature terminée.",
         dataShape: "distribution",
-        unit: "%",
+        unit: "membres",
         entityIdLabel: "Choisir un groupe",
         // PAS de chartVariant "parliament-group" ici : les items sont
         // "Hommes"/"Femmes", pas des groupes — le variant les colorerait

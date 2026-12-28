@@ -16,6 +16,7 @@ export const SCRUTINS_STATS: StatDefinition[] = [
             "Puis, pour chaque mois, moyenne simple de ce taux sur tous les scrutins du mois — chaque scrutin compte " +
             "pour 1, quel que soit son nombre de votants, et sans distinction de groupe (contrairement au classement " +
             "par groupe, pondéré par l'éligibilité de chaque groupe à ce scrutin).",
+        allLegislatures: true,
         dataShape: "timeseries",
         unit: "%",
     }),
