@@ -7,11 +7,11 @@ import { KpiBarCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-
 import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
 import { SummaryListCardLib } from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
-import { DeputeMiniCard } from "@/app/(ui)/components/deputes/depute-mini-card";
-import { GroupCard } from "@/app/(ui)/components/groups/group-card";
+import { DeputeMiniCard } from "@lanadk/deputydex-ui";
+import { GroupCard } from "@lanadk/deputydex-ui";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
-import { getCanonicalGroupTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupTheme } from "@lanadk/deputydex-ui/theme";
 
 /**
  * Largeur commune imposée à chaque `GroupCard` — sinon chacune garde la largeur de son contenu (photo, libellé...) et deux cartes voisines n'ont aucune raison de faire la même taille.

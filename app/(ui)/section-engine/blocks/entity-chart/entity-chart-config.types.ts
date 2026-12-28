@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { StatDomain } from "@/app/_shared/statistics/stat-scope.types";
-import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { ChartColorVariant } from "@lanadk/deputydex-ui/theme";
 
 export type EntityChartOption = { code: string; label: string };
 

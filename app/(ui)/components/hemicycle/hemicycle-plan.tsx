@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { HemicycleSeat } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { HemicyclePerchoir, ROLE_PERCHOIR } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { HabillageSiege } from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
 

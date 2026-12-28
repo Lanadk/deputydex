@@ -2,7 +2,7 @@
 
 import React from "react";
 import { HemicycleGroupe } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 
 type HemicycleLegendProps = {
     groupes: HemicycleGroupe[];

@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import DeputyCard from "@/app/(ui)/components/deputes/deputy-card";
+import { DeputyCard } from "@lanadk/deputydex-ui";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
@@ -169,7 +169,7 @@ export default function DeputesPageClient({
                                     {rowDeputies.map((d) => (
                                         <DeputyCard
                                             key={d.deputeUID}
-                                            uid={d.deputeUID}
+                                            href={`/deputes/${d.deputeUID}`}
                                             nom={d.deputeFullName}
                                             groupe={d.deputeGroupeCode}
                                             image={d.deputeImage}

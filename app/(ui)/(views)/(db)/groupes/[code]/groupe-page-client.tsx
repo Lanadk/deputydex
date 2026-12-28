@@ -24,7 +24,7 @@ import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapte
 import {toBadgeCaseItems} from "@/app/(ui)/_shared/adapter/badge.adapter";
 import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
 import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
-import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
 import {SpinnerLib} from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";

@@ -1,4 +1,4 @@
-import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {ChartColorVariant} from "@lanadk/deputydex-ui/theme";
 import type {
     ScatterAxisTick,
     ScatterColoring,

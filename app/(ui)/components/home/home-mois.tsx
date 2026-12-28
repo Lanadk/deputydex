@@ -1,11 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
+import { PhotoDepute } from "@lanadk/deputydex-ui";
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { DeputesTendancesDTO, DeputeTendanceDTO } from "@/app/domains/deputes/dto/deputes-tendances.dto";
 import { ScrutinListPageDTO, ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
 import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";

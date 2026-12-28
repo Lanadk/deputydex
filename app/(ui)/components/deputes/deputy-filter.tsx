@@ -11,7 +11,7 @@ import {
     getCanonicalGroupCode,
     getGroupCardTheme,
     getGroupFullLabel,
-} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+} from "@lanadk/deputydex-ui/theme";
 
 export type SortDir = "asc" | "desc";
 

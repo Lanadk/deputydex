@@ -33,15 +33,8 @@
 @import "../components/arena/arena-badge-case-score-details.css";
 @import "../components/arena/arena-badge-case-zones.css";
 
-/* Députés */
-@import "../components/deputes/photo-depute.css";
-@import "../components/deputes/deputy-card.css";
-
-/* Groupes */
-@import "../components/groups/group-card.css";
-
-/* Effet holographique */
-@import "../components/holo-effect/card-holo.css";
+/* Cartes de député et de groupe : styles du paquet, couleurs dans theme/themes/<thème>/cards.css */
+@import "@lanadk/deputydex-ui/styles.css";
 
 /* Moteur de sections */
 @import "../section-engine/blocks/expandable-card-list/expandable-card-list.css";

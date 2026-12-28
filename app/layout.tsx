@@ -3,6 +3,7 @@ import "./globals.css";
 import {ThemeProvider} from "next-themes";
 import {MuiProvider} from "@/app/(ui)/providers/mui-provider";
 import AppSidebar from "@/app/(ui)/components/sidebar/app-sidebar";
+import {ParliamentUIProvider} from "@/app/(ui)/providers/parliament-ui-provider";
 import {SidebarProvider} from "@/app/(ui)/providers/sidebar-provider";
 import {LegislatureProvider} from "@/app/(ui)/providers/legislature-provider";
 import {NotificationProvider} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
@@ -101,6 +102,7 @@ export default function RootLayout({
                 themes={['light', 'dark', 'accessible']}
             >
                 <MuiProvider>
+                    <ParliamentUIProvider>
                     <SidebarProvider>
                         <NotificationProvider>
                         <LegislatureProvider>
@@ -123,6 +125,7 @@ export default function RootLayout({
                         </LegislatureProvider>
                         </NotificationProvider>
                     </SidebarProvider>
+                    </ParliamentUIProvider>
                 </MuiProvider>
             </ThemeProvider>
         </body>
