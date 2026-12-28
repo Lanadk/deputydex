@@ -1,5 +1,5 @@
-import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
-import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
+import { defineStat } from "@/app/domains/statistics/define-stat";
+import { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
 import { StatDomain } from "@/app/_shared/statistics/stat-scope.types";
 
 /**
@@ -34,8 +34,8 @@ function courbeMoyenne(
     domain: StatDomain,
     slug: string,
     unit: string,
-    textes: Pick<StatDefinition, "title" | "keywords" | "description" | "methodology">,
-): StatDefinition {
+    textes: Pick<StatDescriptor, "title" | "keywords" | "description" | "methodology">,
+): StatDescriptor {
     return defineStat(domain, slug, {
         ...textes,
         scope: "aggregate",
@@ -48,7 +48,7 @@ function courbeMoyenne(
 
 type TypeAnnee = "civile" | "parlementaire" | "mandat";
 
-function annee(domain: StatDomain, type: TypeAnnee, mesure: "taux" | "jours"): StatDefinition {
+function annee(domain: StatDomain, type: TypeAnnee, mesure: "taux" | "jours"): StatDescriptor {
     const libelle = { civile: "année civile", parlementaire: "année parlementaire", mandat: "année de mandat" }[type];
     return defineStat(domain, `presence-moyenne-${mesure}-annee-${type}`, {
         scope: "aggregate",
@@ -75,7 +75,7 @@ function annee(domain: StatDomain, type: TypeAnnee, mesure: "taux" | "jours"): S
  * `legislatures`), mêmes handlers côté serveur
  * (`api/statistics/_handlers/presence-moyenne.handlers.ts`).
  */
-export function presenceMoyenneStats(domain: StatDomain): StatDefinition[] {
+export function presenceMoyenneStats(domain: StatDomain): StatDescriptor[] {
     return [
         defineStat(domain, "presence-moyenne", {
             scope: "aggregate",

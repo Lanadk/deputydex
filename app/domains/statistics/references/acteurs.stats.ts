@@ -1,8 +1,8 @@
 import { AGE_RULE } from "@/app/_shared/statistics/age-rule";
-import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
-import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
-import { PRESENCE_METHODOLOGIE, presenceMoyenneStats } from "@/app/(ui)/_shared/statistics/catalog/domains/presence-moyenne.stats";
-import { REMUNERATION_METHODOLOGIE, REMUNERATION_SIMULATION_METHODOLOGIE } from "@/app/(ui)/_shared/statistics/catalog/domains/remuneration.methodologie";
+import { defineStat } from "@/app/domains/statistics/define-stat";
+import { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
+import { PRESENCE_METHODOLOGIE, presenceMoyenneStats } from "@/app/domains/statistics/references/presence-moyenne.stats";
+import { REMUNERATION_METHODOLOGIE, REMUNERATION_SIMULATION_METHODOLOGIE } from "@/app/domains/statistics/references/remuneration.methodologie";
 
 const PRESENCE_ANNEES =
     " Valeur = jours de présence (toutes sources, attendus ou non, un jour compté une fois) divisés par les mois " +
@@ -12,10 +12,10 @@ const PRESENCE_ANNEES =
 /** Participation aux scrutins d'un député ; `methodology` complète la méthode commune de la présence. */
 function scrutinsDepute(
     slug: string,
-    dataShape: StatDefinition["dataShape"],
+    dataShape: StatDescriptor["dataShape"],
     unit: string,
-    textes: Pick<StatDefinition, "title" | "description" | "methodology">,
-): StatDefinition {
+    textes: Pick<StatDescriptor, "title" | "description" | "methodology">,
+): StatDescriptor {
     return defineStat("acteurs", slug, {
         ...textes,
         methodology: PRESENCE_METHODOLOGIE + textes.methodology,
@@ -29,7 +29,7 @@ function scrutinsDepute(
     });
 }
 
-export const ACTEURS_STATS: StatDefinition[] = [
+export const ACTEURS_STATS: StatDescriptor[] = [
     defineStat("acteurs", "remuneration-mensuelle", {
         scope: "entity",
         title: "Rémunération estimée, mois par mois",
@@ -60,7 +60,6 @@ export const ACTEURS_STATS: StatDefinition[] = [
         description: "Total estimé des retenues sur la législature : règle réelle (votes solennels) et règle simulée (tous les scrutins publics).",
         methodology: REMUNERATION_SIMULATION_METHODOLOGIE + " Montants : toutes les sessions de la législature, session en cours comprise (provisoire).",
         dataShape: "distribution",
-        excludedDisplayTypes: ["pie", "donut"],
         unit: "€",
     }),
     defineStat("acteurs", "questions-depute-types", {
@@ -83,7 +82,6 @@ export const ACTEURS_STATS: StatDefinition[] = [
         methodology: "Thème : rubrique attribuée par l'Assemblée à la question. Tous types confondus ; les questions sans rubrique ne comptent pas.",
         dataShape: "distribution",
         unit: "questions",
-        excludedDisplayTypes: ["pie", "donut"],
         entityIdLabel: "Choisir un député",
     }),
     defineStat("acteurs", "age-distribution", {

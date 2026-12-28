@@ -17,6 +17,6 @@ import { POPULATION_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-
  *   auquel des % comparables sont réellement publiés, une donnée par
  *   législature (millésime Insee le plus proche de sa période).
  *
- * Voir `acteurs.handlers.ts` / `catalog/domains/acteurs/registry.ts`.
+ * Voir `acteurs.handlers.ts` / `domains/statistics/references/acteurs.stats.ts`.
  */
 export const CATEGORIES_SOCIO_PRO_SECTIONS: PageSection[] = [REPARTITION_SECTION, POPULAIRES_SECTION, POPULATION_SECTION];
