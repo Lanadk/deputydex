@@ -97,7 +97,7 @@ L'issue d'un seul scrutin : adopté ou rejeté. À ne pas confondre avec l'état
 _Avoid_: Statut, état d'avancement (pour un scrutin)
 
 **Position majoritaire d'un groupe**:
-La position (pour, contre, abstention) adoptée par le plus grand nombre de membres d'un groupe sur un scrutin.
+La position (pour, contre, abstention) adoptée par le plus grand nombre de membres d'un groupe sur un scrutin. Aucune si personne n'a voté (« Aucun vote ») ou en cas d'égalité (« Partagé »).
 
 ## Contributions d'un député
 
