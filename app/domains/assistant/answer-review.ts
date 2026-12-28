@@ -3,6 +3,21 @@ const RANKING = /(?<!\p{L})(?:l[ea]s? (?:plus|moins)(?! (?:récent|ancien|proche
 /** « Je n'ai pas cette information », « les données ne permettent pas de… ». */
 const MISSING = /pas (?:cette |l['’])information|données (?:de Députédex )?ne (?:contiennent|permettent|donnent|disent|précisent) pas/iu;
 
+/** « Pas de déclaration vérifiée », « aucune position trouvée ». */
+const SILENT = /(?<!\p{L})(?:pas|aucune?)(?!\p{L})[^.]{0,40}(?:déclaration|position|propos|prise de parole|intervention|information)/iu;
+/** « Je retire les chiffres », « ces identifiants n'existent pas », « je dois corriger ma réponse ». */
+const DISOWNED = /(?<!\p{L})je (?:les |la |le )?retire|corrige[rz]? ma réponse|je ne (?:les|la|le) retiens pas|(?:identifiant|source|référence|document)s?(?!\p{L})[^.]{0,80}n['’]existe(?:nt)? pas/iu;
+/** « Je n'ai pas cherché les positions des autres groupes. » */
+const NOT_SEARCHED = /je n['’]ai pas (?:re)?cherché/iu;
+const GROUP_MARK = /\{\{groupe ([^{}]+)\}\}/g;
+
+/** Les groupes que la réponse dit silencieux sans les avoir cherchés, eux. */
+function unsearchedGroups(answer: string, searchedGroups: string[]): string[] {
+    const silent = answer.split(/(?<=[.!?])\s+|\n+/).filter((sentence) => SILENT.test(sentence));
+    const codes = silent.flatMap((sentence) => [...sentence.matchAll(GROUP_MARK)].map(([, code = ""]) => code.trim()));
+    return [...new Set(codes)].filter((code) => !searchedGroups.includes(code));
+}
+
 export interface AnswerFacts {
     /** Nombres de la réponse absents des résultats d'outils. */
     unverified: string[];
@@ -10,10 +25,14 @@ export interface AnswerFacts {
     measured: boolean;
     /** Au moins un outil a été utilisé. */
     searched: boolean;
+    /** Les groupes dont les documents ont été cherchés, par leur filtre. */
+    searchedGroups: string[];
+    /** Des documents des réponses précédentes ont été retrouvés : ils existent. */
+    recalled: boolean;
 }
 
 /** Ce que la réponse affirme sans l'avoir établi, dit au modèle pour qu'il la reprenne. Vide : rien à redire. */
-export function reviewAnswer(answer: string, { unverified, measured, searched }: AnswerFacts): string[] {
+export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled }: AnswerFacts): string[] {
     const remarks: string[] = [];
     if (unverified.length) {
         remarks.push(`Ces nombres ne sont dans aucun résultat d'outil : ${unverified.join(" ; ")}. Corrige-les d'après les résultats, ou retire-les. Si l'un vient d'un calcul simple (reste à 100 %, somme, différence, part), garde-le et écris les chiffres de départ dans le même paragraphe.`);
@@ -23,6 +42,16 @@ export function reviewAnswer(answer: string, { unverified, measured, searched }:
     }
     if (!measured && searched && MISSING.test(answer)) {
         remarks.push("Tu écris que l'information manque sans avoir essayé « compter » ni « chiffrer ». Essaie-les, avec d'autres mots ou un autre contenu ; si elle manque vraiment, garde ta réponse.");
+    }
+    const unsearched = searched ? unsearchedGroups(answer, searchedGroups) : [];
+    if (unsearched.length) {
+        remarks.push(`Tu écris que ces groupes n'ont rien dit, sans avoir cherché dans leurs documents : ${unsearched.join(", ")}. Fais une recherche pour chacun, avec le filtre « groupes », toutes dans le même tour.`);
+    }
+    if (searched && NOT_SEARCHED.test(answer)) {
+        remarks.push("Tu écris que tu n'as pas cherché une partie de ce qui est demandé. Cherche-la maintenant, puis complète ta réponse. Pour des groupes, « compter » par groupe donne la liste de ceux qui en ont parlé.");
+    }
+    if (recalled && DISOWNED.test(answer)) {
+        remarks.push("Tu reviens sur ta réponse précédente, alors que ses documents existent : ils sont rappelés à la fin de tes consignes. Ne la corrige que si un résultat obtenu maintenant dit le contraire, et cite-le ; sinon, retire ce désaveu.");
     }
     return remarks;
 }

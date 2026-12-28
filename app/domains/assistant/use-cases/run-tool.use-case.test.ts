@@ -60,6 +60,12 @@ describe("chercher", () => {
         expect(result).toMatchObject({ content: { echantillon: expect.stringContaining("compter"), resultats: [{ extrait_partiel: true }, { extrait_partiel: undefined }] } });
     });
 
+    it("fait nommer un orateur sans groupe", async () => {
+        const { run } = setup([speech("1", "Oui."), { ...speech("2", "Non."), groupCodes: ["SOC"] }]);
+
+        expect(await run("chercher", { contenu: "debats" })).toMatchObject({ content: { resultats: [{ sans_groupe: expect.stringContaining("ministre") }, { sans_groupe: undefined }] } });
+    });
+
     it("prévient quand il y a trop de textes à relire", async () => {
         const { run, repository } = setup([speech("1", "Très bien !")], 5000);
 

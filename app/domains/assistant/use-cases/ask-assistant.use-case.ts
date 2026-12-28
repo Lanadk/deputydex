@@ -6,6 +6,7 @@ import type { AssistantAnswerDTO, AssistantMentionsDTO } from "@/app/domains/ass
 import type { ExchangeEntity } from "@/app/domains/assistant/entities/exchange.entity";
 import type { ModelTurn, ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
+import { asInput } from "@/app/domains/assistant/filters/tool-input.filters";
 import { numbersIn, unverifiedNumbers } from "@/app/domains/assistant/number-check";
 import { assistantInstructions } from "@/app/domains/assistant/references/assistant-instructions";
 import { toolDefinitions } from "@/app/domains/assistant/references/tool-definitions";
@@ -74,6 +75,7 @@ export async function askAssistantUseCase(
 
     let answers: ToolAnswer[] = [];
     let measured = false;
+    const searchedGroups: string[] = [];
     /** La réponse relue, gardée si le modèle n'en donne pas une meilleure. */
     let draft: string | null = null;
     let remark: string | null = null;
@@ -91,7 +93,7 @@ export async function askAssistantUseCase(
 
         if (turn.kind === "answer") {
             const unverified = unverifiedNumbers(sources.number(turn.text).text, known);
-            const remarks = draft === null && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0 }) : [];
+            const remarks = draft === null && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0, searchedGroups, recalled: context !== "" }) : [];
             if (!remarks.length) return finish(turn.text);
             draft = turn.text;
             remark = [REVISE, ...remarks.map((line) => `- ${line}`)].join("\n");
@@ -113,6 +115,7 @@ export async function askAssistantUseCase(
             if (isErr(result)) return result;
             usage.documents = sources.size() - recalled;
             if (!result.data.failed && MEASURES.includes(call.name)) measured = true;
+            if (!result.data.failed && call.name === "chercher") searchedGroups.push(...[asInput(call.input).groupes ?? []].flat().map(String));
             if (!result.data.failed) for (const found of numbersIn(result.data.content)) known.push(found);
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });
         }

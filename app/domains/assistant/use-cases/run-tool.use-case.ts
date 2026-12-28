@@ -30,6 +30,8 @@ const equals = (field: string, value: string) => `${field} = ${JSON.stringify(va
 /** Listes de centaines d'identifiants : seul leur nombre est donné, `suivre` les nomme. */
 const LONG_LISTS = ["forUids", "againstUids", "abstentionUids", "delegationUids", "nonVoters", "cosignerUids", "presentUids"];
 
+const NO_GROUP = "Aucun groupe dans les données, souvent un ministre : nomme l'orateur, sans lui prêter de groupe.";
+
 /** Inutiles au modèle, ou rendus autrement. */
 const HIDDEN = ["text", "url", "date", "year", "type", "aliases", "groupVotes", "forGroups", "againstGroups", "abstentionGroups"];
 
@@ -45,6 +47,7 @@ function describe(kind: ContentKind, item: ContentEntity, sources: SourceBook): 
             fields.map(([key, value]) => (LONG_LISTS.includes(key) && Array.isArray(value) ? [key, `${value.length} députés`] : [key, value])),
         ),
         votes_des_groupes: describeGroupVotes(item),
+        sans_groupe: kind === "debats" && !uidsOf(item, "groupCodes").length ? NO_GROUP : undefined,
     };
 }
 

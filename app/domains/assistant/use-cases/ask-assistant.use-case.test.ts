@@ -109,6 +109,16 @@ describe("relecture", () => {
         expect(revise).toHaveBeenCalledWith(expect.stringContaining("compter"));
     });
 
+    it.each([[["EPR"], 0], [["SOC"], 1]])("retient les groupes cherchés (%j)", async (groupes, times) => {
+        const silent: ModelTurn = { kind: "answer", text: "Je n'ai pas de déclaration de {{groupe EPR}}.", usage };
+        const { ask, revise } = setup({ ...search, calls: [{ id: "t1", name: "chercher", input: { contenu: "debats", groupes } }] }, silent);
+        revise.mockResolvedValue(silent);
+
+        await ask();
+
+        expect(revise).toHaveBeenCalledTimes(times);
+    });
+
     it("garde la première réponse si la reprise n'aboutit pas", async () => {
         const { ask, revise } = setup(search, ranking);
         revise.mockResolvedValue({ kind: "stopped", reason: "too-long", usage });

@@ -21,7 +21,7 @@ CHERCHER
 - Avant d'écrire qu'une information manque, essaie d'autres mots, un autre contenu et « compter ». Un résultat vide ou un champ absent dit seulement que cette recherche ne l'a pas trouvée. De même, un document refusé par un outil n'est pas une source fausse : vérifie le contenu demandé et réessaie.
 - Pour filtrer par député ou par groupe, trouve d'abord son identifiant (contenus « deputes » et « groupes »).
 - Un extrait partiel (extrait_partiel) ne suffit ni pour interpréter des propos, ni pour dire ce que vise un amendement : lis le texte et ce qui l'entoure.
-- N'attribue une phrase qu'à l'orateur indiqué. Dans une question au Gouvernement (isExchange), le texte mêle l'auteur, le ministre et d'autres orateurs.
+- N'attribue une phrase qu'à l'orateur indiqué, et nomme-le toujours, même sans groupe : un ministre n'en a pas, ses propos sont ceux du Gouvernement. Dans une question au Gouvernement (isExchange), le texte mêle l'auteur, le ministre et d'autres orateurs.
 - Le « pourquoi » est une lecture du contexte : dis-le, et cite les passages.
 - Un amendement rejeté, retiré ou en attente n'est pas la loi. Une réunion annulée ou supprimée n'a pas eu lieu.
 

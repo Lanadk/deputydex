@@ -1,6 +1,6 @@
 import { reviewAnswer } from "@/app/domains/assistant/answer-review";
 
-const facts = { unverified: [], measured: false, searched: true };
+const facts = { unverified: [], measured: false, searched: true, searchedGroups: [], recalled: false };
 
 it.each([
     "Ada Martin est la plus active sur ce sujet.",
@@ -17,6 +17,37 @@ it.each([
 ])("demande un autre essai avant de dire que l'information manque (%s)", (answer) => {
     expect(reviewAnswer(answer, facts)).toHaveLength(1);
     expect(reviewAnswer(answer, { ...facts, searched: false })).toEqual([]);
+});
+
+describe("groupes dits silencieux", () => {
+    const answer = "{{groupe RN}} défend le projet.\n\nPour les autres ({{groupe EPR}}, {{groupe SOC}}), je n'ai pas de déclaration vérifiée.";
+
+    it("demande de chercher ceux qui ne l'ont pas été, même après un comptage", () => {
+        const [remark] = reviewAnswer(answer, { ...facts, measured: true, searchedGroups: ["SOC"] });
+
+        expect(remark).toContain(": EPR.");
+    });
+
+    it("laisse passer ceux qui ont été cherchés", () => {
+        expect(reviewAnswer(answer, { ...facts, searchedGroups: ["SOC", "EPR"] })).toEqual([]);
+    });
+});
+
+it.each([
+    "Je retire les chiffres de ma réponse précédente.",
+    "Je dois aussi corriger ma réponse précédente.",
+    "Les identifiants que je cite (3798690) n'existent pas dans les données.",
+])("refuse un désaveu quand les documents existent (%s)", (answer) => {
+    expect(reviewAnswer(answer, { ...facts, recalled: true })).toHaveLength(1);
+    expect(reviewAnswer(answer, facts)).toEqual([]);
+});
+
+it("fait chercher ce que la réponse dit ne pas avoir cherché", () => {
+    expect(reviewAnswer("Je n'ai pas cherché les positions des autres groupes (LIOT, Horizons).", { ...facts, measured: true })).toHaveLength(1);
+});
+
+it("ne prend pas un amendement retiré pour un désaveu", () => {
+    expect(reviewAnswer("L'amendement a été retiré par son auteur.", { ...facts, recalled: true })).toEqual([]);
 });
 
 it("signale les nombres introuvables, même après un comptage", () => {
