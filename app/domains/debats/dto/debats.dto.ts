@@ -37,3 +37,9 @@ export interface ParoleDTO {
 export interface DebatDetailDTO extends DebatDTO {
     paroles: ParoleDTO[];
 }
+
+/** De quoi ouvrir la page d'un débat. */
+export interface InterventionDebatDTO {
+    id: string;
+    legislature: number;
+}
