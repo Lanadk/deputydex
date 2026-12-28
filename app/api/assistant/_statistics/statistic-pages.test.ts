@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import { DEPUTE_SECTIONS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
+import { GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { themesDisponibles } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import { siteStatisticRepository } from "@/app/api/assistant/_statistics/site-statistics";
 import { statisticPage } from "@/app/api/assistant/_statistics/statistic-pages";
@@ -13,6 +15,16 @@ const pages = themesDisponibles().flatMap(({ slug, sections }) => [
 
 it("mène chaque statistique de l'Assemblée à une page et une section qui existent", () => {
     const lost = global.filter(({ url }) => url !== "/classement" && !pages.includes(url)).map(({ id, url }) => `${id} -> ${url}`);
+
+    expect(lost).toEqual([]);
+});
+
+it("mène chaque statistique d'un député ou d'un groupe à une section de sa fiche", () => {
+    const sections = { deputes: DEPUTE_SECTIONS, groupes: GROUPES_SECTIONS };
+    const lost = siteStatisticRepository.list()
+        // Le score est en haut de la fiche, hors des sections.
+        .filter(({ id, subject, section }) => subject && id !== "classement.score-depute" && !sections[subject].some((shown) => shown.id === section))
+        .map(({ id, section }) => `${id} -> ${section}`);
 
     expect(lost).toEqual([]);
 });

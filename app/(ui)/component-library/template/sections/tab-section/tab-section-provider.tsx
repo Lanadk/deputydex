@@ -1,5 +1,6 @@
 "use client";
 
+import { followAnchor } from "@/app/(ui)/component-library/template/sections/tab-section/follow-anchor";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type TabSectionContextType = {
@@ -26,8 +27,11 @@ const hashServeur = () => "";
  * État des onglets d'un TabLayout : la section ouverte. Sans choix de
  * l'utilisateur, c'est celle du `#id` de l'URL (lien direct, rechargement,
  * bouton Précédent), sinon la première.
+ *
+ * `sectionTabs` (voir `tabsBySection`) : le `#id` peut aussi être celui d'une
+ * section d'un onglet, qui s'ouvre alors à sa hauteur.
  */
-export function TabSectionProvider({ ids, children }: { ids: string[]; children: React.ReactNode }) {
+export function TabSectionProvider({ ids, sectionTabs = {}, children }: { ids: string[]; sectionTabs?: Record<string, string>; children: React.ReactNode }) {
     const hash = useSyncExternalStore(abonnerHash, lireHash, hashServeur);
     const [choisi, setChoisi] = useState<string | null>(null);
 
@@ -43,7 +47,13 @@ export function TabSectionProvider({ ids, children }: { ids: string[]; children:
         if (window.location.hash !== `#${id}`) window.history.replaceState(null, "", `#${id}`);
     }, []);
 
-    const activeId = choisi ?? (ids.includes(hash) ? hash : ids[0] ?? "");
+    const tabOfHash = Object.hasOwn(sectionTabs, hash) ? sectionTabs[hash] : undefined;
+    const activeId = choisi ?? (ids.includes(hash) ? hash : tabOfHash ?? ids[0] ?? "");
+
+    useEffect(() => {
+        if (tabOfHash && choisi === null) return followAnchor(hash);
+    }, [hash, tabOfHash, choisi]);
+
     const value = useMemo(() => ({ activeId, select }), [activeId, select]);
 
     return <TabSectionContext.Provider value={value}>{children}</TabSectionContext.Provider>;

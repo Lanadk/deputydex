@@ -5,7 +5,7 @@ import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-sta
 
 const LIST: StatisticEntity[] = [
     { id: "groupes.effectifs", title: "Effectifs par groupe", methodology: "Membres en fin de période.", unit: "membres", allLegislatures: false, url: "/statistics" },
-    { id: "acteurs.presence", title: "Taux de présence", methodology: "Jours présents ÷ attendus.", subject: "deputes", allLegislatures: true, url: "/deputes" },
+    { id: "acteurs.presence", title: "Taux de présence", methodology: "Jours présents ÷ attendus.", subject: "deputes", section: "presence-mois", allLegislatures: true, url: "/deputes" },
     { id: "scrutins.participation", title: "Participation", methodology: "Par mois.", allLegislatures: true, everyLegislature: true, url: "/statistics" },
     { id: "classement.deputes", title: "Classement", methodology: "Score.", themed: true, allLegislatures: false, url: "/classement" },
 ];
@@ -53,7 +53,7 @@ it("nomme le député et renvoie vers sa fiche", async () => {
         title: "Taux de présence",
         detail: "Ada Martin · toutes législatures",
         excerpt: null,
-        url: "/deputes/PA1",
+        url: "/deputes/PA1#presence-mois",
         statistic: { id: "acteurs.presence", legislature: "toutes", subjectId: "PA1", subjectName: "Ada Martin" },
     }]);
 });

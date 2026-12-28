@@ -16,6 +16,8 @@ export interface StatisticEntity {
     everyLegislature?: boolean;
     /** Se décline par thème du score d'activité. */
     themed?: boolean;
+    /** La section de la fiche du sujet où le lire. */
+    section?: string;
     /** Page du site où retrouver le chiffre. */
     url: string;
 }

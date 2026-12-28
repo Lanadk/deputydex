@@ -33,6 +33,25 @@ const PAGES: [RegExp, string][] = [
     [/^legislatures\.paroles/, "prises-de-parole"],
 ];
 
+/** La section de la fiche (député ou groupe) qui montre chaque statistique portant sur un seul d'entre eux. */
+const SECTIONS: [RegExp, string][] = [
+    [/^acteurs\.remuneration/, "remuneration"],
+    [/^acteurs\.questions/, "questions"],
+    [/^acteurs\.mandats$/, "mandats"],
+    [/^acteurs\.presence-scrutins/, "participation-scrutins"],
+    [/^acteurs\.presence-(?:sources|annee)/, "presence-sources"],
+    [/^acteurs\.presence(?:-jours-mensuels)?$/, "presence-mois"],
+    [/^acteurs\.presence/, "presence-synthese"],
+    [/^groupes\.parite$/, "groupe-composition"],
+    [/^groupes\.cohesion/, "votes-cohesion"],
+    [/^groupes\.bilan-votes/, "votes-bilan"],
+    [/^groupes\.participation/, "comportement-politique"],
+    [/^groupes\.presence/, "presence"],
+];
+
+/** Absente : la fiche s'ouvre en haut. */
+export const statisticSection = (id: string): string | undefined => SECTIONS.find(([pattern]) => pattern.test(id))?.[1];
+
 /** La page du site où lire la statistique ; à défaut, l'explorateur où la retrouver. */
 export function statisticPage(id: string): string {
     const page = PAGES.find(([pattern]) => pattern.test(id))?.[1];

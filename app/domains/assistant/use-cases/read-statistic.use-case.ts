@@ -89,7 +89,7 @@ export async function readStatisticUseCase(
     sources.addPage(id, {
         title: statistic.title,
         detail: [theme, subjectName, period].filter(Boolean).join(" · "),
-        url: statistic.subject ? `${statistic.url}/${subjectId}` : statistic.url,
+        url: statistic.subject ? `${statistic.url}/${subjectId}${statistic.section ? `#${statistic.section}` : ""}` : statistic.url,
         statistic: { id: statistic.id, legislature: legislature ?? undefined, subjectId: subjectId ?? undefined, subjectName },
     }, { title: [statistic.title, subjectName].filter(Boolean).join(" · "), unit: statistic.unit, period, rows: toFigureRows(result.data, rows) });
     return done({

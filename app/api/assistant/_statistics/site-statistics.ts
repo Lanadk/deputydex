@@ -8,7 +8,7 @@ import { cachedResult } from "@/app/_shared/cache/cached-response";
 import { err } from "@/app/_shared/result-pattern/result";
 import { STAT_HANDLERS } from "@/app/api/statistics/_handlers/stat-handlers.registry";
 import { RANKING_READERS, RANKING_STATISTICS } from "@/app/api/assistant/_statistics/ranking-statistics";
-import { statisticPage } from "@/app/api/assistant/_statistics/statistic-pages";
+import { statisticPage, statisticSection } from "@/app/api/assistant/_statistics/statistic-pages";
 import type { StatisticEntity } from "@/app/domains/assistant/entities/statistic.entity";
 import type { IStatisticRepository } from "@/app/domains/assistant/repositories/IStatisticRepository";
 
@@ -24,7 +24,7 @@ const SUBJECTS = { acteurs: "deputes", groupes: "groupes" } as const;
 
 function toStatistic({ id, domain, scope, title, description, methodology, unit, allLegislatures }: StatDefinition): StatisticEntity {
     const subject = scope === "entity" && (domain === "acteurs" || domain === "groupes") ? SUBJECTS[domain] : undefined;
-    return { id, title, description, methodology, unit, subject, allLegislatures: allLegislatures ?? false, everyLegislature: EVERY_LEGISLATURE.has(id), url: subject ? `/${subject}` : statisticPage(id) };
+    return { id, title, description, methodology, unit, subject, section: subject && statisticSection(id), allLegislatures: allLegislatures ?? false, everyLegislature: EVERY_LEGISLATURE.has(id), url: subject ? `/${subject}` : statisticPage(id) };
 }
 
 const STATISTICS = [...DEFINITIONS.map(toStatistic), ...RANKING_STATISTICS];
