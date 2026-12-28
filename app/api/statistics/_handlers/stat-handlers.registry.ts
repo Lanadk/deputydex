@@ -7,7 +7,7 @@ import { LEGISLATURES_STAT_HANDLERS } from "@/app/api/statistics/_handlers/legis
 
 /**
  * Registre SERVEUR des stats du catalogue : symétrique du registre client
- * (StatDefinition[] sous _shared/statistics/catalog/domains/<domain>/registry.ts)
+ * (StatDescriptor[] sous app/domains/statistics/references/<domain>.stats.ts)
  * mais branchant use-case + repository Prisma au lieu de title/category/keywords.
  * Un fichier par domaine (`acteurs.handlers.ts`, `groupes.handlers.ts`...),
  * assemblés ici — seul `route.ts` importe ce registre, jamais un handler de

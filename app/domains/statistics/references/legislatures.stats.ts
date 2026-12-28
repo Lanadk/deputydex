@@ -1,6 +1,6 @@
-import { defineStat } from "@/app/(ui)/_shared/statistics/catalog/define-stat";
-import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
-import { presenceMoyenneStats } from "@/app/(ui)/_shared/statistics/catalog/domains/presence-moyenne.stats";
+import { defineStat } from "@/app/domains/statistics/define-stat";
+import { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
+import { presenceMoyenneStats } from "@/app/domains/statistics/references/presence-moyenne.stats";
 
 /** Une stat tirée du suivi des réponses aux questions écrites. */
 function suiviStat(
@@ -8,8 +8,8 @@ function suiviStat(
     title: string,
     description: string,
     methodology: string,
-    forme: Partial<Pick<StatDefinition, "dataShape" | "unit" | "excludedDisplayTypes">> = {},
-): StatDefinition {
+    forme: Partial<Pick<StatDescriptor, "dataShape" | "unit">> = {},
+): StatDescriptor {
     return defineStat("legislatures", id, {
         scope: "aggregate",
         category: "Questions",
@@ -29,8 +29,8 @@ function amendementsStat(
     title: string,
     description: string,
     methodology: string,
-    forme: Pick<StatDefinition, "unit" | "excludedDisplayTypes">,
-): StatDefinition {
+    forme: Pick<StatDescriptor, "unit">,
+): StatDescriptor {
     return defineStat("legislatures", id, {
         scope: "aggregate",
         category: "Amendements",
@@ -49,8 +49,8 @@ function paroleStat(
     title: string,
     description: string,
     methodology: string,
-    forme: { category: "Débats" | "Questions"; unit: string; classement?: boolean },
-): StatDefinition {
+    forme: { category: "Débats" | "Questions"; unit: string },
+): StatDescriptor {
     return defineStat("legislatures", id, {
         scope: "aggregate",
         category: forme.category,
@@ -60,7 +60,6 @@ function paroleStat(
         title,
         description,
         methodology,
-        ...(forme.classement ? { excludedDisplayTypes: ["pie" as const, "donut" as const] } : {}),
     });
 }
 
@@ -69,7 +68,7 @@ const METHODE_PAROLE = "Paroles en séance publique, hors interruptions et prés
 
 // Branché sur agg_groupes_stats_parite, sommé par législature — voir
 // STAT_HANDLERS dans app/api/statistics/[domain]/[statId]/route.ts.
-export const LEGISLATURES_STATS: StatDefinition[] = [
+export const LEGISLATURES_STATS: StatDescriptor[] = [
     defineStat("legislatures", "parite", {
         scope: "aggregate",
         title: "Évolution de la parité",
@@ -118,7 +117,6 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         methodology: "Thème : rubrique attribuée par l'Assemblée à la question. Tous types confondus ; les questions sans rubrique ne comptent pas.",
         dataShape: "distribution",
         unit: "questions",
-        excludedDisplayTypes: ["pie", "donut"],
     }),
     defineStat("legislatures", "questions-parts-themes", {
         scope: "aggregate",
@@ -135,8 +133,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         "Questions écrites seulement. Une question close sans réponse a été retirée ou a pris fin avec le mandat de son auteur."),
     suiviStat("questions-reponses-delais", "Délais de réponse aux questions écrites",
         "Combien de réponses arrivent en un mois, en deux, ou plus tard.",
-        "Du dépôt de la question à la publication de la réponse. Questions sans réponse non comptées.",
-        { excludedDisplayTypes: ["pie", "donut"] }),
+        "Du dépôt de la question à la publication de la réponse. Questions sans réponse non comptées."),
     suiviStat("questions-delai-median", "Délai médian de réponse aux questions écrites",
         "La moitié des réponses arrivent en moins de temps que ce délai.",
         "Questions écrites ayant reçu une réponse : celles qui attendent encore ne sont pas comptées.",
@@ -147,8 +144,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         { dataShape: "scalar" }),
     suiviStat("questions-ministeres", "Les ministères les plus interrogés",
         "Les 15 ministères qui reçoivent le plus de questions écrites, avec leur taux de réponse.",
-        "Un ministère est son intitulé exact, qui change d'un gouvernement à l'autre : un intitulé récent a eu moins de temps pour répondre.",
-        { excludedDisplayTypes: ["pie", "donut"] }),
+        "Un ministère est son intitulé exact, qui change d'un gouvernement à l'autre : un intitulé récent a eu moins de temps pour répondre."),
     amendementsStat("amendements-issues", "Que deviennent les amendements",
         "Adoptés, rejetés, tombés, retirés, irrecevables ou en cours.",
         "Tous auteurs confondus, en commission et en séance.",
@@ -156,7 +152,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
     amendementsStat("amendements-adoption-auteurs", "Taux d'adoption des amendements selon l'auteur",
         "Député·es en leur nom, rapporteurs et Gouvernement.",
         "Adoptés ÷ amendements dont l'issue est connue.",
-        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "%" }),
     amendementsStat("amendements-groupes", "Amendements déposés par groupe",
         "Les amendements que les membres de chaque groupe déposent en leur nom.",
         "Hors amendements de rapporteur et du Gouvernement.",
@@ -164,31 +160,31 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
     amendementsStat("amendements-groupes-adoption", "Taux d'adoption des amendements par groupe",
         "La part adoptée des amendements déposés en leur nom.",
         "Adoptés ÷ amendements dont l'issue est connue. Hors amendements de rapporteur.",
-        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "%" }),
     amendementsStat("amendements-groupes-rapporteurs", "Taux d'adoption des rapporteurs, par groupe",
         "La part adoptée des amendements déposés comme rapporteur.",
         "Seulement les amendements de rapporteur : ils ne se comparent pas à ceux déposés en son nom.",
-        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "%" }),
     amendementsStat("amendements-deputes-plus", "Les député·es qui déposent le plus d'amendements",
         "Les 15 premiers, en leur nom.",
         "Hors amendements de rapporteur.",
-        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "amendements" }),
     amendementsStat("amendements-deputes-adoptes", "Les député·es qui font adopter le plus d'amendements",
         "Les 15 premiers, en leur nom.",
         "Hors amendements de rapporteur.",
-        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "amendements" }),
     amendementsStat("amendements-rapporteurs-adoptes", "Les rapporteurs qui font adopter le plus d'amendements",
         "Les 15 premiers, comme rapporteur.",
         "Seulement les amendements de rapporteur.",
-        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "amendements" }),
     amendementsStat("amendements-dossiers", "Les textes les plus amendés",
         "Les 15 dossiers législatifs qui reçoivent le plus d'amendements.",
         "Tous auteurs confondus, en commission et en séance.",
-        { unit: "amendements", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "amendements" }),
     amendementsStat("amendements-cosignatures", "Les co-signatures d'un groupe à l'autre",
         "Les 15 paires les plus fortes : part des amendements d'un groupe co-signés par un autre.",
         "Au moins un co-signataire de l'autre groupe, à la date du dépôt. Hors amendements de rapporteur.",
-        { unit: "%", excludedDisplayTypes: ["pie", "donut"] }),
+        { unit: "%" }),
     defineStat("legislatures", "questions-deputes-plus", {
         scope: "aggregate",
         title: "Les député·es qui posent le plus de questions",
@@ -199,7 +195,6 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
             "d'activité : ni les mandats trop courts, ni la présidence de l'Assemblée.",
         dataShape: "distribution",
         unit: "par mois",
-        excludedDisplayTypes: ["pie", "donut"],
     }),
     defineStat("legislatures", "questions-deputes-moins", {
         scope: "aggregate",
@@ -211,7 +206,6 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
             "d'activité. Ceux sans aucune question sont comptés à part, sous le graphique.",
         dataShape: "distribution",
         unit: "par mois",
-        excludedDisplayTypes: ["pie", "donut"],
     }),
 
     paroleStat("paroles-mots-camps", "Les mots prononcés par groupe et par le Gouvernement",
@@ -224,13 +218,13 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         { category: "Débats", unit: "prises de parole" }),
     paroleStat("paroles-orateurs-mots", "Les orateurs qui prononcent le plus de mots",
         "Les 15 premiers, députés et membres du Gouvernement.", METHODE_PAROLE,
-        { category: "Débats", unit: "mots", classement: true }),
+        { category: "Débats", unit: "mots" }),
     paroleStat("paroles-orateurs-prises", "Les orateurs qui prennent le plus souvent la parole",
         "Les 15 premiers, députés et membres du Gouvernement.", METHODE_PAROLE,
-        { category: "Débats", unit: "prises de parole", classement: true }),
+        { category: "Débats", unit: "prises de parole" }),
     paroleStat("paroles-gouvernement", "Les membres du Gouvernement qui parlent le plus",
         "Les 15 premiers, en nombre de mots.", METHODE_PAROLE,
-        { category: "Débats", unit: "mots", classement: true }),
+        { category: "Débats", unit: "mots" }),
     paroleStat("questions-groupes", "Les questions posées par groupe",
         "Les trois types de questions réunis.", "Le groupe est celui de l'auteur au moment de la question.",
         { category: "Questions", unit: "questions" }),
@@ -245,7 +239,7 @@ export const LEGISLATURES_STATS: StatDefinition[] = [
         { category: "Questions", unit: "mots" }),
     paroleStat("questions-deputes-reponses", "Les député·es qui reçoivent le plus de réponses",
         "Les 15 premiers, parmi ceux classés sur les questions.", "Questions avec une réponse publiée, tous types confondus.",
-        { category: "Questions", unit: "réponses", classement: true }),
+        { category: "Questions", unit: "réponses" }),
     // ── Présence moyenne de la législature choisie (ou de toutes) ──
     ...presenceMoyenneStats("legislatures"),
 ];

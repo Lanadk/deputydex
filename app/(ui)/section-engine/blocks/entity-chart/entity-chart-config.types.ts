@@ -12,7 +12,7 @@ export type EntityChartOption = { code: string; label: string };
  * retirer/remettre des courbes sans recharger de données, un seul fetch
  * (la stat aggregate) suffit pour toutes les entités — le filtrage se fait
  * côté client sur `RawStatData.series`. `statSlug` doit donc être une stat
- * scope "aggregate", dataShape "multi-series" (voir `catalog/domains/<domain>/registry.ts`).
+ * scope "aggregate", dataShape "multi-series" (voir `app/domains/statistics/references/<domain>.stats.ts`).
  */
 export type EntityChartConfig = {
     id: string;

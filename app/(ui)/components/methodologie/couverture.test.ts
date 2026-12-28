@@ -4,7 +4,7 @@ import path from "path";
 import { AUSSI_AFFICHES, METHODOLOGIES_A_VENIR } from "@/app/(ui)/components/methodologie/a-venir";
 
 const UI = path.join(process.cwd(), "app", "(ui)");
-const CATALOGUE = path.join(UI, "_shared", "statistics", "catalog", "domains");
+const CATALOGUE = path.join(process.cwd(), "app", "domains", "statistics", "references");
 
 /** Des listes de données brutes : rien n'y est calculé. */
 const SANS_METHODOLOGIE = ["depute:depute-mandats-table", "depute:depute-recent-votes-table", "groupe:groupe-members-table", "scrutin:scrutin-votes-table"];
@@ -34,7 +34,7 @@ function statistiquesDuCatalogue(): string[] {
         else Object.values(valeur).forEach(visiter);
     };
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    fichiers(CATALOGUE).filter((f) => f.endsWith("registry.ts")).forEach((f) => Object.values(require(f) as object).forEach(visiter));
+    fichiers(CATALOGUE).filter((f) => f.endsWith(".stats.ts")).forEach((f) => Object.values(require(f) as object).forEach(visiter));
     return ids;
 }
 
