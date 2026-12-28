@@ -70,6 +70,7 @@ const components: Record<string, ComponentTheme[]> = {
                 { name: 'LinkCard', description: 'Carte entièrement cliquable', path: '/component-library/molecules/link-card' },
                 { name: 'Person', description: 'Photo, nom et appartenance', path: '/component-library/molecules/person' },
                 { name: 'Conversation', description: 'Échange présenté comme une messagerie', path: '/component-library/molecules/conversation' },
+                { name: 'MessageComposer', description: "Zone de saisie d'une messagerie", path: '/component-library/molecules/message-composer' },
                 { name: 'Bento', description: 'Grille de tuiles de tailles variées', path: '/component-library/molecules/bento' },
                 { name: 'ScrollHint', description: 'Invitation animée à faire défiler', path: '/component-library/molecules/scroll-hint' },
                 { name: 'ScrollProgress', description: 'Barre de progression dans la page, un point par section', path: '/component-library/molecules/scroll-progress' },

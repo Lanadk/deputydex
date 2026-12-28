@@ -21,6 +21,8 @@ export interface ConversationMessage {
     tag?: string | null;
     tagColor?: string;
     text: string;
+    /** Affiché à la place de `text`, toujours déplié : mise en forme, chargement, erreur. */
+    content?: React.ReactNode;
     /** `text` découpé, pour présenter certains passages en retrait (`aside`). */
     segments?: { text: string; aside: boolean }[];
     /** Partie de l'échange : un intertitre annonce chaque changement. */
@@ -95,13 +97,14 @@ function Bubble({ message, first, last, linkAs: Lien, highlight }: BubbleProps) 
                     </span>
                 )}
                 <div className="message-lib__bubble">
-                    <p ref={texte} data-match-folded={long && !open ? "" : undefined} className={cn("message-lib__text", !open && "message-lib__text--clamped")}>
+                    {message.content !== undefined && <div className="message-lib__text message-lib__content">{message.content}</div>}
+                    {message.content === undefined && <p ref={texte} data-match-folded={long && !open ? "" : undefined} className={cn("message-lib__text", !open && "message-lib__text--clamped")}>
                         {(message.segments ?? [{ text: message.text, aside: false }]).map((s, i) => (
                             <span key={i} className={s.aside ? "message-lib__aside" : undefined}>
                                 <Highlighted text={s.text} query={highlight} />
                             </span>
                         ))}
-                    </p>
+                    </p>}
                     {long && (
                         <BareButtonLib className="message-lib__more" aria-expanded={open} onClick={() => setChoice({ highlight, open: !open })}>
                             {open ? labels.readLess : labels.readMore}

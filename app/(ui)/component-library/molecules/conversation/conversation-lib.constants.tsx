@@ -13,4 +13,9 @@ export const getConversationSections = () => [
         code: `<ConversationLib caption="12 mars" messages={messages} />`,
         component: <ConversationLib caption="12 mars" messages={messages} />,
     },
+    {
+        title: "Un message mis en forme",
+        code: `<ConversationLib hideHeader messages={[{ id: "1", author: "Alice Martin", text: "", content: <strong>Commande partie</strong> }]} />`,
+        component: <ConversationLib hideHeader messages={[{ id: "1", author: "Alice Martin", text: "", content: <strong>Commande partie</strong> }]} />,
+    },
 ];

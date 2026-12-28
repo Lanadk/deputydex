@@ -62,6 +62,7 @@
     .message-lib--outgoing.message-lib--last .message-lib__bubble::after { left: auto; right: -6px; transform: scaleX(-1); }
     .message-lib__text, .message-lib__more { position: relative; z-index: 1; }
     .message-lib__text { color: inherit; font-size: 15px; line-height: 1.38; white-space: pre-line; }
+    .message-lib__content { white-space: normal; }
     .message-lib__text--clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
     .message-lib__more { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
     .conversation-lib--bare { padding-top: 16px; }

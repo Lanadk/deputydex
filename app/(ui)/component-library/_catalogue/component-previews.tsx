@@ -32,6 +32,7 @@ import { getErrorStateSections } from "@/app/(ui)/component-library/molecules/er
 import { getFormulaSections } from "@/app/(ui)/component-library/molecules/formula/formula-lib.constants";
 import { getAccordionSections } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib.constants";
 import { getConversationSections } from "@/app/(ui)/component-library/molecules/conversation/conversation-lib.constants";
+import { getMessageComposerSections } from "@/app/(ui)/component-library/molecules/message-composer/message-composer-lib.constants";
 import { getLinkCardSections } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib.constants";
 import { getSkeletonCardsSections } from "@/app/(ui)/component-library/molecules/skeleton-cards/skeleton-cards-lib.constants";
 import { getMatchNavigatorSections } from "@/app/(ui)/component-library/molecules/match-navigator/match-navigator-lib.constants";
@@ -76,6 +77,7 @@ const noop = () => {};
 export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     // Atoms
     '/component-library/molecules/conversation': { width: 520, render: () => getConversationSections()[0]?.component },
+    '/component-library/molecules/message-composer': { width: 440, render: () => getMessageComposerSections()[0]?.component },
     '/component-library/molecules/link-card': { width: 440, render: () => getLinkCardSections()[1]?.component },
     '/component-library/molecules/skeleton-cards': { width: 440, render: () => getSkeletonCardsSections()[0]?.component },
     '/component-library/molecules/match-navigator': { width: 440, render: () => getMatchNavigatorSections()[0]?.component },

@@ -1,0 +1,45 @@
+@layer components {
+    .message-composer-lib {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid var(--lana-border-main);
+        border-radius: 28px;
+        background: var(--lana-field-surface);
+    }
+
+    .message-composer-lib:focus-within {
+        outline: 2px solid var(--lana-toggle-focus);
+    }
+
+    .message-composer-lib__field {
+        flex: 1;
+        min-width: 0;
+        max-height: 160px;
+        padding: 8px 12px;
+        background: transparent;
+        color: var(--lana-foreground);
+        line-height: 1.5;
+        resize: none;
+        field-sizing: content;
+    }
+
+    .message-composer-lib__field:focus {
+        outline: none;
+    }
+
+    .message-composer-lib__field::placeholder {
+        color: var(--lana-text-muted);
+    }
+
+    .message-composer-lib__send {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 999px;
+    }
+}

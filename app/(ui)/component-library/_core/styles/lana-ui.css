@@ -43,6 +43,7 @@
 @import "../../molecules/person/person-lib.css";
 @import "../../molecules/link-card/link-card-lib.css";
 @import "../../molecules/conversation/conversation-lib.css";
+@import "../../molecules/message-composer/message-composer-lib.css";
 @import "../../molecules/hero-panel/hero-panel-lib.css";
 @import "../../molecules/match-navigator/match-navigator-lib.css";
 @import "../../molecules/skeleton-cards/skeleton-cards-lib.css";
