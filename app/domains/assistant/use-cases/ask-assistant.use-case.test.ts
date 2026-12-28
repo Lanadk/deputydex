@@ -1,6 +1,6 @@
 import type { ExchangeEntity } from "@/app/domains/assistant/entities/exchange.entity";
 import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
-import { askAssistantUseCase, MAX_TURNS } from "@/app/domains/assistant/use-cases/ask-assistant.use-case";
+import { askAssistantUseCase, MAX_REVISIONS, MAX_TURNS } from "@/app/domains/assistant/use-cases/ask-assistant.use-case";
 
 const usage = { inputTokens: 100, outputTokens: 10, costEuros: 0.25 };
 const search: ModelTurn = { kind: "tools", usage, calls: [{ id: "t1", name: "chercher", input: { contenu: "deputes", mots: "Martin" } }] };
@@ -109,7 +109,7 @@ describe("relecture", () => {
         expect(revise).toHaveBeenCalledWith(expect.stringContaining("compter"));
     });
 
-    it.each([[["EPR"], 0], [["SOC"], 1]])("retient les groupes cherchés (%j)", async (groupes, times) => {
+    it.each([[["EPR"], 0], [["SOC"], MAX_REVISIONS]])("retient les groupes cherchés (%j)", async (groupes, times) => {
         const silent: ModelTurn = { kind: "answer", text: "Je n'ai pas de déclaration de {{groupe EPR}}.", usage };
         const { ask, revise } = setup({ ...search, calls: [{ id: "t1", name: "chercher", input: { contenu: "debats", groupes } }] }, silent);
         revise.mockResolvedValue(silent);

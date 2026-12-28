@@ -12,6 +12,10 @@ export const asInput = (value: unknown): ToolInput =>
 
 export const readText = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 300) : "");
 
+/** Une liste de textes, ou un seul ; les guillemets fermeraient l'expression exacte. */
+export const readTexts = (value: unknown): string[] =>
+    [...new Set((Array.isArray(value) ? value : [value]).map((one) => readText(one).replaceAll('"', " ").trim()).filter(Boolean))];
+
 export const readId = (value: unknown) => (typeof value === "string" && ID.test(value) ? value : null);
 
 export const readKind = (value: unknown): ContentKind | null => (isContentKind(value) ? value : null);

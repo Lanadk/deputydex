@@ -1,6 +1,6 @@
 import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
-import { reviewAnswer } from "@/app/domains/assistant/answer-review";
+import { asksPosition, reviewAnswer } from "@/app/domains/assistant/answer-review";
 import { mentionsIn, NO_MENTIONS } from "@/app/domains/assistant/answer-mentions";
 import type { AssistantAnswerDTO, AssistantMentionsDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
 import type { ExchangeEntity } from "@/app/domains/assistant/entities/exchange.entity";
@@ -17,7 +17,9 @@ import { recallSourcesUseCase } from "@/app/domains/assistant/use-cases/recall-s
 import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/use-cases/run-tool.use-case";
 
 /** Allers-retours avec le modèle pour une question : chacun est facturé. */
-export const MAX_TURNS = 10;
+export const MAX_TURNS = 14;
+/** Reprises demandées par la relecture : la première fait souvent chercher, la seconde corrige. */
+export const MAX_REVISIONS = 2;
 
 const LAST_CALL = "C'était la dernière recherche possible. Réponds maintenant avec ce que tu as trouvé, et dis ce qui manque.";
 const REVISE = "Relecture automatique de ta réponse, avant de l'afficher. Corrige ces points, puis réécris la réponse entière, sans parler de cette relecture :";
@@ -75,6 +77,8 @@ export async function askAssistantUseCase(
 
     let answers: ToolAnswer[] = [];
     let measured = false;
+    let crossed = false;
+    let revisions = 0;
     const searchedGroups: string[] = [];
     /** La réponse relue, gardée si le modèle n'en donne pas une meilleure. */
     let draft: string | null = null;
@@ -93,9 +97,10 @@ export async function askAssistantUseCase(
 
         if (turn.kind === "answer") {
             const unverified = unverifiedNumbers(sources.number(turn.text).text, known);
-            const remarks = draft === null && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0, searchedGroups, recalled: context !== "" }) : [];
+            const remarks = revisions < MAX_REVISIONS && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0, searchedGroups, recalled: context !== "", uncrossed: asksPosition(question) && !crossed }) : [];
             if (!remarks.length) return finish(turn.text);
             draft = turn.text;
+            revisions++;
             remark = [REVISE, ...remarks.map((line) => `- ${line}`)].join("\n");
             continue;
         }
@@ -115,6 +120,10 @@ export async function askAssistantUseCase(
             if (isErr(result)) return result;
             usage.documents = sources.size() - recalled;
             if (!result.data.failed && MEASURES.includes(call.name)) measured = true;
+            if (!result.data.failed && call.name === "croiser") {
+                crossed = true;
+                searchedGroups.push(...[result.data.content.cherches ?? []].flat().map(String));
+            }
             if (!result.data.failed && call.name === "chercher") searchedGroups.push(...[asInput(call.input).groupes ?? []].flat().map(String));
             if (!result.data.failed) for (const found of numbersIn(result.data.content)) known.push(found);
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });

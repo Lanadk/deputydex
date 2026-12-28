@@ -1,6 +1,6 @@
-import { reviewAnswer } from "@/app/domains/assistant/answer-review";
+import { asksPosition, reviewAnswer } from "@/app/domains/assistant/answer-review";
 
-const facts = { unverified: [], measured: false, searched: true, searchedGroups: [], recalled: false };
+const facts = { unverified: [], measured: false, searched: true, searchedGroups: [], recalled: false, uncrossed: false };
 
 it.each([
     "Ada Martin est la plus active sur ce sujet.",
@@ -40,6 +40,17 @@ it.each([
 ])("refuse un désaveu quand les documents existent (%s)", (answer) => {
     expect(reviewAnswer(answer, { ...facts, recalled: true })).toHaveLength(1);
     expect(reviewAnswer(answer, facts)).toEqual([]);
+});
+
+it.each([
+    ["Quelle est la position de chaque groupe ?", true],
+    ["Que défend Aymeric Caron au sujet de la corrida ?", true],
+    ["Quelle était la position du RN sur le scrutin n° 489 ?", false],
+    ["Combien de députés compte le groupe RN ?", false],
+])("reconnaît une demande de position (%s)", (question, expected) => expect(asksPosition(question)).toBe(expected));
+
+it("fait croiser les contenus avant de donner une position", () => {
+    expect(reviewAnswer("Il est pour.", { ...facts, measured: true, uncrossed: true })[0]).toContain("croiser");
 });
 
 it("fait chercher ce que la réponse dit ne pas avoir cherché", () => {

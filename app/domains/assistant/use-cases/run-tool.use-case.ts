@@ -11,6 +11,7 @@ import type { IStatisticRepository } from "@/app/domains/assistant/repositories/
 import { isoDay, SourceBook } from "@/app/domains/assistant/source-book";
 import { done, refused, type ToolResult } from "@/app/domains/assistant/tool-result";
 import { countContentUseCase } from "@/app/domains/assistant/use-cases/count-content.use-case";
+import { crossContentsUseCase } from "@/app/domains/assistant/use-cases/cross-contents.use-case";
 import { locateDocumentsUseCase } from "@/app/domains/assistant/use-cases/locate-documents.use-case";
 import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-statistic.use-case";
 
@@ -219,6 +220,7 @@ export interface ToolRepositories {
 export async function runToolUseCase({ contents: repository, statistics }: ToolRepositories, sources: SourceBook, call: ToolCall): Promise<ToolResult> {
     const input = asInput(call.input);
     if (call.name === "chiffrer") return readStatisticUseCase(statistics, repository, sources, input);
+    if (call.name === "croiser") return crossContentsUseCase(repository, sources, input);
     const kind = readKind(input.contenu);
     if (!kind) return refused("« contenu » est absent ou inconnu.");
     if (call.name === "compter") return countContentUseCase(repository, sources, kind, input);

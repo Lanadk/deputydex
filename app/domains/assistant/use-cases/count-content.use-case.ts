@@ -1,7 +1,7 @@
 import { isErr, ok, type Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import type { ContentEntity, ContentKind, ContentTally } from "@/app/domains/assistant/entities/content.entity";
-import { asInput, readFilters, readNumber, readText, type ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
+import { asInput, readFilters, readNumber, readText, readTexts, type ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
 import { CONTENT_KINDS, type Grouping } from "@/app/domains/assistant/references/content-kinds";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import type { SourceBook } from "@/app/domains/assistant/source-book";
@@ -59,8 +59,6 @@ async function nameLines(repository: IContentRepository, sources: SourceBook, ki
     }));
 }
 
-const readExpressions = (value: unknown): string[] =>
-    [...new Set((Array.isArray(value) ? value : [value]).map((one) => readText(one).replaceAll('"', " ").trim()).filter(Boolean))];
 
 const listed = (value: unknown) => (Array.isArray(value) ? value.join(", ") : readText(value));
 
@@ -71,7 +69,7 @@ export async function countContentUseCase(repository: IContentRepository, source
     const by = readText(input.par);
     const grouping = Object.hasOwn(rule.groupings, by) ? rule.groupings[by] : undefined;
     if (by && !grouping) problems.push(`« par » vaut pour « ${kind} » : ${Object.keys(rule.groupings).join(", ") || "rien"}.`);
-    const expressions = readExpressions(input.expressions);
+    const expressions = readTexts(input.expressions);
     if (expressions.length > MAX_EXPRESSIONS) problems.push(`${MAX_EXPRESSIONS} expressions au plus.`);
     if (problems.length) return refused(...problems);
 

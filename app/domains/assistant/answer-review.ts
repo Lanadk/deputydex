@@ -11,6 +11,11 @@ const DISOWNED = /(?<!\p{L})je (?:les |la |le )?retire|corrige[rz]? ma réponse|
 const NOT_SEARCHED = /je n['’]ai pas (?:re)?cherché/iu;
 const GROUP_MARK = /\{\{groupe ([^{}]+)\}\}/g;
 
+/** « Quelle position », « que défend », « quels arguments » ; la position sur un scrutin précis se lit dans ce scrutin. */
+const POSITION_ASKED = /position|défend|pense|arguments?|favorable|opposé|soutien|pour ou contre/iu;
+const ONE_BALLOT = /scrutins? (?:public )?n/iu;
+export const asksPosition = (question: string) => POSITION_ASKED.test(question) && !ONE_BALLOT.test(question);
+
 /** Les groupes que la réponse dit silencieux sans les avoir cherchés, eux. */
 function unsearchedGroups(answer: string, searchedGroups: string[]): string[] {
     const silent = answer.split(/(?<=[.!?])\s+|\n+/).filter((sentence) => SILENT.test(sentence));
@@ -29,11 +34,16 @@ export interface AnswerFacts {
     searchedGroups: string[];
     /** Des documents des réponses précédentes ont été retrouvés : ils existent. */
     recalled: boolean;
+    /** Une position est demandée, et tous les contenus n'ont pas été croisés. */
+    uncrossed: boolean;
 }
 
 /** Ce que la réponse affirme sans l'avoir établi, dit au modèle pour qu'il la reprenne. Vide : rien à redire. */
-export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled }: AnswerFacts): string[] {
+export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled, uncrossed }: AnswerFacts): string[] {
     const remarks: string[] = [];
+    if (searched && uncrossed) {
+        remarks.push("On te demande une position, et tu n'as pas croisé les contenus. Utilise « croiser », avec des expressions propres au sujet, puis complète ta réponse avec les amendements, les questions et les votes.");
+    }
     if (unverified.length) {
         remarks.push(`Ces nombres ne sont dans aucun résultat d'outil : ${unverified.join(" ; ")}. Corrige-les d'après les résultats, ou retire-les. Si l'un vient d'un calcul simple (reste à 100 %, somme, différence, part), garde-le et écris les chiffres de départ dans le même paragraphe.`);
     }
@@ -45,7 +55,7 @@ export function reviewAnswer(answer: string, { unverified, measured, searched, s
     }
     const unsearched = searched ? unsearchedGroups(answer, searchedGroups) : [];
     if (unsearched.length) {
-        remarks.push(`Tu écris que ces groupes n'ont rien dit, sans avoir cherché dans leurs documents : ${unsearched.join(", ")}. Fais une recherche pour chacun, avec le filtre « groupes », toutes dans le même tour.`);
+        remarks.push(`Tu écris que ces groupes n'ont rien dit, sans avoir cherché dans leurs documents : ${unsearched.join(", ")}. Cherche-les avec « croiser » et d'autres expressions.`);
     }
     if (searched && NOT_SEARCHED.test(answer)) {
         remarks.push("Tu écris que tu n'as pas cherché une partie de ce qui est demandé. Cherche-la maintenant, puis complète ta réponse. Pour des groupes, « compter » par groupe donne la liste de ceux qui en ont parlé.");

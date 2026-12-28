@@ -8,8 +8,8 @@ import type { IAssistantModelRepository } from "@/app/domains/assistant/reposito
 
 const DEFAULT_MODEL = "claude-haiku-5-5";
 /** Réflexion comprise. */
-const MAX_TOKENS = 8000;
-const TIMEOUT_MS = 60_000;
+const MAX_TOKENS = 16_000;
+const TIMEOUT_MS = 120_000;
 
 function toTurn(message: Anthropic.Message, model: string): ModelTurn {
     const usage = {
@@ -49,7 +49,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                 const request: Anthropic.MessageCreateParamsNonStreaming = {
                     model,
                     max_tokens: MAX_TOKENS,
-                    output_config: { effort: "medium" },
+                    output_config: { effort: "high" },
                     // Deux repères de cache : la fin de l'échange, relue d'un tour à l'autre, et la fin
                     // des consignes (outils compris), relue d'une question à l'autre.
                     cache_control: { type: "ephemeral" },

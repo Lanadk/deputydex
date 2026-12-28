@@ -28,6 +28,25 @@ const FILTERS = {
 
 const CONTENT_TOOLS: ToolDefinition[] = [
     {
+        name: "croiser",
+        description:
+            "Ce que chaque groupe, ou des députés, a dit, proposé, demandé et voté sur un sujet. Cherche en une fois, pour chacun, dans les débats, les amendements, les questions, les scrutins et les textes de loi. " +
+            "C'est l'outil de « quelle position », « qui défend », « que pense », « quels arguments ». Sans « groupes » ni « deputes » : tous les groupes de la législature.",
+        parameters: {
+            type: "object",
+            properties: {
+                expressions: { type: "array", items: { type: "string" }, description: "3 à 12 expressions exactes et précises, telles que les documents les écrivent, singulier et pluriel. Énergie nucléaire : « réacteurs nucléaires », « centrales nucléaires », « parc nucléaire », « relance du nucléaire », « EPR2 ». Jamais un mot seul à plusieurs sens." },
+                sauf: { type: "array", items: { type: "string" }, description: "Expressions de l'autre sens, dont les documents sont écartés. Énergie nucléaire : « dissuasion », « arme nucléaire », « essais nucléaires »." },
+                groupes: FILTERS.groupes,
+                deputes: FILTERS.deputes,
+                legislature: FILTERS.legislature,
+                depuis: FILTERS.depuis,
+                jusqu_au: FILTERS.jusqu_au,
+            },
+            required: ["expressions", "legislature"],
+        },
+    },
+    {
         name: "compter",
         description:
             "Compte TOUS les documents d'un contenu, et les range par auteur, groupe, année… du plus fréquent au moins fréquent. " +
