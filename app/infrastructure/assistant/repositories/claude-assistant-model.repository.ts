@@ -2,6 +2,7 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
+import { openExchangeLog } from "@/app/infrastructure/assistant/exchange-log";
 import { costInEuros } from "@/app/infrastructure/assistant/claude-pricing";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
 
@@ -39,6 +40,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
             { role: "user", content: question },
         ];
         const model = process.env.ASSISTANT_MODEL || DEFAULT_MODEL;
+        const saveLog = openExchangeLog(new Date());
         let client: Anthropic | undefined;
         return {
             async next(answers) {
@@ -55,7 +57,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                             })),
                         });
                     }
-                    const message = await client.messages.create({
+                    const request: Anthropic.MessageCreateParamsNonStreaming = {
                         model,
                         max_tokens: MAX_TOKENS,
                         output_config: { effort: "medium" },
@@ -64,9 +66,12 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                         system: instructions,
                         tools: tools.map(({ name, description, parameters }) => ({ name, description, input_schema: parameters })),
                         messages,
-                    });
+                    };
+                    await saveLog(request);
+                    const message = await client.messages.create(request);
                     // Rendu tel quel au tour suivant, réflexion comprise : l'API refuse un échange modifié.
                     messages.push({ role: "assistant", content: message.content });
+                    await saveLog(request);
                     return toTurn(message, model);
                 } catch (error) {
                     throw new Error("The assistant model did not answer", { cause: error });

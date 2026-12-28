@@ -47,5 +47,8 @@ next-env.d.ts
 /app/generated/prisma
 /scripts/output
 
+# Échanges de l'assistante avec le modèle (développement)
+/.assistant-logs/
+
 # Résultats de npm run perf:bench (outil de perf local)
 perf-results/
