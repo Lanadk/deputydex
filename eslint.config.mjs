@@ -68,6 +68,15 @@ const NO_SECTION_ENGINE_DEEP = {
   regex: "section-engine/(?!loader$)",
   message: rule("ARCH-15", "Hors du moteur de sections, importez son API publique : `@/app/(ui)/section-engine` (déclaration : defineSection, registries, types) ou `@/app/(ui)/section-engine/loader` (rendu : SectionBlockLoader), pas ses sous-dossiers. Un export qui manque s'ajoute à index.ts."),
 };
+const NO_SECTION_ENGINE_INDEX = {
+  regex: "section-engine(/loader)?$",
+  message: rule("ARCH-15", "Dans le moteur de sections, importez le module voulu, pas son API publique (index.ts, loader.ts) : elle réexporte le moteur, l'importer de l'intérieur crée un cycle."),
+};
+// Le moteur ne connaît pas l'application : elle lui donne ses blocs, ses cartes, sa mesure et ses liens.
+const NO_APP_IN_ENGINE = {
+  regex: "^@/app/\\(ui\\)/(components|gateways|_shared/(dev-perf|statistics))/|section-engine/site-",
+  message: rule("ARCH-17", "Le cœur du moteur de sections n'importe rien de propre au site : déclarez-le dans site-engine.tsx, site-cards.tsx ou site-extensions.tsx."),
+};
 const NO_OUTSIDE_LIB = {
   regex: "^@/app/(?!\\(ui\\)/component-library/)",
   message: rule("LIB-08", "La component library ne dépend que d'elle-même et de paquets npm : déplacez le code générique dans la lib, ou passez la valeur métier en props."),
@@ -305,15 +314,14 @@ const eslintConfig = defineConfig([
     files: ["app/(ui)/section-engine/**/*.{ts,tsx}"],
     ignores: TESTS,
     rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          ...UI_IMPORTS,
-          {
-            regex: "section-engine(/loader)?$",
-            message: rule("ARCH-15", "Dans le moteur de sections, importez le module voulu, pas son API publique (index.ts, loader.ts) : elle réexporte le moteur, l'importer de l'intérieur crée un cycle."),
-          },
-        ],
-      }],
+      "no-restricted-imports": ["error", { patterns: [...UI_IMPORTS, NO_SECTION_ENGINE_INDEX] }],
+    },
+  },
+  {
+    files: ["app/(ui)/section-engine/{core,runtime}/**/*.{ts,tsx}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [...UI_IMPORTS, NO_SECTION_ENGINE_INDEX, NO_APP_IN_ENGINE] }],
     },
   },
   // La component library ne dépend pas du routage Next (`<a href>` et callbacks,
