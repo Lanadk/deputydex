@@ -9,7 +9,7 @@ name: CI + Trigger prod deploy
 # (Preview) ne fait plus partie de cette chaîne : il est uniquement manuel et
 # ne bloque jamais la prod (voir plus bas).
 #
-# Sur une pull request vers main, seuls `lint`, `test` et `build` tournent
+# Sur une pull request vers main ou develop (branche de chantier), seuls `lint`, `test` et `build` tournent
 # (checks exigés par le ruleset avant merge), plus `sonar` (informatif) ; le
 # déploiement prod reste réservé au push sur main. `lint` doit être exigé
 # lui-même : s'il échoue, `build` est skippé, et GitHub compte un check
@@ -29,10 +29,11 @@ name: CI + Trigger prod deploy
 # GitHub compte comme réussi pour un check exigé — modifier le titre d'une PR
 # en échec suffirait alors à la rendre mergeable.
 on:
+  # Jamais `develop` dans `push` : un push lance le déploiement prod.
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, synchronize, reopened, edited]
   # Preview Vercel à la demande, sur la branche choisie au lancement.
   workflow_dispatch:
