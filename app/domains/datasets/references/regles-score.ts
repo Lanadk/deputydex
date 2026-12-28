@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
+import type { MethodologieTexte } from "@/app/domains/datasets/methodologie-texte";
 
 export const REGLES_SCORE = {
     themes: {
@@ -37,4 +37,4 @@ export const REGLES_SCORE = {
         ],
         sources: [{ label: "Page Classement : choisir son propre barème", href: "/classement" }],
     },
-} satisfies Record<string, MethodologieFiche>;
+} satisfies Record<string, MethodologieTexte>;

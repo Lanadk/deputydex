@@ -6,9 +6,8 @@ import { F_DEPUTE_ANNEE_MANDAT } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sec
 import {
     jours,
     PRESENTS,
-    BORNE_BASSE,
-    CIRCONSCRIPTION,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PRESENCE_PAR_ANNEE_DE_MANDAT: ExplicationGraphique = {
     id: "presence-par-annee-de-mandat",
@@ -47,6 +46,6 @@ export const PRESENCE_PAR_ANNEE_DE_MANDAT: ExplicationGraphique = {
             reponse: "Elles partent de la prise de fonction de chacun, y compris d'un remplaçant.",
         },
     ],
-    limites: ["L'année en cours est provisoire.", BORNE_BASSE, CIRCONSCRIPTION],
+    limites: LIMITES_GRAPHIQUES["presence-par-annee-de-mandat"],
     formules: [F_DEPUTE_ANNEE_MANDAT],
 };

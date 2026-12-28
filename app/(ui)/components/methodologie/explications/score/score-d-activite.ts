@@ -3,7 +3,8 @@ import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
 import { F_DEPUTE_SCORE } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
-import { REGLES_SCORE } from "@/app/(ui)/components/methodologie/regles/score";
+import { REGLES_SCORE } from "@/app/domains/datasets/references/regles-score";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const SCORE_D_ACTIVITE: ExplicationGraphique = {
     id: "score-d-activite",
@@ -34,10 +35,6 @@ export const SCORE_D_ACTIVITE: ExplicationGraphique = {
         { question: "Pourquoi exiger la moitié du poids ?", reponse: "Sur trop peu de thèmes, le score ne décrirait qu'une petite partie de l'activité.", cle: { valeur: "50 %", legende: "du poids total doit être couvert pour avoir un score" } },
         { question: "Les poids sont-ils définitifs ?", reponse: "Non. Ils sont provisoires, et vous pouvez choisir les vôtres sur la page Classement." },
     ],
-    limites: [
-        "Le score compte des actes, il ne juge ni leur qualité ni les positions défendues.",
-        "Le travail en circonscription est invisible.",
-        "Sur un thème, tous les députés sans aucune activité ont 0.",
-    ],
+    limites: LIMITES_GRAPHIQUES["score-d-activite"],
     formules: [F_DEPUTE_SCORE],
 };

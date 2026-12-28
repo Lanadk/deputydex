@@ -1,5 +1,5 @@
 import { REGLES_PRESENCE } from "@/app/(ui)/components/methodologie/regles/presence";
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
@@ -11,6 +11,7 @@ import {
     SANS_DELEGATION,
     CENSURE,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PARTICIPATION_PAR_MOIS: ExplicationGraphique = {
     id: "participation-par-mois",
@@ -49,6 +50,6 @@ export const PARTICIPATION_PAR_MOIS: ExplicationGraphique = {
         SANS_DELEGATION,
         CENSURE,
     ],
-    limites: ["Un mois avec très peu de scrutins peut faire un pic ou un creux.", "Ne pas voter ne veut pas dire être absent : il peut siéger en commission au même moment."],
+    limites: LIMITES_GRAPHIQUES["participation-par-mois"],
     formules: [F_DEPUTE_SCRUTINS_MOIS],
 };

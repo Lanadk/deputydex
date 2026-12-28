@@ -1,4 +1,4 @@
-import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
+import type { MethodologieTexte } from "@/app/domains/datasets/methodologie-texte";
 
 export const REGLES_QUESTIONS = {
     troisTypes: {
@@ -33,4 +33,4 @@ export const REGLES_QUESTIONS = {
             "Les attentes se mesurent à la dernière date connue des questions, pas au jour où vous lisez.",
         ],
     },
-} satisfies Record<string, MethodologieFiche>;
+} satisfies Record<string, MethodologieTexte>;

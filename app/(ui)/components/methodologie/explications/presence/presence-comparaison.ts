@@ -19,9 +19,8 @@ import {
     CENSURE,
     GOUVERNEMENT,
     REUNIONS,
-    BORNE_BASSE,
-    CIRCONSCRIPTION,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PRESENCE_COMPARAISON: ExplicationGraphique = {
     id: "presence-comparaison",
@@ -69,6 +68,6 @@ export const PRESENCE_COMPARAISON: ExplicationGraphique = {
         GOUVERNEMENT,
         REUNIONS,
     ],
-    limites: [BORNE_BASSE, CIRCONSCRIPTION, "Une barre « excusé » haute n'est pas une absence injustifiée."],
+    limites: LIMITES_GRAPHIQUES["presence-comparaison"],
     formules: [F_DEPUTE_TAUX, F_DEPUTE_SEANCE, F_DEPUTE_COMMISSION, F_DEPUTE_SCRUTINS, F_COMPARAISON],
 };

@@ -9,9 +9,8 @@ import {
     EN_JOURS,
     SANS_DELEGATION,
     REUNIONS,
-    BORNE_BASSE,
-    CIRCONSCRIPTION,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const JOURS_DE_PRESENCE_PAR_MOIS: ExplicationGraphique = {
     id: "jours-de-presence-par-mois",
@@ -39,6 +38,6 @@ export const JOURS_DE_PRESENCE_PAR_MOIS: ExplicationGraphique = {
         EN_JOURS,
         REUNIONS,
     ],
-    limites: [BORNE_BASSE, "Un mois court ou de vacances donne une petite barre.", CIRCONSCRIPTION],
+    limites: LIMITES_GRAPHIQUES["jours-de-presence-par-mois"],
     formules: [F_DEPUTE_JOURS_MOIS],
 };

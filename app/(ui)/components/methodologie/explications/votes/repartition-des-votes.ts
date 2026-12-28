@@ -1,8 +1,9 @@
-import { REGLES_VOTES } from "@/app/(ui)/components/methodologie/regles/votes";
+import { REGLES_VOTES } from "@/app/domains/datasets/references/regles-votes";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const REPARTITION_DES_VOTES: ExplicationGraphique = {
     id: "repartition-des-votes",
@@ -24,9 +25,6 @@ export const REPARTITION_DES_VOTES: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi les motions de censure sont-elles comptées ici ?", reponse: "L'anneau répartit les votes enregistrés. Elles sont retirées du taux de participation, où leur absence de vote « contre » fausserait le résultat." },
     ],
-    limites: [
-        "Les absences ne figurent pas : l'Assemblée ne liste que les votants et les non-votants déclarés.",
-        "Un vote par délégation est compté comme les autres.",
-    ],
+    limites: LIMITES_GRAPHIQUES["repartition-des-votes"],
     formules: [],
 };

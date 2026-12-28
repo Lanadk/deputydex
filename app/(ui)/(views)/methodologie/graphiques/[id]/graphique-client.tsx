@@ -8,7 +8,8 @@ import { trouverGraphique } from "@/app/(ui)/components/methodologie/explication
 import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { datasetsGateway } from "@/app/(ui)/gateways/datasets/datasets.gateway";
-import { avecMesures, valeursDe } from "@/app/(ui)/components/methodologie/mesures";
+import { avecMesures } from "@/app/(ui)/components/methodologie/mesures";
+import { valeursDe } from "@/app/domains/datasets/mesures-texte";
 import { AnchorSpacer } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import { PartieGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie-graphique";
 import { PartieCalcul } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie-calcul";

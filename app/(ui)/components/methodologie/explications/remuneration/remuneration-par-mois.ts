@@ -4,6 +4,7 @@ import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/ex
 import { REGLES_REMUNERATION } from "@/app/(ui)/components/methodologie/regles/remuneration";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const REMUNERATION_PAR_MOIS: ExplicationGraphique = {
     id: "remuneration-par-mois",
@@ -30,10 +31,6 @@ export const REMUNERATION_PAR_MOIS: ExplicationGraphique = {
         { question: "Pourquoi attendre la fin de la session pour retenir ?", reponse: "En cours de session, le palier n'est que provisoire : quelques scrutins suffisent à le franchir." },
         { question: "Pourquoi compter jour par jour ?", reponse: "Un mandat ou une fonction qui commence en cours de mois est ainsi compté à sa juste durée." },
     ],
-    limites: [
-        "C'est une estimation à partir du barème, pas un bulletin de paie.",
-        "Les frais de mandat et le crédit collaborateurs ne sont pas un salaire : ils ne sont pas comptés.",
-        "Les retenues en commission et le plafonnement lié aux mandats locaux ne sont pas pris en compte.",
-    ],
+    limites: LIMITES_GRAPHIQUES["remuneration-par-mois"],
     formules: [F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE],
 };

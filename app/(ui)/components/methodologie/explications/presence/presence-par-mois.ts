@@ -12,9 +12,8 @@ import {
     PAS_L_AGENDA,
     GOUVERNEMENT,
     REUNIONS,
-    BORNE_BASSE,
-    CIRCONSCRIPTION,
 } from "@/app/(ui)/components/methodologie/explications/presence/communs";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PRESENCE_PAR_MOIS: ExplicationGraphique = {
     id: "presence-par-mois",
@@ -34,6 +33,6 @@ export const PRESENCE_PAR_MOIS: ExplicationGraphique = {
         },
     ],
     choix: [SEANCES_SANS_VOTE, SANS_DELEGATION, PAS_L_AGENDA, EN_JOURS, GOUVERNEMENT, REUNIONS],
-    limites: [BORNE_BASSE, "Avec deux ou trois jours attendus, un seul jour fait varier beaucoup le mois.", CIRCONSCRIPTION],
+    limites: LIMITES_GRAPHIQUES["presence-par-mois"],
     formules: [F_DEPUTE_TAUX_MOIS],
 };

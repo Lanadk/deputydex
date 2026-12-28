@@ -1,8 +1,9 @@
-import { REGLES_PAROLES } from "@/app/(ui)/components/methodologie/regles/paroles";
+import { REGLES_PAROLES } from "@/app/domains/datasets/references/regles-paroles";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const PRISES_DE_PAROLE_PAR_CAMP: ExplicationGraphique = {
     id: "prises-de-parole-par-camp",
@@ -27,10 +28,6 @@ export const PRISES_DE_PAROLE_PAR_CAMP: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi ne pas compter les paragraphes ?", reponse: "Le découpage en paragraphes dépend de la mise en page du compte rendu. Une prise de parole dit combien de fois on a pris le micro." },
     ],
-    limites: [
-        "Une prise de parole de deux mots compte autant qu'un long discours.",
-        "Les rapporteurs et les ministres parlent beaucoup par fonction : ils répondent à chaque amendement.",
-        "Les barres ne sont pas rapportées à la taille des groupes.",
-    ],
+    limites: LIMITES_GRAPHIQUES["prises-de-parole-par-camp"],
     formules: [],
 };

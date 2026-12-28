@@ -1,8 +1,9 @@
-import { REGLES_QUESTIONS } from "@/app/(ui)/components/methodologie/regles/questions";
+import { REGLES_QUESTIONS } from "@/app/domains/datasets/references/regles-questions";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const QUESTIONS_PAR_TYPE: ExplicationGraphique = {
     id: "questions-par-type",
@@ -25,9 +26,6 @@ export const QUESTIONS_PAR_TYPE: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi compter les questions retirées ?", reponse: "Elles ont été posées : le dépôt est le travail que l'on mesure." },
     ],
-    limites: [
-        "Le nombre de questions ne dit rien de leur qualité ni de leur effet.",
-        "Le reste de l'activité d'un député n'est pas compté ici.",
-    ],
+    limites: LIMITES_GRAPHIQUES["questions-par-type"],
     formules: [],
 };

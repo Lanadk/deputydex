@@ -4,6 +4,7 @@ import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { REGLES_REMUNERATION } from "@/app/(ui)/components/methodologie/regles/remuneration";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 const DEUX_TIERS = { valeur: 66.7, nom: "le seuil des 2/3" };
 
@@ -31,9 +32,6 @@ export const PARTICIPATION_AUTOUR_DU_SEUIL: ExplicationGraphique = {
         { question: "Pourquoi une délégation compte-t-elle ici, et pas dans la présence ?", reponse: "La question est celle de la retenue, et la délégation est une excuse légale." },
         { question: "Pourquoi des sessions d'au moins 10 votes ?", reponse: "En dessous, un seul vote pèse plus de 10 points.", cle: { valeur: "10", legende: "votes solennels au minimum par député et par session" } },
     ],
-    limites: [
-        "Les autres excuses légales (maladie, mission) ne sont pas publiées : la retenue est une estimation maximale.",
-        "Chaque session extraordinaire est juridiquement distincte ; faute de dates publiées, elle est rattachée à la session ordinaire qui la précède.",
-    ],
+    limites: LIMITES_GRAPHIQUES["participation-autour-du-seuil"],
     formules: [],
 };

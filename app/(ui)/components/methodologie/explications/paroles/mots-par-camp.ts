@@ -1,8 +1,9 @@
-import { REGLES_PAROLES } from "@/app/(ui)/components/methodologie/regles/paroles";
+import { REGLES_PAROLES } from "@/app/domains/datasets/references/regles-paroles";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { CALCUL_SQL } from "@/app/domains/datasets/calcul-sql";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { barres, cases, etape } from "@/app/(ui)/components/methodologie/explications/outils";
+import { LIMITES_GRAPHIQUES } from "@/app/domains/datasets/references/limites-graphiques";
 
 export const MOTS_PAR_CAMP: ExplicationGraphique = {
     id: "mots-par-camp",
@@ -27,9 +28,6 @@ export const MOTS_PAR_CAMP: ExplicationGraphique = {
     choix: [
         { question: "Pourquoi des mots plutôt qu'un temps de parole ?", reponse: "L'Assemblée ne publie pas le temps de parole. Le nombre de mots se lit directement dans le compte rendu." },
     ],
-    limites: [
-        "Un mot n'est pas une durée : le débit varie d'un orateur à l'autre.",
-        "Les barres ne sont pas rapportées à la taille des groupes.",
-    ],
+    limites: LIMITES_GRAPHIQUES["mots-par-camp"],
     formules: [],
 };
