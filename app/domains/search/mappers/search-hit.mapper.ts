@@ -1,4 +1,5 @@
 import { toISODateOnly } from "@/app/_shared/utils/date";
+import { interventionPath } from "@/app/domains/debats/intervention-path";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
 import { HIGHLIGHT_END, HIGHLIGHT_START } from "@/app/domains/search/constants/search.constants";
 import { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/search-hit.dto";
@@ -80,7 +81,7 @@ export function mapEntityToSearchHitDTO(entity: SearchHitEntity, names: [string,
         legislature: entity.legislature,
         date: toISODateOnly(entity.date === null ? null : new Date(entity.date * 1000)),
         details: detailsOf(entity),
-        url: entity.url,
+        url: entity.kind === "speeches" ? interventionPath(entity.id) : entity.url,
         votes: entity.votes,
         positions: positionsOf(entity, names),
         tone: toneOf(entity),

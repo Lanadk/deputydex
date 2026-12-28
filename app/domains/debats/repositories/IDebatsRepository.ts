@@ -1,4 +1,4 @@
-import { DebatEntity, DebatsPageEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
+import { DebatEntity, DebatsPageEntity, InterventionDebatEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
 import { PrisesDeParoleCampEntity, PrisesDeParoleOrateurEntity } from "@/app/domains/debats/entities/prises-de-parole.entity";
 import { DebatsFilters } from "@/app/domains/debats/filters/debats.filters";
 
@@ -7,6 +7,8 @@ export interface IDebatsRepository {
     getDebatsPage(filters: DebatsFilters): Promise<DebatsPageEntity>;
     /** null : débat inconnu. */
     getDebat(legislature: number, debatId: string): Promise<DebatEntity | null>;
+    /** null : intervention inconnue, ou hors des débats affichés. */
+    getInterventionDebat(interventionId: string): Promise<InterventionDebatEntity | null>;
     /** Les paragraphes d'un débat, dans l'ordre de la séance. */
     getParagraphes(legislature: number, debatId: string): Promise<ParagrapheEntity[]>;
     getDeputeDebats(uid: string, legislature: number): Promise<DebatEntity[]>;

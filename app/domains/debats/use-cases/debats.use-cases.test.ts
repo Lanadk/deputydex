@@ -1,4 +1,5 @@
 import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
+import { getInterventionDebatUseCase } from "@/app/domains/debats/use-cases/get-intervention-debat.use-case";
 import { getDebatsUseCase } from "@/app/domains/debats/use-cases/get-debats.use-case";
 import { getDeputeDebatsUseCase } from "@/app/domains/debats/use-cases/get-depute-debats.use-case";
 import { getParolesUseCase } from "@/app/domains/debats/use-cases/get-paroles.use-case";
@@ -9,6 +10,7 @@ const repository = (over: Partial<IDebatsRepository> = {}): IDebatsRepository =>
     getParagraphes: jest.fn().mockResolvedValue([]),
     getDeputeDebats: jest.fn().mockResolvedValue([]),
     getDebat: jest.fn().mockResolvedValue(null),
+    getInterventionDebat: jest.fn().mockResolvedValue(null),
     getPrisesDeParoleCamps: jest.fn().mockResolvedValue([]),
     getPrisesDeParoleOrateurs: jest.fn().mockResolvedValue([]),
     ...over,
@@ -18,6 +20,13 @@ const debat = (id: string, jour: string) => ({ debat_id: id, jour: new Date(jour
 const paragraphe = (id: string, uid: string, texte: string) => ({ id, acteur_uid: uid, orateurs_libelle: uid, texte, photo_path: null, groupe_code: null, qualite: null, rubrique: null });
 
 describe("débats", () => {
+    it("retrouve le débat d'une intervention, ou dit qu'elle est inconnue", async () => {
+        const found = repository({ getInterventionDebat: jest.fn().mockResolvedValue({ debat_id: "CR1-3", legislature: 17 }) });
+
+        expect(await getInterventionDebatUseCase(found, "10")).toEqual({ success: true, data: { id: "CR1-3", legislature: 17 } });
+        expect(await getInterventionDebatUseCase(repository(), "10")).toEqual({ success: false, error: "NOT_FOUND" });
+    });
+
     it("pagine la liste", async () => {
         const result = await getDebatsUseCase(
             repository({ getDebatsPage: jest.fn().mockResolvedValue({ rows: [debat("a", "2026-12-01")], total: 41 }) }),
