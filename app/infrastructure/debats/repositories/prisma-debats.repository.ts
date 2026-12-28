@@ -7,7 +7,7 @@ import { PREFIXE_SEANCE_DE_QUESTIONS } from "@/app/domains/debats/seance-de-ques
 import { IDebatsRepository } from "@/app/domains/debats/repositories/IDebatsRepository";
 import { DebatsFilters, DEBATS_PAGE_SIZE } from "@/app/domains/debats/filters/debats.filters";
 import { PrisesDeParoleCampEntity, PrisesDeParoleOrateurEntity } from "@/app/domains/debats/entities/prises-de-parole.entity";
-import { DebatEntity, DebatsPageEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
+import { DebatEntity, DebatsPageEntity, InterventionDebatEntity, ParagrapheEntity } from "@/app/domains/debats/entities/debats.entity";
 
 /** Titre comparable à `filters.recherche` : minuscules, sans accents ni apostrophe typographique. */
 const TITRE_NORMALISE_SQL = Prisma.sql`
@@ -86,6 +86,25 @@ export const prismaDebatsRepository: IDebatsRepository = {
             return rows[0] ?? null;
         } catch (error) {
             throw new Error("Failed to fetch debate", { cause: error });
+        }
+    },
+
+    async getInterventionDebat(interventionId: string): Promise<InterventionDebatEntity | null> {
+        try {
+            // Le débat se déduit du point de l'ordre du jour : une interruption, absente de `intervention_ids`, a aussi le sien.
+            // Un point où seule la présidence parle n'a pas de débat : on ouvre alors le premier de la séance.
+            const rows = await prisma.$queryRaw<InterventionDebatEntity[]>`
+                SELECT d.debat_id, d.legislature
+                FROM debats_interventions i
+                LEFT JOIN debats_points p ON p.id = i.point_id
+                JOIN agg_debats d ON starts_with(d.debat_id, i.compte_rendu_uid || '-')
+                WHERE i.id = ${interventionId}
+                ORDER BY d.debat_id = i.compte_rendu_uid || '-' || COALESCE(p.valeur_pts_odj, '0') DESC, d.ordre
+                LIMIT 1
+            `;
+            return rows[0] ?? null;
+        } catch (error) {
+            throw new Error("Failed to fetch the debate of a speech", { cause: error });
         }
     },
 

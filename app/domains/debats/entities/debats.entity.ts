@@ -24,3 +24,8 @@ export interface DebatsPageEntity {
     rows: DebatEntity[];
     total: number;
 }
+
+export interface InterventionDebatEntity {
+    debat_id: string;
+    legislature: number;
+}
