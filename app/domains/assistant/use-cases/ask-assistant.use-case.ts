@@ -14,6 +14,7 @@ import type { IContentRepository } from "@/app/domains/assistant/repositories/IC
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
 import { citedIds, createSourceBook } from "@/app/domains/assistant/source-book";
 import { recallSourcesUseCase } from "@/app/domains/assistant/use-cases/recall-sources.use-case";
+import { textsIn, unseenNames, unseenQuotes } from "@/app/domains/assistant/wording-check";
 import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/use-cases/run-tool.use-case";
 
 /** Allers-retours avec le modèle pour une question : chacun est facturé. */
@@ -39,6 +40,12 @@ async function readMentions(contents: IContentRepository, text: string): Promise
     return mentionsIn(text, deputies.items, groups.items);
 }
 
+/** Sans les prénoms, seul le contrôle des noms est perdu. */
+async function readFirstNames(contents: IContentRepository): Promise<string[]> {
+    const found = await fromRepository(() => contents.search("deputes", { ...EVERYTHING, fields: ["id", "firstName"] }));
+    return isErr(found) ? [] : [...new Set(found.data.items.map(({ firstName }) => String(firstName ?? "")).filter(Boolean))];
+}
+
 /** Les nombres des réponses précédentes, sauf ceux que la relecture n'avait pas retrouvés. */
 function numbersAnswered(history: ExchangeEntity[]): number[] {
     return history.flatMap(({ answer, unverified = [] }) => {
@@ -61,6 +68,8 @@ export async function askAssistantUseCase(
     const today = now.toISOString().slice(0, 10);
     // Reprendre un nombre de la conversation ou la date du jour n'est pas l'inventer.
     const known = [...numbersIn([today, question, history.map((exchange) => exchange.question)]), ...numbersAnswered(history)];
+    /** Les textes d'où peuvent venir un nom ou une citation. */
+    const seen = textsIn([question, context, history.flatMap((exchange) => [exchange.question, exchange.answer])]);
     const session = model.open({
         instructions: assistantInstructions(today),
         context,
@@ -97,7 +106,11 @@ export async function askAssistantUseCase(
 
         if (turn.kind === "answer") {
             const unverified = unverifiedNumbers(sources.number(turn.text).text, known);
-            const remarks = revisions < MAX_REVISIONS && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched: usage.searches > 0, searchedGroups, recalled: context !== "", uncrossed: asksPosition(question) && !crossed }) : [];
+            const searched = usage.searches > 0;
+            const wording = searched
+                ? { unseenNames: unseenNames(turn.text, seen, await readFirstNames(repositories.contents)), unseenQuotes: unseenQuotes(turn.text, seen) }
+                : { unseenNames: [], unseenQuotes: [] };
+            const remarks = revisions < MAX_REVISIONS && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched, ...wording, searchedGroups, recalled: context !== "", uncrossed: asksPosition(question) && !crossed }) : [];
             if (!remarks.length) return finish(turn.text);
             draft = turn.text;
             revisions++;
@@ -125,7 +138,12 @@ export async function askAssistantUseCase(
                 searchedGroups.push(...[result.data.content.cherches ?? []].flat().map(String));
             }
             if (!result.data.failed && call.name === "chercher") searchedGroups.push(...[asInput(call.input).groupes ?? []].flat().map(String));
-            if (!result.data.failed) for (const found of numbersIn(result.data.content)) known.push(found);
+            // Une expression cherchée peut être citée, elle aussi.
+            seen.push(...textsIn(call.input));
+            if (!result.data.failed) {
+                seen.push(...textsIn(result.data.content));
+                for (const found of numbersIn(result.data.content)) known.push(found);
+            }
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });
         }
     }

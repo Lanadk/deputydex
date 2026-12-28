@@ -1,5 +1,5 @@
 /** Minuscules, sans accents ni ponctuation : deux graphies d'une même expression se valent. */
-const plain = (text: string) =>
+export const plain = (text: string) =>
     ` ${text
         .toLowerCase()
         .replaceAll("œ", "oe")

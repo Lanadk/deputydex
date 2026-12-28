@@ -119,6 +119,14 @@ describe("relecture", () => {
         expect(revise).toHaveBeenCalledTimes(times);
     });
 
+    it("fait corriger un nom qu'aucun document ne donne", async () => {
+        const { ask, revise } = setup(search, { kind: "answer", text: "Bea Roy est intervenue.", usage });
+        revise.mockResolvedValue({ kind: "answer", text: "Bea Martin est intervenue.", usage });
+
+        expect(await ask()).toMatchObject({ data: { text: "Bea Martin est intervenue." } });
+        expect(revise).toHaveBeenCalledWith(expect.stringContaining("Bea Roy"));
+    });
+
     it("garde la première réponse si la reprise n'aboutit pas", async () => {
         const { ask, revise } = setup(search, ranking);
         revise.mockResolvedValue({ kind: "stopped", reason: "too-long", usage });

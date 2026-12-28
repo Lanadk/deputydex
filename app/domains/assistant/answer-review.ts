@@ -36,16 +36,25 @@ export interface AnswerFacts {
     recalled: boolean;
     /** Une position est demandée, et tous les contenus n'ont pas été croisés. */
     uncrossed: boolean;
+    /** Personnes nommées et citations absentes des textes lus. */
+    unseenNames: string[];
+    unseenQuotes: string[];
 }
 
 /** Ce que la réponse affirme sans l'avoir établi, dit au modèle pour qu'il la reprenne. Vide : rien à redire. */
-export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled, uncrossed }: AnswerFacts): string[] {
+export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled, uncrossed, unseenNames, unseenQuotes }: AnswerFacts): string[] {
     const remarks: string[] = [];
     if (searched && uncrossed) {
         remarks.push("On te demande une position, et tu n'as pas croisé les contenus. Utilise « croiser », avec des expressions propres au sujet, puis complète ta réponse avec les amendements, les questions et les votes.");
     }
     if (unverified.length) {
         remarks.push(`Ces nombres ne sont dans aucun résultat d'outil : ${unverified.join(" ; ")}. Corrige-les d'après les résultats, ou retire-les. Si l'un vient d'un calcul simple (reste à 100 %, somme, différence, part), garde-le et écris les chiffres de départ dans le même paragraphe.`);
+    }
+    if (unseenNames.length) {
+        remarks.push(`Aucun document lu ne nomme ces personnes : ${unseenNames.join(" ; ")}. Relis l'auteur de chaque document cité et recopie son nom, ou retire la phrase.`);
+    }
+    if (unseenQuotes.length) {
+        remarks.push(`Ces passages ne sont pas mot pour mot dans les documents lus : ${unseenQuotes.map((quote) => `« ${quote} »`).join(" ; ")}. Recopie le texte exact, marque une coupe par […], ou enlève les guillemets et reformule.`);
     }
     if (!measured && searched && RANKING.test(answer)) {
         remarks.push("Tu classes ou tu désignes « le plus… » à partir d'un échantillon de résultats. Établis-le avec « compter » ou « chiffrer », ou retire-le.");

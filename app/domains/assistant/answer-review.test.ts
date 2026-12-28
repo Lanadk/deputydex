@@ -1,6 +1,6 @@
 import { asksPosition, reviewAnswer } from "@/app/domains/assistant/answer-review";
 
-const facts = { unverified: [], measured: false, searched: true, searchedGroups: [], recalled: false, uncrossed: false };
+const facts = { unverified: [], measured: false, searched: true, searchedGroups: [], recalled: false, uncrossed: false, unseenNames: [], unseenQuotes: [] };
 
 it.each([
     "Ada Martin est la plus active sur ce sujet.",
@@ -48,6 +48,12 @@ it.each([
     ["Quelle était la position du RN sur le scrutin n° 489 ?", false],
     ["Combien de députés compte le groupe RN ?", false],
 ])("reconnaît une demande de position (%s)", (question, expected) => expect(asksPosition(question)).toBe(expected));
+
+it("fait corriger un nom et une citation absents des documents", () => {
+    const remarks = reviewAnswer("Il est pour.", { ...facts, unseenNames: ["Julie Voynet"], unseenQuotes: ["plus chères"] });
+
+    expect(remarks).toEqual([expect.stringContaining("Julie Voynet"), expect.stringContaining("« plus chères »")]);
+});
 
 it("fait croiser les contenus avant de donner une position", () => {
     expect(reviewAnswer("Il est pour.", { ...facts, measured: true, uncrossed: true })[0]).toContain("croiser");
