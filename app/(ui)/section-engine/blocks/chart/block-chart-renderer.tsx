@@ -12,7 +12,7 @@ import {
     RadarData
 } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import {useEffect} from "react";
-import {chartColorByLabel, getSingleSeriesGroupColor} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {chartColorByLabel, getSingleSeriesGroupColor} from "@lanadk/deputydex-ui/theme";
 import {assertNever} from "@/app/_shared/utils/assert-never";
 import {
     CHART_DEFAULT_HEIGHT,

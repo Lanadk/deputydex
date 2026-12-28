@@ -18,8 +18,8 @@ import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { DeputeArenaRoof } from "@/app/(ui)/components/deputes/depute-arena-roof";
 import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-header";
-import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { PhotoDepute } from "@lanadk/deputydex-ui";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { LienComprendre } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";

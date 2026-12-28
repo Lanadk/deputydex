@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { OrgChartBadge, OrgChartInfo, OrgChartLayout, OrgChartLib, OrgChartNode } from "@/app/(ui)/component-library/molecules/org-chart/org-chart-lib";
-import { getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 import { formatJourFr } from "@/app/_shared/utils/date";
 import {

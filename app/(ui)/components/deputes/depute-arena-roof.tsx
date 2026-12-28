@@ -1,5 +1,5 @@
 import React from "react";
-import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
+import { PhotoDepute } from "@lanadk/deputydex-ui";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 
 /**

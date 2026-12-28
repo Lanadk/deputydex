@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import type {
     EntityChartConfig, EntityChartDataWrapper, EntityStatChart, UseEntityStat
 } from "@/app/(ui)/section-engine/blocks/entity-chart/entity-chart-config.types";
-import { getCanonicalGroupTheme, isParliamentGroupVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupTheme, isParliamentGroupVariant } from "@lanadk/deputydex-ui/theme";
 
 type BlockEntityChartRendererProps = {
     config: EntityChartConfig;

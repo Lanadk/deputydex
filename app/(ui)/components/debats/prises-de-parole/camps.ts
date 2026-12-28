@@ -1,4 +1,4 @@
-import { getCanonicalGroupTheme, getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupTheme, getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
 import { CAMP_AUTRES, CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";
 
 export function libelleCamp(camp: string): string {

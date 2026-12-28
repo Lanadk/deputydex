@@ -3,10 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { HemicycleGroupe } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
-import DeputyCard from "@/app/(ui)/components/deputes/deputy-card";
+import { DeputyCard } from "@lanadk/deputydex-ui";
 import { GroupMiniCardLib } from "@/app/(ui)/components/groups/group-mini-card-lib";
 import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { formatTaux, majoriteAbsolue } from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
 
 type HemicycleDetailProps = {
@@ -78,7 +78,7 @@ function GroupeCard({ groupe }: { groupe: HemicycleGroupe }) {
         return (
             <div className="hemicycle-detail__card">
                 <DeputyCard
-                    uid={groupe.president.deputeUID}
+                    href={`/deputes/${groupe.president.deputeUID}`}
                     nom={groupe.president.deputeFullName}
                     groupe={groupe.president.deputeGroupeCode}
                     image={groupe.president.deputeImage}

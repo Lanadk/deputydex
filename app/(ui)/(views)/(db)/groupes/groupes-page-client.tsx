@@ -4,7 +4,7 @@ import React, {useMemo} from "react";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
-import {GroupCard} from "@/app/(ui)/components/groups/group-card";
+import {GroupCard} from "@lanadk/deputydex-ui";
 import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
 import type {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
 import {applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
@@ -12,7 +12,7 @@ import {GroupIntro, GroupIntroText} from "@/app/(ui)/components/groups/group-int
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
-import {getGroupCardTheme} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
 import {effectifsDesGroupes} from "@/app/domains/groupes/groupes-effectifs";
 import {listeGroupesTitle} from "@/app/_shared/seo/assemblee-titles";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";

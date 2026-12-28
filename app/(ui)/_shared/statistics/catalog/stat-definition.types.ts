@@ -1,5 +1,5 @@
 import type { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
-import type { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import type { ChartColorVariant } from "@lanadk/deputydex-ui/theme";
 import type { ChartConfig } from "@/app/(ui)/section-engine";
 
 /** Comment l'interface affiche UNE stat (`stat-display.registry.ts`). */

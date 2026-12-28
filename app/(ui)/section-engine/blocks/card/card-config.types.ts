@@ -1,4 +1,4 @@
-import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {ChartColorVariant} from "@lanadk/deputydex-ui/theme";
 import type {KpiBarCardItem} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
 import type {SummaryListItem} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
 import {ArenaBadgeVariant} from "@/app/(ui)/components/arena/arena-badge-lib.variants";
