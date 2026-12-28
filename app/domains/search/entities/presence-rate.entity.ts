@@ -9,4 +9,6 @@ export interface PresenceRateEntity {
     expectedDays: number;
     presence: number | null;
     participation: number | null;
+    /** A présidé l'Assemblée pendant la période (hors président d'âge). */
+    presidedAssembly: boolean;
 }
