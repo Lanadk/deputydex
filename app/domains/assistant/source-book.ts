@@ -1,6 +1,9 @@
-import type { AssistantSourceDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
+import { cardOf, findRow, readableLabel, splitMarks, type FigureRow } from "@/app/domains/assistant/answer-displays";
+import type { AssistantAnswerDTO, AssistantCardDTO, AssistantFigureDTO, AssistantSourceDTO, AssistantStatisticDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
 import type { ContentEntity, ContentKind } from "@/app/domains/assistant/entities/content.entity";
+import { interventionPath } from "@/app/domains/debats/intervention-path";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
+import { passageOf } from "@/app/domains/assistant/source-passage";
 
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 
@@ -13,23 +16,50 @@ const frenchDay = (seconds: unknown) => isoDay(seconds)?.split("-").reverse().jo
 function urlOf(kind: ContentKind, item: ContentEntity): string | null {
     if (kind === "deputes") return `/deputes/${item.id}`;
     if (kind === "groupes") return `/groupes/${text(item.currentCode) ?? item.id}`;
+    if (kind === "debats") return interventionPath(item.id);
+    // Une réunion n'a pas de page sur le site.
+    if (kind === "reunions") return null;
     return text(item.url);
 }
 
 function titleOf(kind: ContentKind, item: ContentEntity): string {
     if (kind === "deputes") return `${item.firstName} ${item.lastName}`;
     if (kind === "groupes") return text(item.label) ?? item.id;
-    return [CONTENT_KINDS[kind].label, text(item.author), frenchDay(item.date), text(item.title)].filter(Boolean).join(" · ");
+    return text(item.title) ?? CONTENT_KINDS[kind].label;
 }
 
+function detailOf(kind: ContentKind, item: ContentEntity): string {
+    if (kind === "deputes") return text(item.currentGroup) ?? "";
+    if (kind === "groupes") return text(item.currentCode) ?? "";
+    const groups = Array.isArray(item.groupCodes) ? item.groupCodes.join(", ") : null;
+    return [text(item.author), groups, frenchDay(item.date), kind === "scrutins" ? text(item.category) : null].filter(Boolean).join(" · ");
+}
+
+/** Les valeurs d'une statistique, parmi lesquelles la réponse choisit ses chiffres clés. */
+interface FigureTable {
+    title: string;
+    unit?: string;
+    rows: FigureRow[];
+}
+
+const MAX_FIGURES = 4;
+const MAX_CARDS = 6;
+
 export interface SourceBook {
+    /** Nombre de documents et de statistiques retenus. */
+    size(): number;
     /** Retient un document donné au modèle : lui seul peut ensuite être cité. */
     add(kind: ContentKind, item: ContentEntity): void;
-    /** De même pour une page du site qui n'est pas un document du moteur. */
-    addPage(id: string, page: { title: string; url: string }): void;
-    /** Remplace les identifiants cités par des numéros, dans l'ordre du texte. */
-    number(answer: string): { text: string; memory: string; sources: AssistantSourceDTO[] };
+    /** Retient un texte de ce document tel que le modèle l'a reçu : l'extrait montré n'en sort pas. */
+    show(id: string, text: string): void;
+    /** De même pour une statistique du site. */
+    addPage(id: string, page: { title: string; detail: string; url: string; statistic?: AssistantStatisticDTO }, figures?: FigureTable): void;
+    /** Remplace les identifiants cités par des numéros, dans l'ordre du texte, et les marques par ce qu'elles désignent. */
+    number(answer: string): Pick<AssistantAnswerDTO, "text" | "memory" | "sources" | "figures" | "cards">;
 }
+
+/** Fin de phrase ou de ligne : une citation porte sur la phrase qui la contient. */
+const SENTENCE_END = /(?<=[.!?])\s+|\n+/;
 
 const CITATION = /\s?\[([\w.-]+(?:\s*[,;]\s*[\w.-]+)*)\]/g;
 
@@ -39,15 +69,28 @@ const CITATION = /\s?\[([\w.-]+(?:\s*[,;]\s*[\w.-]+)*)\]/g;
  * Une citation qui ne correspond à aucun document donné est retirée.
  */
 export function createSourceBook(): SourceBook {
-    const known = new Map<string, Omit<AssistantSourceDTO, "ref">>();
+    const known = new Map<string, Omit<AssistantSourceDTO, "ref" | "excerpt">>();
+    const shown = new Map<string, string[]>();
+    const tables = new Map<string, FigureTable & { url: string }>();
+    const cardsById = new Map<string, AssistantCardDTO>();
     return {
+        size: () => known.size,
         add(kind, item) {
-            if (!known.has(item.id)) known.set(item.id, { title: titleOf(kind, item), url: urlOf(kind, item) });
+            if (known.has(item.id)) return;
+            const source = { origin: CONTENT_KINDS[kind].label, title: titleOf(kind, item), detail: detailOf(kind, item), url: urlOf(kind, item) };
+            known.set(item.id, source);
+            const card = cardOf(kind, item, source);
+            if (card) cardsById.set(item.id, card);
         },
-        addPage(id, page) {
-            known.set(id, page);
+        show(id, text) {
+            shown.set(id, [...(shown.get(id) ?? []), text]);
         },
-        number(answer) {
+        addPage(id, page, figures) {
+            known.set(id, { origin: "Statistique", ...page });
+            if (figures) tables.set(id, { ...figures, url: page.url });
+        },
+        number(marked) {
+            const { text: answer, marks } = splitMarks(marked);
             const rewrite = (labelOf: (id: string) => string | number) =>
                 answer.replace(CITATION, (whole, list: string) => {
                     const ids = list.split(/\s*[,;]\s*/).filter((id) => known.has(id));
@@ -60,11 +103,28 @@ export function createSourceBook(): SourceBook {
                 if (!order.includes(id)) order.push(id);
                 return order.indexOf(id) + 1;
             });
+            const figures = new Map<string, AssistantFigureDTO>();
+            const cards = new Map<string, AssistantCardDTO>();
+            for (const { kind, id, row } of marks) {
+                const card = kind === "carte" ? cardsById.get(id) : undefined;
+                if (card && cards.size < MAX_CARDS) cards.set(card.id, card);
+                const table = kind === "chiffre" ? tables.get(id) : undefined;
+                const found = table && findRow(table.rows, row);
+                if (!table || !found || figures.size >= MAX_FIGURES) continue;
+                figures.set(`${id}|${found.label}`, { label: readableLabel(found.label), value: found.value, unit: table.unit, title: table.title, url: table.url });
+                if (!order.includes(id)) order.push(id);
+            }
+            const memory = rewrite((id) => id);
+            const sentences = memory.split(SENTENCE_END).map((sentence) => ({
+                ids: [...sentence.matchAll(CITATION)].flatMap(([, list = ""]) => list.split(/\s*[,;]\s*/)),
+                said: sentence.replace(CITATION, ""),
+            }));
             const sources = order.flatMap((id, index) => {
                 const source = known.get(id);
-                return source ? [{ ref: index + 1, ...source }] : [];
+                const said = sentences.filter(({ ids }) => ids.includes(id)).map((sentence) => sentence.said).join(" ");
+                return source ? [{ ref: index + 1, ...source, excerpt: passageOf(shown.get(id) ?? [], said) }] : [];
             });
-            return { text, memory: rewrite((id) => id), sources };
+            return { text, memory, sources, figures: [...figures.values()], cards: [...cards.values()] };
         },
     };
 }

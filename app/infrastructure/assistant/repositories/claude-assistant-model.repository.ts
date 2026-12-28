@@ -2,6 +2,7 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
+import { costInEuros } from "@/app/infrastructure/assistant/claude-pricing";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
 
 const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -9,11 +10,12 @@ const DEFAULT_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 8000;
 const TIMEOUT_MS = 60_000;
 
-function toTurn(message: Anthropic.Message): ModelTurn {
+function toTurn(message: Anthropic.Message, model: string): ModelTurn {
     const usage = {
         inputTokens:
             message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0),
         outputTokens: message.usage.output_tokens,
+        costEuros: costInEuros(model, message.usage),
     };
     if (message.stop_reason === "tool_use") {
         const calls = message.content.filter((block) => block.type === "tool_use");
@@ -36,6 +38,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
             ]),
             { role: "user", content: question },
         ];
+        const model = process.env.ASSISTANT_MODEL || DEFAULT_MODEL;
         let client: Anthropic | undefined;
         return {
             async next(answers) {
@@ -53,7 +56,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                         });
                     }
                     const message = await client.messages.create({
-                        model: process.env.ASSISTANT_MODEL || DEFAULT_MODEL,
+                        model,
                         max_tokens: MAX_TOKENS,
                         output_config: { effort: "medium" },
                         // Consignes et outils ne changent pas d'un tour à l'autre : relus à prix réduit.
@@ -64,7 +67,7 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                     });
                     // Rendu tel quel au tour suivant, réflexion comprise : l'API refuse un échange modifié.
                     messages.push({ role: "assistant", content: message.content });
-                    return toTurn(message);
+                    return toTurn(message, model);
                 } catch (error) {
                     throw new Error("The assistant model did not answer", { cause: error });
                 }

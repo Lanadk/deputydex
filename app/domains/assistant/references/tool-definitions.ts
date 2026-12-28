@@ -75,7 +75,7 @@ const statisticTool = (statistics: StatisticEntity[]): ToolDefinition => ({
         type: "object",
         properties: {
             statistique: { type: "string", description: "L'identifiant, avant les deux-points." },
-            legislature: { type: ["integer", "string"], description: "Son numéro, ou « toutes »." },
+            legislature: { type: ["integer", "string"], description: "Son numéro. Obligatoire, sauf pour une statistique [toutes], qui accepte aussi « toutes »." },
             sujet: { type: "string" },
             theme: { type: "string" },
             depuis_la_fin: { type: "boolean", description: "Lignes de la dernière à la première." },

@@ -60,6 +60,17 @@ describe("lire", () => {
         expect(await run("lire", { contenu: "debats", id: "1", a_partir_de: 8000 })).toMatchObject({ content: { texte: "a".repeat(1000), suite_a_partir_de: undefined } });
     });
 
+    it("ne montre en extrait qu'un passage donné au modèle", async () => {
+        const { run, sources } = setup([speech("D1", `${"a ".repeat(4000)}Le nucléaire garantit notre souveraineté.`)]);
+        const excerptOf = () => sources.number("Il défend le nucléaire et la souveraineté [D1].").sources[0]?.excerpt;
+
+        await run("lire", { contenu: "debats", id: "D1" });
+        expect(excerptOf()).toBeNull();
+
+        await run("lire", { contenu: "debats", id: "D1", a_partir_de: 8000 });
+        expect(excerptOf()).toBe("Le nucléaire garantit notre souveraineté.");
+    });
+
     it("dit qu'un document n'existe pas", async () => {
         expect(await setup().run("lire", { contenu: "debats", id: "9" })).toMatchObject({ failed: true });
     });

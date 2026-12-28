@@ -69,7 +69,11 @@ async function searchContent(repository: IContentRepository, sources: SourceBook
         ...count,
         page,
         pages: Math.ceil(total / PAGE_SIZE),
-        resultats: shown.map((item) => ({ ...describe(kind, item, sources), extrait: excerpt(textOf(item), phrase || words) || undefined })),
+        resultats: shown.map((item) => {
+            const extract = excerpt(textOf(item), phrase || words);
+            sources.show(item.id, extract);
+            return { ...describe(kind, item, sources), extrait: extract || undefined };
+        }),
     });
 }
 
@@ -77,9 +81,11 @@ async function readContent(sources: SourceBook, kind: ContentKind, item: Content
     const text = textOf(item);
     const start = typeof input.a_partir_de === "number" ? Math.max(0, Math.trunc(input.a_partir_de)) : 0;
     const end = start + READ_LENGTH;
+    const part = text.slice(start, end);
+    sources.show(item.id, part);
     return done({
         ...describe(kind, item, sources),
-        texte: text.slice(start, end) || "Aucun texte dans les données.",
+        texte: part || "Aucun texte dans les données.",
         longueur: text.length,
         suite_a_partir_de: end < text.length ? end : undefined,
     });
@@ -92,7 +98,11 @@ async function readContext(repository: IContentRepository, sources: SourceBook, 
         repository.search("debats", { words: "", phrase: "", filters: around, sort: ["order:asc"], offset: 0, limit: 2 * CONTEXT_SIZE + 1 }),
     );
     if (isErr(found)) return found;
-    for (const near of found.data.items) sources.add("debats", near);
+    const spoken = (near: ContentEntity) => textOf(near).slice(0, 1500);
+    for (const near of found.data.items) {
+        sources.add("debats", near);
+        sources.show(near.id, spoken(near));
+    }
     return done({
         interventions: found.data.items.map((near) => ({
             id: near.id,
@@ -100,7 +110,7 @@ async function readContext(repository: IContentRepository, sources: SourceBook, 
             groupes: near.groupCodes,
             preside: near.isChair,
             demandee: near.id === item.id || undefined,
-            texte: textOf(near).slice(0, 1500),
+            texte: spoken(near),
         })),
     });
 }

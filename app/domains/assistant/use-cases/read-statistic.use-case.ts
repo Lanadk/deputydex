@@ -4,6 +4,7 @@ import { lirePerimetreLegislature, TOUTES_LEGISLATURES } from "@/app/_shared/sta
 import type { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { assertNever } from "@/app/_shared/utils/assert-never";
 import { readId, readNumber, readPositive, readText, type ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
+import type { FigureRow } from "@/app/domains/assistant/answer-displays";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import type { IStatisticRepository } from "@/app/domains/assistant/repositories/IStatisticRepository";
 import type { SourceBook } from "@/app/domains/assistant/source-book";
@@ -35,6 +36,10 @@ function toRows(data: RawStatData): { columns: string[]; rows: (string | number)
     }
 }
 
+/** Une ligne par valeur : ses libellés réunis, comme le modèle la désigne. Un nuage de points n'a pas de valeur seule. */
+const toFigureRows = (data: RawStatData, rows: (string | number)[][]): FigureRow[] =>
+    data.shape === "points" ? [] : rows.map((row) => ({ label: row.slice(0, -1).join(" | "), value: row.at(-1) ?? "" }));
+
 /** Lit une statistique déjà calculée par le site : le modèle n'en recalcule aucune. */
 export async function readStatisticUseCase(
     statistics: IStatisticRepository,
@@ -48,7 +53,7 @@ export async function readStatisticUseCase(
 
     const legislature = lirePerimetreLegislature(readNumber(input.legislature));
     if (input.legislature !== undefined && !legislature) return refused(`« legislature » attend un numéro ou « ${TOUTES_LEGISLATURES} ».`);
-    if (legislature === TOUTES_LEGISLATURES && !statistic.allLegislatures) {
+    if (typeof legislature !== "number" && !statistic.allLegislatures) {
         return refused("Cette statistique se lit une législature à la fois : donne son numéro.");
     }
 
@@ -56,19 +61,20 @@ export async function readStatisticUseCase(
     if (statistic.subject && !subjectId) return refused(`« sujet » est obligatoire : l'identifiant trouvé dans « ${statistic.subject} ».`);
     if (!statistic.subject && input.sujet !== undefined) return refused("Cette statistique porte sur tous : retire « sujet ».");
 
-    let subjectName = subjectId;
+    let subjectName = subjectId ?? undefined;
     if (statistic.subject === "deputes" && subjectId) {
         const found = await fromRepository(() => contents.findByIds("deputes", [subjectId]));
         if (isErr(found)) return found;
         const [deputy] = found.data;
         if (!deputy) return refused(`Aucun député « ${subjectId} ».`);
+        sources.add("deputes", deputy);
         subjectName = `${deputy.firstName} ${deputy.lastName}`;
     }
 
     const theme = statistic.themed && input.theme !== undefined ? readText(input.theme) : undefined;
     const result = await statistics.read(statistic.id, { legislature, subjectId: subjectId ?? undefined, theme });
     if (isErr(result)) {
-        if (result.error === "INVALID_INPUT") return refused("Il manque « legislature » (un numéro), ou sa valeur ne convient pas.");
+        if (result.error === "INVALID_INPUT") return refused("Il manque « legislature », ou sa valeur ne convient pas.");
         if (result.error === "NOT_FOUND") return refused("Rien ne correspond à ce sujet, cette législature ou ce thème.");
         return refused("Statistique en panne. Dis qu'elle est indisponible pour le moment, pas qu'elle n'existe pas.");
     }
@@ -80,9 +86,11 @@ export async function readStatisticUseCase(
     const id = [statistic.id, theme, legislature, subjectId].filter(Boolean).join(".");
     const period = typeof legislature === "number" ? `${legislature}e législature` : null;
     sources.addPage(id, {
-        title: ["Statistique", statistic.title, theme, subjectName, period].filter(Boolean).join(" · "),
+        title: statistic.title,
+        detail: [theme, subjectName, period].filter(Boolean).join(" · "),
         url: statistic.subject ? `${statistic.url}/${subjectId}` : statistic.url,
-    });
+        statistic: { id: statistic.id, legislature: legislature ?? undefined, subjectId: subjectId ?? undefined, subjectName },
+    }, { title: [statistic.title, subjectName].filter(Boolean).join(" · "), unit: statistic.unit, rows: toFigureRows(result.data, rows) });
     return done({
         id,
         titre: statistic.title,

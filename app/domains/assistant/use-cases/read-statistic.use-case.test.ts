@@ -29,7 +29,7 @@ it("rend les valeurs avec leur unité et leur calcul, et une source citable", as
     });
     expect(sources.number("122 membres [groupes.effectifs.17].")).toMatchObject({
         text: "122 membres [1].",
-        sources: [{ ref: 1, title: "Statistique · Effectifs par groupe · 17e législature", url: "/statistics" }],
+        sources: [{ ref: 1, origin: "Statistique", title: "Effectifs par groupe", detail: "17e législature", excerpt: null, url: "/statistics", statistic: { id: "groupes.effectifs", legislature: 17 } }],
     });
 });
 
@@ -46,7 +46,15 @@ it("nomme le député et renvoie vers sa fiche", async () => {
 
     expect(await read({ statistique: "acteurs.presence", sujet: "PA1", legislature: "toutes" })).toMatchObject({ content: { sujet: "Ada Martin" } });
     expect(statistics.read).toHaveBeenCalledWith("acteurs.presence", { legislature: "toutes", subjectId: "PA1", theme: undefined });
-    expect(sources.number("[acteurs.presence.toutes.PA1]").sources).toEqual([{ ref: 1, title: "Statistique · Taux de présence · Ada Martin", url: "/deputes/PA1" }]);
+    expect(sources.number("[acteurs.presence.toutes.PA1]").sources).toEqual([{
+        ref: 1,
+        origin: "Statistique",
+        title: "Taux de présence",
+        detail: "Ada Martin",
+        excerpt: null,
+        url: "/deputes/PA1",
+        statistic: { id: "acteurs.presence", legislature: "toutes", subjectId: "PA1", subjectName: "Ada Martin" },
+    }]);
 });
 
 it("rend une longue série par parties", async () => {
@@ -69,6 +77,7 @@ it.each([
     [{ statistique: "acteurs.presence" }, "« sujet » est obligatoire"],
     [{ statistique: "groupes.effectifs", sujet: "RN", legislature: 17 }, "porte sur tous"],
     [{ statistique: "groupes.effectifs", legislature: "toutes" }, "une législature à la fois"],
+    [{ statistique: "groupes.effectifs" }, "une législature à la fois"],
     [{ statistique: "groupes.effectifs", legislature: "la dernière" }, "attend un numéro"],
 ])("explique un appel impossible (%j)", async (input, message) => {
     const { read, statistics } = setup();
@@ -81,7 +90,7 @@ it.each([["INVALID_INPUT", "legislature"], ["NOT_FOUND", "Rien ne correspond"], 
     const { read, statistics } = setup();
     statistics.read.mockResolvedValue(err(error));
 
-    expect(await read({ statistique: "classement.deputes", theme: "inconnu" })).toMatchObject({ failed: true, content: { erreurs: [expect.stringContaining(message)] } });
+    expect(await read({ statistique: "classement.deputes", legislature: 17, theme: "inconnu" })).toMatchObject({ failed: true, content: { erreurs: [expect.stringContaining(message)] } });
 });
 
 it("refuse un député qui n'existe pas", async () => {

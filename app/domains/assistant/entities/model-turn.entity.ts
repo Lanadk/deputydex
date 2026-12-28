@@ -20,6 +20,8 @@ export interface ToolAnswer {
 export interface ModelUsage {
     inputTokens: number;
     outputTokens: number;
+    /** Prix estimé ; `null` : tarif du modèle inconnu. */
+    costEuros: number | null;
 }
 
 /** Ce que le modèle fait à son tour : demander des outils, répondre, ou s'arrêter sans réponse. */

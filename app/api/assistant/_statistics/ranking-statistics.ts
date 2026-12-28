@@ -1,6 +1,7 @@
 import { type AppError, fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { err, isErr, ok, type Result } from "@/app/_shared/result-pattern/result";
 import type { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
+import { statisticPage } from "@/app/api/assistant/_statistics/statistic-pages";
 import type { StatisticEntity, StatisticQuery } from "@/app/domains/assistant/entities/statistic.entity";
 import { type ScoreClassementDTO, THEME_GLOBAL } from "@/app/domains/deputes/dto/score-classement.dto";
 import { isThemeIdValide } from "@/app/domains/deputes/score-classement";
@@ -49,7 +50,7 @@ export const RANKING_STATISTICS: StatisticEntity[] = [
         methodology: `Jours présents (vote personnel, prise de parole ou commission) ÷ jours attendus. ${PRESENCE_LIMITS}`,
         unit: "%",
         allLegislatures: false,
-        url: "/classement",
+        url: statisticPage("classement.presence"),
     },
     {
         id: "classement.participation",
@@ -57,7 +58,7 @@ export const RANKING_STATISTICS: StatisticEntity[] = [
         methodology: `Part des scrutins publics où le député a voté. ${PRESENCE_LIMITS}`,
         unit: "%",
         allLegislatures: false,
-        url: "/classement",
+        url: statisticPage("classement.participation"),
     },
     {
         id: "classement.score-depute",
@@ -134,9 +135,9 @@ export const RANKING_READERS: Record<string, StatisticReader> = {
         return ok({
             shape: "multi-series",
             note: `Score global ${score} sur 100, rang ${rang ?? "non classé"} sur ${effectif ?? "?"}.`,
-            series: composantes
-                .filter((theme) => theme.score !== null)
-                .map((theme) => ({
+            series: [
+                { name: "Score global", items: [{ label: "score sur 100", value: score }, ...(rang === null ? [] : [{ label: `rang sur ${effectif ?? "?"}`, value: rang }])] },
+                ...composantes.filter((theme) => theme.score !== null).map((theme) => ({
                     name: theme.label,
                     items: [
                         { label: "score sur 100", value: theme.score ?? 0 },
@@ -144,6 +145,7 @@ export const RANKING_READERS: Record<string, StatisticReader> = {
                         ...(theme.valeur === null ? [] : [{ label: `valeur (${theme.unite})`, value: theme.valeur }]),
                     ],
                 })),
+            ],
         });
     },
 };

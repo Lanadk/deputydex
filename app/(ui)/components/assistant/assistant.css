@@ -14,7 +14,7 @@
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: 20px;
+        gap: 32px;
     }
 
     .assistant-page__reset {
@@ -34,10 +34,12 @@
         font-weight: 700;
     }
 
+    .assistant-page__role {
+        color: var(--lana-text-muted);
+        font-size: 0.875rem;
+    }
+
     .assistant-page__intro {
-        display: flex;
-        flex-direction: column;
-        gap: 32px;
         margin-block: auto;
         text-align: center;
     }
@@ -64,6 +66,163 @@
         scroll-margin-top: 80px;
     }
 
+    /* Les questions et les réponses à même la page : ni cadre, ni bulle autour des réponses. */
+    .assistant-page__thread.conversation-lib {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    .assistant-page__thread .conversation-lib__thread {
+        gap: 36px;
+    }
+
+    .assistant-page__thread .message-lib__avatar {
+        display: none;
+    }
+
+    /* Lu par les lecteurs d'écran, inutile à l'œil : la question est à droite, la réponse à gauche. */
+    .assistant-page__thread .message-lib__author {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .assistant-page__thread .message-lib:not(.message-lib--outgoing) {
+        max-width: 100%;
+    }
+
+    .assistant-page__thread .message-lib:not(.message-lib--outgoing) .message-lib__column {
+        flex: 1;
+        align-items: stretch;
+    }
+
+    .assistant-page__thread .message-lib:not(.message-lib--outgoing) .message-lib__bubble {
+        padding: 0;
+        background: transparent;
+        color: var(--lana-foreground);
+    }
+
+    .assistant-page__thread .message-lib__text {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    .assistant-page__thread .message-lib .message-lib__bubble::after {
+        display: none;
+    }
+
+    .assistant-group {
+        display: inline-block;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 0.875em;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .assistant-colored {
+        font-weight: 700;
+    }
+
+    .assistant-figures {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .assistant-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: 12px;
+    }
+
+    .assistant-answer .assistant-figures,
+    .assistant-answer .assistant-cards {
+        display: grid;
+        gap: 12px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .assistant-answer .assistant-figure,
+    .assistant-answer .assistant-card {
+        text-decoration: none;
+    }
+
+    .assistant-figure {
+        display: block;
+        height: 100%;
+        overflow: hidden;
+        border-top: 4px solid var(--assistant-figure-color);
+        border-radius: 8px;
+    }
+
+    .assistant-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--lana-border-main);
+        border-left: 4px solid var(--assistant-card-color);
+        border-radius: 12px;
+        background: var(--lana-surface-2);
+    }
+
+    a.assistant-card:hover {
+        border-color: var(--assistant-card-color);
+    }
+
+    .assistant-card__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .assistant-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.8125rem;
+    }
+
+    .assistant-card__title {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+    }
+
+    .assistant-card__bar {
+        display: flex;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+    }
+
+    .assistant-card__votes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+    }
+
+    .assistant-statistics {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
     .assistant-pending {
         display: inline-flex;
         align-items: center;
@@ -73,7 +232,7 @@
     .assistant-answer {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 20px;
     }
 
     .assistant-answer p,
@@ -84,7 +243,7 @@
     .assistant-answer ul {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 10px;
         padding-left: 20px;
         list-style: disc;
     }
@@ -108,9 +267,33 @@
     .assistant-answer__sources ol {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        padding: 6px 0 0 24px;
+        gap: 10px;
+        padding: 12px 0 0 24px;
         list-style: decimal;
+    }
+
+    .assistant-source__detail {
+        color: var(--lana-text-muted);
+        font-weight: 400;
+    }
+
+    .assistant-source__excerpt {
+        margin-top: 6px;
+        padding-left: 12px;
+        border-left: 3px solid var(--lana-border-main);
+        color: var(--lana-text-muted);
+        font-style: italic;
+    }
+
+    .assistant-answer .assistant-answer__usage {
+        color: var(--lana-text-muted);
+        font-size: 0.8125rem;
+    }
+
+    .assistant-answer__warning {
+        padding-left: 12px;
+        border-left: 3px solid var(--ui-warning);
+        font-size: 0.875rem;
     }
 
     .assistant-citation {
@@ -118,12 +301,5 @@
         gap: 4px;
         margin-left: 2px;
         font-weight: 700;
-    }
-
-    .search-assistant {
-        align-self: center;
-        margin-top: -12px;
-        color: var(--lana-accent);
-        font-weight: 600;
     }
 }

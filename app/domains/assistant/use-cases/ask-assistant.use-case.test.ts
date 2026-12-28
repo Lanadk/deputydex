@@ -1,7 +1,7 @@
 import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
 import { askAssistantUseCase, MAX_TURNS } from "@/app/domains/assistant/use-cases/ask-assistant.use-case";
 
-const usage = { inputTokens: 100, outputTokens: 10 };
+const usage = { inputTokens: 100, outputTokens: 10, costEuros: 0.25 };
 const search: ModelTurn = { kind: "tools", usage, calls: [{ id: "t1", name: "chercher", input: { contenu: "deputes", mots: "Martin" } }] };
 
 function setup(...turns: ModelTurn[]) {
@@ -25,14 +25,30 @@ it("répond avec les seules sources citées, et compte ce qui est consommé", as
             text: "C'est Bea Martin [1], pas Ada [2, 1] [sic].",
             memory: "C'est Bea Martin [PA2], pas Ada [PA1, PA2] [sic].",
             sources: [
-                { ref: 1, title: "Bea Martin", url: "/deputes/PA2" },
-                { ref: 2, title: "Ada Martin", url: "/deputes/PA1" },
+                { ref: 1, origin: "Député", title: "Bea Martin", detail: "", excerpt: null, url: "/deputes/PA2" },
+                { ref: 2, origin: "Député", title: "Ada Martin", detail: "", excerpt: null, url: "/deputes/PA1" },
             ],
-            usage: { inputTokens: 200, outputTokens: 20, toolCalls: 1 },
+            figures: [],
+            cards: [],
+            unverifiedNumbers: [],
+            usage: { inputTokens: 200, outputTokens: 20, searches: 1, documents: 2, costEuros: 0.5 },
         },
     });
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ question: "Qui ?", history: [{ question: "Q", answer: "R" }] }));
     expect(next).toHaveBeenLastCalledWith([expect.objectContaining({ id: "t1", failed: false })]);
+});
+
+it("signale un nombre absent des données lues et de la question", async () => {
+    const { ask, contents } = setup(search, { kind: "answer", text: "En 2026, 340 députés, dont 57 absents.", usage });
+    contents.search.mockResolvedValue({ total: 340, items: [] });
+
+    expect(await ask()).toMatchObject({ data: { unverifiedNumbers: ["57"] } });
+});
+
+it("ne donne pas de prix quand celui d'un appel est inconnu", async () => {
+    const { ask } = setup({ ...search, usage: { ...usage, costEuros: null } }, { kind: "answer", text: "Oui.", usage });
+
+    expect(await ask()).toMatchObject({ data: { usage: { costEuros: null } } });
 });
 
 it("s'arrête après un nombre d'allers-retours limité", async () => {
