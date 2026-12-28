@@ -11,6 +11,7 @@ import type { IStatisticRepository } from "@/app/domains/assistant/repositories/
 import { isoDay, SourceBook } from "@/app/domains/assistant/source-book";
 import { done, refused, type ToolResult } from "@/app/domains/assistant/tool-result";
 import { countContentUseCase } from "@/app/domains/assistant/use-cases/count-content.use-case";
+import { locateDocumentsUseCase } from "@/app/domains/assistant/use-cases/locate-documents.use-case";
 import { readStatisticUseCase } from "@/app/domains/assistant/use-cases/read-statistic.use-case";
 
 const PAGE_SIZE = 10;
@@ -191,6 +192,18 @@ async function follow(repository: IContentRepository, sources: SourceBook, kind:
     return refused(`Le lien « ${String(link)} » n'existe pas pour « ${kind} ».`);
 }
 
+/** Un mauvais contenu n'est pas un document inexistant : le modèle en conclurait que sa source est fausse. */
+async function refuseMissing(repository: IContentRepository, kind: ContentKind, id: string): Promise<ToolResult> {
+    const located = await locateDocumentsUseCase(repository, [id]);
+    if (isErr(located)) return located;
+    const [other] = located.data;
+    return refused(
+        other
+            ? `Le document « ${id} » existe, mais dans « ${other.kind} », pas dans « ${kind} ». Redemande-le avec « contenu » : « ${other.kind} ».`
+            : `Aucun document « ${id} », dans aucun contenu.`,
+    );
+}
+
 export interface ToolRepositories {
     contents: IContentRepository;
     statistics: IStatisticRepository;
@@ -214,6 +227,6 @@ export async function runToolUseCase({ contents: repository, statistics }: ToolR
     const found = await fromRepository(() => repository.findByIds(kind, [id]));
     if (isErr(found)) return found;
     const [item] = found.data;
-    if (!item) return refused(`Aucun document « ${id} » dans « ${kind} ».`);
+    if (!item) return refuseMissing(repository, kind, id);
     return call.name === "lire" ? readContent(sources, kind, item, input) : follow(repository, sources, kind, item, input.lien);
 }

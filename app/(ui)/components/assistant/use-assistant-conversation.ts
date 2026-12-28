@@ -30,7 +30,7 @@ export function useAssistantConversation({ followUp }: { followUp: boolean }): A
         const id = ++lastId.current;
         setExchanges([...previous, { id, question, status: "pending" }]);
         const history = previous
-            .flatMap((exchange) => (exchange.answer?.memory ? [{ question: exchange.question, answer: exchange.answer.memory }] : []))
+            .flatMap(({ question: asked, answer }) => (answer?.memory ? [{ question: asked, answer: answer.memory, unverified: answer.unverifiedNumbers }] : []))
             .slice(-HISTORY_MAX_LENGTH);
         // Une réponse arrivée après une remise à zéro ne trouve plus son échange : elle est ignorée.
         const settle = (change: Partial<Exchange>) =>

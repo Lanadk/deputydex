@@ -88,7 +88,7 @@ export async function countContentUseCase(repository: IContentRepository, source
 
     const legislature = readNumber(input.legislature);
     const period = typeof legislature === "number" ? `${legislature}e législature` : "toutes les législatures disponibles";
-    const id = `comptage-${sources.size() + 1}`;
+    const id = sources.nextCountId();
     sources.addPage(id, {
         origin: "Comptage",
         title: `${rule.label} : ${total} au total`,

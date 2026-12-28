@@ -102,8 +102,15 @@ describe("lire", () => {
         expect(excerptOf()).toBe("Le nucléaire garantit notre souveraineté.");
     });
 
-    it("dit qu'un document n'existe pas", async () => {
-        expect(await setup().run("lire", { contenu: "debats", id: "9" })).toMatchObject({ failed: true });
+    it("dit qu'un document n'existe dans aucun contenu", async () => {
+        expect(await setup().run("lire", { contenu: "debats", id: "9" })).toMatchObject({ failed: true, content: { erreurs: [expect.stringContaining("aucun contenu")] } });
+    });
+
+    it("dit dans quel contenu se trouve un document cherché au mauvais endroit", async () => {
+        const { run, repository } = setup();
+        repository.findByIds.mockImplementation(async (kind) => (kind === "debats" ? [speech("3798690", "Bravo")] : []));
+
+        expect(await run("lire", { contenu: "amendements", id: "3798690" })).toMatchObject({ failed: true, content: { erreurs: [expect.stringContaining("« debats »")] } });
     });
 });
 

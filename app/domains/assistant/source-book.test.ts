@@ -1,4 +1,4 @@
-import { createSourceBook } from "@/app/domains/assistant/source-book";
+import { citedIds, createSourceBook } from "@/app/domains/assistant/source-book";
 
 const STATISTIC = "groupes.effectifs.17";
 
@@ -58,6 +58,15 @@ it("garde un groupe désigné dans le texte, et retire le reste", () => {
     const text = "Le {{groupe EPR}} parle de l'EPR {{groupe <b>}}.";
 
     expect(setup().number(text)).toMatchObject({ text: "Le {{groupe EPR}} parle de l'EPR .", memory: "Le {{groupe EPR}} parle de l'EPR ." });
+});
+
+it("relève les identifiants cités, sans les autres crochets", () => {
+    expect(citedIds("Dit [D1, 3798690] puis [groupes.presence.17] [sic].")).toEqual(["D1", "3798690", "groupes.presence.17"]);
+});
+
+it("ne donne pas à un comptage l'identifiant d'un comptage déjà cité", () => {
+    expect(createSourceBook().nextCountId()).toBe("comptage-1");
+    expect(createSourceBook(["comptage-1", "comptage-2"]).nextCountId()).toBe("comptage-3");
 });
 
 it("rend les cartes désignées, une seule fois chacune", () => {

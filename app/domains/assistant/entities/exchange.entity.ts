@@ -2,4 +2,6 @@
 export interface ExchangeEntity {
     question: string;
     answer: string;
+    /** Les nombres de la réponse signalés « à vérifier », tels qu'écrits. */
+    unverified?: string[];
 }

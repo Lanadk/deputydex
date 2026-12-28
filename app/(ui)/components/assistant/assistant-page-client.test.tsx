@@ -56,7 +56,7 @@ it("envoie les échanges précédents avec la question suivante", async () => {
 
     await send("Et qui a voté contre ?");
 
-    expect(ask).toHaveBeenLastCalledWith("Et qui a voté contre ?", [{ question: "Le budget ?", answer: answer.memory }]);
+    expect(ask).toHaveBeenLastCalledWith("Et qui a voté contre ?", [{ question: "Le budget ?", answer: answer.memory, unverified: [] }]);
 });
 
 it("s'ouvre en question seule : n'envoie rien des questions précédentes et remplace la réponse", async () => {

@@ -36,6 +36,9 @@ function detailOf(kind: ContentKind, item: ContentEntity): string {
     return [text(item.author), groups, frenchDay(item.date), kind === "scrutins" ? text(item.category) : null, legislature].filter(Boolean).join(" · ");
 }
 
+/** Une source en une ligne : son titre et ce qui la situe. */
+export const describeSource = (kind: ContentKind, item: ContentEntity) => [titleOf(kind, item), detailOf(kind, item)].filter(Boolean).join(" · ");
+
 /** Les valeurs d'une statistique, parmi lesquelles la réponse choisit ses chiffres clés. */
 interface FigureTable {
     title: string;
@@ -56,6 +59,8 @@ export interface SourceBook {
     show(id: string, text: string): void;
     /** De même pour une statistique du site ou un comptage. */
     addPage(id: string, page: { origin?: string; title: string; detail: string; url: string | null; statistic?: AssistantStatisticDTO }, figures?: FigureTable): void;
+    /** L'identifiant d'un nouveau comptage. */
+    nextCountId(): string;
     /** Remplace les identifiants cités par des numéros, dans l'ordre du texte, et les marques par ce qu'elles désignent. */
     number(answer: string): Pick<AssistantAnswerDTO, "text" | "memory" | "sources" | "figures" | "cards">;
 }
@@ -65,12 +70,17 @@ const SENTENCE_END = /(?<=[.!?])\s+|\n+/;
 
 const CITATION = /\s?\[([\w.-]+(?:\s*[,;]\s*[\w.-]+)*)\]/g;
 
+/** Les identifiants entre crochets d'un texte ; ils contiennent tous un chiffre. */
+export const citedIds = (text: string): string[] =>
+    [...text.matchAll(CITATION)].flatMap(([, list = ""]) => list.split(/\s*[,;]\s*/)).filter((id) => /\d/.test(id));
+
 /**
  * Le modèle cite l'identifiant du document, et les numéros sont posés ici : il
  * renumérote ses sources à sa façon, et un numéro faux mène à un autre document.
  * Une citation qui ne correspond à aucun document donné est retirée.
+ * `alreadyCited` : les identifiants des réponses précédentes. Un nouveau comptage n'en reprend aucun.
  */
-export function createSourceBook(): SourceBook {
+export function createSourceBook(alreadyCited: string[] = []): SourceBook {
     const known = new Map<string, Omit<AssistantSourceDTO, "ref" | "excerpt">>();
     const shown = new Map<string, string[]>();
     const tables = new Map<string, FigureTable & { url: string }>();
@@ -90,6 +100,11 @@ export function createSourceBook(): SourceBook {
         addPage(id, page, figures) {
             known.set(id, { origin: "Statistique", ...page });
             if (figures && page.url) tables.set(id, { ...figures, url: page.url });
+        },
+        nextCountId() {
+            let number = known.size + 1;
+            while (alreadyCited.includes(`comptage-${number}`)) number++;
+            return `comptage-${number}`;
         },
         number(marked) {
             const { text: answer, marks } = splitMarks(marked);

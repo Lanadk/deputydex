@@ -3,6 +3,7 @@ import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import { reviewAnswer } from "@/app/domains/assistant/answer-review";
 import { mentionsIn, NO_MENTIONS } from "@/app/domains/assistant/answer-mentions";
 import type { AssistantAnswerDTO, AssistantMentionsDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
+import type { ExchangeEntity } from "@/app/domains/assistant/entities/exchange.entity";
 import type { ModelTurn, ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
 import { numbersIn, unverifiedNumbers } from "@/app/domains/assistant/number-check";
@@ -10,7 +11,8 @@ import { assistantInstructions } from "@/app/domains/assistant/references/assist
 import { toolDefinitions } from "@/app/domains/assistant/references/tool-definitions";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
-import { createSourceBook } from "@/app/domains/assistant/source-book";
+import { citedIds, createSourceBook } from "@/app/domains/assistant/source-book";
+import { recallSourcesUseCase } from "@/app/domains/assistant/use-cases/recall-sources.use-case";
 import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/use-cases/run-tool.use-case";
 
 /** Allers-retours avec le modèle pour une question : chacun est facturé. */
@@ -34,6 +36,14 @@ async function readMentions(contents: IContentRepository, text: string): Promise
     return mentionsIn(text, deputies.items, groups.items);
 }
 
+/** Les nombres des réponses précédentes, sauf ceux que la relecture n'avait pas retrouvés. */
+function numbersAnswered(history: ExchangeEntity[]): number[] {
+    return history.flatMap(({ answer, unverified = [] }) => {
+        const doubtful = numbersIn(unverified);
+        return numbersIn(answer).filter((number) => !doubtful.includes(number));
+    });
+}
+
 /** Le modèle demande des outils jusqu'à pouvoir répondre à la question. */
 export async function askAssistantUseCase(
     model: IAssistantModelRepository,
@@ -41,13 +51,16 @@ export async function askAssistantUseCase(
     { question, history }: AssistantRequest,
     now: Date,
 ): Promise<Result<AssistantAnswerDTO, "DB_ERROR">> {
-    const sources = createSourceBook();
+    const sources = createSourceBook(history.flatMap(({ answer }) => citedIds(answer)));
+    const context = await recallSourcesUseCase(repositories.contents, sources, history);
+    const recalled = sources.size();
     const usage: AssistantAnswerDTO["usage"] = { inputTokens: 0, outputTokens: 0, searches: 0, documents: 0, costEuros: 0 };
     const today = now.toISOString().slice(0, 10);
-    // Reprendre un nombre de la question ou la date du jour n'est pas l'inventer.
-    const known = numbersIn([today, question, history.map((exchange) => exchange.question)]);
+    // Reprendre un nombre de la conversation ou la date du jour n'est pas l'inventer.
+    const known = [...numbersIn([today, question, history.map((exchange) => exchange.question)]), ...numbersAnswered(history)];
     const session = model.open({
         instructions: assistantInstructions(today),
+        context,
         tools: toolDefinitions(repositories.statistics.list()),
         question,
         history,
@@ -98,7 +111,7 @@ export async function askAssistantUseCase(
             const result = await runToolUseCase(repositories, sources, call);
             // Une panne du moteur arrête tout : le modèle y verrait une absence de résultat.
             if (isErr(result)) return result;
-            usage.documents = sources.size();
+            usage.documents = sources.size() - recalled;
             if (!result.data.failed && MEASURES.includes(call.name)) measured = true;
             if (!result.data.failed) for (const found of numbersIn(result.data.content)) known.push(found);
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });

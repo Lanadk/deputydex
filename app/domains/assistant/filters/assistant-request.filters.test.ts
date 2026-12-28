@@ -11,6 +11,12 @@ describe("parseAssistantRequest", () => {
         expect(parseAssistantRequest({ question: "Et lui ?", history })?.history).toEqual(history.slice(2));
     });
 
+    it("garde les nombres à vérifier d'une réponse, et ignore le reste", () => {
+        const history = [{ question: "Q", answer: "57 députés", unverified: ["57", 3] }];
+
+        expect(parseAssistantRequest({ question: "Et lui ?", history })?.history).toEqual([{ question: "Q", answer: "57 députés", unverified: ["57"] }]);
+    });
+
     it.each([
         null,
         "Qui ?",

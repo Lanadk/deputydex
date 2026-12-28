@@ -1,8 +1,11 @@
+import type { ExchangeEntity } from "@/app/domains/assistant/entities/exchange.entity";
 import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
 import { askAssistantUseCase, MAX_TURNS } from "@/app/domains/assistant/use-cases/ask-assistant.use-case";
 
 const usage = { inputTokens: 100, outputTokens: 10, costEuros: 0.25 };
 const search: ModelTurn = { kind: "tools", usage, calls: [{ id: "t1", name: "chercher", input: { contenu: "deputes", mots: "Martin" } }] };
+
+const HISTORY: ExchangeEntity[] = [{ question: "Q", answer: "R" }];
 
 function setup(...turns: ModelTurn[]) {
     const next = jest.fn();
@@ -11,10 +14,10 @@ function setup(...turns: ModelTurn[]) {
     const open = jest.fn(() => ({ next, revise }));
     const contents = {
         search: jest.fn().mockResolvedValue({ total: 2, items: [{ id: "PA1", firstName: "Ada", lastName: "Martin" }, { id: "PA2", firstName: "Bea", lastName: "Martin" }] }),
-        findByIds: jest.fn(),
+        findByIds: jest.fn().mockResolvedValue([]),
         tally: jest.fn(),
     };
-    return { next, revise, open, contents, ask: () => askAssistantUseCase({ open }, { contents, statistics: { list: () => [], read: jest.fn() } }, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
+    return { next, revise, open, contents, ask: (history = HISTORY) => askAssistantUseCase({ open }, { contents, statistics: { list: () => [], read: jest.fn() } }, { question: "Qui ?", history }, new Date("2026-12-28T10:00:00Z")) };
 }
 
 it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
@@ -56,6 +59,42 @@ it("signale un nombre absent des données lues et de la question", async () => {
     contents.search.mockResolvedValue({ total: 340, items: [] });
 
     expect(await ask()).toMatchObject({ data: { unverifiedNumbers: ["57"] } });
+});
+
+describe("suite d'une conversation", () => {
+    const history: ExchangeEntity[] = [{ question: "Q", answer: "Il défend le nucléaire [3798690], avec 172 interventions.", unverified: [] }];
+    const again: ModelTurn = { kind: "answer", text: "Il le défend [3798690] : 172 interventions (3798690).", usage };
+
+    function withSpeech() {
+        const run = setup(again);
+        run.contents.findByIds.mockImplementation(async (kind: string) => (kind === "debats" ? [{ id: "3798690", title: "Article 3", author: "Ada Martin", groupCodes: ["EPR"] }] : []));
+        return run;
+    }
+
+    it("rappelle au modèle ses sources, qu'il peut citer de nouveau", async () => {
+        const { ask, open, revise } = withSpeech();
+
+        expect(await ask(history)).toMatchObject({ data: { sources: [{ title: "Article 3" }], unverifiedNumbers: [], usage: { documents: 0 } } });
+        expect(open).toHaveBeenCalledWith(expect.objectContaining({ context: expect.stringContaining("- [3798690], contenu « debats » : Article 3 · Ada Martin · EPR") }));
+        expect(revise).not.toHaveBeenCalled();
+    });
+
+    it("signale encore un nombre qui était déjà à vérifier", async () => {
+        const { ask, revise } = withSpeech();
+        revise.mockResolvedValue(again);
+
+        expect(await ask(history.map((exchange) => ({ ...exchange, unverified: ["172"] })))).toMatchObject({ data: { unverifiedNumbers: ["172"] } });
+    });
+
+    it("répond sans rappel quand les sources ne peuvent pas être relues", async () => {
+        jest.spyOn(console, "error").mockImplementation(() => undefined);
+        const { ask, open, contents, revise } = setup(again);
+        revise.mockResolvedValue(again);
+        contents.findByIds.mockRejectedValue(new Error("down"));
+
+        expect(await ask(history)).toMatchObject({ data: { status: "answered", sources: [] } });
+        expect(open).toHaveBeenCalledWith(expect.objectContaining({ context: "" }));
+    });
 });
 
 describe("relecture", () => {

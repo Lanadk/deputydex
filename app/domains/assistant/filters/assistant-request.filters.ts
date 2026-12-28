@@ -19,7 +19,10 @@ function readExchange(value: unknown): ExchangeEntity | null {
     if (typeof value !== "object" || value === null) return null;
     const question = readString("question" in value ? value.question : null, QUESTION_MAX_LENGTH);
     const answer = readString("answer" in value ? value.answer : null, ANSWER_MAX_LENGTH);
-    return question && answer ? { question, answer } : null;
+    if (!question || !answer) return null;
+    const given: unknown = "unverified" in value ? value.unverified : [];
+    const unverified = Array.isArray(given) ? given.filter((one) => typeof one === "string") : [];
+    return { question, answer, ...(unverified.length && { unverified }) };
 }
 
 /** La question et les échanges précédents d'un corps de requête, ou `null` s'ils sont invalides. */

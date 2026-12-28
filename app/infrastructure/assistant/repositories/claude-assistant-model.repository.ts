@@ -31,7 +31,7 @@ function toTurn(message: Anthropic.Message, model: string): ModelTurn {
 }
 
 export const claudeAssistantModelRepository: IAssistantModelRepository = {
-    open({ instructions, tools, question, history }) {
+    open({ instructions, context, tools, question, history }) {
         const messages: Anthropic.MessageParam[] = [
             ...history.flatMap((exchange): Anthropic.MessageParam[] => [
                 { role: "user", content: exchange.question },
@@ -53,7 +53,10 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                     // Deux repères de cache : la fin de l'échange, relue d'un tour à l'autre, et la fin
                     // des consignes (outils compris), relue d'une question à l'autre.
                     cache_control: { type: "ephemeral" },
-                    system: [{ type: "text", text: instructions, cache_control: { type: "ephemeral" } }],
+                    system: [
+                        { type: "text", text: instructions, cache_control: { type: "ephemeral" } },
+                        ...(context ? [{ type: "text" as const, text: context }] : []),
+                    ],
                     tools: tools.map(({ name, description, parameters }) => ({ name, description, input_schema: parameters })),
                     messages,
                 };
