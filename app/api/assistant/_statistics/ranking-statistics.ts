@@ -55,7 +55,9 @@ export const RANKING_STATISTICS: StatisticEntity[] = [
     {
         id: "classement.participation",
         title: "Tous les députés, de celui qui vote le plus à celui qui vote le moins",
-        methodology: `Part des scrutins publics où le député a voté. ${PRESENCE_LIMITS}`,
+        methodology:
+            "Part des scrutins publics où le député a voté, parmi ceux où il pouvait voter. " +
+            `Qui a présidé l'Assemblée n'est pas classé : cette fonction ne vote presque jamais. ${PRESENCE_LIMITS}`,
         unit: "%",
         allLegislatures: false,
         url: statisticPage("classement.participation"),
@@ -101,7 +103,7 @@ const presenceReader = (measure: "presence" | "participation"): StatisticReader 
     if (typeof legislature !== "number") return err("INVALID_INPUT");
     const rates = await fromRepository(() => prismaPresenceRankingRepository.getRates({ legislature }));
     if (isErr(rates)) return rates;
-    const items = comparableRates(rates.data)
+    const items = comparableRates(rates.data, measure)
         .flatMap((rate) => {
             const value = rate[measure];
             const name = [rate.firstName, rate.lastName].filter(Boolean).join(" ");

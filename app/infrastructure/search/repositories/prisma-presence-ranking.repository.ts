@@ -16,6 +16,14 @@ function source(period: PresencePeriod): Prisma.Sql {
         : Prisma.sql`agg_deputes_presence p WHERE p.legislature = ${period.legislature}`;
 }
 
+/** Les mandats de la période : ceux de la législature, ou ceux qui recouvrent l'année civile. */
+function duringPeriod(period: PresencePeriod): Prisma.Sql {
+    return "year" in period
+        ? Prisma.sql`b.date_debut <= make_date(${period.year}::int, 12, 31)
+                 AND (b.date_fin IS NULL OR b.date_fin >= make_date(${period.year}::int, 1, 1))`
+        : Prisma.sql`b.legislature = ${period.legislature}`;
+}
+
 export const prismaPresenceRankingRepository: IPresenceRankingRepository = {
     async getLegislatures() {
         try {
@@ -47,7 +55,13 @@ export const prismaPresenceRankingRepository: IPresenceRankingRepository = {
                          WHERE m.acteur_uid = r.acteur_uid
                            AND (${legislature}::int IS NULL OR m.groupe_legislature = ${legislature}::int)
                          ORDER BY m.date_debut DESC, g.code
-                         LIMIT 1) AS "groupCode"
+                         LIMIT 1) AS "groupCode",
+                       EXISTS (SELECT 1
+                                 FROM mandats b
+                                WHERE b.acteur_uid = r.acteur_uid
+                                  AND b.type_organe = 'BUREAU'
+                                  AND b.code_qualite = 'Président'
+                                  AND ${duringPeriod(period)}) AS "presidedAssembly"
                 FROM rates r
                 JOIN acteurs a ON a.uid = r.acteur_uid
             `;

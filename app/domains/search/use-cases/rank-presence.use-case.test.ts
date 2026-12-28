@@ -33,6 +33,7 @@ describe("rankPresenceUseCase", () => {
         expectedDays,
         presence,
         participation: null,
+        presidedAssembly: false,
     });
     const rates = [rate("A", 80), rate("B", 30), rate("C", 5, 4), rate("D", 50, 100, "SOC")];
     const request = { measure: "presence", order: "lowest" } as const;
@@ -47,6 +48,24 @@ describe("rankPresenceUseCase", () => {
             ["D", 50],
             ["A", 20],
         ]);
+    });
+
+    it.each(["highest", "lowest"] as const)("leaves the president of the Assembly out of the participation ranking (%s)", (order) => {
+        const voters = [
+            { ...rate("A", 80), participation: 70 },
+            { ...rate("B", 30), participation: 5 },
+            { ...rate("P", 50), participation: order === "highest" ? 100 : 0.2, presidedAssembly: true },
+        ];
+
+        const ranking = rankPresenceUseCase(voters, { measure: "participation", order }, options);
+
+        expect(ranking.rows.map((row) => row.uid)).toEqual(order === "highest" ? ["A", "B"] : ["B", "A"]);
+    });
+
+    it("keeps the president of the Assembly in the presence ranking", () => {
+        const ranking = rankPresenceUseCase([{ ...rate("P", 50), presidedAssembly: true }], request, options);
+
+        expect(ranking.rows.map((row) => row.uid)).toEqual(["P"]);
     });
 
     it("keeps the group asked for", () => {

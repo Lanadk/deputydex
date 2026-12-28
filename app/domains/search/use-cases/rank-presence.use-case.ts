@@ -8,10 +8,14 @@ const MAX_ROWS = 30;
 /** Un mandat de quelques jours donne des taux sans signification. */
 const MIN_SHARE_OF_DAYS = 1 / 3;
 
-/** Les députés dont le mandat est assez long pour être comparés. */
-export function comparableRates(rates: PresenceRateEntity[]): PresenceRateEntity[] {
+/**
+ * Les députés que l'on peut comparer : un mandat assez long et, pour la participation, hors présidence
+ * de l'Assemblée. Qui préside ne vote presque jamais : son taux vaut 100 % ou 0 % selon que ses
+ * non-votes sont publiés ou non. Même exclusion que le score d'activité.
+ */
+export function comparableRates(rates: PresenceRateEntity[], measure: RankingRequest["measure"]): PresenceRateEntity[] {
     const threshold = Math.max(0, ...rates.map((rate) => rate.expectedDays)) * MIN_SHARE_OF_DAYS;
-    return rates.filter((rate) => rate.expectedDays >= threshold);
+    return rates.filter((rate) => rate.expectedDays >= threshold && !(measure === "participation" && rate.presidedAssembly));
 }
 
 type Options = {
@@ -43,7 +47,7 @@ export function rankPresenceUseCase(
     const asAbsence = measure === "presence" && order === "lowest";
     const unit = measure === "participation" ? "de participation" : asAbsence ? "d'absence" : "de présence";
 
-    const rows = comparableRates(rates)
+    const rows = comparableRates(rates, measure)
         .filter((rate) => groupCodes.length === 0 || groupCodes.includes(rate.groupCode ?? ""))
         .filter((rate) => actorUids === null || actorUids.includes(rate.uid))
         .flatMap((rate) => {
