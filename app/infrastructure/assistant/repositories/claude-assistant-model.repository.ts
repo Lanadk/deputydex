@@ -28,8 +28,14 @@ function toTurn(message: Anthropic.Message): ModelTurn {
 }
 
 export const claudeAssistantModelRepository: IAssistantModelRepository = {
-    open({ instructions, tools, question }) {
-        const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
+    open({ instructions, tools, question, history }) {
+        const messages: Anthropic.MessageParam[] = [
+            ...history.flatMap((exchange): Anthropic.MessageParam[] => [
+                { role: "user", content: exchange.question },
+                { role: "assistant", content: exchange.answer },
+            ]),
+            { role: "user", content: question },
+        ];
         let client: Anthropic | undefined;
         return {
             async next(answers) {

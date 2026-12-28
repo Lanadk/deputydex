@@ -78,7 +78,7 @@ describe("LegislatureBar", () => {
 });
 
 describe("isLegislatureSelectorHidden", () => {
-    it.each(["/", "/legislatures", "/statistics", "/statistics/avance", "/statistics/avance/x", "/scrutins/VTANR5L17V1", "/debats/seance/17/CRSANR5L17S2027O1N084-1", "/debats/question/QANR5L17QG1682"])(
+    it.each(["/assistant", "/", "/legislatures", "/statistics", "/statistics/avance", "/statistics/avance/x", "/scrutins/VTANR5L17V1", "/debats/seance/17/CRSANR5L17S2027O1N084-1", "/debats/question/QANR5L17QG1682"])(
         "masqué sur %s",
         (pathname) => expect(isLegislatureSelectorHidden(pathname)).toBe(true),
     );

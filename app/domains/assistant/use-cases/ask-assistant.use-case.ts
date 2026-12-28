@@ -2,6 +2,7 @@ import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import type { AssistantAnswerDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
 import type { ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
+import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
 import { assistantInstructions } from "@/app/domains/assistant/references/assistant-instructions";
 import { TOOL_DEFINITIONS } from "@/app/domains/assistant/references/tool-definitions";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
@@ -15,11 +16,11 @@ export const MAX_TURNS = 10;
 const REFUSED = "Je ne peux pas répondre à cette question.";
 const INCOMPLETE = "Je n'ai pas pu terminer la recherche. Essayez une question plus précise.";
 
-/** Une question, une réponse : le modèle demande des outils jusqu'à pouvoir répondre. */
+/** Le modèle demande des outils jusqu'à pouvoir répondre à la question. */
 export async function askAssistantUseCase(
     model: IAssistantModelRepository,
     contents: IContentRepository,
-    question: string,
+    { question, history }: AssistantRequest,
     now: Date,
 ): Promise<Result<AssistantAnswerDTO, "DB_ERROR">> {
     const sources = createSourceBook();
@@ -28,6 +29,7 @@ export async function askAssistantUseCase(
         instructions: assistantInstructions(now.toISOString().slice(0, 10)),
         tools: TOOL_DEFINITIONS,
         question,
+        history,
     });
 
     let answers: ToolAnswer[] = [];
@@ -42,7 +44,7 @@ export async function askAssistantUseCase(
         if (turn.kind === "answer") return ok({ status: "answered", ...sources.number(turn.text), usage });
         if (turn.kind === "stopped") {
             const refused = turn.reason === "refusal";
-            return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, sources: [], usage });
+            return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, memory: "", sources: [], usage });
         }
 
         answers = [];
@@ -55,5 +57,5 @@ export async function askAssistantUseCase(
             answers.push({ id: call.id, content: JSON.stringify(result.data.content), failed: result.data.failed });
         }
     }
-    return ok({ status: "incomplete", text: INCOMPLETE, sources: [], usage });
+    return ok({ status: "incomplete", text: INCOMPLETE, memory: "", sources: [], usage });
 }

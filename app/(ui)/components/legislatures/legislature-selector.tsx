@@ -23,6 +23,9 @@ import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 export function isLegislatureSelectorHidden(pathname: string): boolean {
     if (pathname === "/statistics" || pathname.startsWith("/statistics/avance")) return true;
 
+    // L'assistant cherche dans toutes les législatures ; c'est la question qui en choisit une.
+    if (pathname === "/assistant") return true;
+
     // Un scrutin appartient à une seule législature : sur sa fiche (/scrutins/[uid]),
     // changer de législature n'aurait aucun effet. Le sélecteur reste sur la liste
     // /scrutins, où il choisit la législature explorée.

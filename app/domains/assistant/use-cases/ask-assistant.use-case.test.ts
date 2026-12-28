@@ -12,17 +12,18 @@ function setup(...turns: ModelTurn[]) {
         search: jest.fn().mockResolvedValue({ total: 2, items: [{ id: "PA1", firstName: "Ada", lastName: "Martin" }, { id: "PA2", firstName: "Bea", lastName: "Martin" }] }),
         findByIds: jest.fn(),
     };
-    return { next, open, contents, ask: () => askAssistantUseCase({ open }, contents, "Qui ?", new Date("2026-12-28T10:00:00Z")) };
+    return { next, open, contents, ask: () => askAssistantUseCase({ open }, contents, { question: "Qui ?", history: [{ question: "Q", answer: "R" }] }, new Date("2026-12-28T10:00:00Z")) };
 }
 
 it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
-    const { ask, next } = setup(search, { kind: "answer", text: "C'est Bea Martin [PA2], pas Ada [PA1, PA2] [PA9] [1] [sic].", usage });
+    const { ask, next, open } = setup(search, { kind: "answer", text: "C'est Bea Martin [PA2], pas Ada [PA1, PA2] [PA9] [1] [sic].", usage });
 
     expect(await ask()).toEqual({
         success: true,
         data: {
             status: "answered",
             text: "C'est Bea Martin [1], pas Ada [2, 1] [sic].",
+            memory: "C'est Bea Martin [PA2], pas Ada [PA1, PA2] [sic].",
             sources: [
                 { ref: 1, title: "Bea Martin", url: "/deputes/PA2" },
                 { ref: 2, title: "Ada Martin", url: "/deputes/PA1" },
@@ -30,6 +31,7 @@ it("répond avec les seules sources citées, et compte ce qui est consommé", as
             usage: { inputTokens: 200, outputTokens: 20, toolCalls: 1 },
         },
     });
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ question: "Qui ?", history: [{ question: "Q", answer: "R" }] }));
     expect(next).toHaveBeenLastCalledWith([expect.objectContaining({ id: "t1", failed: false })]);
 });
 

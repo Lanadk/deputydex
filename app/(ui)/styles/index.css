@@ -106,3 +106,6 @@
 @import "../components/search/search-title.css";
 @import "../components/search/search-filters.css";
 @import "../components/search/search-understood.css";
+
+/* Assistant */
+@import "../components/assistant/assistant.css";

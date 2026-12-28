@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
@@ -24,7 +25,8 @@ const SUGGESTIONS = [
     "Transition énergétique",
 ];
 
-export default function SearchPageClient() {
+/** `assistant` : propose de poser la question à l'assistant IA. */
+export default function SearchPageClient({ assistant = false }: Readonly<{ assistant?: boolean }>) {
     // La requête et la page sont dans l'adresse : lien partageable, retour du navigateur.
     const [read, write] = useUrlFiltres();
     const query = read("q");
@@ -100,6 +102,11 @@ export default function SearchPageClient() {
                     placeholder="Une question, un sujet, un député…"
                 />
             </form>
+            {assistant && (
+                <Link className="search-assistant" href={input.trim() ? `/assistant?${new URLSearchParams({ q: input.trim() })}` : "/assistant"}>
+                    {input.trim() ? "Réponse IA à cette question" : "Poser une question à l'assistant IA"}
+                </Link>
+            )}
             {home && (
                 <div className="search-suggestions">
                     {SUGGESTIONS.map((suggestion) => (

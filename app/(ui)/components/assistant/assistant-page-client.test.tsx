@@ -1,0 +1,97 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import AssistantPageClient from "@/app/(ui)/components/assistant/assistant-page-client";
+import { assistantGateway } from "@/app/(ui)/gateways/assistant/assistant.gateway";
+
+jest.mock("@/app/(ui)/gateways/assistant/assistant.gateway", () => ({ assistantGateway: { ask: jest.fn() } }));
+const ask = jest.mocked(assistantGateway.ask);
+
+const answer = {
+    status: "answered" as const,
+    text: "Le texte est **adopté** [1].\n\n- 135 pour\n- 64 contre",
+    memory: "Le texte est **adopté** [V1].",
+    sources: [{ ref: 1, title: "Scrutin du budget", url: "/scrutins/V1" }],
+    usage: { inputTokens: 1, outputTokens: 1, toolCalls: 1 },
+};
+
+async function send(question: string) {
+    fireEvent.change(screen.getByRole("textbox", { name: "Votre question" }), { target: { value: question } });
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Envoyer la question" })));
+}
+
+beforeEach(() => ask.mockReset().mockResolvedValue(answer));
+
+it("affiche la réponse mise en forme et ses sources", async () => {
+    render(<AssistantPageClient />);
+
+    await send("Le budget ?");
+
+    const log = within(screen.getByRole("log"));
+    expect(log.getByText("Le budget ?")).toBeInTheDocument();
+    expect(log.getByText("adopté").tagName).toBe("STRONG");
+    expect(log.getByText("135 pour").tagName).toBe("LI");
+    expect(log.getByRole("link", { name: "Source 1 : Scrutin du budget" })).toHaveAttribute("href", "/scrutins/V1");
+});
+
+it("envoie les échanges précédents avec la question suivante", async () => {
+    render(<AssistantPageClient />);
+    await send("Le budget ?");
+
+    await send("Et qui a voté contre ?");
+
+    expect(ask).toHaveBeenLastCalledWith("Et qui a voté contre ?", [{ question: "Le budget ?", answer: answer.memory }]);
+});
+
+it("en question seule, n'envoie rien des questions précédentes et remplace la réponse", async () => {
+    render(<AssistantPageClient />);
+    fireEvent.click(screen.getByRole("tab", { name: "Question seule" }));
+    await send("Le budget ?");
+
+    await send("Le nucléaire ?");
+
+    expect(ask).toHaveBeenLastCalledWith("Le nucléaire ?", []);
+    expect(screen.queryByText("Le budget ?")).not.toBeInTheDocument();
+});
+
+it("garde la conversation quand on change de mode", async () => {
+    render(<AssistantPageClient />);
+    await send("Le budget ?");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Question seule" }));
+    expect(screen.queryByText("Le budget ?")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Conversation" }));
+    expect(screen.getByText("Le budget ?")).toBeInTheDocument();
+});
+
+it("propose de réessayer après un échec, sans doubler la question", async () => {
+    ask.mockRejectedValueOnce(new Error("down"));
+    render(<AssistantPageClient />);
+    await send("Le budget ?");
+
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Réessayer" })));
+
+    expect(screen.getAllByText("Le budget ?")).toHaveLength(1);
+    expect(screen.getByText("adopté")).toBeInTheDocument();
+});
+
+it("oublie tout avec « Nouvelle conversation », même une réponse en route", async () => {
+    let finish: (value: typeof answer) => void = () => undefined;
+    ask.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    render(<AssistantPageClient />);
+    await send("Le budget ?");
+
+    fireEvent.click(screen.getByRole("button", { name: "Nouvelle conversation" }));
+    await act(async () => finish(answer));
+
+    expect(screen.queryByText("adopté")).not.toBeInTheDocument();
+});
+
+it("pose une seule fois la question venue de la recherche", async () => {
+    window.history.replaceState(null, "", "/assistant?q=Budget");
+    const { rerender } = render(<AssistantPageClient initialQuestion="Budget" />);
+    await act(async () => rerender(<AssistantPageClient initialQuestion="Budget" />));
+
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(window.location.search).toBe("");
+});

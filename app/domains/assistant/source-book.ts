@@ -8,6 +8,8 @@ const text = (value: unknown) => (typeof value === "string" && value ? value : n
 export const isoDay = (seconds: unknown) =>
     typeof seconds === "number" ? new Date(seconds * 1000).toISOString().slice(0, 10) : null;
 
+const frenchDay = (seconds: unknown) => isoDay(seconds)?.split("-").reverse().join("/");
+
 function urlOf(kind: ContentKind, item: ContentEntity): string | null {
     if (kind === "deputes") return `/deputes/${item.id}`;
     if (kind === "groupes") return `/groupes/${text(item.currentCode) ?? item.id}`;
@@ -17,14 +19,14 @@ function urlOf(kind: ContentKind, item: ContentEntity): string | null {
 function titleOf(kind: ContentKind, item: ContentEntity): string {
     if (kind === "deputes") return `${item.firstName} ${item.lastName}`;
     if (kind === "groupes") return text(item.label) ?? item.id;
-    return [CONTENT_KINDS[kind].label, text(item.author), isoDay(item.date), text(item.title)].filter(Boolean).join(" · ");
+    return [CONTENT_KINDS[kind].label, text(item.author), frenchDay(item.date), text(item.title)].filter(Boolean).join(" · ");
 }
 
 export interface SourceBook {
     /** Retient un document donné au modèle : lui seul peut ensuite être cité. */
     add(kind: ContentKind, item: ContentEntity): void;
     /** Remplace les identifiants cités par des numéros, dans l'ordre du texte. */
-    number(answer: string): { text: string; sources: AssistantSourceDTO[] };
+    number(answer: string): { text: string; memory: string; sources: AssistantSourceDTO[] };
 }
 
 const CITATION = /\s?\[([\w-]+(?:\s*[,;]\s*[\w-]+)*)\]/g;
@@ -41,21 +43,23 @@ export function createSourceBook(): SourceBook {
             if (!known.has(item.id)) known.set(item.id, { title: titleOf(kind, item), url: urlOf(kind, item) });
         },
         number(answer) {
-            const cited = new Map<string, AssistantSourceDTO>();
-            const refOf = (id: string) => {
-                const source = known.get(id);
-                if (!source) return [];
-                const entry = cited.get(id) ?? { ref: cited.size + 1, ...source };
-                cited.set(id, entry);
-                return [entry.ref];
-            };
-            const text = answer.replace(CITATION, (whole, list: string) => {
-                const refs = list.split(/\s*[,;]\s*/).flatMap(refOf);
-                if (refs.length) return ` [${refs.join(", ")}]`;
-                // « [sic] » n'est pas une citation : un identifiant ou un numéro contient un chiffre.
-                return /\d/.test(list) ? "" : whole;
+            const rewrite = (labelOf: (id: string) => string | number) =>
+                answer.replace(CITATION, (whole, list: string) => {
+                    const ids = list.split(/\s*[,;]\s*/).filter((id) => known.has(id));
+                    if (ids.length) return ` [${ids.map(labelOf).join(", ")}]`;
+                    // « [sic] » n'est pas une citation : un identifiant ou un numéro contient un chiffre.
+                    return /\d/.test(list) ? "" : whole;
+                });
+            const order: string[] = [];
+            const text = rewrite((id) => {
+                if (!order.includes(id)) order.push(id);
+                return order.indexOf(id) + 1;
             });
-            return { text, sources: [...cited.values()] };
+            const sources = order.flatMap((id, index) => {
+                const source = known.get(id);
+                return source ? [{ ref: index + 1, ...source }] : [];
+            });
+            return { text, memory: rewrite((id) => id), sources };
         },
     };
 }
