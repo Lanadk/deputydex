@@ -13,6 +13,7 @@ const answer = {
     sources: [{ ref: 1, origin: "Scrutin", title: "Le budget", detail: "05/06/2023 · adopté", excerpt: null as string | null, url: "/scrutins/V1" }],
     figures: [],
     cards: [],
+    mentions: { names: [], groupPages: {} },
     unverifiedNumbers: [] as string[],
     usage: { inputTokens: 1, outputTokens: 1, searches: 1, documents: 1, costEuros: 0.002 },
 };

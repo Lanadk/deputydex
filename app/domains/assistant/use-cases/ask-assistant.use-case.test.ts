@@ -30,12 +30,21 @@ it("répond avec les seules sources citées, et compte ce qui est consommé", as
             ],
             figures: [],
             cards: [],
+            mentions: { names: [{ name: "Bea Martin", url: "/deputes/PA2", groupCode: null }], groupPages: {} },
             unverifiedNumbers: [],
             usage: { inputTokens: 200, outputTokens: 20, searches: 1, documents: 2, costEuros: 0.5 },
         },
     });
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ question: "Qui ?", history: [{ question: "Q", answer: "R" }] }));
     expect(next).toHaveBeenLastCalledWith([expect.objectContaining({ id: "t1", failed: false })]);
+});
+
+it("garde la réponse quand les noms ne peuvent pas être lus", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const { ask, contents } = setup({ kind: "answer", text: "C'est Bea Martin.", usage });
+    contents.search.mockRejectedValue(new Error("down"));
+
+    expect(await ask()).toMatchObject({ data: { status: "answered", mentions: { names: [], groupPages: {} } } });
 });
 
 it("signale un nombre absent des données lues et de la question", async () => {

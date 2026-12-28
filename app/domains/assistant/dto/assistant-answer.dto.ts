@@ -49,6 +49,14 @@ export type AssistantCardDTO =
         votes: { for: number; against: number; abstentions: number };
     };
 
+/** Les députés et les groupes nommés dans la réponse, à relier à leur fiche. */
+export interface AssistantMentionsDTO {
+    /** Un nom tel qu'écrit dans le texte. */
+    names: { name: string; url: string; groupCode: string | null }[];
+    /** La fiche de chaque sigle du texte. Un sigle peut y avoir un autre sens : le nom seul ne suffit pas à le relier. */
+    groupPages: Record<string, string>;
+}
+
 export interface AssistantAnswerDTO {
     /** `incomplete` : l'assistant s'est arrêté sans pouvoir conclure. */
     status: "answered" | "refused" | "incomplete";
@@ -59,6 +67,7 @@ export interface AssistantAnswerDTO {
     sources: AssistantSourceDTO[];
     figures: AssistantFigureDTO[];
     cards: AssistantCardDTO[];
+    mentions: AssistantMentionsDTO;
     /** Les nombres du texte absents des données lues, tels qu'écrits. */
     unverifiedNumbers: string[];
     /** `documents` : ceux que les recherches ont donnés, cités ou non. `costEuros` : estimation, `null` si le tarif est inconnu. */

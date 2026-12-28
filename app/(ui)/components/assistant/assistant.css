@@ -296,6 +296,27 @@
         font-size: 0.875rem;
     }
 
+    /* Un député ou un groupe nommé : surligné à la couleur du groupe, le texte mêlé à celui de la page pour rester lisible. */
+    .assistant-answer .assistant-name {
+        padding: 1px 6px;
+        border-bottom: 2px solid var(--assistant-name-color);
+        border-radius: 4px 4px 0 0;
+        background: color-mix(in srgb, var(--assistant-name-color) 16%, transparent);
+        color: color-mix(in srgb, var(--assistant-name-color) var(--group-text-share), var(--lana-foreground));
+        box-decoration-break: clone;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .assistant-answer a.assistant-group {
+        text-decoration: none;
+    }
+
+    .assistant-answer .assistant-name:hover,
+    .assistant-answer a.assistant-group:hover {
+        text-decoration: underline;
+    }
+
     .assistant-citation {
         display: inline-flex;
         gap: 4px;

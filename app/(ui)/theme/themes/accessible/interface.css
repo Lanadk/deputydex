@@ -21,6 +21,8 @@
     /* Semantic tokens */
     --background: var(--ui-white);
     --foreground: var(--ui-ink);
+    /* Part de la couleur du groupe dans un texte, le reste étant --foreground : contraste d'au moins 4,5 pour tous les groupes. */
+    --group-text-share: 40%;
 
     --surface-1: var(--ui-white);
     --surface-2: var(--ui-paper-soft);

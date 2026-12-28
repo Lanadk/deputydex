@@ -5,7 +5,7 @@ import { AnswerCards } from "@/app/(ui)/components/assistant/answer-cards";
 import { AnswerFigures } from "@/app/(ui)/components/assistant/answer-figures";
 import { AnswerUsage } from "@/app/(ui)/components/assistant/answer-usage";
 import { coloredText } from "@/app/(ui)/components/assistant/colored-text";
-import type { AssistantAnswerDTO, AssistantSourceDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
+import type { AssistantAnswerDTO, AssistantMentionsDTO, AssistantSourceDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
 
 type Sources = Readonly<{ sources: AssistantSourceDTO[] }>;
 
@@ -25,11 +25,11 @@ function Citation({ refs, sources }: Sources & Readonly<{ refs: number[] }>) {
     );
 }
 
-function inline(text: string, sources: AssistantSourceDTO[]): ReactNode[] {
+function inline(text: string, sources: AssistantSourceDTO[], mentions: AssistantMentionsDTO): ReactNode[] {
     return text.split(INLINE).map((part, i) => {
-        if (part.startsWith("**") && part.length > 4) return <strong key={i}>{coloredText(part.slice(2, -2))}</strong>;
+        if (part.startsWith("**") && part.length > 4) return <strong key={i}>{coloredText(part.slice(2, -2), mentions)}</strong>;
         if (/^\[\d/.test(part)) return <Citation key={i} refs={part.slice(1, -1).split(", ").map(Number)} sources={sources} />;
-        return <Fragment key={i}>{coloredText(part)}</Fragment>;
+        return <Fragment key={i}>{coloredText(part, mentions)}</Fragment>;
     });
 }
 
@@ -69,13 +69,13 @@ function toBlocks(text: string): Block[] {
 }
 
 /** Une réponse de l'assistant : chiffres clés, texte, fiches, puis sources cliquables. */
-export function AnswerText({ answer: { text, sources, figures, cards, unverifiedNumbers, usage } }: Readonly<{ answer: AssistantAnswerDTO }>) {
+export function AnswerText({ answer: { text, sources, figures, cards, mentions, unverifiedNumbers, usage } }: Readonly<{ answer: AssistantAnswerDTO }>) {
     return (
         <div className="assistant-answer">
             <AnswerFigures figures={figures} />
             {toBlocks(text).map((block, i) => (block.list
-                ? <ul key={i}>{block.lines.map((line, j) => <li key={j}>{inline(line, sources)}</li>)}</ul>
-                : <p key={i}>{inline(block.lines.join(" "), sources)}</p>))}
+                ? <ul key={i}>{block.lines.map((line, j) => <li key={j}>{inline(line, sources, mentions)}</li>)}</ul>
+                : <p key={i}>{inline(block.lines.join(" "), sources, mentions)}</p>))}
             {unverifiedNumbers.length > 0 && (
                 <p className="assistant-answer__warning">
                     <strong>À vérifier : {unverifiedNumbers.join(" ; ")}.</strong> {unverifiedNumbers.length > 1

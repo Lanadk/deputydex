@@ -1,11 +1,13 @@
 import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
-import type { AssistantAnswerDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
+import { mentionsIn, NO_MENTIONS } from "@/app/domains/assistant/answer-mentions";
+import type { AssistantAnswerDTO, AssistantMentionsDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
 import type { ToolAnswer } from "@/app/domains/assistant/entities/model-turn.entity";
 import type { AssistantRequest } from "@/app/domains/assistant/filters/assistant-request.filters";
 import { numbersIn, unverifiedNumbers } from "@/app/domains/assistant/number-check";
 import { assistantInstructions } from "@/app/domains/assistant/references/assistant-instructions";
 import { toolDefinitions } from "@/app/domains/assistant/references/tool-definitions";
+import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import type { IAssistantModelRepository } from "@/app/domains/assistant/repositories/IAssistantModelRepository";
 import { createSourceBook } from "@/app/domains/assistant/source-book";
 import { runToolUseCase, type ToolRepositories } from "@/app/domains/assistant/use-cases/run-tool.use-case";
@@ -16,6 +18,17 @@ export const MAX_TURNS = 10;
 const LAST_CALL = "C'était la dernière recherche possible. Réponds maintenant avec ce que tu as trouvé, et dis ce qui manque.";
 const REFUSED = "Je ne peux pas répondre à cette question.";
 const INCOMPLETE = "Je n'ai pas pu terminer la recherche. Essayez une question plus précise.";
+
+/** Les référentiels sont petits (moins de mille députés) : on les lit en entier. */
+const EVERYTHING = { words: "", phrase: "", filters: [], sort: [], offset: 0, limit: 10_000 };
+
+/** Sans les noms, la réponse reste complète : une panne ici ne la fait pas perdre. */
+async function readMentions(contents: IContentRepository, text: string): Promise<AssistantMentionsDTO> {
+    const found = await fromRepository(() => Promise.all([contents.search("deputes", EVERYTHING), contents.search("groupes", EVERYTHING)]));
+    if (isErr(found)) return NO_MENTIONS;
+    const [deputies, groups] = found.data;
+    return mentionsIn(text, deputies.items, groups.items);
+}
 
 /** Le modèle demande des outils jusqu'à pouvoir répondre à la question. */
 export async function askAssistantUseCase(
@@ -49,11 +62,12 @@ export async function askAssistantUseCase(
 
         if (turn.kind === "answer") {
             const numbered = sources.number(turn.text);
-            return ok({ status: "answered", ...numbered, unverifiedNumbers: unverifiedNumbers(numbered.text, known), usage });
+            const mentions = await readMentions(repositories.contents, numbered.text);
+            return ok({ status: "answered", ...numbered, mentions, unverifiedNumbers: unverifiedNumbers(numbered.text, known), usage });
         }
         if (turn.kind === "stopped") {
             const refused = turn.reason === "refusal";
-            return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, memory: "", sources: [], figures: [], cards: [], unverifiedNumbers: [], usage });
+            return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, memory: "", sources: [], figures: [], cards: [], mentions: NO_MENTIONS, unverifiedNumbers: [], usage });
         }
 
         answers = [];
@@ -69,5 +83,5 @@ export async function askAssistantUseCase(
             answers.push({ id: call.id, content: JSON.stringify({ ...result.data.content, ...lastCall }), failed: result.data.failed });
         }
     }
-    return ok({ status: "incomplete", text: INCOMPLETE, memory: "", sources: [], figures: [], cards: [], unverifiedNumbers: [], usage });
+    return ok({ status: "incomplete", text: INCOMPLETE, memory: "", sources: [], figures: [], cards: [], mentions: NO_MENTIONS, unverifiedNumbers: [], usage });
 }
