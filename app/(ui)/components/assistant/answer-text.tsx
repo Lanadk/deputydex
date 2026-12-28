@@ -3,6 +3,8 @@ import { Fragment, type ReactNode } from "react";
 import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { AnswerCards } from "@/app/(ui)/components/assistant/answer-cards";
 import { AnswerFigures } from "@/app/(ui)/components/assistant/answer-figures";
+import { toBlocks } from "@/app/(ui)/components/assistant/answer-blocks";
+import { AnswerTable } from "@/app/(ui)/components/assistant/answer-table";
 import { AnswerUsage } from "@/app/(ui)/components/assistant/answer-usage";
 import { coloredText } from "@/app/(ui)/components/assistant/colored-text";
 import type { AssistantAnswerDTO, AssistantMentionsDTO, AssistantSourceDTO } from "@/app/domains/assistant/dto/assistant-answer.dto";
@@ -10,7 +12,6 @@ import type { AssistantAnswerDTO, AssistantMentionsDTO, AssistantSourceDTO } fro
 type Sources = Readonly<{ sources: AssistantSourceDTO[] }>;
 
 const INLINE = /(\*\*[^*]+\*\*|\[\d+(?:, \d+)*\])/g;
-const ITEM = /^\s*(?:[-*•]|\d+\.)\s+/;
 
 function Citation({ refs, sources }: Sources & Readonly<{ refs: number[] }>) {
     return (
@@ -43,39 +44,18 @@ function originsOf(sources: AssistantSourceDTO[]): string {
     return [...counts].map(([origin, count]) => `${origin} (${count})`).join(", ");
 }
 
-interface Block {
-    list: boolean;
-    lines: string[];
-}
-
-/** Les lignes qui se suivent, réunies en listes ou en paragraphes. */
-function toBlocks(text: string): Block[] {
-    const blocks: Block[] = [];
-    let afterBlank = true;
-    for (const line of text.split("\n")) {
-        if (!line.trim()) {
-            afterBlank = true;
-            continue;
-        }
-        const list = ITEM.test(line);
-        const content = line.replace(ITEM, "");
-        const last = blocks.at(-1);
-        // Une ligne vide entre deux puces ne coupe pas la liste.
-        if (last?.list === list && (list || !afterBlank)) last.lines.push(content);
-        else blocks.push({ list, lines: [content] });
-        afterBlank = false;
-    }
-    return blocks;
-}
-
 /** Une réponse de l'assistant : chiffres clés, texte, fiches, puis sources cliquables. */
 export function AnswerText({ answer: { text, sources, figures, cards, mentions, unverifiedNumbers, usage } }: Readonly<{ answer: AssistantAnswerDTO }>) {
     return (
         <div className="assistant-answer">
             <AnswerFigures figures={figures} />
-            {toBlocks(text).map((block, i) => (block.list
-                ? <ul key={i}>{block.lines.map((line, j) => <li key={j}>{inline(line, sources, mentions)}</li>)}</ul>
-                : <p key={i}>{inline(block.lines.join(" "), sources, mentions)}</p>))}
+            {toBlocks(text).map((block, i) => {
+                switch (block.kind) {
+                    case "list": return <ul key={i}>{block.lines.map((line, j) => <li key={j}>{inline(line, sources, mentions)}</li>)}</ul>;
+                    case "table": return <AnswerTable key={i} rows={block.rows} renderCell={(cell) => inline(cell, sources, mentions)} />;
+                    default: return <p key={i}>{inline(block.lines.join(" "), sources, mentions)}</p>;
+                }
+            })}
             {unverifiedNumbers.length > 0 && (
                 <p className="assistant-answer__warning">
                     <strong>À vérifier : {unverifiedNumbers.join(" ; ")}.</strong> {unverifiedNumbers.length > 1

@@ -23,6 +23,17 @@ function unsearchedGroups(answer: string, searchedGroups: string[]): string[] {
     return [...new Set(codes)].filter((code) => !searchedGroups.includes(code));
 }
 
+/** À partir de là, le lecteur compare : il lui faut un tableau. */
+const MIN_COMPARED = 4;
+const codesIn = (text: string) => [...new Set([...text.matchAll(GROUP_MARK)].map(([, code = ""]) => code.trim()))];
+
+/** Les groupes comparés qui n'ont pas leur ligne dans le tableau final. */
+function groupsWithoutRow(answer: string): string[] {
+    const compared = codesIn(answer);
+    const rows = codesIn(answer.split("\n").filter((line) => line.trim().startsWith("|")).join("\n"));
+    return compared.length < MIN_COMPARED ? [] : compared.filter((code) => !rows.includes(code));
+}
+
 export interface AnswerFacts {
     /** Nombres de la réponse absents des résultats d'outils. */
     unverified: string[];
@@ -36,13 +47,14 @@ export interface AnswerFacts {
     recalled: boolean;
     /** Une position est demandée, et tous les contenus n'ont pas été croisés. */
     uncrossed: boolean;
+    positionAsked: boolean;
     /** Personnes nommées et citations absentes des textes lus. */
     unseenNames: string[];
     unseenQuotes: string[];
 }
 
 /** Ce que la réponse affirme sans l'avoir établi, dit au modèle pour qu'il la reprenne. Vide : rien à redire. */
-export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled, uncrossed, unseenNames, unseenQuotes }: AnswerFacts): string[] {
+export function reviewAnswer(answer: string, { unverified, measured, searched, searchedGroups, recalled, uncrossed, positionAsked, unseenNames, unseenQuotes }: AnswerFacts): string[] {
     const remarks: string[] = [];
     if (searched && uncrossed) {
         remarks.push("On te demande une position, et tu n'as pas croisé les contenus. Utilise « croiser », avec des expressions propres au sujet, puis complète ta réponse avec les amendements, les questions et les votes.");
@@ -65,6 +77,10 @@ export function reviewAnswer(answer: string, { unverified, measured, searched, s
     const unsearched = searched ? unsearchedGroups(answer, searchedGroups) : [];
     if (unsearched.length) {
         remarks.push(`Tu écris que ces groupes n'ont rien dit, sans avoir cherché dans leurs documents : ${unsearched.join(", ")}. Cherche-les avec « croiser » et d'autres expressions.`);
+    }
+    const withoutRow = searched && positionAsked ? groupsWithoutRow(answer) : [];
+    if (withoutRow.length) {
+        remarks.push(`Tu compares des groupes : termine par le tableau « Groupe | Camp | Position | Vote clé ». Il y manque : ${withoutRow.join(", ")}.`);
     }
     if (searched && NOT_SEARCHED.test(answer)) {
         remarks.push("Tu écris que tu n'as pas cherché une partie de ce qui est demandé. Cherche-la maintenant, puis complète ta réponse. Pour des groupes, « compter » par groupe donne la liste de ceux qui en ont parlé.");

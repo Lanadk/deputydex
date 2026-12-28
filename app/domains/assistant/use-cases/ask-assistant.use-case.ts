@@ -70,6 +70,7 @@ export async function askAssistantUseCase(
     const known = [...numbersIn([today, question, history.map((exchange) => exchange.question)]), ...numbersAnswered(history)];
     /** Les textes d'où peuvent venir un nom ou une citation. */
     const seen = textsIn([question, context, history.flatMap((exchange) => [exchange.question, exchange.answer])]);
+    const positionAsked = asksPosition(question);
     const session = model.open({
         instructions: assistantInstructions(today),
         context,
@@ -110,7 +111,7 @@ export async function askAssistantUseCase(
             const wording = searched
                 ? { unseenNames: unseenNames(turn.text, seen, await readFirstNames(repositories.contents)), unseenQuotes: unseenQuotes(turn.text, seen) }
                 : { unseenNames: [], unseenQuotes: [] };
-            const remarks = revisions < MAX_REVISIONS && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched, ...wording, searchedGroups, recalled: context !== "", uncrossed: asksPosition(question) && !crossed }) : [];
+            const remarks = revisions < MAX_REVISIONS && round < MAX_TURNS - 1 ? reviewAnswer(turn.text, { unverified, measured, searched, ...wording, searchedGroups, recalled: context !== "", uncrossed: positionAsked && !crossed, positionAsked }) : [];
             if (!remarks.length) return finish(turn.text);
             draft = turn.text;
             revisions++;

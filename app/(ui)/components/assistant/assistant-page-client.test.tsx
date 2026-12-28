@@ -39,6 +39,19 @@ it("affiche la réponse mise en forme et ses sources", async () => {
     expect(log.getByRole("link", { name: "Le budget" }).closest("li")).toHaveTextContent("Scrutin Le budget · 05/06/2023 · adopté");
 });
 
+it("affiche un tableau, avec ses voix et ses sources", async () => {
+    ask.mockResolvedValue({ ...answer, text: "| Groupe | Vote clé |\n|---|---|\n| {{groupe RN}} | 86 pour, 0 contre [1] |" });
+    render(<AssistantPageClient />);
+
+    await send("Les positions ?");
+
+    const cells = within(screen.getByRole("table")).getAllByRole("cell");
+    expect(screen.getByRole("columnheader", { name: "Vote clé" })).toBeInTheDocument();
+    expect(cells[0]).toHaveTextContent("RN");
+    expect(cells[1]).toHaveTextContent("86 pour, 0 contre");
+    expect(within(cells[1]!).getByRole("link")).toHaveAttribute("href", "/scrutins/V1");
+});
+
 it("montre l'extrait d'une source et les nombres à vérifier", async () => {
     ask.mockResolvedValue({ ...answer, sources: answer.sources.map((source) => ({ ...source, excerpt: "Le passage lu" })), unverifiedNumbers: ["312", "61,4"] });
     render(<AssistantPageClient />);
