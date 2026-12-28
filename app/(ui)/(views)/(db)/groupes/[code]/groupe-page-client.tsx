@@ -5,6 +5,7 @@ import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
 import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import {TabSectionProvider} from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
+import {tabsBySection} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import {TabBarLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
 import {TabPanelLib} from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-lib";
@@ -30,6 +31,8 @@ import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import {useNotifications} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
 import {composantesDuBareme, scoreGlobalAffiche, useScoreBareme} from "@/app/(ui)/components/score/use-score-bareme";
+
+const SECTION_TABS = tabsBySection(GROUPE_ONGLETS);
 
 /**
  * Fiche du groupe en carte d'arène (bord à bord en mobile), comme la fiche
@@ -100,7 +103,7 @@ export default function GroupePageClient({code}: { code: string }) {
         : groupe ? <GroupeArenaRoof groupeInfos={groupe}/> : <SpinnerLib/>;
 
     return (
-        <TabSectionProvider ids={GROUPE_ONGLETS.map((o) => o.id)}>
+        <TabSectionProvider ids={GROUPE_ONGLETS.map((o) => o.id)} sectionTabs={SECTION_TABS}>
             <BaseLayout bleedOnMobile>
                 <ArenaBadgeCaseLib
                     title={groupe?.groupeLabel ?? "Fiche du groupe"}

@@ -1,10 +1,11 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { Gauge, Vote, BookOpen } from "lucide-react";
 import { TabSectionProvider } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
 import { TabBarLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
+import { tabsBySection } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 
 const SECTIONS = [
@@ -102,6 +103,34 @@ describe("TabBarLib / TabPanelLib", () => {
         expect(screen.getByRole("link", { name: "Mois par mois" })).toHaveAttribute("href", "#presence-mois");
         expect(screen.getByRole("navigation", { name: "Navigation — Mandats", hidden: true })).toBeInTheDocument();
         expect(screen.queryByRole("navigation", { name: "Navigation — Autre", hidden: true })).not.toBeInTheDocument();
+    });
+
+    it("lien vers une section : ouvre son onglet et y défile, jusqu'à ce que l'utilisateur prenne la main", async () => {
+        const scrolled = jest.fn();
+        Element.prototype.scrollIntoView = scrolled;
+        window.history.replaceState(null, "", "/profils/P1#votes-recents");
+        const tabs = SECTIONS.map((tab) => ({ ...tab, sections: [{ id: `${tab.id}-recents`, label: tab.label, icon: tab.icon }] }));
+        const tree = (loaded: boolean) => (
+            <TabSectionProvider ids={tabs.map(({ id }) => id)} sectionTabs={tabsBySection(tabs)}>
+                {tabs.map(({ id, sections }) => (
+                    <TabPanelLib key={id} id={id}>{loaded && <p id={sections[0]?.id}>Contenu {id}</p>}</TabPanelLib>
+                ))}
+            </TabSectionProvider>
+        );
+        const { rerender } = render(tree(false));
+        expect(scrolled).not.toHaveBeenCalled();
+
+        rerender(tree(true));
+        visible("Contenu votes");
+        cache("Contenu presence");
+        await waitFor(() => expect(scrolled.mock.contexts[0]).toHaveAttribute("id", "votes-recents"));
+
+        window.dispatchEvent(new Event("wheel"));
+        scrolled.mockClear();
+        rerender(tree(false));
+        rerender(tree(true));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+        expect(scrolled).not.toHaveBeenCalled();
     });
 
     it("lien direct : #section ouvre cet onglet ; un #inconnu laisse le premier", () => {

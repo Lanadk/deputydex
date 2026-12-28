@@ -12,6 +12,7 @@ import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-stat
 import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
 import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
 import { TabSectionProvider } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
+import { tabsBySection } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
 import { TabBarLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
 import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
@@ -30,6 +31,8 @@ import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
 import { toBadgeCaseItems } from "@/app/(ui)/_shared/adapter/badge.adapter";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
+
+const SECTION_TABS = tabsBySection(DEPUTE_ONGLETS);
 
 /**
  * Fiche du député en carte d'arène (bord à bord en mobile) : identité sur le
@@ -80,7 +83,7 @@ export default function DeputePageClient({
         : id ? <DeputeArenaRoof identity={id} /> : <SpinnerLib />;
 
     return (
-        <TabSectionProvider ids={DEPUTE_ONGLETS.map((o) => o.id)}>
+        <TabSectionProvider ids={DEPUTE_ONGLETS.map((o) => o.id)} sectionTabs={SECTION_TABS}>
             <BaseLayout bleedOnMobile>
                 <ArenaBadgeCaseLib
                     title={id ? `${id.prenom} ${id.nom}` : "Fiche du député"}
