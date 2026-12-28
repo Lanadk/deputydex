@@ -1,7 +1,7 @@
 import { buildScrutinHemicycle } from "@/app/domains/scrutins/scrutin-hemicycle";
 import { ScrutinSiegeEntity } from "@/app/domains/scrutins/entities/scrutin-siege.entity";
 
-function siege(place: number, uid: string, position: string | null, groupe: string | null = "SOC"): ScrutinSiegeEntity {
+function siege(place: number | null, uid: string, position: string | null, groupe: string | null = "SOC"): ScrutinSiegeEntity {
     return { place, depute_uid: uid, prenom: "Prénom", nom: uid, groupe_code: groupe, groupe_label: groupe ? `Groupe ${groupe}` : null, position, photo_path: null };
 }
 
@@ -35,6 +35,33 @@ describe("buildScrutinHemicycle", () => {
 
         expect(sieges).toHaveLength(1);
         expect(sieges[0]).toMatchObject({ place: 42, deputeUid: "PA2", position: "pour" });
+    });
+
+    it("garde tous les votants, même sur un siège déjà pris : les totaux sont ceux du scrutin", () => {
+        const { sieges, totaux } = buildScrutinHemicycle([siege(42, "PA1", "pour"), siege(42, "PA2", "contre")]);
+
+        expect(sieges).toHaveLength(2);
+        expect(totaux).toMatchObject({ pour: 1, contre: 1 });
+    });
+
+    it("place au milieu de son groupe un député parti depuis, dont le siège n'est plus connu", () => {
+        const { sieges } = buildScrutinHemicycle([
+            siege(500, "PA1", "contre", "LFI-NFP"), siege(200, "PA2", "abstention", "DR"), siege(210, "PA3", "abstention", "DR"),
+            siege(220, "PA4", "abstention", "DR"), siege(null, "PA5", "abstention", "DR"), siege(10, "PA6", "pour", "RN"),
+        ]);
+
+        expect(sieges.map((s) => s.groupeCode)).toEqual(["LFI-NFP", "DR", "DR", "DR", "DR", "RN"]);
+        expect(sieges.find((s) => s.deputeUid === "PA5")).toMatchObject({ place: 210, position: "abstention" });
+    });
+
+    it("place au milieu de la salle un député sans siège ni groupe connus", () => {
+        const { sieges } = buildScrutinHemicycle([siege(640, "PA1", "pour"), siege(null, "PA2", "pour", null), siege(12, "PA3", "pour")]);
+
+        expect(sieges.map((s) => s.deputeUid)).toEqual(["PA1", "PA2", "PA3"]);
+    });
+
+    it("ne compte qu'une fois un député qui a deux mandats le même jour", () => {
+        expect(buildScrutinHemicycle([siege(42, "PA1", "pour"), siege(null, "PA1", "pour")]).totaux.pour).toBe(1);
     });
 
     it("départage deux députés non votants sur le même siège par uid, quel que soit l'ordre reçu", () => {

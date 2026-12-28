@@ -93,14 +93,29 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
     async getScrutinSieges(uid: string): Promise<ScrutinSiegeEntity[]> {
         // Députés en mandat le jour du scrutin (mandat ASSEMBLEE couvrant la date), avec leur
         // siège. Groupe : celui du vote s'il a voté, sinon son groupe ce jour-là.
+        // Un remplaçant a pour `date_debut` celle de l'élection : seule la prise de fonction dit
+        // quand il siège. L'AN efface le siège d'un mandat terminé : on prend alors celui de la
+        // circonscription, tenu depuis par un autre mandat.
         return prisma.$queryRaw<ScrutinSiegeEntity[]>`
             WITH s AS (
                 SELECT uid, legislature::int AS legislature, date_scrutin
                 FROM scrutins
                 WHERE uid = ${uid}
+            ),
+            sieges_circo AS MATERIALIZED (
+                SELECT DISTINCT ON (m.election_num_departement, m.election_num_circo)
+                    m.election_num_departement,
+                    m.election_num_circo,
+                    m.mandature_place_hemicycle AS place
+                FROM s
+                JOIN mandats m
+                    ON m.legislature = s.legislature
+                   AND m.type_organe = 'ASSEMBLEE'
+                   AND m.mandature_place_hemicycle IS NOT NULL
+                ORDER BY m.election_num_departement, m.election_num_circo, m.mandature_date_prise_fonction DESC NULLS LAST
             )
             SELECT
-                m.mandature_place_hemicycle::int                AS place,
+                COALESCE(m.mandature_place_hemicycle, circo.place)::int AS place,
                 m.acteur_uid                                    AS depute_uid,
                 a.prenom,
                 a.nom,
@@ -113,10 +128,12 @@ export const prismaScrutinDetailRepository: IScrutinDetailRepository = {
             JOIN mandats m
                 ON m.legislature = s.legislature
                AND m.type_organe = 'ASSEMBLEE'
-               AND m.date_debut <= s.date_scrutin
+               AND COALESCE(m.mandature_date_prise_fonction, m.date_debut) <= s.date_scrutin
                AND (m.date_fin IS NULL OR m.date_fin >= s.date_scrutin)
-               AND m.mandature_place_hemicycle ~ '^[0-9]+$'
             -- [/etape:deputes-en-mandat]
+            LEFT JOIN sieges_circo circo
+                ON circo.election_num_departement = m.election_num_departement
+               AND circo.election_num_circo = m.election_num_circo
             JOIN acteurs a
                 ON a.uid = m.acteur_uid
             LEFT JOIN votes_deputes vd

@@ -3,7 +3,7 @@ export type ScrutinSiegePosition = "pour" | "contre" | "abstention" | "non_votan
 
 /** Siège de l'hémicycle lors d'un scrutin. */
 export type ScrutinSiegeDTO = {
-    /** Numéro de siège AN (1 → 650) */
+    /** Numéro de siège AN (1 → 650) ; à défaut, une place parmi celles du groupe */
     place: number;
     deputeUid: string;
     nomComplet: string;
