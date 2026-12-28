@@ -16,7 +16,7 @@ export interface AnswerFacts {
 export function reviewAnswer(answer: string, { unverified, measured, searched }: AnswerFacts): string[] {
     const remarks: string[] = [];
     if (unverified.length) {
-        remarks.push(`Ces nombres ne sont dans aucun résultat d'outil : ${unverified.join(" ; ")}. Corrige-les d'après les résultats, ou retire-les.`);
+        remarks.push(`Ces nombres ne sont dans aucun résultat d'outil : ${unverified.join(" ; ")}. Corrige-les d'après les résultats, ou retire-les. Si l'un vient d'un calcul simple (reste à 100 %, somme, différence, part), garde-le et écris les chiffres de départ dans le même paragraphe.`);
     }
     if (!measured && searched && RANKING.test(answer)) {
         remarks.push("Tu classes ou tu désignes « le plus… » à partir d'un échantillon de résultats. Établis-le avec « compter » ou « chiffrer », ou retire-le.");
