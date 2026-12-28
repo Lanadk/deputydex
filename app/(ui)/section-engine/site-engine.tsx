@@ -4,6 +4,9 @@ import React from "react";
 import type { BlockRenderers } from "@/app/(ui)/section-engine/core/block-renderer.types";
 import { createSectionEngine } from "@/app/(ui)/section-engine/runtime/create-engine";
 import { SITE_CARDS } from "@/app/(ui)/section-engine/site-cards";
+import { useSiteEntityStat } from "@/app/(ui)/section-engine/site-entity-stat";
+import { SITE_EXTENSIONS } from "@/app/(ui)/section-engine/site-extensions";
+import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
 import { BlockActivityCalendarRenderer } from "@/app/(ui)/section-engine/blocks/activity-calendar/block-activity-calendar-renderer";
 import type { ActivityCalendarDataWrapper } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
@@ -54,6 +57,8 @@ const SITE_BLOCKS: BlockRenderers = {
             config={block.config}
             data={dataMap[block.config.id] as EntityChartDataWrapper ?? null}
             legislature={params.legislature as number | undefined}
+            useEntityStat={useSiteEntityStat}
+            StatChart={RenderStatChart}
         />
     ),
     "expandable-card-list": ({ block, dataMap, loading, params }) => (
@@ -71,4 +76,4 @@ const SITE_BLOCKS: BlockRenderers = {
     formulas: () => null,
 };
 
-export const { SectionBlockLoader, BlockSectionRenderer } = createSectionEngine(SITE_BLOCKS);
+export const { SectionBlockLoader, BlockSectionRenderer } = createSectionEngine(SITE_BLOCKS, SITE_EXTENSIONS);

@@ -67,6 +67,8 @@ import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragra
 import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
 import { SITE_CARDS } from "@/app/(ui)/section-engine/site-cards";
+import { useSiteEntityStat } from "@/app/(ui)/section-engine/site-entity-stat";
+import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
 import { BlockHemicycleRenderer } from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
 import { BlockEntityChartRenderer } from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
 import { BlockSectionRenderer } from "@/app/(ui)/section-engine/site-engine";
@@ -423,7 +425,7 @@ describe("BlockEntityChartRenderer", () => {
     const entities = { entities: [{ code: "RN", label: "RN" }, { code: "LFI", label: "LFI" }] };
 
     it("stat inconnue : rien", () => {
-        const { container } = render(<BlockEntityChartRenderer config={{ ...config, statSlug: "inconnue" }} data={entities} legislature={17} />);
+        const { container } = render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={{ ...config, statSlug: "inconnue" }} data={entities} legislature={17} />);
         expect(container).toBeEmptyDOMElement();
     });
 
@@ -435,7 +437,7 @@ describe("BlockEntityChartRenderer", () => {
                 { name: "LFI", items: [{ label: "2024-01", value: 2 }] },
             ],
         };
-        render(<BlockEntityChartRenderer config={config} data={entities} legislature={17} />);
+        render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={config} data={entities} legislature={17} />);
         expect(screen.getByText("Groupes affichés")).toBeInTheDocument();
         const series = () => (dernier("Line").series as { label: string }[]).map((s) => s.label);
         expect(series()).toEqual(["RN", "LFI"]);
@@ -453,7 +455,7 @@ describe("BlockEntityChartRenderer", () => {
 
     it("sans variant de groupe : boutons au style neutre ; pas encore de données : cadre de chargement", () => {
         statData.loading = true;
-        render(<BlockEntityChartRenderer config={{ ...config, variant: undefined, entityLabel: undefined }} data={entities} legislature={17} />);
+        render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={{ ...config, variant: undefined, entityLabel: undefined }} data={entities} legislature={17} />);
         const bouton = screen.getByRole("button", { name: "LFI" });
         expect(bouton).toHaveStyle({ backgroundColor: "var(--btn-primary-bg)" });
         fireEvent.click(bouton);

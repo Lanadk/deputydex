@@ -1,37 +1,25 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { EntityChartConfig, EntityChartDataWrapper } from "@/app/(ui)/section-engine/blocks/entity-chart/entity-chart-config.types";
-import { STATS_CATALOG } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
-import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
-import { useStatData } from "@/app/(ui)/_shared/statistics/data/use-stat-data";
-import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
+import type {
+    EntityChartConfig, EntityChartDataWrapper, EntityStatChart, UseEntityStat
+} from "@/app/(ui)/section-engine/blocks/entity-chart/entity-chart-config.types";
 import { getCanonicalGroupTheme, isParliamentGroupVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
-
-/** Utilisée uniquement si `statDomain`/`statSlug` ne correspond à aucune stat enregistrée (erreur de config, ne devrait jamais arriver en prod) — évite d'appeler `useStatData` avec `undefined` (violerait les règles des hooks / crasherait dans `isContextReady`). */
-const FALLBACK_DEFINITION: StatDefinition = {
-    id: "",
-    slug: "",
-    domain: "groupes",
-    scope: "aggregate",
-    title: "",
-    category: "",
-    keywords: [],
-    methodology: "",
-    dataShape: "multi-series",
-};
 
 type BlockEntityChartRendererProps = {
     config: EntityChartConfig;
     data: EntityChartDataWrapper | null;
     /** Législature en cours côté section — sert de `filters.legislature` pour le fetch. */
     legislature: number | undefined;
+    /** Chargement et rendu de la statistique, fournis par l'application. */
+    useEntityStat: UseEntityStat;
+    StatChart: EntityStatChart;
 };
 
 /**
  * Chart multi-séries + boutons de sélection à la volée — un seul fetch (la
  * stat `config.statSlug`, scope aggregate, dataShape multi-series : une
- * série par entité) via `useStatData`, puis filtrage côté client sur
+ * série par entité) via `useEntityStat`, puis filtrage côté client sur
  * `data.series` selon les entités désactivées. Toutes les entités sont
  * affichées par défaut ; cliquer un bouton retire/remet SA courbe, sans
  * jamais retaper le réseau. La liste de boutons vient du `gatewayFn` de la
@@ -39,7 +27,7 @@ type BlockEntityChartRendererProps = {
  * groupe quand `variant === "parliament-group"` (même palette que
  * `GroupCell`/les charts "parliament-group"), sinon un style neutre.
  */
-export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> = ({ config, data, legislature }) => {
+export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> = ({ config, data, legislature, useEntityStat, StatChart }) => {
     const [choix, setHiddenCodes] = useState<Set<string> | null>(null);
     // Avant tout clic : tout est affiché, ou la seule entité demandée.
     const hiddenCodes = useMemo(() => {
@@ -48,14 +36,8 @@ export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> =
         return new Set(connue ? data!.entities.filter((e) => e.code !== data!.seul).map((e) => e.code) : []);
     }, [choix, data]);
 
-    const definition = STATS_CATALOG
-        .flatMap((module) => module.stats)
-        .find((stat) => stat.domain === config.statDomain && stat.slug === config.statSlug);
-
-    const { data: stat, loading } = useStatData(
-        definition ?? FALLBACK_DEFINITION,
-        { filters: { legislature } }
-    );
+    const entityStat = useEntityStat(config, legislature);
+    const stat = entityStat?.data ?? null;
 
     // Filtre côté client — jamais un nouveau fetch juste pour
     // afficher/masquer une courbe.
@@ -64,7 +46,7 @@ export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> =
         return { ...stat, series: stat.series.filter((s) => !hiddenCodes.has(s.name)) };
     }, [stat, hiddenCodes]);
 
-    if (!definition) {
+    if (!entityStat) {
         // Erreur de config (statDomain/statSlug ne correspond à aucune stat
         // enregistrée) — ne devrait jamais arriver en prod, seulement pendant
         // le développement d'un nouveau thème.
@@ -122,10 +104,10 @@ export const BlockEntityChartRenderer: React.FC<BlockEntityChartRendererProps> =
                 })}
             </div>
 
-            <RenderStatChart
-                data={filteredStat ?? null}
+            <StatChart
+                data={filteredStat}
                 displayType={config.displayType}
-                loading={loading}
+                loading={entityStat.loading}
                 title={config.title}
                 variant={config.variant}
             />

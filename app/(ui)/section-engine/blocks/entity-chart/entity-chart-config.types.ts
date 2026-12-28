@@ -1,3 +1,5 @@
+import type { ComponentType } from "react";
+import type { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { StatDomain } from "@/app/_shared/statistics/stat-scope.types";
 import { ChartColorVariant } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
 
@@ -29,3 +31,14 @@ export type EntityChartDataWrapper = {
     /** La seule entité affichée à l'ouverture ; absente, toutes le sont. */
     seul?: string;
 };
+
+/** Charge la statistique du graphique ; `null` si l'application ne la connaît pas. */
+export type UseEntityStat = (
+    config: Pick<EntityChartConfig, "statDomain" | "statSlug">,
+    legislature: number | undefined,
+) => { data: RawStatData | null; loading: boolean } | null;
+
+/** Affiche la statistique dans le format demandé. */
+export type EntityStatChart = ComponentType<
+    { data: RawStatData | null; loading: boolean } & Pick<EntityChartConfig, "displayType" | "title" | "variant">
+>;
