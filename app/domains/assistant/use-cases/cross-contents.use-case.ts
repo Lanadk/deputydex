@@ -7,6 +7,7 @@ import { countPhrase, excerpt } from "@/app/domains/assistant/phrase-count";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import { isoDay, type SourceBook } from "@/app/domains/assistant/source-book";
 import { done, refused, type ToolResult } from "@/app/domains/assistant/tool-result";
+import { findKeyBallotsUseCase, type KeyBallot } from "@/app/domains/assistant/use-cases/find-key-ballots.use-case";
 
 /** Un seul mot cerne mal un sujet : « nucléaire » mêle les centrales et la dissuasion. */
 export const MIN_EXPRESSIONS = 3;
@@ -23,6 +24,7 @@ const MAX_BALLOTS = 10;
 const CANDIDATE_BILLS = 10;
 const MAX_BILLS = 4;
 const BALLOTS_PER_BILL = 3;
+const KEY_BALLOTS_PER_BILL = 3;
 /** Part des amendements d'un texte qui parlent du sujet : un budget en cite des centaines sans porter dessus. */
 const MIN_SHARE = 0.02;
 
@@ -94,11 +96,21 @@ function describeBallot(item: ContentEntity, deputies: string[], sources: Source
     };
 }
 
+function describeKeyBallot({ ballot, amendment, rationale }: KeyBallot, deputies: string[], sources: SourceBook) {
+    sources.add("amendements", amendment);
+    sources.show(amendment.id, rationale);
+    return {
+        ...describeBallot(ballot, deputies, sources),
+        amendement: { id: amendment.id, auteur: amendment.author, groupes: amendment.groupCodes, expose: rationale },
+    };
+}
+
 /**
  * Le titre d'un scrutin dit rarement son sujet (« l'amendement n° 503 à l'article 3 »). On part donc des
- * amendements qui en parlent : les textes dont ils forment la plus grande part, puis les votes sur leur ensemble.
+ * amendements qui en parlent : les textes dont ils forment la plus grande part, les votes sur ces amendements,
+ * puis ceux sur l'ensemble.
  */
-async function findBills(repository: IContentRepository, { expressions }: Subject, filters: string[], deputies: string[], sources: SourceBook) {
+async function findBills(repository: IContentRepository, { expressions, except }: Subject, filters: string[], deputies: string[], sources: SourceBook) {
     const tallies = await Promise.all(expressions.map((phrase) => repository.tally("amendements", { phrase, filters, field: "dossierUid" })));
     const hits = new Map<string, number>();
     // Le plus grand des comptes, pas leur somme : un amendement contient souvent plusieurs expressions.
@@ -110,9 +122,10 @@ async function findBills(repository: IContentRepository, { expressions }: Subjec
     }));
     const chosen = weighed.filter(({ count, total }) => count >= MIN_SHARE * total).sort((a, b) => b.weight - a.weight).slice(0, MAX_BILLS);
     return Promise.all(chosen.map(async ({ uid, count, total }) => {
-        const [bills, ballots] = await Promise.all([
+        const [bills, ballots, keyBallots] = await Promise.all([
             repository.search("dossiers", { words: "", phrase: "", filters: [equals("dossierUid", uid)], sort: [], offset: 0, limit: 1 }),
             repository.search("scrutins", { words: "", phrase: "l'ensemble", filters: [equals("dossierUid", uid)], sort: ["date:desc"], offset: 0, limit: BALLOTS_PER_BILL }),
+            findKeyBallotsUseCase(repository, { expressions, except, filters: [...filters, equals("dossierUid", uid)], count: KEY_BALLOTS_PER_BILL }),
         ]);
         const [bill] = bills.items;
         if (bill) sources.add("dossiers", bill);
@@ -120,6 +133,7 @@ async function findBills(repository: IContentRepository, { expressions }: Subjec
             dossier: bill?.id ?? uid,
             titre: bill?.title,
             amendements_sur_le_sujet: `au moins ${count} sur ${total}`,
+            votes_cles: keyBallots.map((key) => describeKeyBallot(key, deputies, sources)),
             votes_sur_l_ensemble: ballots.items.map((item) => describeBallot(item, deputies, sources)),
         };
     }));
@@ -172,6 +186,6 @@ export async function crossContentsUseCase(repository: IContentRepository, sourc
         sans_resultat: codes.filter((code) => !said[code]),
         scrutins_au_titre_du_sujet: ballots,
         textes_du_sujet: bills,
-        a_savoir: "Des extraits choisis, pas un comptage. Le vote sur l'ensemble d'un texte porte sur tout le texte, pas sur le seul sujet. « sans_resultat » : essaie d'autres expressions avant de conclure.",
+        a_savoir: "Des extraits choisis, pas un comptage. Le vote sur l'ensemble d'un texte porte sur tout le texte, pas sur le seul sujet : « votes_cles », sur les amendements qui en parlent, en dit plus. Voter contre un amendement précis n'est pas refuser le sujet : confronte ce vote aux propos. « sans_resultat » : essaie d'autres expressions avant de conclure.",
     });
 }
