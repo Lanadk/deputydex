@@ -2,11 +2,12 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
 import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
+import { ASSISTANT_SHORT_NAME } from "@/app/_shared/assistant/assistant-name";
 import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
 import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 import { changeKind, SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
@@ -25,7 +26,7 @@ const SUGGESTIONS = [
     "Transition énergétique",
 ];
 
-/** `assistant` : propose de poser la question à l'assistant IA. */
+/** `assistant` : propose de poser la question à l'assistante IA. */
 export default function SearchPageClient({ assistant = false }: Readonly<{ assistant?: boolean }>) {
     // La requête et la page sont dans l'adresse : lien partageable, retour du navigateur.
     const [read, write] = useUrlFiltres();
@@ -92,7 +93,7 @@ export default function SearchPageClient({ assistant = false }: Readonly<{ assis
     return (
         <div className={home ? "search-page search-page--home" : "search-page"}>
             <SearchTitle />
-            <form ref={form} role="search" className="search-box" onSubmit={submit}>
+            <form ref={form} role="search" className={assistant ? "search-box search-box--assistant" : "search-box"} onSubmit={submit}>
                 <Search className="search-box__icon" size={20} aria-hidden="true" />
                 <InputLib
                     type="search"
@@ -101,12 +102,18 @@ export default function SearchPageClient({ assistant = false }: Readonly<{ assis
                     ariaLabel="Rechercher sur Députédex"
                     placeholder="Une question, un sujet, un député…"
                 />
+                {assistant && (
+                    <Link
+                        className="search-assistant"
+                        prefetch={false}
+                        href={input.trim() ? `/assistant?${new URLSearchParams({ q: input.trim() })}` : "/assistant"}
+                        aria-label={`Demander à ${ASSISTANT_SHORT_NAME}, l'assistante IA`}
+                    >
+                        <Sparkles size={16} aria-hidden="true" />
+                        <span className="search-assistant__label">Demander à {ASSISTANT_SHORT_NAME}</span>
+                    </Link>
+                )}
             </form>
-            {assistant && (
-                <Link className="search-assistant" href={input.trim() ? `/assistant?${new URLSearchParams({ q: input.trim() })}` : "/assistant"}>
-                    {input.trim() ? "Réponse IA à cette question" : "Poser une question à l'assistant IA"}
-                </Link>
-            )}
             {home && (
                 <div className="search-suggestions">
                     {SUGGESTIONS.map((suggestion) => (

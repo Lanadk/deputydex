@@ -90,6 +90,19 @@ describe("SearchPageClient", () => {
         expect(screen.getByRole("searchbox")).toHaveValue("Hôpitaux ruraux");
     });
 
+    it("hands the typed question to the assistant, only where it is enabled", () => {
+        window.history.replaceState(null, "", "/search");
+        const { rerender } = render(<SearchPageClient assistant />);
+        const link = () => screen.queryByRole("link", { name: "Demander à Lana, l'assistante IA" });
+        expect(link()).toHaveAttribute("href", "/assistant");
+
+        type("Qui préside ?");
+        expect(link()).toHaveAttribute("href", "/assistant?q=Qui+pr%C3%A9side+%3F");
+
+        rerender(<SearchPageClient />);
+        expect(link()).not.toBeInTheDocument();
+    });
+
     it("empties the input when the menu brings back the empty page", async () => {
         search.mockResolvedValue(results);
         const page = renderPage("/search?q=eau");

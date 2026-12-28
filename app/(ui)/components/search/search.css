@@ -25,6 +25,8 @@
         position: absolute;
         top: 50%;
         left: 20px;
+        /* Le champ actif se soulève : sans cela, il passe devant. */
+        z-index: 1;
         translate: 0 -50%;
         color: var(--lana-text-muted);
         pointer-events: none;
@@ -36,6 +38,7 @@
         padding-inline: 52px 20px;
         border-radius: 999px;
         font-size: 1.0625rem;
+        text-overflow: ellipsis;
         box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
         transition:
             box-shadow 0.2s ease,
@@ -49,6 +52,54 @@
 
     .search-box:focus-within .input-lib {
         translate: 0 -2px;
+    }
+
+    .search-box--assistant .input-lib {
+        padding-right: 190px;
+    }
+
+    .search-assistant {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        min-width: 40px;
+        padding-inline: 16px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--lana-accent) 12%, transparent);
+        color: var(--lana-accent);
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition:
+            background-color 0.2s ease,
+            translate 0.2s ease;
+    }
+
+    .search-assistant:hover {
+        background: color-mix(in srgb, var(--lana-accent) 22%, transparent);
+    }
+
+    .search-box:focus-within .search-assistant {
+        translate: 0 -2px;
+    }
+
+    @media (max-width: 640px) {
+        .search-box--assistant .input-lib {
+            padding-right: 60px;
+        }
+
+        .search-assistant {
+            padding-inline: 0;
+        }
+
+        .search-assistant__label {
+            display: none;
+        }
     }
 
     .search-suggestions {
@@ -110,6 +161,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         .search-page,
+        .search-assistant,
         .search-box .input-lib {
             transition: none;
         }
