@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ContentEntity, ContentKind } from "@/app/domains/assistant/entities/content.entity";
+import { latestNonInscritCode, withoutTechnicalGroup } from "@/app/domains/assistant/non-inscrits";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
 import { searchIndex } from "@/app/infrastructure/search/meilisearch-client";
@@ -26,6 +27,14 @@ interface EngineResponse {
 /** Le titre d'un débat est répété sur chaque intervention : une expression se compte dans le texte. */
 const textOnly = (kind: ContentKind, phrase: string) => phrase && CONTENT_KINDS[kind].countable && { attributesToSearchOn: ["text"] };
 
+/** Les groupes et les députés portent encore le groupe technique « NI » : il ne sort pas d'ici. */
+async function cleaned(kind: ContentKind, items: ContentEntity[]): Promise<ContentEntity[]> {
+    if (kind !== "groupes" && !(kind === "deputes" && items.some(({ currentGroup }) => currentGroup === "NI"))) return items;
+    const { hits } = await searchIndex<EngineResponse>(INDEXES.groupes, { q: "", limit: 1000 });
+    const latest = latestNonInscritCode(hits);
+    return items.map((item) => withoutTechnicalGroup(item, latest));
+}
+
 export const meilisearchContentRepository: IContentRepository = {
     async search(kind, { words, phrase, filters, sort, offset, limit, fields }) {
         try {
@@ -39,7 +48,7 @@ export const meilisearchContentRepository: IContentRepository = {
                 ...(fields && { attributesToRetrieve: fields }),
                 ...textOnly(kind, phrase),
             });
-            return { total: estimatedTotalHits ?? hits.length, items: hits };
+            return { total: estimatedTotalHits ?? hits.length, items: await cleaned(kind, hits) };
         } catch (error) {
             throw new Error(`Failed to search ${kind} for the assistant`, { cause: error });
         }
@@ -70,7 +79,7 @@ export const meilisearchContentRepository: IContentRepository = {
             const small = kind === "deputes" || kind === "groupes";
             if (small) {
                 const { hits } = await searchIndex<EngineResponse>(INDEXES[kind], { q: "", limit: 10_000 });
-                return hits.filter((hit) => wanted.has(hit.id));
+                return await cleaned(kind, hits.filter((hit) => wanted.has(hit.id)));
             }
             const { hits } = await searchIndex<EngineResponse>(INDEXES[kind], {
                 q: "",
