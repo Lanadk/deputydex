@@ -6,6 +6,8 @@ interface ContentKindRule {
     deputy?: string[];
     group?: string;
     dossier?: string;
+    /** On y vote : les filtres par position s'appliquent. */
+    voted?: boolean;
     legislature: boolean;
     dated: boolean;
     /** Le texte entier est indexé : une expression exacte s'y compte. */
@@ -17,7 +19,7 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindRule> = {
     amendements: { label: "Amendement", deputy: ["actorUids", "cosignerUids"], group: "groupCodes", dossier: "dossierUid", legislature: true, dated: true, countable: true },
     questions: { label: "Question", deputy: ["actorUids"], group: "groupCodes", legislature: true, dated: true, countable: true },
     reunions: { label: "Réunion", deputy: ["presentUids"], dossier: "dossierUids", legislature: true, dated: true, countable: true },
-    scrutins: { label: "Scrutin", deputy: ["forUids", "againstUids", "abstentionUids"], dossier: "dossierUid", legislature: true, dated: true, countable: false },
+    scrutins: { label: "Scrutin", deputy: ["forUids", "againstUids", "abstentionUids"], dossier: "dossierUid", voted: true, legislature: true, dated: true, countable: false },
     dossiers: { label: "Dossier législatif", deputy: ["actorUids"], dossier: "dossierUid", legislature: true, dated: true, countable: false },
     deputes: { label: "Député", legislature: false, dated: false, countable: false },
     groupes: { label: "Groupe politique", legislature: false, dated: false, countable: false },

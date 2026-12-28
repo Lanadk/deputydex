@@ -7,6 +7,19 @@ const speech = (id: string, text: string, order = 5): ContentEntity => ({
     id, text, order, title: "Loi", author: "Ada Martin", sittingUid: "CR1", date: 1_735_689_600, url: "/debats/seance/17/CR1",
 });
 
+const BALLOT: ContentEntity = {
+    id: "V1", title: "Loi", forUids: ["PA1"], againstUids: [], abstentionUids: ["PA2"], delegationUids: ["PA1"], nonVoters: [{ uid: "PA3", cause: "PSE" }],
+    forGroups: ["SOC"],
+    groupVotes: [
+        { code: "NI-17", position: null, members: 9, votesFor: 0, votesAgainst: 0, abstentions: 0, nonVoters: 1, uids: ["PA3"] },
+        { code: "SOC", position: "pour", members: 66, votesFor: 1, votesAgainst: 0, abstentions: 0, nonVoters: 0, uids: ["PA1"] },
+    ],
+};
+const VOTES = {
+    "NI-17": "Aucun vote (0 pour, 0 contre, 0 abstention, 1 non-votant ; 9 membres)",
+    SOC: "Pour (1 pour, 0 contre, 0 abstention, 0 non-votant ; 66 membres)",
+};
+
 function setup(items: ContentEntity[] = [], total = items.length) {
     const repository: jest.Mocked<IContentRepository> = {
         search: jest.fn().mockResolvedValue({ total, items }),
@@ -27,6 +40,17 @@ describe("chercher", () => {
         const result = await run("chercher", { contenu: "debats", expression: "saint glinglin" });
 
         expect(result).toMatchObject({ failed: false, content: { total: 1, fois: 2, verified: true, resultats: [{ id: "1", date: "2025-01-01" }] } });
+    });
+
+    it("donne la position des groupes et celle des députés demandés", async () => {
+        const { run } = setup([BALLOT]);
+
+        const result = await run("chercher", { contenu: "scrutins", deputes: ["PA1"], meme_vote: ["PA3", "PA4"] });
+
+        expect(result).toMatchObject({
+            content: { resultats: [{ votes_des_groupes: VOTES, votes_des_deputes_demandes: { PA1: "pour", PA3: "non-votant", PA4: "n'a pas voté" }, forUids: "1 députés" }] },
+        });
+        expect(JSON.stringify(result)).not.toContain("groupVotes");
     });
 
     it("prévient quand il y a trop de textes à relire", async () => {
@@ -87,14 +111,20 @@ describe("suivre", () => {
         }));
     });
 
-    it("nomme les votants d'un scrutin", async () => {
+    it("nomme les votants d'un scrutin, par groupe", async () => {
         const { run, repository } = setup();
         repository.findByIds
-            .mockResolvedValueOnce([{ id: "V1", title: "Loi", forUids: ["PA1"], againstUids: [], abstentionUids: ["PA2"] }])
+            .mockResolvedValueOnce([BALLOT])
             .mockResolvedValueOnce([{ id: "PA1", firstName: "Ada", lastName: "Martin" }]);
 
         expect(await run("suivre", { contenu: "scrutins", id: "V1", lien: "votes" })).toMatchObject({
-            content: { pour: { nombre: 1, deputes: ["Ada Martin (PA1)"] }, contre: { nombre: 0 }, abstention: { deputes: ["PA2"] } },
+            content: {
+                votes_des_groupes: VOTES,
+                pour: { nombre: 1, deputes: { SOC: ["Ada Martin (PA1), par délégation"] } },
+                contre: { nombre: 0 },
+                abstention: { deputes: { "groupe inconnu": ["PA2"] } },
+                non_votants: ["PA3 : préside la séance"],
+            },
         });
     });
 

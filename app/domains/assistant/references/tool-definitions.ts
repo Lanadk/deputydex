@@ -5,12 +5,14 @@ import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds"
 const KINDS = Object.keys(CONTENT_KINDS);
 const kind = { type: "string", enum: KINDS };
 
+const voters = { type: "array", items: { type: "string" } };
+
 const CONTENT_TOOLS: ToolDefinition[] = [
     {
         name: "chercher",
         description:
             "Cherche dans un contenu et donne le total, puis des extraits. debats : chaque intervention en séance, interruptions comprises. " +
-            "amendements, questions (écrites et au Gouvernement), reunions (agenda, commissions), scrutins (titre et résultat), " +
+            "amendements, questions (écrites et au Gouvernement), reunions (agenda, commissions), scrutins (titre, résultat, position et voix de chaque groupe), " +
             "dossiers (titres des projets et propositions de loi, pas leur texte), deputes et groupes (pour trouver un identifiant). " +
             "Une expression exacte est comptée : nombre de documents et nombre de fois où elle est dite.",
         parameters: {
@@ -21,6 +23,10 @@ const CONTENT_TOOLS: ToolDefinition[] = [
                 expression: { type: "string", description: "Expression exacte à retrouver mot pour mot." },
                 deputes: { type: "array", items: { type: "string" }, description: "Identifiants de députés (PA…)." },
                 groupes: { type: "array", items: { type: "string" }, description: "Codes de groupes." },
+                pour: { ...voters, description: "scrutins : députés (PA…) ou groupes (codes) qui ont tous voté pour." },
+                contre: { ...voters, description: "De même, contre." },
+                abstention: { ...voters, description: "De même, abstention." },
+                meme_vote: { ...voters, description: "scrutins : députés ou groupes, deux au moins, qui ont tous pris la même position." },
                 dossier: { type: "string", description: "Identifiant d'un dossier législatif." },
                 legislature: { type: "integer" },
                 depuis: { type: "string", description: "AAAA-MM-JJ" },
@@ -46,7 +52,7 @@ const CONTENT_TOOLS: ToolDefinition[] = [
             "Suit un lien d'un document. contexte : ce qui est dit juste avant et après une intervention (debats). " +
             "seance : la réunion d'une intervention, son ordre du jour et ses dossiers (debats). " +
             "dossier : le dossier, les scrutins, les amendements et les réunions liés (amendements, scrutins, dossiers). " +
-            "votes : qui a voté quoi (scrutins).",
+            "votes : qui a voté quoi, par groupe, avec les délégations et les non-votants (scrutins).",
         parameters: {
             type: "object",
             properties: {

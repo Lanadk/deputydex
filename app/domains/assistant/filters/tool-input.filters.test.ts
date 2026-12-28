@@ -17,6 +17,17 @@ describe("readFilters", () => {
         });
     });
 
+    it("filtre les scrutins par position des députés et des groupes", () => {
+        expect(readFilters("scrutins", { pour: ["RN", "PA1"], contre: "EPR", meme_vote: ["SOC", "PA2"] })).toEqual({
+            problems: [],
+            filters: [
+                '(forGroups = "RN" AND forUids = "PA1")',
+                '(againstGroups = "EPR")',
+                '((forGroups = "SOC" AND forUids = "PA2") OR (againstGroups = "SOC" AND againstUids = "PA2") OR (abstentionGroups = "SOC" AND abstentionUids = "PA2"))',
+            ],
+        });
+    });
+
     it("accepte un numéro de législature écrit en texte", () => {
         expect(readFilters("debats", { legislature: "17" })).toEqual({ filters: ["legislature = 17"], problems: [] });
     });
@@ -27,6 +38,9 @@ describe("readFilters", () => {
         ["debats", { deputes: ['PA1"] OR id EXISTS'] }],
         ["debats", { depuis: "l'an dernier" }],
         ["deputes", { legislature: 17 }],
+        ["debats", { pour: ["RN"] }],
+        ["scrutins", { meme_vote: ["RN"] }],
+        ["scrutins", { contre: ["R N"] }],
     ] as const)("signale un filtre impossible au lieu de l'ignorer (%s)", (kind, input) => {
         const { filters, problems } = readFilters(kind, input as Record<string, unknown>);
         expect(filters).toEqual([]);

@@ -32,6 +32,30 @@ function readDay(value: unknown): number | null {
 
 const oneOf = (field: string, ids: string[]) => `${field} IN [${ids.map((id) => JSON.stringify(id)).join(", ")}]`;
 
+/** Les champs d'un scrutin qui listent, pour chaque position, les députés et les groupes. */
+const VOTE_FIELDS = { pour: ["forUids", "forGroups"], contre: ["againstUids", "againstGroups"], abstention: ["abstentionUids", "abstentionGroups"] } as const;
+type Position = keyof typeof VOTE_FIELDS;
+const POSITIONS = Object.keys(VOTE_FIELDS) as Position[];
+
+export const isDeputyId = (id: string) => /^PA\d+$/.test(id);
+
+/** Tous ont pris cette position. */
+const allVoted = (position: Position, voters: string[]) =>
+    `(${voters.map((id) => `${VOTE_FIELDS[position][isDeputyId(id) ? 0 : 1]} = ${JSON.stringify(id)}`).join(" AND ")})`;
+
+/** Une liste écrite par le modèle, ou une seule valeur ; `null` si un élément n'est pas un identifiant. */
+function readIds(value: unknown): string[] | null {
+    const values = typeof value === "string" && value ? [value] : value;
+    if (values === undefined) return [];
+    if (!Array.isArray(values)) return null;
+    const ids = values.map(readId).filter((id) => id !== null);
+    return ids.length === values.length ? ids : null;
+}
+
+/** Les députés dont la recherche parle, pour dire comment chacun a voté. */
+export const askedDeputies = (input: ToolInput): string[] =>
+    [...new Set(["deputes", ...POSITIONS, "meme_vote"].flatMap((name) => readIds(input[name]) ?? []).filter(isDeputyId))];
+
 /**
  * Les filtres du moteur, et les paramètres refusés. Un filtre impossible n'est
  * pas ignoré : le modèle croirait que les résultats en tiennent compte.
@@ -42,16 +66,25 @@ export function readFilters(kind: ContentKind, input: ToolInput): { filters: str
     const problems: string[] = [];
 
     const list = (name: string, fields: string[] | undefined) => {
-        const values = typeof input[name] === "string" && input[name] ? [input[name]] : input[name];
-        if (values === undefined || (Array.isArray(values) && !values.length)) return;
-        const ids = Array.isArray(values) ? values.map(readId) : [null];
+        const ids = readIds(input[name]);
+        if (ids?.length === 0) return;
         if (!fields) problems.push(`Le filtre « ${name} » n'existe pas pour « ${kind} ».`);
-        else if (ids.includes(null)) problems.push(`« ${name} » attend une liste d'identifiants.`);
-        else filters.push(`(${fields.map((field) => oneOf(field, ids as string[])).join(" OR ")})`);
+        else if (!ids) problems.push(`« ${name} » attend une liste d'identifiants.`);
+        else filters.push(`(${fields.map((field) => oneOf(field, ids)).join(" OR ")})`);
     };
     list("deputes", rule.deputy);
     list("groupes", rule.group ? [rule.group] : undefined);
     list("dossier", rule.dossier ? [rule.dossier] : undefined);
+
+    for (const name of [...POSITIONS, "meme_vote"] as const) {
+        const voters = readIds(input[name]);
+        if (voters?.length === 0) continue;
+        if (!rule.voted) problems.push(`Le filtre « ${name} » n'existe que pour « scrutins ».`);
+        else if (!voters) problems.push(`« ${name} » attend une liste d'identifiants.`);
+        else if (name !== "meme_vote") filters.push(allVoted(name, voters));
+        else if (voters.length < 2) problems.push("« meme_vote » attend au moins deux députés ou groupes.");
+        else filters.push(`(${POSITIONS.map((position) => allVoted(position, voters)).join(" OR ")})`);
+    }
 
     const legislature = readNumber(input.legislature);
     if (legislature !== undefined) {

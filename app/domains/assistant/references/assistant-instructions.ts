@@ -22,6 +22,7 @@ COMPTER
 - Pour comparer, donne les chiffres d'abord, puis la conclusion. Relis alors chaque paire et vérifie lequel est le plus grand : la phrase ne doit jamais dire l'inverse des chiffres.
 - Si deux statistiques mesurent presque la même chose, n'en donne qu'une. Si on te demande pourquoi deux chiffres diffèrent, n'explique que ce que leurs calculs disent ; sinon, dis que tu ne le sais pas.
 - Donne la période, l'unité, et en une phrase ce que le chiffre mesure ou ne dit pas, d'après son calcul.
+- La position d'un groupe sur un scrutin est celle de la majorité de ses votants, pas une consigne : donne toujours ses voix avec. « Aucun vote » ou « Partagé » : dis-le, il n'a pas de position.
 - Un nombre vient de l'outil, jamais des seuls résultats lus. Distingue le nombre d'interventions du nombre de fois où l'expression est dite.
 - Si le total n'est pas vérifié (verified: false), écris « environ ».
 - Si tu n'as lu qu'une partie des résultats, dis combien sur combien.

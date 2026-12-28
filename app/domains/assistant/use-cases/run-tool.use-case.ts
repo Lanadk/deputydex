@@ -2,7 +2,8 @@ import { isErr } from "@/app/_shared/result-pattern/result";
 import { fromRepository } from "@/app/_shared/result-pattern/app-error";
 import type { ContentEntity, ContentKind } from "@/app/domains/assistant/entities/content.entity";
 import type { ToolCall } from "@/app/domains/assistant/entities/model-turn.entity";
-import { asInput, readFilters, readId, readKind, readPositive, readText, ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
+import { describeGroupVotes, nonVotersOf, positionOf, votersByGroup } from "@/app/domains/assistant/ballot-votes";
+import { asInput, askedDeputies, readFilters, readId, readKind, readPositive, readText, ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
 import { countPhrase, excerpt } from "@/app/domains/assistant/phrase-count";
 import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
 import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
@@ -23,19 +24,23 @@ const uidsOf = (item: ContentEntity, field: string) => (Array.isArray(item[field
 const equals = (field: string, value: string) => `${field} = ${JSON.stringify(value)}`;
 
 /** Listes de centaines d'identifiants : seul leur nombre est donné, `suivre` les nomme. */
-const LONG_LISTS = ["forUids", "againstUids", "abstentionUids", "cosignerUids", "presentUids"];
+const LONG_LISTS = ["forUids", "againstUids", "abstentionUids", "delegationUids", "nonVoters", "cosignerUids", "presentUids"];
+
+/** Inutiles au modèle, ou rendus autrement. */
+const HIDDEN = ["text", "url", "date", "year", "type", "aliases", "groupVotes", "forGroups", "againstGroups", "abstentionGroups"];
 
 /** Un document sans son texte, ses champs vides ni ses longues listes. */
 function describe(kind: ContentKind, item: ContentEntity, sources: SourceBook): Record<string, unknown> {
     sources.add(kind, item);
     const fields = Object.entries(item).filter(
-        ([key, value]) => !["text", "url", "date", "year", "type", "aliases"].includes(key) && value !== null && value !== "" && !(Array.isArray(value) && !value.length),
+        ([key, value]) => !HIDDEN.includes(key) && value !== null && value !== "" && !(Array.isArray(value) && !value.length),
     );
     return {
         date: isoDay(item.date) ?? undefined,
         ...Object.fromEntries(
             fields.map(([key, value]) => (LONG_LISTS.includes(key) && Array.isArray(value) ? [key, `${value.length} députés`] : [key, value])),
         ),
+        votes_des_groupes: describeGroupVotes(item),
     };
 }
 
@@ -64,6 +69,9 @@ async function searchContent(repository: IContentRepository, sources: SourceBook
             count = { total: said.length, fois: said.reduce((sum, times) => sum + times, 0), verified: true };
         }
     }
+    const deputies = rule.voted ? askedDeputies(input) : [];
+    const votesOf = (item: ContentEntity) =>
+        deputies.length ? { votes_des_deputes_demandes: Object.fromEntries(deputies.map((uid) => [uid, positionOf(item, uid)])) } : {};
     const shown = phrase && rule.countable ? items.filter((item) => countPhrase(textOf(item), phrase) > 0) : items;
     return done({
         ...count,
@@ -72,7 +80,7 @@ async function searchContent(repository: IContentRepository, sources: SourceBook
         resultats: shown.map((item) => {
             const extract = excerpt(textOf(item), phrase || words);
             sources.show(item.id, extract);
-            return { ...describe(kind, item, sources), extrait: extract || undefined };
+            return { ...describe(kind, item, sources), ...votesOf(item), extrait: extract || undefined };
         }),
     });
 }
@@ -141,16 +149,25 @@ async function listLinked(
 
 async function readVotes(repository: IContentRepository, sources: SourceBook, item: ContentEntity): Promise<ToolResult> {
     const positions = { pour: uidsOf(item, "forUids"), contre: uidsOf(item, "againstUids"), abstention: uidsOf(item, "abstentionUids") };
-    const deputies = await fromRepository(() => repository.findByIds("deputes", Object.values(positions).flat()));
+    const nonVoters = nonVotersOf(item);
+    const everyone = [...Object.values(positions).flat(), ...nonVoters.map(({ uid }) => uid)];
+    const deputies = await fromRepository(() => repository.findByIds("deputes", everyone));
     if (isErr(deputies)) return deputies;
     const names = new Map(deputies.data.map((deputy) => [deputy.id, `${deputy.firstName} ${deputy.lastName} (${deputy.id})`]));
+    const nameOf = (uid: string) => names.get(uid) ?? uid;
+    const delegated = new Set(uidsOf(item, "delegationUids"));
     sources.add("scrutins", item);
     return done({
         id: item.id,
         legislature: item.legislature,
+        votes_des_groupes: describeGroupVotes(item),
         ...Object.fromEntries(
-            Object.entries(positions).map(([position, uids]) => [position, { nombre: uids.length, deputes: uids.map((uid) => names.get(uid) ?? uid) }]),
+            Object.entries(positions).map(([position, uids]) => [position, {
+                nombre: uids.length,
+                deputes: votersByGroup(item, uids, (uid) => `${nameOf(uid)}${delegated.has(uid) ? ", par délégation" : ""}`),
+            }]),
         ),
+        non_votants: nonVoters.map(({ uid, cause }) => `${nameOf(uid)} : ${cause}`),
     });
 }
 
