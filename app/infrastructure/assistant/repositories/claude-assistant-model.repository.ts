@@ -61,9 +61,10 @@ export const claudeAssistantModelRepository: IAssistantModelRepository = {
                         model,
                         max_tokens: MAX_TOKENS,
                         output_config: { effort: "medium" },
-                        // Consignes et outils ne changent pas d'un tour à l'autre : relus à prix réduit.
+                        // Deux repères de cache : la fin de l'échange, relue d'un tour à l'autre, et la fin
+                        // des consignes (outils compris), relue d'une question à l'autre.
                         cache_control: { type: "ephemeral" },
-                        system: instructions,
+                        system: [{ type: "text", text: instructions, cache_control: { type: "ephemeral" } }],
                         tools: tools.map(({ name, description, parameters }) => ({ name, description, input_schema: parameters })),
                         messages,
                     };
