@@ -1,0 +1,180 @@
+import { isErr, ok, Result } from "@/app/_shared/result-pattern/result";
+import { fromRepository } from "@/app/_shared/result-pattern/app-error";
+import type { ContentEntity, ContentKind } from "@/app/domains/assistant/entities/content.entity";
+import type { ToolCall } from "@/app/domains/assistant/entities/model-turn.entity";
+import { asInput, readFilters, readId, readKind, readPositive, readText, ToolInput } from "@/app/domains/assistant/filters/tool-input.filters";
+import { countPhrase, excerpt } from "@/app/domains/assistant/phrase-count";
+import { CONTENT_KINDS } from "@/app/domains/assistant/references/content-kinds";
+import type { IContentRepository } from "@/app/domains/assistant/repositories/IContentRepository";
+import { isoDay, SourceBook } from "@/app/domains/assistant/source-book";
+
+const PAGE_SIZE = 10;
+/** Au-delà, les textes trouvés ne sont pas relus : le total vient du moteur seul. */
+const REREAD_LIMIT = 1000;
+const READ_LENGTH = 8000;
+const CONTEXT_SIZE = 6;
+const LINKED_SIZE = 10;
+
+type ToolResult = Result<{ content: Record<string, unknown>; failed: boolean }, "DB_ERROR">;
+
+const done = (content: Record<string, unknown>): ToolResult => ok({ content, failed: false });
+const refused = (...problems: string[]): ToolResult => ok({ content: { erreurs: problems }, failed: true });
+
+const textOf = (item: ContentEntity) => (typeof item.text === "string" ? item.text : "");
+const uidsOf = (item: ContentEntity, field: string) => (Array.isArray(item[field]) ? (item[field] as string[]) : []);
+const equals = (field: string, value: string) => `${field} = ${JSON.stringify(value)}`;
+
+/** Listes de centaines d'identifiants : seul leur nombre est donné, `suivre` les nomme. */
+const LONG_LISTS = ["forUids", "againstUids", "abstentionUids", "cosignerUids", "presentUids"];
+
+/** Un document sans son texte, ses champs vides ni ses longues listes. */
+function describe(kind: ContentKind, item: ContentEntity, sources: SourceBook): Record<string, unknown> {
+    const fields = Object.entries(item).filter(
+        ([key, value]) => !["text", "url", "date", "year", "type", "aliases"].includes(key) && value !== null && value !== "" && !(Array.isArray(value) && !value.length),
+    );
+    return {
+        source: sources.refOf(kind, item),
+        date: isoDay(item.date) ?? undefined,
+        ...Object.fromEntries(
+            fields.map(([key, value]) => (LONG_LISTS.includes(key) && Array.isArray(value) ? [key, `${value.length} députés`] : [key, value])),
+        ),
+    };
+}
+
+async function searchContent(repository: IContentRepository, sources: SourceBook, kind: ContentKind, input: ToolInput): Promise<ToolResult> {
+    const { filters, problems } = readFilters(kind, input);
+    if (problems.length) return refused(...problems);
+
+    const words = readText(input.mots);
+    const phrase = readText(input.expression).replaceAll('"', " ").trim();
+    const page = readPositive(input.page, 1);
+    const rule = CONTENT_KINDS[kind];
+    const sort = rule.dated && input.tri === "recent" ? ["date:desc"] : rule.dated && input.tri === "ancien" ? ["date:asc"] : [];
+    const query = { words, phrase, filters, sort };
+
+    const found = await fromRepository(() => repository.search(kind, { ...query, offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE }));
+    if (isErr(found)) return found;
+    const { total, items } = found.data;
+
+    let count: Record<string, unknown> = { total };
+    if (phrase && rule.countable) {
+        count = { total, verified: false };
+        if (total <= REREAD_LIMIT) {
+            const all = await fromRepository(() => repository.search(kind, { ...query, offset: 0, limit: REREAD_LIMIT }));
+            if (isErr(all)) return all;
+            const said = all.data.items.map((item) => countPhrase(textOf(item), phrase)).filter((times) => times > 0);
+            count = { total: said.length, fois: said.reduce((sum, times) => sum + times, 0), verified: true };
+        }
+    }
+    const shown = phrase && rule.countable ? items.filter((item) => countPhrase(textOf(item), phrase) > 0) : items;
+    return done({
+        ...count,
+        page,
+        pages: Math.ceil(total / PAGE_SIZE),
+        resultats: shown.map((item) => ({ ...describe(kind, item, sources), extrait: excerpt(textOf(item), phrase || words) || undefined })),
+    });
+}
+
+async function readContent(sources: SourceBook, kind: ContentKind, item: ContentEntity, input: ToolInput): Promise<ToolResult> {
+    const text = textOf(item);
+    const start = typeof input.a_partir_de === "number" ? Math.max(0, Math.trunc(input.a_partir_de)) : 0;
+    const end = start + READ_LENGTH;
+    return done({
+        ...describe(kind, item, sources),
+        texte: text.slice(start, end) || "Aucun texte dans les données.",
+        longueur: text.length,
+        suite_a_partir_de: end < text.length ? end : undefined,
+    });
+}
+
+async function readContext(repository: IContentRepository, sources: SourceBook, item: ContentEntity): Promise<ToolResult> {
+    const order = Number(item.order);
+    const around = [equals("sittingUid", String(item.sittingUid)), `order >= ${order - CONTEXT_SIZE}`, `order <= ${order + CONTEXT_SIZE}`];
+    const found = await fromRepository(() =>
+        repository.search("debats", { words: "", phrase: "", filters: around, sort: ["order:asc"], offset: 0, limit: 2 * CONTEXT_SIZE + 1 }),
+    );
+    if (isErr(found)) return found;
+    return done({
+        interventions: found.data.items.map((near) => ({
+            source: sources.refOf("debats", near),
+            id: near.id,
+            orateur: near.author,
+            groupes: near.groupCodes,
+            preside: near.isChair,
+            demandee: near.id === item.id || undefined,
+            texte: textOf(near).slice(0, 1500),
+        })),
+    });
+}
+
+async function listLinked(
+    repository: IContentRepository,
+    sources: SourceBook,
+    kinds: ContentKind[],
+    filterOf: (kind: ContentKind) => string,
+): Promise<ToolResult> {
+    const found = await Promise.all(
+        kinds.map((kind) =>
+            fromRepository(() =>
+                repository.search(kind, { words: "", phrase: "", filters: [filterOf(kind)], sort: ["date:desc"], offset: 0, limit: LINKED_SIZE }),
+            ),
+        ),
+    );
+    const linked: Record<string, unknown> = {};
+    for (const [index, kind] of kinds.entries()) {
+        const page = found[index];
+        if (!page) continue;
+        if (isErr(page)) return page;
+        linked[kind] = { total: page.data.total, plus_recents: page.data.items.map((item) => describe(kind, item, sources)) };
+    }
+    return done(linked);
+}
+
+async function readVotes(repository: IContentRepository, sources: SourceBook, item: ContentEntity): Promise<ToolResult> {
+    const positions = { pour: uidsOf(item, "forUids"), contre: uidsOf(item, "againstUids"), abstention: uidsOf(item, "abstentionUids") };
+    const deputies = await fromRepository(() => repository.findByIds("deputes", Object.values(positions).flat()));
+    if (isErr(deputies)) return deputies;
+    const names = new Map(deputies.data.map((deputy) => [deputy.id, `${deputy.firstName} ${deputy.lastName} (${deputy.id})`]));
+    return done({
+        source: sources.refOf("scrutins", item),
+        ...Object.fromEntries(
+            Object.entries(positions).map(([position, uids]) => [position, { nombre: uids.length, deputes: uids.map((uid) => names.get(uid) ?? uid) }]),
+        ),
+    });
+}
+
+async function follow(repository: IContentRepository, sources: SourceBook, kind: ContentKind, item: ContentEntity, link: unknown): Promise<ToolResult> {
+    if (link === "contexte" && kind === "debats") return readContext(repository, sources, item);
+    if (link === "seance" && kind === "debats") {
+        return listLinked(repository, sources, ["reunions"], () => equals("sittingUid", String(item.sittingUid)));
+    }
+    if (link === "votes" && kind === "scrutins") return readVotes(repository, sources, item);
+    if (link === "dossier") {
+        const dossier = readId(item.dossierUid);
+        if (!dossier) return refused(`Aucun dossier n'est rattaché à ce document (« ${kind} »).`);
+        return listLinked(repository, sources, ["dossiers", "scrutins", "amendements", "reunions"], (linked) =>
+            equals(CONTENT_KINDS[linked].dossier ?? "dossierUid", dossier),
+        );
+    }
+    return refused(`Le lien « ${String(link)} » n'existe pas pour « ${kind} ».`);
+}
+
+/**
+ * Exécute un outil demandé par le modèle. Un paramètre invalide n'est pas une
+ * panne : le modèle reçoit l'explication et corrige.
+ */
+export async function runToolUseCase(repository: IContentRepository, sources: SourceBook, call: ToolCall): Promise<ToolResult> {
+    const input = asInput(call.input);
+    const kind = readKind(input.contenu);
+    if (!kind) return refused("« contenu » est absent ou inconnu.");
+    if (call.name === "chercher") return searchContent(repository, sources, kind, input);
+    if (call.name !== "lire" && call.name !== "suivre") return refused(`Outil inconnu : ${call.name}.`);
+
+    const id = readId(input.id);
+    if (!id) return refused("« id » est absent ou invalide.");
+    const found = await fromRepository(() => repository.findByIds(kind, [id]));
+    if (isErr(found)) return found;
+    const [item] = found.data;
+    if (!item) return refused(`Aucun document « ${id} » dans « ${kind} ».`);
+    return call.name === "lire" ? readContent(sources, kind, item, input) : follow(repository, sources, kind, item, input.lien);
+}

@@ -24,6 +24,7 @@
     "analyze:report": "prisma generate && next analyze --output --snapshot courant && next analyze export --snapshot courant | node scripts/bundle-report.mjs --out .next/diagnostics/analyze/rapport.md"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.9",

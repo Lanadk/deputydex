@@ -1,0 +1,31 @@
+import { readFilters } from "@/app/domains/assistant/filters/tool-input.filters";
+
+describe("readFilters", () => {
+    it("traduit les filtres d'un contenu", () => {
+        expect(
+            readFilters("amendements", { deputes: ["PA1"], groupes: ["RN"], dossier: "D1", legislature: 17, depuis: "2024-01-01", jusqu_au: "2024-12-31" }),
+        ).toEqual({
+            problems: [],
+            filters: [
+                '(actorUids IN ["PA1"] OR cosignerUids IN ["PA1"])',
+                '(groupCodes IN ["RN"])',
+                '(dossierUid IN ["D1"])',
+                "legislature = 17",
+                "date >= 1704067200",
+                "date < 1735689600",
+            ],
+        });
+    });
+
+    it.each([
+        ["scrutins", { groupes: ["RN"] }],
+        ["debats", { dossier: "D1" }],
+        ["debats", { deputes: ['PA1"] OR id EXISTS'] }],
+        ["debats", { depuis: "l'an dernier" }],
+        ["deputes", { legislature: 17 }],
+    ] as const)("signale un filtre impossible au lieu de l'ignorer (%s)", (kind, input) => {
+        const { filters, problems } = readFilters(kind, input as Record<string, unknown>);
+        expect(filters).toEqual([]);
+        expect(problems).toHaveLength(1);
+    });
+});

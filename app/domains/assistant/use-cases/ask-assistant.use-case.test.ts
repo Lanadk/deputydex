@@ -1,0 +1,54 @@
+import type { ModelTurn } from "@/app/domains/assistant/entities/model-turn.entity";
+import { askAssistantUseCase, MAX_TURNS } from "@/app/domains/assistant/use-cases/ask-assistant.use-case";
+
+const usage = { inputTokens: 100, outputTokens: 10 };
+const search: ModelTurn = { kind: "tools", usage, calls: [{ id: "t1", name: "chercher", input: { contenu: "deputes", mots: "Martin" } }] };
+
+function setup(...turns: ModelTurn[]) {
+    const next = jest.fn();
+    for (const turn of turns) next.mockResolvedValueOnce(turn);
+    const open = jest.fn(() => ({ next }));
+    const contents = {
+        search: jest.fn().mockResolvedValue({ total: 2, items: [{ id: "PA1", firstName: "Ada", lastName: "Martin" }, { id: "PA2", firstName: "Bea", lastName: "Martin" }] }),
+        findByIds: jest.fn(),
+    };
+    return { next, open, contents, ask: () => askAssistantUseCase({ open }, contents, "Qui ?", new Date("2026-12-28T10:00:00Z")) };
+}
+
+it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
+    const { ask, next } = setup(search, { kind: "answer", text: "C'est Bea Martin [2], pas [9].", usage });
+
+    expect(await ask()).toEqual({
+        success: true,
+        data: {
+            status: "answered",
+            text: "C'est Bea Martin [2], pas [9].",
+            sources: [{ ref: 2, title: "Bea Martin", url: "/deputes/PA2" }],
+            usage: { inputTokens: 200, outputTokens: 20, toolCalls: 1 },
+        },
+    });
+    expect(next).toHaveBeenLastCalledWith([expect.objectContaining({ id: "t1", failed: false })]);
+});
+
+it("s'arrête après un nombre d'allers-retours limité", async () => {
+    const { ask, next } = setup();
+    next.mockResolvedValue(search);
+
+    expect(await ask()).toMatchObject({ data: { status: "incomplete" } });
+    expect(next).toHaveBeenCalledTimes(MAX_TURNS);
+});
+
+it.each([["refusal", "refused"], ["too-long", "incomplete"]] as const)("dit pourquoi il n'y a pas de réponse (%s)", async (reason, status) => {
+    expect(await setup({ kind: "stopped", reason, usage }).ask()).toMatchObject({ data: { status, sources: [] } });
+});
+
+it("rend DB_ERROR quand le moteur ou le modèle est en panne", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const engine = setup(search);
+    engine.contents.search.mockRejectedValue(new Error("down"));
+    const model = setup();
+    model.next.mockRejectedValue(new Error("down"));
+
+    expect(await engine.ask()).toEqual({ success: false, error: "DB_ERROR" });
+    expect(await model.ask()).toEqual({ success: false, error: "DB_ERROR" });
+});

@@ -1,0 +1,15 @@
+export interface AssistantSourceDTO {
+    /** Le numéro entre crochets dans la réponse. */
+    ref: number;
+    title: string;
+    url: string | null;
+}
+
+export interface AssistantAnswerDTO {
+    /** `incomplete` : l'assistant s'est arrêté sans pouvoir conclure. */
+    status: "answered" | "refused" | "incomplete";
+    text: string;
+    /** Les seuls documents cités dans la réponse. */
+    sources: AssistantSourceDTO[];
+    usage: { inputTokens: number; outputTokens: number; toolCalls: number };
+}
