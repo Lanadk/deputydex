@@ -3,6 +3,7 @@
 import React from "react";
 import type { BlockRenderers } from "@/app/(ui)/section-engine/core/block-renderer.types";
 import { createSectionEngine } from "@/app/(ui)/section-engine/runtime/create-engine";
+import { SITE_CARDS } from "@/app/(ui)/section-engine/site-cards";
 import { BlockActivityCalendarRenderer } from "@/app/(ui)/section-engine/blocks/activity-calendar/block-activity-calendar-renderer";
 import type { ActivityCalendarDataWrapper } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
@@ -32,7 +33,12 @@ const SITE_BLOCKS: BlockRenderers = {
         <BlockTableRenderer config={block} data={dataMap[block.id] as unknown[] ?? []} loading={loading} />
     ),
     card: ({ block, dataMap, loading }) => (
-        <BlockCardRenderer config={block.config} data={dataMap[block.config.id] as CardDataWrapper ?? null} loading={loading} />
+        <BlockCardRenderer
+            config={block.config}
+            data={dataMap[block.config.id] as CardDataWrapper ?? null}
+            loading={loading}
+            renderers={SITE_CARDS}
+        />
     ),
     "activity-calendar": ({ block, dataMap, loading, params, actions }) => (
         <BlockActivityCalendarRenderer

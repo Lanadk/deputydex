@@ -66,6 +66,7 @@ import { BlockChartRenderer } from "@/app/(ui)/section-engine/blocks/chart/block
 import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
 import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
+import { SITE_CARDS } from "@/app/(ui)/section-engine/site-cards";
 import { BlockHemicycleRenderer } from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
 import { BlockEntityChartRenderer } from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
 import { BlockSectionRenderer } from "@/app/(ui)/section-engine/site-engine";
@@ -348,12 +349,12 @@ describe("BlockTableRenderer", () => {
 
 describe("BlockCardRenderer", () => {
     const renderCard = (displayType: CardConfig["displayType"], data: unknown, loading = false) =>
-        render(<BlockCardRenderer config={{ id: "c", displayType } as CardConfig} data={data as CardDataWrapper} loading={loading} />);
+        render(<BlockCardRenderer renderers={SITE_CARDS} config={{ id: "c", displayType } as CardConfig} data={data as CardDataWrapper} loading={loading} />);
 
     it("chargement : squelette ; sans donnée : rien", () => {
         const { container, rerender } = renderCard("kpi-card", null, true);
         expect(container.querySelector('[aria-busy="true"]')).toHaveTextContent("Chargement…");
-        rerender(<BlockCardRenderer config={{ id: "c", displayType: "kpi-card" }} data={null} loading={false} />);
+        rerender(<BlockCardRenderer renderers={SITE_CARDS} config={{ id: "c", displayType: "kpi-card" }} data={null} loading={false} />);
         expect(container).toBeEmptyDOMElement();
     });
 
