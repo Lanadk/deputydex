@@ -39,7 +39,7 @@ export async function askAssistantUseCase(
         usage.inputTokens += turn.usage.inputTokens;
         usage.outputTokens += turn.usage.outputTokens;
 
-        if (turn.kind === "answer") return ok({ status: "answered", text: turn.text, sources: sources.citedIn(turn.text), usage });
+        if (turn.kind === "answer") return ok({ status: "answered", ...sources.number(turn.text), usage });
         if (turn.kind === "stopped") {
             const refused = turn.reason === "refusal";
             return ok({ status: refused ? "refused" : "incomplete", text: refused ? REFUSED : INCOMPLETE, sources: [], usage });

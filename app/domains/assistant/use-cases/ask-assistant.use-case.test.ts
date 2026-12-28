@@ -16,14 +16,17 @@ function setup(...turns: ModelTurn[]) {
 }
 
 it("répond avec les seules sources citées, et compte ce qui est consommé", async () => {
-    const { ask, next } = setup(search, { kind: "answer", text: "C'est Bea Martin [2], pas [9].", usage });
+    const { ask, next } = setup(search, { kind: "answer", text: "C'est Bea Martin [PA2], pas Ada [PA1, PA2] [PA9] [1] [sic].", usage });
 
     expect(await ask()).toEqual({
         success: true,
         data: {
             status: "answered",
-            text: "C'est Bea Martin [2], pas [9].",
-            sources: [{ ref: 2, title: "Bea Martin", url: "/deputes/PA2" }],
+            text: "C'est Bea Martin [1], pas Ada [2, 1] [sic].",
+            sources: [
+                { ref: 1, title: "Bea Martin", url: "/deputes/PA2" },
+                { ref: 2, title: "Ada Martin", url: "/deputes/PA1" },
+            ],
             usage: { inputTokens: 200, outputTokens: 20, toolCalls: 1 },
         },
     });

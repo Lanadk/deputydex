@@ -21,29 +21,41 @@ function titleOf(kind: ContentKind, item: ContentEntity): string {
 }
 
 export interface SourceBook {
-    /** Le numéro du document, le même à chaque fois qu'il est rendu. */
-    refOf(kind: ContentKind, item: ContentEntity): number;
-    /** Les sources dont le numéro figure dans la réponse. */
-    citedIn(answer: string): AssistantSourceDTO[];
+    /** Retient un document donné au modèle : lui seul peut ensuite être cité. */
+    add(kind: ContentKind, item: ContentEntity): void;
+    /** Remplace les identifiants cités par des numéros, dans l'ordre du texte. */
+    number(answer: string): { text: string; sources: AssistantSourceDTO[] };
 }
 
-/** Numérote les documents donnés au modèle : il cite un numéro, jamais une adresse qu'il pourrait inventer. */
+const CITATION = /\s?\[([\w-]+(?:\s*[,;]\s*[\w-]+)*)\]/g;
+
+/**
+ * Le modèle cite l'identifiant du document, et les numéros sont posés ici : il
+ * renumérote ses sources à sa façon, et un numéro faux mène à un autre document.
+ * Une citation qui ne correspond à aucun document donné est retirée.
+ */
 export function createSourceBook(): SourceBook {
-    const sources = new Map<string, AssistantSourceDTO>();
+    const known = new Map<string, Omit<AssistantSourceDTO, "ref">>();
     return {
-        refOf(kind, item) {
-            const key = `${kind}:${item.id}`;
-            const known = sources.get(key);
-            if (known) return known.ref;
-            const source = { ref: sources.size + 1, title: titleOf(kind, item), url: urlOf(kind, item) };
-            sources.set(key, source);
-            return source.ref;
+        add(kind, item) {
+            if (!known.has(item.id)) known.set(item.id, { title: titleOf(kind, item), url: urlOf(kind, item) });
         },
-        citedIn(answer) {
-            const cited = new Set(
-                [...answer.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((match) => (match[1] ?? "").split(",").map(Number)),
-            );
-            return [...sources.values()].filter((source) => cited.has(source.ref));
+        number(answer) {
+            const cited = new Map<string, AssistantSourceDTO>();
+            const refOf = (id: string) => {
+                const source = known.get(id);
+                if (!source) return [];
+                const entry = cited.get(id) ?? { ref: cited.size + 1, ...source };
+                cited.set(id, entry);
+                return [entry.ref];
+            };
+            const text = answer.replace(CITATION, (whole, list: string) => {
+                const refs = list.split(/\s*[,;]\s*/).flatMap(refOf);
+                if (refs.length) return ` [${refs.join(", ")}]`;
+                // « [sic] » n'est pas une citation : un identifiant ou un numéro contient un chiffre.
+                return /\d/.test(list) ? "" : whole;
+            });
+            return { text, sources: [...cited.values()] };
         },
     };
 }

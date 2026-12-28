@@ -26,7 +26,7 @@ describe("chercher", () => {
 
         const result = await run("chercher", { contenu: "debats", expression: "saint glinglin" });
 
-        expect(result).toMatchObject({ failed: false, content: { total: 1, fois: 2, verified: true, resultats: [{ source: 1, id: "1", date: "2025-01-01" }] } });
+        expect(result).toMatchObject({ failed: false, content: { total: 1, fois: 2, verified: true, resultats: [{ id: "1", date: "2025-01-01" }] } });
     });
 
     it("prévient quand il y a trop de textes à relire", async () => {

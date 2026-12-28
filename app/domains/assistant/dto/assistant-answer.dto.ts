@@ -9,7 +9,7 @@ export interface AssistantAnswerDTO {
     /** `incomplete` : l'assistant s'est arrêté sans pouvoir conclure. */
     status: "answered" | "refused" | "incomplete";
     text: string;
-    /** Les seuls documents cités dans la réponse. */
+    /** Les seuls documents cités, dans l'ordre de la réponse. */
     sources: AssistantSourceDTO[];
     usage: { inputTokens: number; outputTokens: number; toolCalls: number };
 }

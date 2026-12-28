@@ -29,11 +29,11 @@ const LONG_LISTS = ["forUids", "againstUids", "abstentionUids", "cosignerUids", 
 
 /** Un document sans son texte, ses champs vides ni ses longues listes. */
 function describe(kind: ContentKind, item: ContentEntity, sources: SourceBook): Record<string, unknown> {
+    sources.add(kind, item);
     const fields = Object.entries(item).filter(
         ([key, value]) => !["text", "url", "date", "year", "type", "aliases"].includes(key) && value !== null && value !== "" && !(Array.isArray(value) && !value.length),
     );
     return {
-        source: sources.refOf(kind, item),
         date: isoDay(item.date) ?? undefined,
         ...Object.fromEntries(
             fields.map(([key, value]) => (LONG_LISTS.includes(key) && Array.isArray(value) ? [key, `${value.length} députés`] : [key, value])),
@@ -94,9 +94,9 @@ async function readContext(repository: IContentRepository, sources: SourceBook, 
         repository.search("debats", { words: "", phrase: "", filters: around, sort: ["order:asc"], offset: 0, limit: 2 * CONTEXT_SIZE + 1 }),
     );
     if (isErr(found)) return found;
+    for (const near of found.data.items) sources.add("debats", near);
     return done({
         interventions: found.data.items.map((near) => ({
-            source: sources.refOf("debats", near),
             id: near.id,
             orateur: near.author,
             groupes: near.groupCodes,
@@ -135,8 +135,9 @@ async function readVotes(repository: IContentRepository, sources: SourceBook, it
     const deputies = await fromRepository(() => repository.findByIds("deputes", Object.values(positions).flat()));
     if (isErr(deputies)) return deputies;
     const names = new Map(deputies.data.map((deputy) => [deputy.id, `${deputy.firstName} ${deputy.lastName} (${deputy.id})`]));
+    sources.add("scrutins", item);
     return done({
-        source: sources.refOf("scrutins", item),
+        id: item.id,
         ...Object.fromEntries(
             Object.entries(positions).map(([position, uids]) => [position, { nombre: uids.length, deputes: uids.map((uid) => names.get(uid) ?? uid) }]),
         ),
