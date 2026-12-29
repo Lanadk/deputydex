@@ -18,7 +18,7 @@ import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-li
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
 import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
 import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header";
-import type { GroupeInfosDTO, GroupeScoreDTO, GroupeBadgeDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeInfosDTO, GroupeScoreDTO, GroupeBadgeDTO } from "@/app/contracts/api.types";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/score";

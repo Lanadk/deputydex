@@ -6,7 +6,7 @@ import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { ScrutinHeader } from "@/app/(ui)/components/scrutins/scrutin-header";
 import { ScrutinHeaderSkeleton } from "@/app/(ui)/components/scrutins/scrutin-header-skeleton";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import type { ScrutinDetailDTO } from "@lanadk/deputydex-contracts";
+import type { ScrutinDetailDTO } from "@/app/contracts/api.types";
 import { SCRUTIN_SECTIONS } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/config";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 

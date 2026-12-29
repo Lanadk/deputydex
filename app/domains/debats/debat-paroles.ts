@@ -1,6 +1,6 @@
 import { CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
-import type { ParoleDTO } from "@lanadk/deputydex-contracts";
+import type { ParoleDTO } from "@/app/contracts/api.types";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 
 export { CAMP_GOUVERNEMENT };

@@ -4,7 +4,7 @@ import React, { useId, useMemo, useState } from "react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import type { DeputeIdentityDTO, DeputeScoreDTO, DeputeBadgeDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeIdentityDTO, DeputeScoreDTO, DeputeBadgeDTO } from "@/app/contracts/api.types";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
 import {

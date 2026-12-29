@@ -5,7 +5,7 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import type { DeputesCardDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO } from "@/app/contracts/api.types";
 import { DeputyCard } from "@lanadk/deputydex-ui";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
 import { SpinnerLib, SpanLib, AnchorLayoutFixHeader, ErrorStateLib } from "lana-ui";

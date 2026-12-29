@@ -1,4 +1,4 @@
-import type { DeputesCardDTO, GroupeCardDTO, PresidenceAssembleeDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO, GroupeCardDTO, PresidenceAssembleeDTO } from "@/app/contracts/api.types";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { getCanonicalGroupTheme, getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
 import { normalizeForSearch } from "@/app/_shared/utils/string";

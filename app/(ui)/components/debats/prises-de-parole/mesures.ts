@@ -1,4 +1,4 @@
-import type { MesuresParoleDTO } from "@lanadk/deputydex-contracts";
+import type { MesuresParoleDTO } from "@/app/contracts/api.types";
 
 export type MesureParole = "prisesDeParole" | "mots";
 

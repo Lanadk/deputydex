@@ -1,5 +1,5 @@
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import type { GroupesProximiteDTO } from "@lanadk/deputydex-contracts";
+import type { GroupesProximiteDTO } from "@/app/contracts/api.types";
 
 export type ProximiteRecitData = { legislature: number } & GroupesProximiteDTO;
 

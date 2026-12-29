@@ -17,7 +17,7 @@ import {
 import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
 import { listeScrutinsSubtitle, listeScrutinsTitle } from "@/app/_shared/seo/assemblee-titles";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import type { ScrutinListItemDTO, ScrutinListPageDTO } from "@lanadk/deputydex-contracts";
+import type { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/contracts/api.types";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";

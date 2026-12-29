@@ -7,7 +7,7 @@ import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { questionTitre } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { TYPE_QUESTION_LABELS } from "@/app/domains/questions/question-type";
-import type { QuestionItemDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionItemDTO } from "@/app/contracts/api.types";
 
 /** Une question dans une liste : qui la pose, sur quoi, et le lien vers sa page. */
 export function QuestionCard({ question, deSonAuteur }: Readonly<{

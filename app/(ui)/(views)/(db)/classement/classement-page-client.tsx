@@ -30,7 +30,7 @@ import type {
     DeputeClassementLigneDTO,
     ScoreClassementDTO,
     GroupeClassementLigneDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { nomTriDepute, ordonnerClassement, parseOrdreClassement, reclasserClassement, type OrdreClassement } from "@/app/domains/deputes/score-classement";
 import { useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 import { ScoreBaremePanel } from "@/app/(ui)/components/score/score-bareme-panel";

@@ -3,7 +3,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, RegistryEntry, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import type { GroupeVotesBilanDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeVotesBilanDTO } from "@/app/contracts/api.types";
 import { totalPositions, votesExprimes } from "@/app/domains/groupes/votes-bilan";
 import { bilanGroupesChart, nombre, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
 import { maxBy } from "@/app/_shared/utils/max-by";

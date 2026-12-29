@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import type { GroupeInfosDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeInfosDTO } from "@/app/contracts/api.types";
 
 /**
  * Identité du groupe posée sur le toit du cadre d'arène (fiche en arène) :

@@ -6,7 +6,7 @@ import type {
     ScrutinListPageDTO,
     ScrutinHemicycleDTO,
     ScrutinPlusSerreDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { ScrutinListRawParams } from "@/app/domains/scrutins/filters/scrutin-list.filters";
 
 export interface IScrutinsGateway {

@@ -5,7 +5,7 @@ import type {
     InterventionDebatDTO,
     PrisesDeParoleDTO,
     PrisesDeParoleSeanceDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 

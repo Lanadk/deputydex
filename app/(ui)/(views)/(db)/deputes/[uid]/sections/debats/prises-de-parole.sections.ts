@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ExpandableCardListConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
-import type { DebatDTO } from "@lanadk/deputydex-contracts";
+import type { DebatDTO } from "@/app/contracts/api.types";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
 const LISTES = {

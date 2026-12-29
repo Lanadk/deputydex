@@ -1,6 +1,6 @@
 import { avecMesures, remplir, valeursDe } from "@/app/(ui)/components/methodologie/mesures";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
-import type { MesuresLegislatureDTO } from "@lanadk/deputydex-contracts";
+import type { MesuresLegislatureDTO } from "@/app/contracts/api.types";
 
 const legislature = (n: number, surcharge: Partial<MesuresLegislatureDTO> = {}): MesuresLegislatureDTO => ({
     legislature: n, donneesAu: "2001-01-20", effectifMoyen: 200, tauxPresence: 56.3, tauxParticipationScrutins: 21.3,

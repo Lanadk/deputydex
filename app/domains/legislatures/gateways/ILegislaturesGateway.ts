@@ -5,7 +5,7 @@ import type {
     LegislatureOrganisationDTO,
     LegislatureChiffresDTO,
     LegislaturePariteMensuelleDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 
 

@@ -5,7 +5,7 @@ import type {
     LegislatureOrganisationDTO,
     LegislatureChiffresDTO,
     LegislaturePariteMensuelleDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import {ILegislaturesGateway} from "@/app/domains/legislatures/gateways/ILegislaturesGateway";
 import {getJson, getJsonOrNull} from "@/app/(ui)/_shared/http/get-json";
 

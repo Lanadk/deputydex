@@ -4,7 +4,7 @@ import { BareButtonLib, SelectLib, SelectOption } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
-import type { SearchResultDTO } from "@lanadk/deputydex-contracts";
+import type { SearchResultDTO } from "@/app/contracts/api.types";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { TYPE_QUESTION_LABELS, TYPES_QUESTION } from "@/app/domains/questions/question-type";
 import type { SearchKind, SearchPeriod, SearchSort } from "@/app/domains/search/filters/search.filters";

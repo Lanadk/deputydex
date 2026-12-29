@@ -3,7 +3,7 @@ import {
     resumeLegislaturesCouvertes,
     sortLegislaturesCouvertes,
 } from "@/app/(ui)/components/home/home-legislatures";
-import type { LegislatureDTO } from "@lanadk/deputydex-contracts";
+import type { LegislatureDTO } from "@/app/contracts/api.types";
 
 const L16: LegislatureDTO = { id: 16, number: 16, startDate: "2022-06-28", endDate: "2024-06-09" };
 const L17: LegislatureDTO = { id: 17, number: 17, startDate: "2024-07-18", endDate: null };

@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { SpanLib, BadgeLib, ButtonLib, InputLib, FilterPanelLib } from "lana-ui";
-import type { DeputesCardDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO } from "@/app/contracts/api.types";
 import {
     getCanonicalGroupCode,
     getGroupCardTheme,

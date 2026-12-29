@@ -1,6 +1,6 @@
 import { buildBreadcrumbJsonLd } from "@/app/_shared/seo/json-ld";
 import { SITE_URL } from "@/app/_shared/seo/seo.config";
-import type { GroupeInfosDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeInfosDTO } from "@/app/contracts/api.types";
 
 export function groupePath(code: string): string {
     return `/groupes/${code}`;

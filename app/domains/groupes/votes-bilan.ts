@@ -1,4 +1,4 @@
-import type { GroupeVotesBilanDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeVotesBilanDTO } from "@/app/contracts/api.types";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { votePositionLabel } from "@/app/domains/votes/vote-position";
 

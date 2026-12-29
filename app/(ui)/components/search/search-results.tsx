@@ -11,7 +11,7 @@ import { SearchRanking } from "@/app/(ui)/components/search/search-ranking";
 import { SearchVoters } from "@/app/(ui)/components/search/search-voters";
 import { SearchBreakdown, SearchTopDeputies, SearchUnderstood } from "@/app/(ui)/components/search/search-understood";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";
-import type { SearchResultDTO } from "@lanadk/deputydex-contracts";
+import type { SearchResultDTO } from "@/app/contracts/api.types";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 
 // Les fiches et leurs sections ne sont chargées que si un graphique est demandé.

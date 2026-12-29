@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_MEMBERS_SORT_OPTIONS} from "@/app/domains/groupes/filters/groupe-members.filters";
-import type { GroupeMembersDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeMembersDTO } from "@/app/contracts/api.types";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 
 const TABLES = {

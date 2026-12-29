@@ -7,7 +7,7 @@ import type {
     ScrutinListPageDTO,
     ScrutinHemicycleDTO,
     ScrutinPlusSerreDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 
 export const scrutinsGateway: IScrutinsGateway = {

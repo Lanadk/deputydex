@@ -1,6 +1,6 @@
 import React from "react";
 import { TimelineLane, TimelineLib } from "lana-ui";
-import type { FriseCouloirId, LegislaturesFriseDTO } from "@lanadk/deputydex-contracts";
+import type { FriseCouloirId, LegislaturesFriseDTO } from "@/app/contracts/api.types";
 
 /** Couleur de chaque couloir : palette des graphiques, dans l'ordre. */
 const COULEUR_COULOIR: Record<FriseCouloirId, string> = {

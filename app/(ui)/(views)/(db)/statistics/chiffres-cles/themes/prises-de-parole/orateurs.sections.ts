@@ -7,7 +7,7 @@ import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { sigleCamp } from "@/app/domains/debats/camp";
-import type { OrateurParoleDTO } from "@lanadk/deputydex-contracts";
+import type { OrateurParoleDTO } from "@/app/contracts/api.types";
 
 const TABLES = {
     "table-paroles-orateurs": {

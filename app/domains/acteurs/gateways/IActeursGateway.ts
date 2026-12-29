@@ -1,6 +1,6 @@
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
-import type { ActeurDTO } from "@lanadk/deputydex-contracts";
+import type { ActeurDTO } from "@/app/contracts/api.types";
 
 export interface IActeursGateway {
     search(

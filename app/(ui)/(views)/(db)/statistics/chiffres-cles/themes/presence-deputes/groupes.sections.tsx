@@ -6,7 +6,7 @@ import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-s
 import { itemsOf, pct, sansPrefixe, seriesOf } from "@/app/(ui)/_shared/statistics/presence/presence-section.helpers";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import type { GroupeCardDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeCardDTO } from "@/app/contracts/api.types";
 import { F_PRESENCE_GROUPE, F_PRESENCE_GROUPE_ANNEE, F_PRESENCE_GROUPE_COMMISSION, F_PRESENCE_GROUPE_EXCUSES, F_PRESENCE_GROUPE_JOURS, F_PRESENCE_GROUPE_MOIS, F_PRESENCE_GROUPE_SCRUTINS, F_PRESENCE_GROUPE_SEANCE } from "@/app/(ui)/_shared/statistics/presence/presence-formules";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { LEGISLATURE_PARAM } from "@/app/_shared/legislature/legislature-link";
 import { maxBy } from "@/app/_shared/utils/max-by";
 import { useNotifications } from "lana-ui";
-import type { LegislatureDTO } from "@lanadk/deputydex-contracts";
+import type { LegislatureDTO } from "@/app/contracts/api.types";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 
 type LegislatureContextType = {

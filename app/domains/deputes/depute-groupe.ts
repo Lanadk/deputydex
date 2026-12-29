@@ -1,4 +1,4 @@
-import type { DeputeListItemDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeListItemDTO } from "@/app/contracts/api.types";
 
 /**
  * Députés d'un groupe, dans l'ordre alphabétique (nom, puis prénom). L'ordre est une règle métier :

@@ -16,7 +16,7 @@ import {
 } from "@/app/(ui)/components/hemicycle/hemicycle-indicateurs";
 import { computeHemicycleSeats } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
-import type { DeputesCardDTO, DeputeIndicateursDTO, DeputeRemunerationLigneDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO, DeputeIndicateursDTO, DeputeRemunerationLigneDTO } from "@/app/contracts/api.types";
 
 const carte = (uid: string, nom: string, groupe: string): DeputesCardDTO => ({
     deputeUID: uid, deputeFullName: nom, deputeGroupeCode: groupe, deputeImage: "", deputeRole: null,

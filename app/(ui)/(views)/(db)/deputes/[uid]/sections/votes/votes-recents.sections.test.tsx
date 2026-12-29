@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { DEPUTE_VOTES_RECENTS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/votes/votes-recents.sections";
-import type { DeputeRecentVoteDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeRecentVoteDTO } from "@/app/contracts/api.types";
 import type { TableConfig } from "@/app/(ui)/section-engine";
 
 const VOTE: DeputeRecentVoteDTO = {

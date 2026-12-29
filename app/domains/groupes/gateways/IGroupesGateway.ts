@@ -15,7 +15,7 @@ import type {
     GroupeScoreDTO,
     GroupesClassementDTO,
     GroupeBadgeDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 export interface IGroupesGateway {
     getGroupesCards(legislature: number): Promise<GroupeCardDTO[]>;

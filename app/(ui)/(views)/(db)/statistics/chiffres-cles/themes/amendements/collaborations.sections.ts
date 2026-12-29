@@ -8,7 +8,7 @@ import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.
 import { isNonInscrit } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 import { maxBy } from "@/app/_shared/utils/max-by";
-import type { CosignatureDTO } from "@lanadk/deputydex-contracts";
+import type { CosignatureDTO } from "@/app/contracts/api.types";
 
 const CHARTS = {
     "chart-amendements-cosignatures": {

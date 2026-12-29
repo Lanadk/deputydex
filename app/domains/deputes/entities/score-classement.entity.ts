@@ -1,4 +1,4 @@
-import type { ScoreUnite } from "@lanadk/deputydex-contracts";
+import type { ScoreUnite } from "@/app/contracts/api.types";
 
 /** Un thème actif du score (poids non nul) — une ligne de `ref_score_themes` (deputydex-data). */
 export type ScoreThemeRefEntity = {

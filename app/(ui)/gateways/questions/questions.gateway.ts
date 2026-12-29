@@ -6,7 +6,7 @@ import type {
     QuestionDTO,
     QuestionItemDTO,
     ThemeQuestionsDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";

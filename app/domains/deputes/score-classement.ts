@@ -1,7 +1,7 @@
 import { err, ok, Result } from "@/app/_shared/result-pattern/result";
 import { ScoreThemeRefEntity } from "@/app/domains/deputes/entities/score-classement.entity";
 import { THEME_GLOBAL } from "@/app/domains/deputes/constants/score-theme.constants";
-import type { ScoreClassementDTO, ScoreThemeOptionDTO } from "@lanadk/deputydex-contracts";
+import type { ScoreClassementDTO, ScoreThemeOptionDTO } from "@/app/contracts/api.types";
 
 type LigneClassee = { rang: number | null; score: number | null };
 

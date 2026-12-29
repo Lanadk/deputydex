@@ -3,7 +3,7 @@ import {
     buildGroupeDescription,
     buildGroupeJsonLd,
 } from "@/app/(ui)/(views)/(db)/groupes/[code]/groupe-seo";
-import type { GroupeInfosDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeInfosDTO } from "@/app/contracts/api.types";
 
 const infos: GroupeInfosDTO = {
     legislature: 17,

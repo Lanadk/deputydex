@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ListChecks } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
-import type { DeputeRecentVoteDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeRecentVoteDTO } from "@/app/contracts/api.types";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";

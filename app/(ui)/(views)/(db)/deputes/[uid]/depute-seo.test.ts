@@ -5,7 +5,7 @@ import {
     buildDeputeTitle,
     DESCRIPTION_MAX,
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
-import type { DeputeIdentityDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeIdentityDTO } from "@/app/contracts/api.types";
 
 const identity: DeputeIdentityDTO = {
     uid: "PA1592",

@@ -5,7 +5,7 @@ import {
     groupeDeputesPath,
     groupeDeputesTitle,
 } from "@/app/(ui)/(views)/(db)/groupes/[code]/deputes/groupe-deputes-seo";
-import type { DeputeListItemDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeListItemDTO } from "@/app/contracts/api.types";
 
 const deputes: DeputeListItemDTO[] = [
     { uid: "PA1", prenom: "Anne", nom: "Martin", groupeCode: "RN", groupeLabel: "Rassemblement National", photoPath: null },

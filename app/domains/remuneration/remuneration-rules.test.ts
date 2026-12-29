@@ -6,7 +6,7 @@ import {
     sortGroupesRemuneration,
     zoneSeuil,
 } from "@/app/domains/remuneration/remuneration-rules";
-import type { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/contracts/api.types";
 
 const depute = (nom: string, brutMensuelMoyen: number) => ({ nom, brutMensuelMoyen }) as DeputeRemunerationLigneDTO;
 const groupe = (groupeCode: string, brutMensuelMoyen: number) => ({ groupeCode, brutMensuelMoyen }) as GroupeRemunerationDTO;

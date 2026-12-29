@@ -3,7 +3,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
-import type { GroupeRemunerationDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeRemunerationDTO } from "@/app/contracts/api.types";
 import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { maxBy } from "@/app/_shared/utils/max-by";

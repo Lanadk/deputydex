@@ -1,5 +1,5 @@
 import { buildHemicycleGroupes, buildHemicyclePerchoir, groupeTooltipTheme } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
-import type { DeputesCardDTO, GroupeCardDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO, GroupeCardDTO } from "@/app/contracts/api.types";
 
 function depute(uid: string, groupe: string, name = uid): DeputesCardDTO {
     return { deputeUID: uid, deputeFullName: name, deputeGroupeCode: groupe, deputeImage: `/img/${uid}.png`, deputeRole: null };

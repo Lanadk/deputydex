@@ -5,7 +5,7 @@ import type {
     InterventionDebatDTO,
     PrisesDeParoleDTO,
     PrisesDeParoleSeanceDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 export interface IDebatsGateway {
     getDebats(legislature: number, params: { q: string; genre: string; mois: string; groupe: string; depute: string; page: number }, signal?: AbortSignal): Promise<PaginatedResult<DebatDTO>>;

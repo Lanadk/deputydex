@@ -1,4 +1,4 @@
-import type { SearchOptionsDTO, SearchResultDTO } from "@lanadk/deputydex-contracts";
+import type { SearchOptionsDTO, SearchResultDTO } from "@/app/contracts/api.types";
 import type { ISearchGateway } from "@/app/domains/search/gateways/ISearchGateway";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 

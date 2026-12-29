@@ -1,5 +1,5 @@
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
-import type { DeputeRemunerationDTO, RemunerationMensuelleDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeRemunerationDTO, RemunerationMensuelleDTO } from "@/app/contracts/api.types";
 import {
     palierRetenueLabel,
     SEUIL_RETENUE_DEUX_TIERS,

@@ -1,5 +1,5 @@
 import { effectifsDesGroupes } from "@/app/domains/groupes/groupes-effectifs";
-import type { GroupeCardDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeCardDTO } from "@/app/contracts/api.types";
 
 const carte = (groupeCode: string, groupeCountMembers: number) => ({ groupeCode, groupeCountMembers }) as GroupeCardDTO;
 

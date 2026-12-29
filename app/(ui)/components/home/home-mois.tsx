@@ -12,7 +12,7 @@ import type {
     ScrutinListPageDTO,
     ScrutinListItemDTO,
     ScrutinPlusSerreDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { formatJourCourtFr } from "@/app/_shared/utils/date";
 import { formatValue } from "@/app/_shared/utils/number";

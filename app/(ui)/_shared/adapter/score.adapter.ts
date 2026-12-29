@@ -1,4 +1,4 @@
-import type { ScoreUnite } from "@lanadk/deputydex-contracts";
+import type { ScoreUnite } from "@/app/contracts/api.types";
 import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 

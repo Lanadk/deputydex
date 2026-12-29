@@ -1,4 +1,4 @@
-import type { QuestionsGroupeDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionsGroupeDTO } from "@/app/contracts/api.types";
 
 /** Une série par groupe politique, du plus grand au plus petit. */
 export const serieParGroupe = (groupes: readonly QuestionsGroupeDTO[], valeur: (g: QuestionsGroupeDTO) => number) =>

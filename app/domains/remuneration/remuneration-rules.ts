@@ -1,4 +1,4 @@
-import type { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/contracts/api.types";
 
 /**
  * Retenue sur l'indemnité de fonction pour participation insuffisante aux

@@ -1,6 +1,6 @@
 import { getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
-import type { DeputeListItemDTO, LegislatureDTO } from "@lanadk/deputydex-contracts";
+import type { DeputeListItemDTO, LegislatureDTO } from "@/app/contracts/api.types";
 
 /** Valeur « pas de filtre » des listes déroulantes. */
 export const TOUS = "tous";

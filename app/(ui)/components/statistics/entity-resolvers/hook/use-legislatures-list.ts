@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { LegislatureDTO } from "@lanadk/deputydex-contracts";
+import type { LegislatureDTO } from "@/app/contracts/api.types";
 import {legislaturesGateway} from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 
 /**

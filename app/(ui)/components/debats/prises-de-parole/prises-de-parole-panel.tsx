@@ -5,7 +5,7 @@ import { ProportionBarLib, TabsLib, tabPanelProps } from "lana-ui";
 import { segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { MESURES_PAROLE, MesureParole } from "@/app/(ui)/components/debats/prises-de-parole/mesures";
 import { SelectionParoleChiffres } from "@/app/(ui)/components/debats/prises-de-parole/selection-parole-chiffres";
-import type { PrisesDeParoleDTO } from "@lanadk/deputydex-contracts";
+import type { PrisesDeParoleDTO } from "@/app/contracts/api.types";
 import type { SelectionParole } from "@/app/domains/debats/prises-de-parole-selection";
 
 /** Camps détaillés dans la barre ; les suivants sont réunis. */

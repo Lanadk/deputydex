@@ -1,5 +1,5 @@
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
-import type { IssuesAmendementsDTO } from "@lanadk/deputydex-contracts";
+import type { IssuesAmendementsDTO } from "@/app/contracts/api.types";
 
 /** Options d'un filtre « Groupe » : les groupes présents, de gauche à droite. */
 export const optionsGroupes = (codes: (string | null)[]) =>

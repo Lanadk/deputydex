@@ -5,7 +5,7 @@ import type {
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
     RemunerationSimulationDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 /** Accès client à la rémunération estimée des députés. */
 export interface IRemunerationGateway {

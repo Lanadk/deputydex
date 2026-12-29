@@ -1,4 +1,4 @@
-import type { MesuresParoleDTO } from "@lanadk/deputydex-contracts";
+import type { MesuresParoleDTO } from "@/app/contracts/api.types";
 
 /** Du plus grand nombre de prises de parole au plus petit, puis de mots. */
 export function sortParPrisesDeParole<T extends MesuresParoleDTO>(lignes: readonly T[]): T[] {

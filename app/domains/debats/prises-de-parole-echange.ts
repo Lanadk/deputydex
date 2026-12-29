@@ -3,7 +3,7 @@ import { campDe } from "@/app/domains/debats/debat-paroles";
 import { compterMots } from "@/app/domains/debats/compter-mots";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
 import { sortParPrisesDeParole } from "@/app/domains/debats/sort-prises-de-parole";
-import type { ParoleDTO, CampParoleDTO, OrateurParoleDTO, PrisesDeParoleDTO } from "@lanadk/deputydex-contracts";
+import type { ParoleDTO, CampParoleDTO, OrateurParoleDTO, PrisesDeParoleDTO } from "@/app/contracts/api.types";
 
 const ajouter = <T extends CampParoleDTO | OrateurParoleDTO>(lignes: Map<string, T>, cle: string, vide: T, mots: number) => {
     const ligne = lignes.get(cle) ?? vide;

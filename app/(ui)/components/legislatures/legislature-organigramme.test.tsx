@@ -6,7 +6,7 @@ import type {
     FonctionAssembleeDTO,
     LegislatureOrganisationDTO,
     PersonneFonctionDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 const p = (uid: string, nom: string, fonction = ""): PersonneFonctionDTO =>
     ({ uid, nom, fonction, href: `/deputes/${uid}`, photoUrl: null, photoCredit: null, groupe: null });

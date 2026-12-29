@@ -5,7 +5,7 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { colonnesIssues, csvIssues, TRIS_ISSUES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
-import type { AmendementsGroupeDTO } from "@lanadk/deputydex-contracts";
+import type { AmendementsGroupeDTO } from "@/app/contracts/api.types";
 
 const tableGroupes = {
     columns: [

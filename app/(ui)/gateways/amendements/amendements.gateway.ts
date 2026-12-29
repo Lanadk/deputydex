@@ -1,5 +1,5 @@
 import { IAmendementsGateway } from "@/app/domains/amendements/gateways/IAmendementsGateway";
-import type { AmendementsDTO } from "@lanadk/deputydex-contracts";
+import type { AmendementsDTO } from "@/app/contracts/api.types";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 // Les sections d'une page se chargent ensemble : une seule requête pour toutes.

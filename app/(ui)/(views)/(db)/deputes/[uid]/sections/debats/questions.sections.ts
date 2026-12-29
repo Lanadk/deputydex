@@ -2,7 +2,7 @@ import { MessageCircleQuestion } from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import type { QuestionsThemeDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionsThemeDTO } from "@/app/contracts/api.types";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";
 
 const CARDS = {

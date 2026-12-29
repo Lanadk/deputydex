@@ -1,4 +1,4 @@
-import type { DeputesCardDTO, DeputeIndicateursDTO, DeputeRemunerationLigneDTO } from "@lanadk/deputydex-contracts";
+import type { DeputesCardDTO, DeputeIndicateursDTO, DeputeRemunerationLigneDTO } from "@/app/contracts/api.types";
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { HemicycleSeat } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import { formatNombreFr } from "@/app/_shared/utils/number";

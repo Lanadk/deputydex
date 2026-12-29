@@ -3,7 +3,7 @@ import {
 } from "@/app/domains/debats/debat-paroles";
 import { estLibelleGenerique, nomOrateur, nomSansCivilite } from "@/app/domains/debats/orateur-nom";
 import { estSeanceDeQuestions } from "@/app/domains/debats/seance-de-questions";
-import type { ParoleDTO } from "@lanadk/deputydex-contracts";
+import type { ParoleDTO } from "@/app/contracts/api.types";
 
 const parole = (id: string, champs: Partial<ParoleDTO>): ParoleDTO => ({
     id, acteurUid: null, orateur: "M. Jean Dupont", photo: null, groupeCode: "SOC", gouvernement: false,

@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, GroupCardData, RegistryEntry, CardConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import type { GroupeCardDTO, GroupeAgeRowDTO, GroupesAgeDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeCardDTO, GroupeAgeRowDTO, GroupesAgeDTO } from "@/app/contracts/api.types";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
 type GroupeAgeTableRow = GroupeAgeRowDTO & { rank: number };

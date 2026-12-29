@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import type { QuestionsDeputeDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionsDeputeDTO } from "@/app/contracts/api.types";
 
 export type QuestionsDeputeTableRow = QuestionsDeputeDTO & { rank: number };
 

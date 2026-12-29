@@ -1,4 +1,4 @@
-import type { CalculSqlDTO, MesuresMethodologieDTO } from "@lanadk/deputydex-contracts";
+import type { CalculSqlDTO, MesuresMethodologieDTO } from "@/app/contracts/api.types";
 
 
 export interface IDatasetsGateway {

@@ -1,6 +1,6 @@
 import { buildReponsesRecit, QUESTIONS_REPONSES_SECTION } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/questions-gouvernement/reponses.sections";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import type { QuestionsSuiviDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionsSuiviDTO } from "@/app/contracts/api.types";
 
 const suivi: QuestionsSuiviDTO = {
     legislature: 17,

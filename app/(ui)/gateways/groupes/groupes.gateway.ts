@@ -16,7 +16,7 @@ import type {
     GroupeScoreDTO,
     GroupesClassementDTO,
     GroupeBadgeDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 import {getJson} from "@/app/(ui)/_shared/http/get-json";
 
 export const groupesGateway: IGroupesGateway = {

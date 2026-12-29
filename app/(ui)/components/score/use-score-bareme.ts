@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useAsyncData, type AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { useScoreBaremeChoisi } from "@/app/(ui)/providers/score-bareme-provider";
-import type { ScoreBaremeDTO } from "@lanadk/deputydex-contracts";
+import type { ScoreBaremeDTO } from "@/app/contracts/api.types";
 import { calculerScoresBareme, memeBareme, poidsApplicables, poidsParDefaut, type ScoresBareme } from "@/app/domains/deputes/score-bareme";
 import type { PoidsThemes } from "@/app/domains/deputes/score-personnalise";
 

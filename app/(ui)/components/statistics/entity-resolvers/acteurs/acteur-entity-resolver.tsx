@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import {EntityResolverProps} from "@/app/(ui)/components/statistics/entity-resolvers/entity-resolver.types";
-import type { ActeurDTO } from "@lanadk/deputydex-contracts";
+import type { ActeurDTO } from "@/app/contracts/api.types";
 import {LegislatureChoiceButtons} from "@/app/(ui)/components/statistics/entity-resolvers/legislature-choice-buttons";
 import {acteursGateway} from "@/app/(ui)/gateways/acteurs/acteurs.gateway";
 import { ButtonLib, InputLib, FilterGroupLib } from "lana-ui";

@@ -3,7 +3,7 @@ import type {
     AmendementsTotalDTO,
     CosignatureDTO,
     IssuesAmendementsDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 type Item = { label: string; value: number };
 

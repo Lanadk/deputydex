@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SearchResultDTO } from "@lanadk/deputydex-contracts";
+import type { SearchResultDTO } from "@/app/contracts/api.types";
 import type { VotePosition } from "@/app/domains/votes/vote-position";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 

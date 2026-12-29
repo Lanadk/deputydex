@@ -19,7 +19,7 @@ import type {
     LegislatureOrganisationDTO,
     PersonneFonctionDTO,
     PhotoCreditDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 /** Pastille du groupe politique, aux couleurs du groupe. */
 function badgeGroupe(groupe: PersonneFonctionDTO["groupe"]): OrgChartBadge | null {

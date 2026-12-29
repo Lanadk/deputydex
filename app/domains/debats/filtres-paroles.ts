@@ -1,6 +1,6 @@
 import { campDe, campsDe, CritèresParoles, filtrerParoles, orateursDe } from "@/app/domains/debats/debat-paroles";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
-import type { ParoleDTO } from "@lanadk/deputydex-contracts";
+import type { ParoleDTO } from "@/app/contracts/api.types";
 
 /** Groupes et orateurs qu'on peut encore choisir : ceux du chapitre, et pour les orateurs, du groupe. */
 export function choixDisponibles(paroles: ParoleDTO[], { rubrique, camp }: Pick<CritèresParoles, "rubrique" | "camp">) {

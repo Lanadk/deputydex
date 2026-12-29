@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, GroupCardData, RadarData, RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { fetchProximite, ProximiteRecitData } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/proximite-entre-groupes.helpers";
-import type { GroupeCardDTO, GroupeProximitePaireDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeCardDTO, GroupeProximitePaireDTO } from "@/app/contracts/api.types";
 import type { RadarSeriesLib } from "lana-ui/charts";
 import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.adapter";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";

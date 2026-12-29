@@ -17,7 +17,7 @@ import type {
     DeputeDossierContributionDTO,
     DeputeDossierAmendementDTO,
     DeputeIndicateursDTO,
-} from "@lanadk/deputydex-contracts";
+} from "@/app/contracts/api.types";
 
 export interface IDeputesGateway {
     getDeputesList(legislature: number): Promise<DeputeListItemDTO[]>;

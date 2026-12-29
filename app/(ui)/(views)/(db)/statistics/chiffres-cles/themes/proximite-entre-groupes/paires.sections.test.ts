@@ -1,5 +1,5 @@
 import { buildProximiteRadar } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/paires.sections";
-import type { GroupeProximitePaireDTO } from "@lanadk/deputydex-contracts";
+import type { GroupeProximitePaireDTO } from "@/app/contracts/api.types";
 
 const paire = (a: string, b: string, taux: number): GroupeProximitePaireDTO => ({
     groupeACode: a,

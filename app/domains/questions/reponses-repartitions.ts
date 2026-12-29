@@ -1,4 +1,4 @@
-import type { QuestionsMinistereDTO, QuestionsReponsesDTO } from "@lanadk/deputydex-contracts";
+import type { QuestionsMinistereDTO, QuestionsReponsesDTO } from "@/app/contracts/api.types";
 
 export function etatsReponses(dto: QuestionsReponsesDTO): { label: string; value: number }[] {
     return [
