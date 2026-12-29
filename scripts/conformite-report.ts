@@ -307,7 +307,7 @@ interface GithubContext {
 
 function githubContext(): GithubContext {
     const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
-    const repo = process.env.GITHUB_REPOSITORY ?? "Lanadk/deputydex";
+    const repo = process.env.GITHUB_REPOSITORY ?? "Deputydex/deputydex-app-web";
     const sha = process.env.GITHUB_SHA ?? "";
     const runId = process.env.GITHUB_RUN_ID;
     return {

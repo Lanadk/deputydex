@@ -1,10 +1,10 @@
 import React from "react";
 
 const VERIFIER = [
-    { href: "https://github.com/Lanadk/deputydex-data", titre: "Le code des calculs" },
-    { href: "https://github.com/Lanadk/deputydex-data/blob/master/src/workflow/aggregat/VALIDATION.md", titre: "Les vérifications passées" },
+    { href: "https://github.com/Deputydex/deputydex-etl", titre: "Le code des calculs" },
+    { href: "https://github.com/Deputydex/deputydex-etl/blob/master/src/workflow/aggregat/VALIDATION.md", titre: "Les vérifications passées" },
     { href: "/data-sources", titre: "Les données sources" },
-    { href: "https://github.com/Lanadk/deputydex/issues/new", titre: "Signaler une erreur" },
+    { href: "https://github.com/Deputydex/deputydex-app-web/issues/new", titre: "Signaler une erreur" },
 ];
 
 export function Verifier() {
