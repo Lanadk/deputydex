@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [{ source: '/deputydex', destination: '/deputes', permanent: true }];
     },
-    // Domaines déplacés dans deputydex-api ; `beforeFiles`, pour passer avant les routes du site.
+    // Les données viennent de deputydex-api ; lu au build.
     async rewrites() {
-        return { beforeFiles: apiRewrites(process.env.DEPUTYDEX_API_URL), afterFiles: [], fallback: [] };
+        return apiRewrites();
     },
     images: {
         remotePatterns: [

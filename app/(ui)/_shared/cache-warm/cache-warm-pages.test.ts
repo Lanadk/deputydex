@@ -5,7 +5,8 @@ import { keyFigureThemeTasks, menuPageTasks, warmPagesCache } from "@/app/(ui)/_
 import { KeyFigureTheme, themesDisponibles } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import type { PageSection } from "@/app/(ui)/section-engine";
 
-const BASE = "http://127.0.0.1:3000";
+const PAGES = "http://127.0.0.1:3000";
+const BASE = "http://127.0.0.1:4000";
 
 function mockFetch(body: (url: string) => unknown = () => ({})) {
     return jest.spyOn(global, "fetch").mockImplementation(async (input) => {
@@ -19,13 +20,13 @@ const calledUrls = (spy: jest.SpyInstance) => spy.mock.calls.map(([input]) => St
 describe("cache-warm-pages", () => {
     afterEach(() => jest.restoreAllMocks());
 
-    it("appelle les routes que les pages du menu appellent à l'ouverture, sur le serveur lui-même", async () => {
+    it("appelle les routes que les pages du menu appellent à l'ouverture", async () => {
         const fetchSpy = mockFetch();
 
         await Promise.all(menuPageTasks(17).map((task) => task.run()));
 
         expect(calledUrls(fetchSpy)).toEqual(expect.arrayContaining([
-            `${BASE}/`,
+            `${PAGES}/`,
             `${BASE}/api/deputes/cards/17`,
             `${BASE}/api/groupes/cards/17`,
             `${BASE}/api/legislatures/17/presidence-assemblee`,

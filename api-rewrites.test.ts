@@ -1,29 +1,28 @@
-import { existsSync, readdirSync } from "fs";
 import { apiRewrites } from "./api-rewrites";
+import { apiBaseUrl } from "./app/_shared/http/api-base-url";
 
-const destinations = () => apiRewrites("http://api:4000/").map((r) => r.destination);
+const destinations = () => apiRewrites().map((r) => r.destination);
 
 describe("apiRewrites", () => {
-    it("ne réécrit rien sans adresse : le site garde ses routes", () => {
-        expect(apiRewrites(undefined)).toEqual([]);
-        expect(apiRewrites("")).toEqual([]);
+    const original = process.env.DEPUTYDEX_API_URL;
+    beforeEach(() => {
+        process.env.DEPUTYDEX_API_URL = "http://api:4000/";
+    });
+    afterAll(() => {
+        if (original === undefined) delete process.env.DEPUTYDEX_API_URL;
+        else process.env.DEPUTYDEX_API_URL = original;
     });
 
     it("garde le chemin et retire la barre finale de l'adresse", () => {
-        expect(destinations()).toContain("http://api:4000/api/acteurs/:id");
         expect(destinations()).toContain("http://api:4000/api/deputes/:path*");
     });
 
-    it("laisse au site l'export, le cache et les outils de développement", () => {
-        const motif = apiRewrites("http://api:4000").find((r) => r.source.startsWith("/api/acteurs/"))!.source.match(/\((.*)\)/)![1]!;
-        expect(new RegExp(`^${motif}`).test("export")).toBe(false);
-        expect(new RegExp(`^${motif}`).test("PA1")).toBe(true);
-        expect(destinations().join()).not.toMatch(/\/api\/(cache|dev|revalidate)/);
+    it("sans adresse, vise l'API d'un poste de développement", () => {
+        delete process.env.DEPUTYDEX_API_URL;
+        expect(apiBaseUrl()).toBe("http://127.0.0.1:4000");
     });
 
-    it("ne nomme que des domaines qui existent", () => {
-        expect(existsSync("app/api")).toBe(true);
-        const dossiers = readdirSync("app/api");
-        for (const d of destinations()) expect(dossiers).toContain(d.split("/")[4]);
+    it("laisse au site le cache et les outils de développement", () => {
+        expect(destinations().join()).not.toMatch(/\/api\/(cache|dev|revalidate)/);
     });
 });

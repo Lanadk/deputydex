@@ -1,4 +1,4 @@
-import { internalBaseUrl } from "@/app/_shared/http/internal-base-url";
+import { apiBaseUrl } from "@/app/_shared/http/api-base-url";
 
 /** Tout objet qui valide une donnée inconnue et la renvoie typée (compatible avec un schéma zod). */
 export type JsonSchema<T> = { parse(data: unknown): T };
@@ -12,10 +12,10 @@ export type GetJsonOptions<T> = {
 
 /**
  * Les gateways appellent des URLs relatives (`/api/...`), que seul le navigateur
- * sait résoudre. Côté serveur (préchauffage du cache), elles visent le serveur lui-même.
+ * sait résoudre. Côté serveur, elles visent directement deputydex-api.
  */
 function resolveUrl(url: string): string {
-    return typeof window === "undefined" && url.startsWith("/") ? `${internalBaseUrl()}${url}` : url;
+    return typeof window === "undefined" && url.startsWith("/") ? `${apiBaseUrl()}${url}` : url;
 }
 
 async function request<T>(url: string, { errorMessage, schema, signal }: GetJsonOptions<T>, notFoundAsNull: boolean): Promise<T | null> {
