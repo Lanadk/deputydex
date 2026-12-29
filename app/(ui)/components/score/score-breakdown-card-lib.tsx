@@ -1,7 +1,7 @@
 import React from "react";
 import { couleurScore, styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
-import { DEFAULT_LOCALE, formatNombre } from "@/app/(ui)/component-library/_core/utils/format";
+import { formatNombreFr } from "@/app/_shared/utils/number";
 
 type ScoreBreakdownCardLibProps = {
     title?: string;
@@ -16,15 +16,13 @@ type ScoreBreakdownCardLibProps = {
      */
     compact?: boolean;
     className?: string;
-    /** Locale des nombres affichés. */
-    locale?: string;
 };
 
 /** Sous le sous-score : le rang s'il est donné, sinon les points apportés au score. */
-function sousLigne(item: ScoreBreakdownItem, locale: string): string {
+function sousLigne(item: ScoreBreakdownItem): string {
     if (item.score == null) return "non compté";
     if (item.rang) return item.rang;
-    return `+${formatNombre((item.poids * item.score) / 100, { max: 1, locale })} pts`;
+    return `+${formatNombreFr((item.poids * item.score) / 100, { max: 1 })} pts`;
 }
 
 /**
@@ -33,7 +31,7 @@ function sousLigne(item: ScoreBreakdownItem, locale: string): string {
  * classement ou, à défaut, les points qu'elle apporte au score (poids ×
  * sous-score).
  */
-export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "", locale = DEFAULT_LOCALE }) =>
+export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ title, items, footer, bare = false, compact = false, className = "" }) =>
     compact ? (
         <ScoreBreakdownCompact title={title} items={items} footer={footer} bare={bare} className={className} />
     ) : (
@@ -61,7 +59,7 @@ export const ScoreBreakdownCardLib: React.FC<ScoreBreakdownCardLibProps> = ({ ti
 
                     <span className="text-sm font-semibold tabular-nums text-right whitespace-nowrap">
                         {item.score == null ? "—" : `${item.score}/100`}
-                        <span className="block text-xs font-normal text-subtitle-accent">{sousLigne(item, locale)}</span>
+                        <span className="block text-xs font-normal text-subtitle-accent">{sousLigne(item)}</span>
                     </span>
                 </li>
             ))}

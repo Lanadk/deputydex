@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { ComingSoonLib } from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import { BaseLayout, ComingSoonLib } from "lana-ui";
 import { trouverAVenir } from "@/app/(ui)/components/methodologie/a-venir";
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { PARTIES } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/navigation-graphique";

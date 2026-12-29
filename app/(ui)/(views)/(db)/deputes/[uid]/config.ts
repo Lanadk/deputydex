@@ -3,7 +3,7 @@ import { DEPUTE_QUESTIONS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/
 import { DEPUTE_PRISES_DE_PAROLE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/debats/prises-de-parole.sections";
 import { DEPUTE_QUESTIONS_LISTE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/debats/questions-liste.sections";
 import type { PageSection } from "@/app/(ui)/section-engine";
-import { TabDefinition } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
+import { TabDefinition } from "lana-ui";
 import { DEPUTE_REMUNERATION_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/profil/remuneration.sections";
 import { DEPUTE_CALENDRIER_ACTIVITE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/calendrier.sections";
 import { DEPUTE_PRESENCE_SYNTHESE_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/activite/presence-synthese.sections";

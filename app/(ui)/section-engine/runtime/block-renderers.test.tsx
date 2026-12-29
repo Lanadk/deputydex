@@ -6,7 +6,7 @@ import "@testing-library/jest-dom";
 type Props = Record<string, unknown>;
 const charts: { name: string; props: Props }[] = [];
 const preloads: string[] = [];
-jest.mock("@/app/(ui)/component-library/molecules/chart/lazy-charts", () => {
+jest.mock("lana-ui/charts", () => {
     const lazy = (name: string) =>
         Object.assign(
             (props: Props) => {
@@ -31,9 +31,6 @@ jest.mock("@/app/(ui)/component-library/molecules/chart/lazy-charts", () => {
     };
 });
 // react-activity-calendar est publié en ESM seul.
-jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib", () => ({
-    ActivityCalendarLib: () => <div data-testid="calendrier" />,
-}));
 jest.mock("@lanadk/deputydex-ui", () => ({
     GroupCard: ({ code, theme }: { code: string; theme: { chart: string } }) => <div data-testid="groupe">{`${code}:${theme.chart}`}</div>,
     DeputeMiniCard: ({ fullName, theme }: { fullName: string; theme: { chart: string } }) => <div data-testid="depute">{`${fullName}:${theme.chart}`}</div>,
@@ -44,14 +41,14 @@ jest.mock("@/app/(ui)/components/scrutins/scrutin-hemicycle-plan", () => ({
     ),
 }));
 const filterBar: { props?: { filterFields?: { field: string; selectOptions?: unknown }[]; onQueryChange: (q: unknown) => void } } = {};
-jest.mock("@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib", () => ({
+const exportRows = jest.fn();
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
+    ActivityCalendarLib: () => <div data-testid="calendrier" />,
     FilterBarLib: (props: never) => {
         filterBar.props = props;
         return <div data-testid="filtres" />;
     },
-}));
-const exportRows = jest.fn();
-jest.mock("@/app/(ui)/component-library/_core/export/export-rows", () => ({
     exportRows: (...args: unknown[]) => exportRows(...args),
 }));
 const statData: { data: unknown; loading: boolean } = { data: null, loading: false };
@@ -59,7 +56,7 @@ jest.mock("@/app/(ui)/_shared/statistics/data/use-stat-data", () => ({
     useStatData: () => statData,
 }));
 
-import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
 import { BlockChartRenderer } from "@/app/(ui)/section-engine/blocks/chart/block-chart-renderer";
 import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
 import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";

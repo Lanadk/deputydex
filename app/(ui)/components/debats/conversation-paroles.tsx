@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ConversationLib } from "@/app/(ui)/component-library/molecules/conversation/conversation-lib";
+import { ConversationLib } from "lana-ui";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { nomOrateur, nomSansCivilite } from "@/app/domains/debats/orateur-nom";
 import { decouperDidascalies } from "@/app/domains/debats/didascalies";

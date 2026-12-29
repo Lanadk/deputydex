@@ -7,15 +7,10 @@ import {PanelLeftOpen, PanelLeftClose, Menu} from "lucide-react";
 import {isInnerPage} from "@/app/(ui)/components/navigation/back-navigation";
 import {PageBackLink} from "@/app/(ui)/components/navigation/page-back-link";
 import {useSidebar} from "@/app/(ui)/providers/sidebar-provider";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
-import {TooltipLib} from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
+import { ButtonLib, SpanLib, TooltipLib, ThemeSwitcherLib, useMediaQuery, MEDIA_QUERIES } from "lana-ui";
 import {isNavItemActive, NAVITEMS, SITE_LABEL} from "@/app/(ui)/components/sidebar/nav-items";
 import {readSidebarOpen, writeSidebarOpen} from "@/app/(ui)/components/sidebar/sidebar-preference";
 import {LegislatureSelector} from "@/app/(ui)/components/legislatures/legislature-selector";
-import {ThemeSwitcherLib} from "@/app/(ui)/component-library/molecules/theme-switcher/theme-switcher-lib";
-import {useMediaQuery} from "@/app/(ui)/component-library/_core/hooks/use-media-query";
-import {MEDIA_QUERIES} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
 
 
 export default function AppSidebar() {

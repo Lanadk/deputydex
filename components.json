@@ -13,9 +13,9 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@/app/(ui)/component-library",
-    "utils": "@/app/(ui)/component-library/_core/utils/cn",
-    "ui": "@/app/(ui)/component-library/external",
+    "components": "@/app/(ui)/components",
+    "utils": "lana-ui",
+    "ui": "@/app/(ui)/components/external",
     "lib": "@/app/(ui)/lib",
     "hooks": "@/app/(ui)/_shared/hook"
   },

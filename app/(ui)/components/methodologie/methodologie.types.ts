@@ -1,4 +1,4 @@
-import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import type { FormulaLibProps } from "lana-ui";
 
 export type MethodologieThemeId = "presence" | "votes" | "groupes" | "remuneration" | "score" | "travail" | "composition";
 

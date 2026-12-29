@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import type { ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
+import type { ColumnDef } from "lana-ui";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { CAMP_AUTRES, CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";

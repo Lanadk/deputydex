@@ -1,4 +1,4 @@
-import type {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import type { FormulaLibProps } from "lana-ui";
 import type {ChartConfig, ChartDataWrapper} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import type {CardConfig, CardDataWrapper} from "@/app/(ui)/section-engine/blocks/card/card-config.types";

@@ -1,13 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { BaseLayout, PageHeaderLib, SpinnerLib, ErrorStateLib, TabsLib, tabPanelProps } from "lana-ui";
 import { legislaturesSubtitle, legislaturesTitle } from "@/app/_shared/seo/assemblee-titles";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { formatJourFr } from "@/app/_shared/utils/date";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";

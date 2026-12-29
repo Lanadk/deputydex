@@ -1,5 +1,5 @@
 import React from "react";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
+import { KpiCardLib } from "lana-ui";
 import { selectionnerParole, SelectionParole } from "@/app/domains/debats/prises-de-parole-selection";
 import type { PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
 

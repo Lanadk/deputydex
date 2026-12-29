@@ -27,7 +27,7 @@ import {
     LazyStackedBarChartLib as StackedBarChartLib,
     RADAR_DEFAULT_HEIGHT,
     SCATTER_DEFAULT_HEIGHT,
-} from "@/app/(ui)/component-library/molecules/chart/lazy-charts";
+} from "lana-ui/charts";
 
 type BlockChartRendererProps = {
     config: ChartConfig;

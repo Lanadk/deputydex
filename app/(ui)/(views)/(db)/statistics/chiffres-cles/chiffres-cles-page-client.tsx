@@ -1,10 +1,8 @@
 "use client";
 
 import React from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { BaseLayout, PageHeaderLib, BentoGridLib } from "lana-ui";
 import { chiffresClesTitle } from "@/app/(ui)/(views)/(db)/statistics/statistics-seo";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { BentoGridLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { KEY_FIGURE_CATEGORIES, ordreTuilesThemes, themesDeCategorie } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import {

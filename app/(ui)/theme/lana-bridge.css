@@ -1,6 +1,8 @@
 /* lana-ui : variables de la bibliothèque reliées aux couleurs de DeputyDex.
    Les trois thèmes redéfinissent ces variables sur :root, d'où un seul bloc. */
 :root {
+    /* Hauteur du bandeau mobile du site, sous lequel se collent les sommaires de la bibliothèque. */
+    --lana-mobile-header-height: var(--barre-mobile-hauteur);
     --lana-message-screen: var(--message-ecran);
     --lana-message-incoming: var(--message-recu);
     --lana-message-incoming-text: var(--message-recu-texte);

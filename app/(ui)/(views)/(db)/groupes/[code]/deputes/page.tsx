@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { DeputyCard } from "@lanadk/deputydex-ui";
-import { AnchorLayoutFixHeader } from "@/app/(ui)/component-library/template/sections/anchor-section-header-fix/anchor-layout-fix-header";
+import { AnchorLayoutFixHeader } from "lana-ui";
 import {
     buildGroupeDeputesBreadcrumbJsonLd,
     buildGroupeDeputesJsonLd,

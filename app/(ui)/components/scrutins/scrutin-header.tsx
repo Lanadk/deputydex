@@ -1,5 +1,5 @@
 import React from "react";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
+import { BadgeLib } from "lana-ui";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";

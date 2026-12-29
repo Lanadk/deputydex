@@ -1,15 +1,13 @@
 "use client";
 
 import React from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { BaseLayout, ErrorStateLib, AnchorSpacer } from "lana-ui";
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { ReglesGraphique } from "@/app/(ui)/components/methodologie/regles-graphique";
 import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { datasetsGateway } from "@/app/(ui)/gateways/datasets/datasets.gateway";
 import { avecMesures, valeursDe } from "@/app/(ui)/components/methodologie/mesures";
-import { AnchorSpacer } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-spacer";
 import { PartieGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie-graphique";
 import { PartieCalcul } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie-calcul";
 import { PartieChoix } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie-choix";

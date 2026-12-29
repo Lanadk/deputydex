@@ -2,9 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
-import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
-import { PersonLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
+import { BadgeLib, LinkCardLib, PersonLib } from "lana-ui";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { questionTitre } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";

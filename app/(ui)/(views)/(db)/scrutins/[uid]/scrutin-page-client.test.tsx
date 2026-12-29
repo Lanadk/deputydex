@@ -13,7 +13,8 @@ jest.mock("@/app/(ui)/section-engine/loader", () => ({
 jest.mock("@/app/(ui)/components/scrutins/scrutin-header", () => ({
     ScrutinHeader: ({ scrutin }: { scrutin: { titre: string } }) => <h1>{scrutin.titre}</h1>,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout", () => ({
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
     AnchorLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
 }));
 

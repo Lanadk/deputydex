@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
+import { BareButtonLib } from "lana-ui";
 import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
 import { SEARCH_KIND_ICONS, SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
 import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";

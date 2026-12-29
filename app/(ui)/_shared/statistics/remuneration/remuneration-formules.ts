@@ -1,4 +1,4 @@
-import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLibProps } from "lana-ui";
 
 /**
  * Formules de la rémunération estimée des députés (vues agg_*_remuneration* de

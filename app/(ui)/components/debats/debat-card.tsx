@@ -2,8 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
-import { PersonListLib } from "@/app/(ui)/component-library/molecules/person/person-lib";
+import { LinkCardLib, PersonListLib } from "lana-ui";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { estSeanceDeQuestions } from "@/app/domains/debats/seance-de-questions";
 import { compter } from "@/app/_shared/utils/compter";

@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proportion-bar/proportion-bar-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
+import { ProportionBarLib, TabsLib, tabPanelProps } from "lana-ui";
 import { segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { MESURES_PAROLE, MesureParole } from "@/app/(ui)/components/debats/prises-de-parole/mesures";
 import { SelectionParoleChiffres } from "@/app/(ui)/components/debats/prises-de-parole/selection-parole-chiffres";

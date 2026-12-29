@@ -1,7 +1,6 @@
-import type { LanaTone } from "@/app/(ui)/component-library/_core/utils/tones";
+import type { LanaTone, FormulaLibProps } from "lana-ui";
 import type { MethodologieFiche, MethodologieThemeId } from "@/app/(ui)/components/methodologie/methodologie.types";
 import type { CalculSqlFile } from "@/app/domains/datasets/calcul-sql";
-import type { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
 
 export type GraphiqueId =
     | "presence-comparaison"

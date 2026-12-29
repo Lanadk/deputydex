@@ -27,9 +27,9 @@ la référence technique côté contribution pour celui-ci.
 - Respectez la structure existante d'un domaine (`entities/`, `dto/`,
   `mappers/`, `repositories/`, `use-cases/`, `gateways/`) plutôt que d'en
   inventer une nouvelle — voir le domaine `groupes` comme référence.
-- Pour un nouveau composant d'UI, ajoutez sa démo (`constants` + `page.tsx`)
-  dans la component library et référencez-la dans
-  `component-library/page.tsx`, comme les composants existants.
+- Les composants d'UI génériques viennent du paquet
+  [`lana-ui`](https://github.com/Lanadk/lana-ui) : un nouveau composant générique
+  s'ajoute là-bas, avec sa démo et ses tests.
 
 ## Licence de vos contributions
 

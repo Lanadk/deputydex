@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
-import { BentoTileLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import { BentoTileLib } from "lana-ui";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import {
     KeyFigureCategory,

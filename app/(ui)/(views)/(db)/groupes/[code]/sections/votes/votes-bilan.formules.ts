@@ -1,4 +1,4 @@
-import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLibProps } from "lana-ui";
 
 /**
  * Formules du bilan des votes de la fiche groupe (agg_groupes_stats_votes_bilan

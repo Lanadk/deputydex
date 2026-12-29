@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import { BaseLayout } from "lana-ui";
 import { ApercuGraphique } from "@/app/(ui)/(views)/methodologie/apercu-graphique";
 import { Preuves } from "@/app/(ui)/(views)/methodologie/bibliotheque/preuves";
 import { RayonTheme } from "@/app/(ui)/(views)/methodologie/bibliotheque/rayon-theme";

@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { computeHemicycleSeats } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import type { HemicycleLegendItem, HemicycleSeatData } from "@/app/(ui)/section-engine";
-import { AvatarLib } from "@/app/(ui)/component-library/atoms/badge-avatar/avatar-picture-lib";
+import { AvatarLib } from "lana-ui";
 
 type ScrutinHemicyclePlanProps = {
     /** Sièges dans l'ordre de la salle, de la gauche vers la droite */

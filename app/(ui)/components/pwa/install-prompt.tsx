@@ -4,10 +4,8 @@ import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Share, SquarePlus } from "lucide-react";
-import { InstallPromptLib } from "@/app/(ui)/component-library/molecules/install-prompt/install-prompt-lib";
-import { useBreakpoint } from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
+import { InstallPromptLib, useBreakpoint, useMediaQuery } from "lana-ui";
 import { APP_NAME } from "@/app/_shared/seo/seo.config";
-import { useMediaQuery } from "@/app/(ui)/component-library/_core/hooks/use-media-query";
 import {
     INSTALL_PROMPT_DELAY_MS,
     INSTALL_PROMPT_STORAGE_KEY,

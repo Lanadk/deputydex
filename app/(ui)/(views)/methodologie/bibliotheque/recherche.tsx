@@ -1,5 +1,5 @@
 import React from "react";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
+import { InputLib } from "lana-ui";
 import type { MethodologieTheme } from "@/app/(ui)/components/methodologie/methodologie.types";
 
 export function Recherche({ valeur, onChange, themes }: Readonly<{ valeur: string; onChange: (valeur: string) => void; themes: MethodologieTheme[] }>) {

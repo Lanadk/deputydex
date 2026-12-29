@@ -2,10 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
+import { BareButtonLib, ErrorStateLib, SpinnerLib, TablePaginationLib } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
 import { changeKind } from "@/app/(ui)/components/search/search-filters";

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CodeViewerLib } from "@/app/(ui)/component-library/molecules/code-viewer/code-viewer-lib";
+import { CodeViewerLib } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { DEPOT_CALCULS, estFichierDuSite } from "@/app/domains/datasets/calcul-sql";
 import { lignesDuPassage } from "@/app/(ui)/components/methodologie/calcul/balises";
