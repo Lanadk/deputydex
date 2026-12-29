@@ -4,10 +4,9 @@ WORKDIR /app
 
 # Copie les fichiers de dépendances en premier (cache Docker)
 COPY package*.json ./
-COPY app/infrastructure/db/prisma ./app/infrastructure/db/prisma/
 
 # --ignore-scripts : aucun script d'installation des dépendances n'est exécuté ;
-# aucun n'est nécessaire (prisma generate est lancé par `npm run build`).
+# aucun n'est nécessaire.
 RUN npm ci --ignore-scripts
 
 # Copie le reste du code
@@ -30,7 +29,6 @@ RUN addgroup --system --gid 1001 nodejs && \
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder /app/app/infrastructure/db/prisma ./app/infrastructure/db/prisma
 
 USER nextjs
 

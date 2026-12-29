@@ -7,7 +7,7 @@ export type SqlQueryRecord = {
     offsetMs: number;
 };
 
-/** Un appel d'API, mesuré côté serveur (dans `cachedResult` / `resultToResponse`). */
+/** Un appel d'API, mesuré par deputydex-api (même forme dans son `dev-perf.types.ts`). */
 export type ApiCallRecord = {
     id: number;
     /** Horodatage de fin (ms depuis epoch) */

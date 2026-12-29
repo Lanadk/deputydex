@@ -4,7 +4,7 @@ import { REMUNERATION_METHODOLOGIE } from "@/app/domains/statistics/references/r
 
 // Branché sur de vraies tables agrégées (agg_groupes_stats_parite,
 // agg_groupes_effectifs_legislature, agg_groupes_stats_cohesion_mensuelle),
-// voir STAT_HANDLERS dans app/api/statistics/[domain]/[statId]/route.ts.
+// voir STAT_HANDLERS dans deputydex-api.
 
 /** Méthodologie commune des stats de présence des groupes (vues `agg_groupes_presence*` de deputydex-data). */
 const GROUPES_PRESENCE_METHODOLOGIE =

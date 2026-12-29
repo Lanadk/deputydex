@@ -4,8 +4,6 @@ import "@testing-library/jest-dom";
 import GraphiqueClient from "@/app/(ui)/(views)/methodologie/graphiques/[id]/graphique-client";
 import { sectionDuGraphique } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/sources-graphiques";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
-import { estFichierDuSite } from "@/app/domains/datasets/calcul-sql";
-import { readFileSync } from "fs";
 import { GRAPHIQUES_PRESENCE } from "@/app/(ui)/components/methodologie/explications/presence";
 import { lignesDuPassage } from "@/app/(ui)/components/methodologie/calcul/balises";
 import { datasetsGateway } from "@/app/(ui)/gateways/datasets/datasets.gateway";
@@ -92,15 +90,6 @@ describe("page d'un graphique", () => {
 
     it("retrouve le bloc affiché par chaque page", () => {
         for (const { id } of GRAPHIQUES) expect([id, sectionDuGraphique(id)?.blocks.length]).toEqual([id, 1]);
-    });
-
-    it("trouve dans les fichiers de ce dépôt chaque passage qu'une page annonce", () => {
-        const passages = GRAPHIQUES.flatMap((g) => g.etapes.map((e) => e.code)).filter((code) => estFichierDuSite(code.fichier));
-
-        expect(passages.length).toBeGreaterThan(0);
-        for (const { fichier, passage } of passages) {
-            expect([passage, lignesDuPassage(readFileSync(fichier, "utf-8"), passage) !== null]).toEqual([passage, true]);
-        }
     });
 
     it("affiche chaque page, jusqu'à la figure de sa dernière étape", () => {

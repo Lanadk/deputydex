@@ -28,13 +28,8 @@ const config: Config = {
         '^@/(.*)$': '<rootDir>/$1',
         '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
         '^server-only$': '<rootDir>/__mocks__/server-only.ts',
-        '^next/cache$': '<rootDir>/__mocks__/next-cache.ts',
     },
-    // scripts/db_tests et scripts/github_actions_tests sont des scaffolds legacy
-    // (code mort/commenté, cf. CLAUDE.md) — pas de vrais tests, on les exclut de
-    // la collecte pour ne pas faire échouer `npm test` sur du code hors-sujet.
-    // Les autres tests de scripts/ (règles de conformité) sont lancés.
-    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/scripts/db_tests/', '<rootDir>/scripts/github_actions_tests/'],
+    testPathIgnorePatterns: ['<rootDir>/node_modules/'],
     // Rapport de couverture pour consultation locale : un résumé dans le
     // terminal + une page HTML navigable (coverage/index.html). Pas de format
     // jacoco — c'est un format Java (outil JaCoCo) que Jest/Istanbul ne
@@ -46,10 +41,9 @@ const config: Config = {
         'app/**/*.{ts,tsx}',
         '!app/**/*.d.ts',
         '!app/**/*.test.{ts,tsx}',
-        '!app/infrastructure/db/generated/**',
         // Fichiers de types seuls (aucun code exécutable) : v8 les compterait comme entièrement non couverts.
         '!app/domains/**/{dto,entities}/**',
-        '!app/domains/**/{repositories,gateways}/I*.ts',
+        '!app/domains/**/gateways/I*.ts',
         // Parenthèses échappées : micromatch lirait `(ui)` comme un groupe.
         '!app/\\(ui\\)/section-engine/**/*.types.ts',
     ],

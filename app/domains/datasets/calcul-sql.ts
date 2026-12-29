@@ -39,14 +39,14 @@ export const CALCUL_SQL = {
     debatsOrateurs: "debats/aggregations/agg_debats_orateurs.sql",
     debatsCamps: "debats/aggregations/agg_debats_camps.sql",
     calendrier: "calendar/aggregations/agg_activity_calendar_mv.sql",
-    niveauxCalendrier: "app/domains/deputes/mappers/depute-activity.mapper.ts",
-    hemicycle: "app/domains/scrutins/scrutin-hemicycle.ts",
-    siegesScrutin: "app/infrastructure/scrutins/repositories/prisma-scrutin-detail.repository.ts",
+    niveauxCalendrier: "src/domains/deputes/mappers/depute-activity.mapper.ts",
+    hemicycle: "src/domains/scrutins/scrutin-hemicycle.ts",
+    siegesScrutin: "src/infrastructure/scrutins/repositories/prisma-scrutin-detail.repository.ts",
 } as const;
 
 export type CalculSqlFile = (typeof CALCUL_SQL)[keyof typeof CALCUL_SQL];
 
-export const estFichierDuSite = (fichier: CalculSqlFile) => fichier.endsWith(".ts");
+export const estFichierDeLApi = (fichier: CalculSqlFile) => fichier.endsWith(".ts");
 
 export const estCalculSql = (fichier: string): fichier is CalculSqlFile =>
     (Object.values(CALCUL_SQL) as string[]).includes(fichier);

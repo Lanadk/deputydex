@@ -9,7 +9,7 @@ const KEBAB_WITH_SUFFIXES = `${KEBAB}*(.${KEBAB})`;
 // kebab, (groupe-de-routes), [segmentDynamique], _prive. Le preset
 // NEXT_JS_APP_ROUTER_CASE refuse un chiffre en tête (`3d-card`).
 const FOLDER = `@(${KEBAB}|\\(${KEBAB}\\)|\\[+([a-zA-Z0-9])\\]|_${KEBAB})`;
-const PORT_FILES = ["app/domains/*/repositories/*.ts", "app/domains/*/gateways/*.ts"];
+const PORT_FILES = ["app/domains/*/gateways/*.ts"];
 const NOT_TEST = "!(*.test|*.test-helpers).ts";
 const TESTS = ["app/**/*.test.{ts,tsx}", "app/**/*.test-helpers.{ts,tsx}"];
 
@@ -32,17 +32,9 @@ const rule = (id, text) => `[${id} · ${THEMES[id.split("-")[0]]}] ${text} → d
 const APP = "^(@/app/|(\\.\\./)+)";
 const NO_NEXT = { regex: "^next(/|$)", message: rule("ARCH-02", "Le domaine ne dépend pas de Next.") };
 const NO_REACT = { regex: "^react(-dom)?(/|$)", message: rule("ARCH-03", "Le domaine et _shared ne dépendent pas de React.") };
-const NO_PRISMA = {
-  regex: "^@prisma/|/generated/prisma(/|$)",
-  message: rule("ARCH-04", "Prisma ne s'importe que dans app/infrastructure : définissez un port dans le domaine et faites-le implémenter par l'infra."),
-};
-const NO_UI_INFRA = {
-  regex: `${APP}infrastructure(/|$)`,
-  message: rule("ARCH-08", "L'UI n'importe pas l'infrastructure : passez par une gateway (app/(ui)/gateways) et une route API."),
-};
-const NO_UI_USE_CASE = {
-  regex: `${APP}domains/[^/]+/use-cases(/|$)`,
-  message: rule("ARCH-09", "L'UI n'appelle pas un use-case serveur : passez par une gateway et une route API (seuls les page.tsx serveur le font)."),
+const NO_DATABASE = {
+  regex: "^(@prisma/|prisma$|pg$)",
+  message: rule("ARCH-04", "Le site n'accède pas à la base : ajoutez la lecture à deputydex-api, puis une gateway (app/(ui)/gateways)."),
 };
 const NO_UI_API = {
   regex: `${APP}api(/|$)`,
@@ -55,8 +47,8 @@ const NO_UNWRAP = {
 };
 // Une seule config de no-restricted-imports s'applique à un fichier : chaque
 // bloc qui la redéfinit reprend ces motifs, valables partout.
-const EVERYWHERE_IMPORTS = [NO_UNWRAP];
-const UI_IMPORTS = [NO_UI_INFRA, NO_UI_USE_CASE, NO_UI_API, NO_PRISMA, ...EVERYWHERE_IMPORTS];
+const EVERYWHERE_IMPORTS = [NO_UNWRAP, NO_DATABASE];
+const UI_IMPORTS = [NO_UI_API, ...EVERYWHERE_IMPORTS];
 const NO_SECTION_ENGINE_DEEP = {
   regex: "section-engine/(?!loader$)",
   message: rule("ARCH-15", "Hors du moteur de sections, importez son API publique : `@/app/(ui)/section-engine` (déclaration : defineSection, registries, types) ou `@/app/(ui)/section-engine/loader` (rendu : SectionBlockLoader), pas ses sous-dossiers. Un export qui manque s'ajoute à index.ts."),
@@ -91,10 +83,6 @@ const EVERYWHERE_SYNTAX = [
   {
     selector: "CallExpression[callee.property.name=/^reduce(Right)?$/][arguments.length=1]",
     message: rule("TS-04", "Pas de `reduce` sans valeur initiale (il lève sur un tableau vide) : passez-en une, ou utilisez maxBy / minBy (app/_shared/utils/max-by.ts)."),
-  },
-  {
-    selector: "CallExpression[callee.name='cachedRead'] CallExpression[callee.name=/UseCase$/]",
-    message: rule("ERR-08", "Un use-case se met en cache avec cachedResult, pas cachedRead : cachedRead garderait un DB_ERROR en cache pendant tout le TTL."),
   },
 ];
 const NO_CATCH_CONSOLE = {
@@ -159,37 +147,34 @@ const eslintConfig = defineConfig([
     },
   },
 
-  // Frontières de l'architecture hexagonale (voir docs/1.CLEAN-ARCHI_server_side.md).
+  // Frontières de l'architecture (voir docs/1.CLEAN-ARCHI.md).
   // Tout ce bloc et les suivants sont vérifiés en CI (job `lint`) : voir
   // docs/9.CONFORMITE.md pour la liste des règles et ce qui reste à la revue.
 
-  // Le domaine ne dépend ni de l'infrastructure, ni de l'UI, ni des routes, ni
-  // de Next, React ou Prisma ; il ne fait ni fetch ni accès au DOM.
+  // Le domaine ne dépend ni de l'UI, ni des routes, ni de Next ou React ; il ne fait ni fetch ni accès au DOM.
   {
     files: ["app/domains/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {
         patterns: [
           {
-            regex: `${APP}(infrastructure|\\(ui\\)|api)(/|$)`,
-            message: rule("ARCH-01", "Le domaine ne dépend pas de l'infrastructure, de l'UI ni des routes : définissez le type dans le domaine (port, entité) et faites-le implémenter par l'infra."),
+            regex: `${APP}(\\(ui\\)|api)(/|$)`,
+            message: rule("ARCH-01", "Le domaine ne dépend ni de l'UI ni des routes : définissez le type dans le domaine."),
           },
           NO_NEXT,
           NO_REACT,
-          NO_PRISMA,
           ...EVERYWHERE_IMPORTS,
         ],
       }],
       "no-restricted-globals": ["error",
         ...["fetch", "window", "document", "localStorage", "sessionStorage"].map((name) => ({
           name,
-          message: rule("ARCH-05", "Le domaine ne fait ni appel HTTP ni accès au navigateur : déclarez un port (gateway, repository) que l'infra ou l'UI implémente."),
+          message: rule("ARCH-05", "Le domaine ne fait ni appel HTTP ni accès au navigateur : déclarez un port (gateway) que l'UI implémente."),
         })),
       ],
     },
   },
-  // Result pattern (docs/2.RESULT-PATTERN_server_side.md) : le domaine renvoie
-  // err(...) au lieu de lever, et ne journalise pas (fromRepository le fait).
+  // Le domaine renvoie un Result au lieu de lever, et ne journalise pas.
   {
     files: ["app/domains/**/*.{ts,tsx}"],
     ignores: TESTS,
@@ -197,15 +182,15 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error",
         {
           selector: "ThrowStatement",
-          message: rule("ERR-01", "Le domaine ne lève pas : renvoyez un Result (err(\"NOT_FOUND\"), err(\"INVALID_INPUT\")…). Une panne du repository devient DB_ERROR via fromRepository."),
+          message: rule("ERR-01", "Le domaine ne lève pas : renvoyez un Result (err(\"NOT_FOUND\"), err(\"INVALID_INPUT\")…)."),
         },
-        noConsole("ERR-02", "Le domaine ne journalise pas : il renvoie un Result, fromRepository journalise les pannes."),
+        noConsole("ERR-02", "Le domaine ne journalise pas : il renvoie un Result."),
         ...EVERYWHERE_SYNTAX,
       ],
     },
   },
 
-  // _shared est neutre : ni React, ni Prisma, ni métier, ni UI, ni infra, ni routes.
+  // _shared est neutre : ni React, ni métier, ni UI, ni routes.
   // Next reste permis (cache, NextResponse).
   {
     files: ["app/_shared/**/*.{ts,tsx}"],
@@ -214,87 +199,22 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": ["error", {
         patterns: [
           {
-            regex: `${APP}(domains|infrastructure|\\(ui\\)|api)(/|$)`,
-            message: rule("ARCH-06", "app/_shared est neutre : il ne dépend ni du métier, ni de l'infra, ni de l'UI, ni des routes. Déplacez le code dans la couche qui le possède."),
+            regex: `${APP}(domains|\\(ui\\)|api)(/|$)`,
+            message: rule("ARCH-06", "app/_shared est neutre : il ne dépend ni du métier, ni de l'UI, ni des routes. Déplacez le code dans la couche qui le possède."),
           },
           NO_REACT,
-          NO_PRISMA,
           ...EVERYWHERE_IMPORTS,
         ],
       }],
     },
   },
 
-  // L'infrastructure ne dépend ni de l'UI ni des routes.
-  {
-    files: ["app/infrastructure/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          {
-            regex: `${APP}(\\(ui\\)|api)(/|$)`,
-            message: rule("ARCH-07", "L'infrastructure implémente les ports du domaine : elle ne dépend ni de l'UI ni des routes."),
-          },
-          ...EVERYWHERE_IMPORTS,
-        ],
-      }],
-    },
-  },
-  // Un repository lève en gardant la cause, sans journaliser (le use-case le fait).
-  {
-    files: ["app/infrastructure/**/repositories/*.ts"],
-    ignores: TESTS,
-    rules: {
-      "no-restricted-syntax": ["error",
-        {
-          selector: "ThrowStatement > NewExpression[callee.name='Error'][arguments.length<2]",
-          message: rule("ERR-03", "Un repository lève en gardant la cause : `throw new Error(message, { cause: error })`."),
-        },
-        noConsole("ERR-04", "Un repository ne journalise pas : il lève, fromRepository journalise la panne."),
-        ...EVERYWHERE_SYNTAX,
-      ],
-    },
-  },
-
-  // Une route passe par le repository de l'infra, jamais par Prisma directement.
-  {
-    files: ["app/api/**/*.ts"],
-    ignores: TESTS,
-    rules: {
-      "no-restricted-imports": ["error", {
-        patterns: [
-          NO_PRISMA,
-          { regex: `${APP}infrastructure/db/prisma(/|$)`, message: NO_PRISMA.message },
-          ...EVERYWHERE_IMPORTS,
-        ],
-      }],
-    },
-  },
-
-  // Une route ne met pas un use-case dans un try/catch : ses pannes arrivent
-  // déjà en DB_ERROR, et resultToResponse est le seul à choisir le statut HTTP.
-  // Un try autour d'un JSON.parse ou d'un req.json() reste permis.
-  {
-    files: ["app/api/**/route.ts"],
-    rules: {
-      "no-restricted-syntax": ["error",
-        {
-          selector: "TryStatement:has(CallExpression[callee.name=/UseCase$|^cachedResult$|^cachedRead$/])",
-          message: rule("ERR-05", "Pas de try/catch autour d'un use-case dans une route : déclarez-la avec createReadRoute (ou cachedResult + resultToResponse)."),
-        },
-        ...EVERYWHERE_SYNTAX,
-      ],
-    },
-  },
-
-  // L'UI passe par les gateways. Exceptions : les page.tsx serveur, racines de
-  // composition qui appellent un use-case avec son repository (generateMetadata),
-  // et leurs tests qui mockent ce repository.
+  // L'UI passe par les gateways, pages serveur comprises.
   // Le moteur de sections s'utilise par son index (ARCH-15) ; à l'intérieur, on
   // importe le module voulu : passer par l'index créerait un cycle.
   {
     files: ["app/(ui)/**/*.{ts,tsx}"],
-    ignores: ["app/(ui)/**/page.tsx", "app/(ui)/section-engine/**", ...TESTS],
+    ignores: ["app/(ui)/section-engine/**", ...TESTS],
     rules: {
       "no-restricted-imports": ["error", { patterns: [...UI_IMPORTS, NO_SECTION_ENGINE_DEEP] }],
     },
@@ -395,13 +315,10 @@ const eslintConfig = defineConfig([
           "app/**/*.{ts,tsx}": KEBAB_WITH_SUFFIXES,
           [`app/domains/*/dto/${NOT_TEST}`]: "*.dto",
           [`app/domains/*/entities/${NOT_TEST}`]: "*.entity",
-          [`app/domains/*/mappers/${NOT_TEST}`]: "*.mapper",
-          [`app/domains/*/use-cases/${NOT_TEST}`]: "*.use-case",
           [`app/domains/*/filters/${NOT_TEST}`]: "*.filters",
-          [`app/infrastructure/*/repositories/${NOT_TEST}`]: "*.repository",
           [`app/*/gateways/*/${NOT_TEST}`]: "*.gateway",
         },
-        { errorMessage: rule("NOM-02", "Le fichier {{ target }} doit être en kebab-case, avec le suffixe du rôle de son dossier (.dto, .use-case, .repository…).") },
+        { errorMessage: rule("NOM-02", "Le fichier {{ target }} doit être en kebab-case, avec le suffixe du rôle de son dossier (.dto, .gateway…).") },
       ],
     },
   },
@@ -411,8 +328,8 @@ const eslintConfig = defineConfig([
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-naming-convention": ["error",
-        { "app/**/*.ts": "I+([A-Za-z0-9])@(Repository|Gateway)" },
-        { errorMessage: rule("NOM-03", "Le port {{ target }} se nomme I…Repository.ts ou I…Gateway.ts, comme l'interface qu'il exporte.") },
+        { "app/**/*.ts": "I+([A-Za-z0-9])Gateway" },
+        { errorMessage: rule("NOM-03", "Le port {{ target }} se nomme I…Gateway.ts, comme l'interface qu'il exporte.") },
       ],
     },
   },
@@ -425,10 +342,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Artefacts locaux gitignored mais pas ignorés par défaut par
-    // eslint-config-next : sans ça, lint après un `test:coverage` ou un
-    // `prisma:generate` local fait exploser eslint sur du code généré/vendor.
+    // eslint-config-next : sans ça, lint après un `test:coverage` local fait exploser eslint sur du code généré.
     "coverage/**",
-    "app/infrastructure/db/generated/**",
   ]),
 ]);
 
