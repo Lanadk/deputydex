@@ -1,4 +1,4 @@
-import type { TileGridItem } from "@/app/(ui)/component-library/molecules/tile-grid/tile-grid-lib";
+import type { TileGridItem } from "lana-ui";
 import type { VueFigure } from "@/app/(ui)/components/methodologie/explication.types";
 
 export type Figure<T extends VueFigure["type"]> = Extract<VueFigure, { type: T }>;

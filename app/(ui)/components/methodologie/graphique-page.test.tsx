@@ -17,11 +17,11 @@ jest.mock("react-syntax-highlighter", () => ({
         <pre>{children.split("\n").map((ligne, i) => <div key={i} {...lineProps?.(i + 1)}>{ligne}</div>)}</pre>
     ),
 }));
-jest.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({ vscDarkPlus: {} }), { virtual: true });
 // Le graphique lui-même est celui de la fiche député, testé là-bas.
 jest.mock("@/app/(ui)/section-engine/loader", () => ({ SectionBlockLoader: () => null }));
 jest.mock("@/app/(ui)/providers/legislature-provider", () => ({ useLegislature: () => ({ legislature: null }) }));
-jest.mock("@/app/(ui)/component-library/template/base-layout/base-layout-lib", () => ({
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
     BaseLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 

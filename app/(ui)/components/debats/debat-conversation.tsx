@@ -3,14 +3,16 @@
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import React, { useRef, useState } from "react";
 import { Mic } from "lucide-react";
-import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { MatchNavigatorLib } from "@/app/(ui)/component-library/molecules/match-navigator/match-navigator-lib";
-import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proportion-bar/proportion-bar-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
+import {
+    HeroPanelLib,
+    ButtonLib,
+    KpiCardLib,
+    FilterPanelLib,
+    InputLib,
+    MatchNavigatorLib,
+    ProportionBarLib,
+    SelectLib,
+} from "lana-ui";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { choix, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { libelleCamp, segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";

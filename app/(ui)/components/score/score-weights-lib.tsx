@@ -2,12 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import { HeadingInfoLib } from "@/app/(ui)/component-library/molecules/heading-info/heading-info-lib";
-import { RadioCardsLib } from "@/app/(ui)/component-library/molecules/radio-cards/radio-cards-lib";
-import { RangeStepperLib } from "@/app/(ui)/component-library/molecules/range-stepper/range-stepper-lib";
-import { StatusBannerLib } from "@/app/(ui)/component-library/molecules/status-banner/status-banner-lib";
-import { TargetTotalLib } from "@/app/(ui)/component-library/molecules/target-total/target-total-lib";
+import { AccordionLib, HeadingInfoLib, RadioCardsLib, RangeStepperLib, StatusBannerLib, TargetTotalLib } from "lana-ui";
 
 /** Poids de chaque thème, par id, en % du score : un barème appliqué fait 100. */
 export type PoidsScore = Readonly<Record<string, number>>;

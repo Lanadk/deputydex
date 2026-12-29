@@ -1,4 +1,4 @@
-import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLibProps } from "lana-ui";
 
 /**
  * Textes du score du député (carte d'arène et son détail). Les données

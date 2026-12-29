@@ -3,10 +3,8 @@
 import React, {useState} from "react";
 import {usePathname} from "next/navigation";
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {SpanLib} from "@/app/(ui)/component-library/atoms/span/span-lib";
+import { ButtonLib, SpanLib, BadgeLib } from "lana-ui";
 import {Landmark, X} from "lucide-react";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 
 /**
  * Pages où le sélecteur n'a pas de sens : la barre qui le porte n'y est pas affichée non plus.

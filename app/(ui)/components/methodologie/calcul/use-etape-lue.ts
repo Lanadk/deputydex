@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { activeAnchor } from "@/app/(ui)/component-library/template/sections/anchor-section/active-anchor";
+import { activeAnchor } from "lana-ui";
 
 const GRAND_ECRAN = "(min-width: 1024px)";
 

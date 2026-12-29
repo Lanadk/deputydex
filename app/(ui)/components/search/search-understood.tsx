@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
+import { BareButtonLib } from "lana-ui";
 import type { BreakdownDTO, DeputyCountDTO, InterpretationDTO } from "@/app/domains/search/dto/search-result.dto";
 
 type Props = {

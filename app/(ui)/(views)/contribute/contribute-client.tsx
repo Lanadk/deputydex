@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import {PageContentLib} from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import {
+    BaseLayout,
+    PageHeaderLib,
+    PageContentLib,
+    ButtonLib,
+    BadgeLib,
     DifficultyGaugeLib,
-    type DifficultyLevel
-} from "@/app/(ui)/component-library/molecules/difficulty-gauge/difficulty-gauge-lib";
+    type DifficultyLevel,
+} from "lana-ui";
 import {
     Bug,
     Lightbulb,

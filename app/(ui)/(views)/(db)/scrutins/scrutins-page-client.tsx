@@ -3,21 +3,24 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import {
+    BaseLayout,
+    PageHeaderLib,
+    InputLib,
+    SelectLib,
+    ColumnDef,
+    TableLib,
+    TablePaginationLib,
+    BadgeLib,
+    FilterPanelLib,
+} from "lana-ui";
 import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
 import { listeScrutinsSubtitle, listeScrutinsTitle } from "@/app/_shared/seo/assemblee-titles";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { ColumnDef, TableLib } from "@/app/(ui)/component-library/molecules/table/table-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
-import { BadgeLib } from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
 import { ALL, countActiveFilters, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 
 const PORTEE_OPTIONS = [

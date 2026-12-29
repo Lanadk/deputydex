@@ -1,13 +1,12 @@
 "use client";
 
 import React from "react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
+import { BareButtonLib, TooltipLib, TooltipPlacement } from "lana-ui";
 import { ArenaBadgeLib, ArenaBadgeLibProps } from "@/app/(ui)/components/arena/arena-badge-lib";
 import { ARENA_BADGE_STYLES } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import { ArenaBadgeLabeledLib } from "@/app/(ui)/components/arena/arena-badge-labeled-lib";
 import { ArenaBadgeProgressBarLib } from "@/app/(ui)/components/arena/arena-badge-progress-bar-lib";
 import { ArenaBadgeStatusLib } from "@/app/(ui)/components/arena/arena-badge-status-lib";
-import { TooltipLib, TooltipPlacement } from "@/app/(ui)/component-library/molecules/tooltip/tooltip-lib";
 
 export type ArenaBadgeTooltipLibProps = ArenaBadgeLibProps & {
     /** Badge seul (atome ArenaBadgeLib), sans son nom dessous (molécule ArenaBadgeLabeledLib, par défaut) */

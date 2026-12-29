@@ -1,9 +1,7 @@
 "use client";
 
 import React from "react";
-import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
+import { FormulaLib, AccordionLib, ComingSoonLib } from "lana-ui";
 import type {EngineExtensions} from "@/app/(ui)/section-engine/core/engine-extensions.types";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 

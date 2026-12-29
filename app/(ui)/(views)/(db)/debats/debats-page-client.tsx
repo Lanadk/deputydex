@@ -3,15 +3,17 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { HeroPanelLib } from "@/app/(ui)/component-library/molecules/hero-panel/hero-panel-lib";
-import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { FilterPanelLib } from "@/app/(ui)/component-library/molecules/filter-panel/filter-panel-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { SkeletonCardsLib } from "@/app/(ui)/component-library/molecules/skeleton-cards/skeleton-cards-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
+import {
+    BaseLayout,
+    HeroPanelLib,
+    AccordionLib,
+    ErrorStateLib,
+    FilterPanelLib,
+    InputLib,
+    SelectLib,
+    SkeletonCardsLib,
+    TablePaginationLib,
+} from "lana-ui";
 import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
 import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import { ThemesQuestions } from "@/app/(ui)/(views)/(db)/debats/themes-questions";

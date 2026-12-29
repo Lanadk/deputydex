@@ -1,11 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { ToggleSwitchLib } from "@/app/(ui)/component-library/molecules/toggle-switch/toggle-switch-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
+import { BaseLayout, PageHeaderLib, ButtonLib, ToggleSwitchLib, TabsLib, tabPanelProps } from "lana-ui";
 import { DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DEV_PERF_MAX_RECORDS } from "@/app/_shared/dev-perf/dev-perf.config";
 import { groupSqlQueries, summarizeByDomain, summarizePages } from "@/app/_shared/dev-perf/dev-perf.aggregate";

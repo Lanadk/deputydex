@@ -1,4 +1,4 @@
-import { IconLibType } from "@/app/(ui)/component-library/types/icons.types";
+import { IconLibType } from "lana-ui";
 import { StatDomain } from "@/app/_shared/statistics/stat-scope.types";
 import { StatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stat-definition.types";
 

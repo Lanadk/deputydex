@@ -1,8 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { BaseLayout, ErrorStateLib } from "lana-ui";
 import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversation";
 import type { PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
 import { perimetreSeance } from "@/app/domains/debats/prises-de-parole-perimetre";

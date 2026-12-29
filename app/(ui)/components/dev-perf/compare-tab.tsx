@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
+import { ButtonLib, InputLib } from "lana-ui";
 import { DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
 import {
     buildBaseline,

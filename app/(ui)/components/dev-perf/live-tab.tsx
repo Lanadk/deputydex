@@ -1,11 +1,8 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { SelectLib, SelectOption } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { BarChartLib, BarChartSeriesConfig } from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
-import { LineChartLib, LineChartSeriesConfig } from "@/app/(ui)/component-library/molecules/chart/line-chart/line-chart-lib";
+import { ButtonLib, KpiCardLib, SelectLib, SelectOption } from "lana-ui";
+import { BarChartLib, BarChartSeriesConfig, LineChartLib, LineChartSeriesConfig } from "lana-ui/charts";
 import { ClientPerfRecord } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DISTRIBUTION_PERCENTILES, distributionChartRows, liveData } from "@/app/_shared/dev-perf/dev-perf.aggregate";
 import { card, formatAvgP95, Ms, SectionTitle, td, tdNum, th, thNum } from "@/app/(ui)/components/dev-perf/dev-perf-ui";

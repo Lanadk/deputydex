@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { BaseLayout, ErrorStateLib } from "lana-ui";
 import { isErr } from "@/app/_shared/result-pattern/result";
 import { getInterventionDebatUseCase } from "@/app/domains/debats/use-cases/get-intervention-debat.use-case";
 import { prismaDebatsRepository } from "@/app/infrastructure/debats/repositories/prisma-debats.repository";

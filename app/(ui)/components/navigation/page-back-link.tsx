@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { BackLinkLib } from "@/app/(ui)/component-library/atoms/back-link/back-link-lib";
+import { BackLinkLib } from "lana-ui";
 import { getBackTarget } from "@/app/(ui)/components/navigation/back-navigation";
 import { usePreviousPath } from "@/app/(ui)/components/navigation/navigation-history-provider";
 

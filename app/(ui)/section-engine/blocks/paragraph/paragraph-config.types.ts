@@ -1,5 +1,4 @@
-import type {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import type {CalloutVariant} from "@/app/(ui)/component-library/molecules/callout/callout-lib";
+import type { FormulaLibProps, CalloutVariant } from "lana-ui";
 
 export type ParagraphItem =
     | { type: "text"; content: string }

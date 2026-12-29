@@ -3,9 +3,7 @@
 import React from "react";
 import type { DeputeCardData, GroupCardData } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
 import type { CardRenderers } from "@/app/(ui)/section-engine/blocks/card/card-renderer.types";
-import { KpiBarCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { SummaryListCardLib } from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
+import { KpiBarCardLib, KpiCardLib, SummaryListCardLib } from "lana-ui";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import { DeputeMiniCard } from "@lanadk/deputydex-ui";
 import { GroupCard } from "@lanadk/deputydex-ui";

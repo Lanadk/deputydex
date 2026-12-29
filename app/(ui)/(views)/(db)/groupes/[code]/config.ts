@@ -1,6 +1,6 @@
 import {CalendarDays, Users, Vote} from "lucide-react";
 import type { PageSection } from "@/app/(ui)/section-engine";
-import {TabDefinition} from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
+import { TabDefinition } from "lana-ui";
 import {GROUPE_ACTIVITE_SECTION} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/activite/activite.sections";
 import {GROUPE_COMPOSITION_SECTION} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/composition/composition.sections";
 import {GROUPE_MEMBRES_SECTION} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/composition/membres.sections";

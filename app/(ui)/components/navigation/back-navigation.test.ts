@@ -15,7 +15,7 @@ describe("cibleRetour", () => {
         expect(getBackTarget(pathname, null)).toEqual({ href, label });
     });
 
-    it.each(["/", "/deputes", "/statistics", "/component-library", "/inconnue"])("aucun retour sur %s", (pathname) => {
+    it.each(["/", "/deputes", "/statistics", "/inconnue"])("aucun retour sur %s", (pathname) => {
         expect(getBackTarget(pathname, "/scrutins")).toBeNull();
     });
 });

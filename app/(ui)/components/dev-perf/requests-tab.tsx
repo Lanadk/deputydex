@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BarChartLib, BarChartSeriesConfig } from "@/app/(ui)/component-library/molecules/chart/bar-chart/bar-chart-lib";
+import { BarChartLib, BarChartSeriesConfig } from "lana-ui/charts";
 import {
     cacheSpeedup,
     DomainSummary,

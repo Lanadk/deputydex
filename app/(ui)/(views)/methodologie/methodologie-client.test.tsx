@@ -6,7 +6,8 @@ import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodol
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
 
-jest.mock("@/app/(ui)/component-library/template/base-layout/base-layout-lib", () => ({
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
     BaseLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 

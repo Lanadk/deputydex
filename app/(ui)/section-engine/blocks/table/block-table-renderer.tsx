@@ -1,15 +1,18 @@
 "use client";
 
 import React, {useMemo, useState} from "react";
-import {TableLib} from "@/app/(ui)/component-library/molecules/table/table-lib";
-import {FilterBarLib} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib";
-import {TableExportActions} from "@/app/(ui)/component-library/molecules/table/components/table-export-actions";
-import {exportRows} from "@/app/(ui)/component-library/_core/export/export-rows";
+import {
+    TableLib,
+    FilterBarLib,
+    TableExportActions,
+    exportRows,
+    FilterBarQuery,
+    AnyRow,
+    applyFilterBarQueryClient,
+    useBreakpoint,
+    TablePaginationLib,
+} from "lana-ui";
 import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
-import {FilterBarQuery} from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
-import {AnyRow, applyFilterBarQueryClient} from "@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib.client-query";
-import {useBreakpoint} from "@/app/(ui)/component-library/_core/hooks/use-breakpoint";
-import {TablePaginationLib} from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
 
 /** Lignes affichées par page sur téléphone, sauf `mobilePageSize` dans la config du tableau. */
 const MOBILE_PAGE_SIZE = 5;

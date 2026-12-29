@@ -1,4 +1,4 @@
-import { AnchorSection } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor.types";
+import { AnchorSection } from "lana-ui";
 import { BlockDataWrapper, SectionBlock } from "@/app/(ui)/section-engine/core/section-block.types";
 import { ActivityCalendarDetailItem } from "@/app/(ui)/section-engine/blocks/activity-calendar/activity-calendar-config.types";
 

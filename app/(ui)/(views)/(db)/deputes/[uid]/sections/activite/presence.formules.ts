@@ -1,4 +1,4 @@
-import { FormulaLegendItem, FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLegendItem, FormulaLibProps } from "lana-ui";
 import { L_A, L_C, L_M, L_N, L_P, L_PC, L_PS, L_S, L_VP, NOTE_BORNE_BASSE, NOTE_CENSURE, NOTE_VOLUME } from "@/app/(ui)/_shared/statistics/presence/presence-legende";
 
 /**

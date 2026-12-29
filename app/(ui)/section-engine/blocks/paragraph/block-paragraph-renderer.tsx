@@ -3,9 +3,7 @@
 import React from "react";
 import { TrendingUp, TrendingDown, Minus, ExternalLink } from "lucide-react";
 import { ParagraphItem } from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
-import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import {CalloutLib} from "@/app/(ui)/component-library/molecules/callout/callout-lib";
+import { FormulaLib, AccordionLib, CalloutLib } from "lana-ui";
 import {assertNever} from "@/app/_shared/utils/assert-never";
 
 interface BlockParagraphRendererProps {

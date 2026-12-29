@@ -1,6 +1,5 @@
 import React from "react";
-import { AccordionLib } from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { AccordionLib, FormulaLib } from "lana-ui";
 import { CalculPasAPas } from "@/app/(ui)/components/methodologie/calcul/calcul-pas-a-pas";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { Partie } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie";

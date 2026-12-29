@@ -4,7 +4,7 @@ import { createContext, Suspense, useCallback, useContext, useMemo, useState, us
 import { useSearchParams } from "next/navigation";
 import { LEGISLATURE_PARAM } from "@/app/_shared/legislature/legislature-link";
 import { maxBy } from "@/app/_shared/utils/max-by";
-import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { useNotifications } from "lana-ui";
 import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 

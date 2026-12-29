@@ -1,6 +1,5 @@
 import {ChartColorVariant} from "@lanadk/deputydex-ui/theme";
-import type {KpiBarCardItem} from "@/app/(ui)/component-library/molecules/cards/kpi-bar-card/kpi-bar-card-lib";
-import type {SummaryListItem} from "@/app/(ui)/component-library/molecules/cards/summary-list-card/summary-list-card";
+import type { KpiBarCardItem, SummaryListItem } from "lana-ui";
 import {ArenaBadgeVariant} from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import type {ArenaComingSoon, ArenaTone} from "@/app/(ui)/components/arena/arena-badge-case-lib";
 
