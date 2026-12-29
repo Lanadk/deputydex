@@ -12,7 +12,9 @@ RUN npm ci --ignore-scripts
 # Copie le reste du code
 COPY . .
 
-# Le .env est injecté par Ansible au moment du build
+# Le .env est injecté par Ansible au moment du build. Sans .env (en local), l'adresse
+# de l'API se passe en argument ; elle est figée dans l'image.
+ARG DEPUTYDEX_API_URL
 RUN npm run build
 
 FROM node:22.23.4-alpine AS runner
