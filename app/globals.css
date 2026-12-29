@@ -5,11 +5,13 @@
 
 /* 1. La bibliothèque de composants génériques (ne connaît que les variables --lana-*) */
 @import "lana-ui/styles.css";
-@source "../node_modules/lana-ui/dist";
 /* 2. Les couleurs : palette, alias et les trois thèmes */
 @import "./(ui)/theme/index.css";
 /* 3. Les composants propres à DeputyDex */
 @import "./(ui)/styles/index.css";
+
+/* Classes Tailwind utilisées par lana-ui. Après les imports : CSS les veut en premier. */
+@source "../node_modules/lana-ui/dist";
 
 @plugin "tailwindcss-animate";
 
