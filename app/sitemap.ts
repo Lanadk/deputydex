@@ -1,19 +1,15 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/app/_shared/seo/seo.config";
-import { getCurrentLegislatureUseCase } from "@/app/domains/legislatures/use-cases/get-current-legislature.use-case";
-import { prismaLegislaturesRepository } from "@/app/infrastructure/legislatures/repositories/prisma-legislatures.repository";
-import { getGroupeCardsUseCase } from "@/app/domains/groupes/use-cases/get-groupe-cards.use-case";
-import { prismaGroupesCardsRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupes-cards.repository";
-import { getDeputesListUseCase } from "@/app/domains/deputes/use-cases/get-deputes-list.use-case";
-import { prismaDeputeListRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-list.repository";
+import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
+import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { deputePath } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
 import { groupeDeputesPath } from "@/app/(ui)/(views)/(db)/groupes/[code]/deputes/groupe-deputes-seo";
-import { isOk } from "@/app/_shared/result-pattern/result";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
 import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
-// Rendu à chaque requête : jamais pré-rendu au build, qui n'a pas accès à la base (un sitemap
+// Rendu à chaque requête : jamais pré-rendu au build, qui n'a pas accès aux données (un sitemap
 // pré-rendu là perdrait les groupes et les députés, et resterait figé ainsi jusqu'au prochain déploiement).
 export const dynamic = "force-dynamic";
 
@@ -57,17 +53,16 @@ function getChiffresClesRoutes(): MetadataRoute.Sitemap {
 }
 
 /**
- * Les routes issues de la base : un échec ne doit jamais faire échouer le sitemap
- * (DB injoignable) — la section concernée est simplement omise.
+ * Les routes issues des données : un échec ne doit jamais faire échouer le sitemap
+ * (API injoignable) — la section concernée est simplement omise.
  */
 async function safeRoutes(
     label: string,
     load: (legislature: number) => Promise<MetadataRoute.Sitemap>
 ): Promise<MetadataRoute.Sitemap> {
     try {
-        const legislatureResult = await getCurrentLegislatureUseCase(prismaLegislaturesRepository);
-        if (!isOk(legislatureResult)) return [];
-        return await load(legislatureResult.data.number);
+        const legislature = await legislaturesGateway.getCurrent();
+        return legislature ? await load(legislature.number) : [];
     } catch (e) {
         console.error(`sitemap: failed to fetch ${label} routes`, e);
         return [];
@@ -76,10 +71,8 @@ async function safeRoutes(
 
 const getGroupeRoutes = () =>
     safeRoutes("groupe", async (legislature) => {
-        const cardsResult = await getGroupeCardsUseCase(prismaGroupesCardsRepository, legislature);
-        if (!isOk(cardsResult)) return [];
-
-        return cardsResult.data.flatMap((groupe) => [
+        const groupes = await groupesGateway.getGroupesCards(legislature);
+        return groupes.flatMap((groupe) => [
             {
                 url: `${SITE_URL}/groupes/${groupe.groupeCode}`,
                 changeFrequency: "daily" as const,
@@ -96,10 +89,8 @@ const getGroupeRoutes = () =>
 /** Députés en exercice de la législature courante. */
 const getDeputeRoutes = () =>
     safeRoutes("depute", async (legislature) => {
-        const listResult = await getDeputesListUseCase(prismaDeputeListRepository, legislature);
-        if (!isOk(listResult)) return [];
-
-        return listResult.data.map((depute) => ({
+        const deputes = await deputesGateway.getDeputesList(legislature);
+        return deputes.map((depute) => ({
             url: `${SITE_URL}${deputePath(depute.uid)}`,
             changeFrequency: "weekly" as const,
             priority: 0.7,

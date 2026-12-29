@@ -2,43 +2,48 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BaseLayout, ErrorStateLib } from "lana-ui";
+import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
+import { lireOuNull } from "@/app/_shared/http/lire-ou-null";
+import { isErr } from "@/app/_shared/result-pattern/result";
 import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversation";
 import type { PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
-import { perimetreSeance } from "@/app/domains/debats/prises-de-parole-perimetre";
-import { getPrisesDeParoleUseCase } from "@/app/domains/debats/use-cases/get-prises-de-parole.use-case";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
-import { isErr } from "@/app/_shared/result-pattern/result";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { parseLegislature } from "@/app/domains/legislatures/parse-legislature";
-import { getDebatUseCase } from "@/app/domains/debats/use-cases/get-debat.use-case";
-import { prismaDebatsRepository } from "@/app/infrastructure/debats/repositories/prisma-debats.repository";
 
 /** La parole dans ce débat, puis dans toute la séance ; rien si elle n'est pas encore calculée. */
 async function lirePerimetres(legislature: number, debatId: string): Promise<PerimetreParole[]> {
-    const [debat, seance] = await Promise.all([debatId, perimetreSeance(debatId)].map((perimetre) =>
-        getPrisesDeParoleUseCase(prismaDebatsRepository, legislature, perimetre)));
-    if (!debat || !seance || isErr(debat) || isErr(seance)) return [];
+    const parole = await lireOuNull(() => debatsGateway.findPrisesDeParoleSeance(legislature, debatId));
+    if (!parole) return [];
     return [
-        { id: "debat", label: "Ce débat", stats: debat.data },
-        { id: "seance", label: "Toute la séance", stats: seance.data },
+        { id: "debat", label: "Ce débat", stats: parole.debat },
+        { id: "seance", label: "Toute la séance", stats: parole.seance },
     ];
 }
 
 type Props = { params: Promise<{ legislature: string; debatId: string }> };
 
-const lireDebat = cache((legislature: number, debatId: string) => getDebatUseCase(prismaDebatsRepository, legislature, debatId));
+/** `undefined` : lecture impossible ; `null` : n'existe pas. */
+const lireDebat = cache(async (legislature: number, debatId: string) => {
+    try {
+        return await debatsGateway.findDebat(legislature, debatId);
+    } catch (error) {
+        console.error(error);
+        return undefined;
+    }
+});
 
 async function lire(params: Props["params"]) {
     const { legislature, debatId } = await params;
     const numero = parseLegislature(legislature);
     if (isErr(numero)) notFound();
-    return { result: await lireDebat(numero.data, decodeURIComponent(debatId)), numero: numero.data, legislature, debatId };
+    return { debat: await lireDebat(numero.data, decodeURIComponent(debatId)), numero: numero.data, legislature, debatId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { result, legislature, debatId } = await lire(params);
-    if (isErr(result)) return {};
-    const { titre, jour } = result.data;
+    const { debat, legislature, debatId } = await lire(params);
+    if (!debat) return {};
+    const { titre, jour } = debat;
     return buildPageMetadata({
         title: titre ?? "Débat en séance publique",
         description: `Les prises de parole du débat en séance du ${formatJourLongFr(jour)}.`,
@@ -47,12 +52,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DebatPage({ params }: Props) {
-    const { result, numero, debatId } = await lire(params);
-    if (isErr(result)) {
-        if (result.error === "NOT_FOUND") notFound();
-        return <BaseLayout><ErrorStateLib /></BaseLayout>;
-    }
-    const { titre, jour, paroles } = result.data;
+    const { debat, numero, debatId } = await lire(params);
+    if (debat === null) notFound();
+    if (!debat) return <BaseLayout><ErrorStateLib /></BaseLayout>;
+    const { titre, jour, paroles } = debat;
     const perimetres = await lirePerimetres(numero, decodeURIComponent(debatId));
 
     return (

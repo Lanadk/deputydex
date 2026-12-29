@@ -1,5 +1,3 @@
-import { Result } from "@/app/_shared/result-pattern/result";
-
 /**
  * Faut-il répondre 404 pour une fiche député / groupe ?
  *
@@ -9,9 +7,9 @@ import { Result } from "@/app/_shared/result-pattern/result";
  * liste des législatures où l'entité a existé :
  * - liste vide → l'entité n'existe pas → 404 ;
  * - liste non vide → la fiche existe ;
- * - erreur (panne de la base) → PAS de 404 : la page s'affiche et ses sections
+ * - `null` (lecture impossible) → PAS de 404 : la page s'affiche et ses sections
  *   gèrent l'erreur. Une panne ne doit jamais se faire passer pour « introuvable ».
  */
-export function isUnknownEntity<E>(legislatures: Result<readonly number[], E>): boolean {
-    return legislatures.success && legislatures.data.length === 0;
+export function isUnknownEntity(legislatures: readonly number[] | null): boolean {
+    return legislatures?.length === 0;
 }

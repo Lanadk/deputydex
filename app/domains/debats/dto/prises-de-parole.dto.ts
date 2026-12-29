@@ -21,3 +21,6 @@ export interface PrisesDeParoleDTO {
     /** Même ordre. Qui a changé de camp (député puis ministre) a une ligne par camp. */
     orateurs: OrateurParoleDTO[];
 }
+
+/** La parole dans un débat, et dans toute sa séance. */
+export type PrisesDeParoleSeanceDTO = { debat: PrisesDeParoleDTO; seance: PrisesDeParoleDTO };
