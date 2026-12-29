@@ -38,6 +38,7 @@ npm install
 # Variables d'env nécessaires (.env.local) :
 # DB_HOST, DB_PORT, DB_NAME, DB_USER_READER, DB_PASSWORD_READER
 # (voir app/infrastructure/db/prisma/prisma.ts pour le détail de la connexion)
+# DEPUTYDEX_API_URL, facultatif : adresse de deputydex-api pour les domaines qu'elle sert déjà (api-rewrites.ts)
 
 # Générer le client Prisma
 npm run prisma:generate
