@@ -146,3 +146,13 @@ describe("AppSidebar — bulles du menu replié", () => {
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
 });
+
+describe("AppSidebar — bouton menu mobile", () => {
+    it("le bouton menu (icône seule) a un nom accessible", () => {
+        setViewportWidth(800);
+        mockIsOpen = false;
+        render(<AppSidebar />);
+
+        expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+    });
+});

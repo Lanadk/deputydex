@@ -47,6 +47,7 @@ export default function AppSidebar() {
             <div className="lg:hidden fixed top-0 left-0 right-0 h-[var(--barre-mobile-hauteur)] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] z-40 bg-surface-2 border-b border-main flex items-center gap-3">
                 <ButtonLib
                     icon={Menu}
+                    ariaLabel="Menu"
                     variant="tertiary"
                     size="small"
                     onClick={toggle}
