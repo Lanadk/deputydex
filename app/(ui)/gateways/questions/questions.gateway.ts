@@ -1,10 +1,15 @@
 import { IQuestionsGateway } from "@/app/domains/questions/gateways/IQuestionsGateway";
-import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
+import type {
+    DeputeQuestionsDTO,
+    QuestionsDTO,
+    QuestionsSuiviDTO,
+    QuestionDTO,
+    QuestionItemDTO,
+    ThemeQuestionsDTO,
+} from "@/app/contracts/api.types";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
-import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { QuestionDTO, QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 export const questionsGateway: IQuestionsGateway = {
     getQuestions: (legislature) =>

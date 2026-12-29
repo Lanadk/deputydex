@@ -12,14 +12,14 @@ import {
 } from "lana-ui";
 import { getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { formatJourFr } from "@/app/_shared/utils/date";
-import {
+import type {
     AssembleeOrganisationDTO,
     FonctionAssembleeDTO,
     GouvernementDTO,
     LegislatureOrganisationDTO,
     PersonneFonctionDTO,
     PhotoCreditDTO,
-} from "@/app/domains/legislatures/dto/legislature-organisation.dto";
+} from "@/app/contracts/api.types";
 
 /** Pastille du groupe politique, aux couleurs du groupe. */
 function badgeGroupe(groupe: PersonneFonctionDTO["groupe"]): OrgChartBadge | null {

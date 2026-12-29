@@ -18,16 +18,14 @@ import {ArenaBadgeCaseLib} from "@/app/(ui)/components/arena/arena-badge-case-li
 import {ScoreCardLib} from "@/app/(ui)/components/score/score-card-lib";
 import {GroupeArenaRoof} from "@/app/(ui)/components/groups/fiche/groupe-arena-roof";
 import {FicheStickyHeader} from "@/app/(ui)/components/fiche/fiche-sticky-header";
-import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
+import type { GroupeInfosDTO, GroupeScoreDTO, GroupeBadgeDTO } from "@/app/contracts/api.types";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import {GROUPE_ONGLETS} from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import {LECTURE_SCORE_GROUPE, legendeScoreGroupe, libelleRangGroupe} from "@/app/(ui)/(views)/(db)/groupes/[code]/apercu/score";
-import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
 import {LienAVenir} from "@/app/(ui)/components/methodologie/lien-comprendre";
 import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {toBadgeCaseItems} from "@/app/(ui)/_shared/adapter/badge.adapter";
-import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
 import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
 import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";

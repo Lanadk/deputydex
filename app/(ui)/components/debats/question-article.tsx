@@ -10,7 +10,7 @@ import { PrisesDeParolePanel } from "@/app/(ui)/components/debats/prises-de-paro
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
-import type { QuestionDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import type { QuestionDTO } from "@/app/contracts/api.types";
 import { TYPE_QUESTION_LABELS } from "@/app/domains/questions/question-type";
 
 /** Une question et sa réponse. Composant client : une page serveur ne peut pas passer d'icône à `lana-ui`. */

@@ -1,11 +1,13 @@
-import { ScrutinsTotalDTO } from "@/app/domains/scrutins/dto/scrutins-total.dto";
-import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
-import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
-import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
-import { ScrutinListPageDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { ScrutinHemicycleDTO } from "@/app/domains/scrutins/dto/scrutin-hemicycle.dto";
+import type {
+    ScrutinsTotalDTO,
+    ScrutinDetailDTO,
+    ScrutinGroupeVoteDTO,
+    ScrutinDeputeVoteDTO,
+    ScrutinListPageDTO,
+    ScrutinHemicycleDTO,
+    ScrutinPlusSerreDTO,
+} from "@/app/contracts/api.types";
 import { ScrutinListRawParams } from "@/app/domains/scrutins/filters/scrutin-list.filters";
-import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
 
 export interface IScrutinsGateway {
     /** Liste filtrée et paginée côté serveur */

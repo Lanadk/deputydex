@@ -1,5 +1,5 @@
 import { bilanGroupesChart, partDesPositions, presentsAbsentsGroupesChart, scrutinsParticipes } from "@/app/(ui)/_shared/statistics/votes-bilan/votes-bilan.helpers";
-import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import type { GroupeVotesBilanDTO } from "@/app/contracts/api.types";
 
 const bilan = (groupeCode: string, overrides: Partial<GroupeVotesBilanDTO> = {}): GroupeVotesBilanDTO => ({
     groupeCode, groupeLabel: groupeCode, nbScrutins: 10040, nbScrutinsParticipes: 9958,

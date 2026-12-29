@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import { BareButtonLib, InputLib } from "lana-ui";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
-import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { SearchResultDTO } from "@/app/contracts/api.types";
 import type { SearchKind } from "@/app/domains/search/filters/search.filters";
 import { changeKind, SEARCH_FILTER_KEYS, SearchFilters } from "@/app/(ui)/components/search/search-filters";
 import { SearchKinds } from "@/app/(ui)/components/search/search-kinds";

@@ -1,4 +1,4 @@
-import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
+import type { LegislatureDTO } from "@/app/contracts/api.types";
 
 /** Législatures couvertes, de la plus ancienne à la plus récente. */
 export function sortLegislaturesCouvertes(legislatures: LegislatureDTO[]): LegislatureDTO[] {

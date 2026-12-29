@@ -3,7 +3,7 @@ import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 import { buildBreadcrumbJsonLd } from "@/app/_shared/seo/json-ld";
 import { SITE_URL } from "@/app/_shared/seo/seo.config";
 import { PHOTO_DEPUTE } from "@lanadk/deputydex-ui/theme";
-import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import type { DeputeIdentityDTO } from "@/app/contracts/api.types";
 
 export function deputePath(uid: string): string {
     return `/deputes/${uid}`;

@@ -3,9 +3,7 @@ import "server-only";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { lireOuNull } from "@/app/_shared/http/lire-ou-null";
-import { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
-import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { LegislatureDTO, LegislatureChiffresDTO, GroupeCardDTO } from "@/app/contracts/api.types";
 
 /**
  * Données du haut de l'accueil, lues côté serveur pour que la page arrive avec son

@@ -6,7 +6,7 @@ import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { serieParGroupe } from "@/app/domains/questions/groupes-repartitions";
-import type { QuestionsGroupeDTO } from "@/app/domains/questions/dto/questions.dto";
+import type { QuestionsGroupeDTO } from "@/app/contracts/api.types";
 
 const nombre = (n: number) => n.toLocaleString("fr-FR");
 const pourcentage = (n: number | null) => (n === null ? "—" : `${n.toLocaleString("fr-FR")} %`);

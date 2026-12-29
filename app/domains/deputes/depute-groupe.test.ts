@@ -1,5 +1,5 @@
 import { deputesDuGroupe } from "@/app/domains/deputes/depute-groupe";
-import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
+import type { DeputeListItemDTO } from "@/app/contracts/api.types";
 
 const depute = (uid: string, prenom: string, nom: string, groupeCode: string | null): DeputeListItemDTO => ({
     uid, prenom, nom, groupeCode, groupeLabel: groupeCode, photoPath: null,

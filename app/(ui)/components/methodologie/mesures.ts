@@ -1,4 +1,4 @@
-import type { MesuresMethodologieDTO } from "@/app/domains/datasets/dto/mesures-methodologie.dto";
+import type { MesuresMethodologieDTO } from "@/app/contracts/api.types";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 
 /** Les valeurs à placer dans les textes, par nom ; une mesure inconnue est absente. */

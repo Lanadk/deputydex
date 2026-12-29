@@ -1,7 +1,7 @@
 import { AMENDEMENTS_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/config";
 import { buildAmendementsRecit } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/vue-ensemble.sections";
 import { buildCosignaturesRadar } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/collaborations.sections";
-import { AmendementsDTO } from "@/app/domains/amendements/dto/amendements.dto";
+import type { AmendementsDTO } from "@/app/contracts/api.types";
 
 const issues = { deposes: 1000, adoptes: 100, rejetes: 0, tombes: 0, nonSoutenus: 0, retires: 0, irrecevables: 0, enCours: 0, tauxAdoption: 10 };
 const dto: AmendementsDTO = {

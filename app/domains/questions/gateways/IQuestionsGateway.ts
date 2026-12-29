@@ -1,8 +1,13 @@
-import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
-import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
+import type {
+    DeputeQuestionsDTO,
+    QuestionsDTO,
+    QuestionsSuiviDTO,
+    QuestionDTO,
+    QuestionItemDTO,
+    ThemeQuestionsDTO,
+} from "@/app/contracts/api.types";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { QuestionDTO, QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 import type { TypeQuestion } from "@/app/domains/questions/question-type";
 

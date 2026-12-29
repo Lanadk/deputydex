@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { BareButtonLib } from "lana-ui";
 import { SearchHitItem } from "@/app/(ui)/components/search/search-hit-item";
 import { SEARCH_KIND_ICONS, SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
-import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { SearchResultDTO } from "@/app/contracts/api.types";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 
 /** Sur « Tout » : les premiers résultats de chaque contenu, puis son onglet. */

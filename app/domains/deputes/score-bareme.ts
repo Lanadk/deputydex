@@ -1,4 +1,4 @@
-import { ScoreBaremeDTO } from "@/app/domains/deputes/dto/score-bareme.dto";
+import type { ScoreBaremeDTO } from "@/app/contracts/api.types";
 import { calculerScoresDeputes, PercentileTheme, PoidsThemes, ScorePersonnaliseDepute } from "@/app/domains/deputes/score-personnalise";
 import { calculerScoresGroupes, ScorePersonnaliseGroupe } from "@/app/domains/groupes/score-personnalise";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RankingDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { RankingDTO } from "@/app/contracts/api.types";
 
 /** Le classement demandé, en barres de 0 à 100 %. */
 export function SearchRanking({ ranking }: { ranking: RankingDTO }) {

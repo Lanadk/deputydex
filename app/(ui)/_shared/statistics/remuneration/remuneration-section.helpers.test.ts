@@ -7,7 +7,7 @@ import {
     retenueSessionCourante,
     sessionExemple,
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
-import { DeputeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeRemunerationDTO } from "@/app/contracts/api.types";
 
 const MENSUEL = { indemniteBase: 5931.95, indemniteResidence: 177.96, indemniteFonction: 1527.48, indemniteParlementaire: 7637.39, indemnitesSpeciales: 0, retenue: 0, brut: 7637.39 };
 

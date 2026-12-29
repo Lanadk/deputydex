@@ -1,6 +1,5 @@
-import type { CalculSqlDTO } from "@/app/domains/datasets/dto/calcul-sql.dto";
+import type { CalculSqlDTO, MesuresMethodologieDTO } from "@/app/contracts/api.types";
 
-import type { MesuresMethodologieDTO } from "@/app/domains/datasets/dto/mesures-methodologie.dto";
 
 export interface IDatasetsGateway {
     getMesuresMethodologie(): Promise<MesuresMethodologieDTO>;

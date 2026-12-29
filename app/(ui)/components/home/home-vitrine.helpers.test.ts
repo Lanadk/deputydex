@@ -1,6 +1,5 @@
 import { chiffresVitrine, libelleNombreStatistiques } from "@/app/(ui)/components/home/home-vitrine.helpers";
-import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { LegislatureChiffresDTO, GroupeCardDTO } from "@/app/contracts/api.types";
 
 const CHIFFRES: LegislatureChiffresDTO = {
     legislature: 17, debut: "2024-07-18", fin: null, dureeJours: 1858,

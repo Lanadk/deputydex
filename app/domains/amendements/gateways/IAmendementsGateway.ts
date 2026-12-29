@@ -1,4 +1,4 @@
-import { AmendementsDTO } from "@/app/domains/amendements/dto/amendements.dto";
+import type { AmendementsDTO } from "@/app/contracts/api.types";
 
 export interface IAmendementsGateway {
     getAmendements(legislature: number): Promise<AmendementsDTO>;

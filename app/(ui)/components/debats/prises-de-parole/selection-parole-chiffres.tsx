@@ -1,7 +1,7 @@
 import React from "react";
 import { KpiCardLib } from "lana-ui";
 import { selectionnerParole, SelectionParole } from "@/app/domains/debats/prises-de-parole-selection";
-import type { PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { PrisesDeParoleDTO } from "@/app/contracts/api.types";
 
 /** Prises de parole et mots du groupe ou de l'orateur filtré, et leur part de l'ensemble. */
 export function SelectionParoleChiffres({ stats, selection }: Readonly<{ stats: PrisesDeParoleDTO; selection: SelectionParole }>) {

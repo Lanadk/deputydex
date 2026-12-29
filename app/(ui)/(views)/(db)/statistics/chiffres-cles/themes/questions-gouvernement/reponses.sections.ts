@@ -4,7 +4,7 @@ import type { CardConfig, ChartConfig, ParagraphItem, RegistryEntry, TableConfig
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import { QuestionsMinistereDTO, QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
+import type { QuestionsMinistereDTO, QuestionsSuiviDTO } from "@/app/contracts/api.types";
 import { etatsReponses, tranchesDelais } from "@/app/domains/questions/reponses-repartitions";
 
 const nombre = (n: number) => n.toLocaleString("fr-FR");

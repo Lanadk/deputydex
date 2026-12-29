@@ -1,4 +1,4 @@
-import { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeRemunerationLigneDTO, GroupeRemunerationDTO } from "@/app/contracts/api.types";
 
 /**
  * Retenue sur l'indemnité de fonction pour participation insuffisante aux

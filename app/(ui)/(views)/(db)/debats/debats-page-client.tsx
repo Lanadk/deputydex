@@ -27,8 +27,7 @@ import { choix, deputeOptions, groupeOptions, moisDe, TOUS } from "@/app/(ui)/co
 import { compter } from "@/app/_shared/utils/compter";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
-import type { LegislatureDTO } from "@/app/domains/legislatures/dto/legislature.dto";
+import type { DebatDTO, LegislatureDTO } from "@/app/contracts/api.types";
 
 const GENRE_OPTIONS = [
     { value: TOUS, label: "Tout" },

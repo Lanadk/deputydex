@@ -4,7 +4,7 @@ import React, { useId, useMemo, useState } from "react";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import type { DeputeIdentityDTO, DeputeScoreDTO, DeputeBadgeDTO } from "@/app/contracts/api.types";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
 import {
@@ -28,8 +28,6 @@ import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-gra
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { composantesToBreakdownItems, formatRang } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { LECTURE_SCORE_DEPUTE, LEGENDE_PRESIDENCE, legendeScoreDepute, VERDICT_PRESIDENCE, mentionSansScore } from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
-import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
-import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
 import { toBadgeCaseItems } from "@/app/(ui)/_shared/adapter/badge.adapter";
 import { useGriserLegislaturesDepute } from "@/app/(ui)/(views)/(db)/deputes/[uid]/use-griser-legislatures-depute";
 import { composantesDuBareme, scoreGlobalAffiche, useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";

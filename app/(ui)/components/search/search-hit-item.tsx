@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { SEARCH_KIND_ICONS, SEARCH_KIND_LABELS } from "@/app/(ui)/components/search/search-kinds";
-import type { SearchHitDTO, TextSegmentDTO } from "@/app/domains/search/dto/search-hit.dto";
+import type { SearchHitDTO, TextSegmentDTO } from "@/app/contracts/api.types";
 
 function Highlighted({ segments }: { segments: TextSegmentDTO[] }) {
     return segments.map((segment, index) =>

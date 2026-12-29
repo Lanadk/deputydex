@@ -4,9 +4,7 @@ import { DebatConversation } from "@/app/(ui)/components/debats/debat-conversati
 import { deputeOptions, groupeOptions, moisDe, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
-import type { DebatDTO, ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
-import type { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
-import type { QuestionItemDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import type { DebatDTO, ParoleDTO, DeputeListItemDTO, QuestionItemDTO } from "@/app/contracts/api.types";
 
 const parole = (id: string, champs: Partial<ParoleDTO>): ParoleDTO => ({
     id, acteurUid: "PA1", orateur: "M. Jean Dupont", photo: null, groupeCode: "SOC", gouvernement: false,

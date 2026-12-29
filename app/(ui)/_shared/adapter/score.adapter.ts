@@ -1,4 +1,4 @@
-import { ScoreUnite } from "@/app/domains/deputes/dto/depute-score.dto";
+import type { ScoreUnite } from "@/app/contracts/api.types";
 import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 

@@ -1,6 +1,7 @@
 import { err, ok, Result } from "@/app/_shared/result-pattern/result";
 import { ScoreThemeRefEntity } from "@/app/domains/deputes/entities/score-classement.entity";
-import { ScoreClassementDTO, ScoreThemeOptionDTO, THEME_GLOBAL } from "@/app/domains/deputes/dto/score-classement.dto";
+import { THEME_GLOBAL } from "@/app/domains/deputes/constants/score-theme.constants";
+import type { ScoreClassementDTO, ScoreThemeOptionDTO } from "@/app/contracts/api.types";
 
 type LigneClassee = { rang: number | null; score: number | null };
 

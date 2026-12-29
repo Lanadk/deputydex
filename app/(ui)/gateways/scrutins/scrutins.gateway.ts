@@ -1,11 +1,13 @@
 import { IScrutinsGateway } from "@/app/domains/scrutins/gateways/IScrutinsGateway";
-import { ScrutinsTotalDTO } from "@/app/domains/scrutins/dto/scrutins-total.dto";
-import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
-import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
-import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
-import { ScrutinListPageDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { ScrutinHemicycleDTO } from "@/app/domains/scrutins/dto/scrutin-hemicycle.dto";
-import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
+import type {
+    ScrutinsTotalDTO,
+    ScrutinDetailDTO,
+    ScrutinGroupeVoteDTO,
+    ScrutinDeputeVoteDTO,
+    ScrutinListPageDTO,
+    ScrutinHemicycleDTO,
+    ScrutinPlusSerreDTO,
+} from "@/app/contracts/api.types";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 
 export const scrutinsGateway: IScrutinsGateway = {

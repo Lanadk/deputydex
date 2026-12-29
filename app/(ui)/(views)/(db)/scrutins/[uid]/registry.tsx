@@ -4,8 +4,7 @@ import { makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
-import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
-import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
+import type { ScrutinGroupeVoteDTO, ScrutinDeputeVoteDTO } from "@/app/contracts/api.types";
 
 function PositionCell({ position, label }: { position: string | null; label: string | null }) {
     if (!position) return <>{label ?? "—"}</>;

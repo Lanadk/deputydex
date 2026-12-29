@@ -4,7 +4,7 @@ import "@testing-library/jest-dom";
 import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
 import { useState } from "react";
 import { DeputyFilter, type SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
-import type { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
+import type { DeputesCardDTO } from "@/app/contracts/api.types";
 
 const deputies = [{ deputeGroupeCode: "RN" }, { deputeGroupeCode: "LFI-NFP" }] as DeputesCardDTO[];
 

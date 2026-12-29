@@ -4,8 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, DeputeCardData, RegistryEntry, CardConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { DeputeAgeDTO, DeputesAgeExtremesDTO } from "@/app/domains/deputes/dto/deputes-age-extremes.dto";
-import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
+import type { DeputeAgeDTO, DeputesAgeExtremesDTO, DeputesCardDTO } from "@/app/contracts/api.types";
 
 const CARDS = {
     "card-deputes-age-extremes": { displayType: "depute-card-pair" },

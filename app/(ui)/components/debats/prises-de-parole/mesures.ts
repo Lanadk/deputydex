@@ -1,4 +1,4 @@
-import type { MesuresParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { MesuresParoleDTO } from "@/app/contracts/api.types";
 
 export type MesureParole = "prisesDeParole" | "mots";
 

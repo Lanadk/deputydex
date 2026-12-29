@@ -4,7 +4,7 @@ import type { ColumnDef } from "lana-ui";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 import { libelleCamp } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { CAMP_AUTRES, CAMP_GOUVERNEMENT } from "@/app/domains/debats/camp";
-import type { CampParoleDTO, MesuresParoleDTO, OrateurParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { CampParoleDTO, MesuresParoleDTO, OrateurParoleDTO } from "@/app/contracts/api.types";
 
 /** Pastille du groupe, qui mène à sa fiche ; le Gouvernement et les autres n'en ont pas. */
 const celluleCamp = (camp: string) =>

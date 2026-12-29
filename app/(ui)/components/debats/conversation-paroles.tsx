@@ -6,7 +6,7 @@ import { ConversationLib } from "lana-ui";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { nomOrateur, nomSansCivilite } from "@/app/domains/debats/orateur-nom";
 import { decouperDidascalies } from "@/app/domains/debats/didascalies";
-import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
+import type { ParoleDTO } from "@/app/contracts/api.types";
 
 /** Des prises de parole en conversation : les députés à gauche, le Gouvernement à droite. */
 export function ConversationParoles({ paroles, legende, sansEntete, recherche }: Readonly<{

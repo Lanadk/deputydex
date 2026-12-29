@@ -1,20 +1,22 @@
 import {IGroupesGateway} from "@/app/domains/groupes/gateways/IGroupesGateway";
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
-import {GroupeInfosDTO} from "@/app/domains/groupes/dto/groupe-infos.dto";
-import {GroupeMembersDTO} from "@/app/domains/groupes/dto/groupe-members.dto";
-import {GroupeCompositionDTO} from "@/app/domains/groupes/dto/groupe-composition.dto";
-import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
-import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
-import {GroupeActivityDTO} from "@/app/domains/groupes/dto/groupe-activity.dto";
-import {GroupeActivityDetailsDTO} from "@/app/domains/groupes/dto/groupe-activity-details.dto";
-import {GroupesFeminisationDTO} from "@/app/domains/groupes/dto/groupes-feminisation.dto";
-import {GroupesAgeDTO} from "@/app/domains/groupes/dto/groupes-age.dto";
-import {GroupeListDTO} from "@/app/domains/groupes/dto/groupe-stats-catalog.dto";
-import {GroupesProximiteDTO} from "@/app/domains/groupes/dto/groupes-proximite.dto";
-import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
-import {GroupeScoreDTO} from "@/app/domains/groupes/dto/groupe-score.dto";
-import {GroupesClassementDTO} from "@/app/domains/groupes/dto/groupe-classement.dto";
-import {GroupeBadgeDTO} from "@/app/domains/groupes/dto/groupe-badge.dto";
+import type {
+    GroupeCardDTO,
+    GroupeInfosDTO,
+    GroupeMembersDTO,
+    GroupeCompositionDTO,
+    GroupeCohesionDTO,
+    GroupeComportementDTO,
+    GroupeActivityDTO,
+    GroupeActivityDetailsDTO,
+    GroupesFeminisationDTO,
+    GroupesAgeDTO,
+    GroupeListDTO,
+    GroupesProximiteDTO,
+    GroupeVotesBilanDTO,
+    GroupeScoreDTO,
+    GroupesClassementDTO,
+    GroupeBadgeDTO,
+} from "@/app/contracts/api.types";
 import {getJson} from "@/app/(ui)/_shared/http/get-json";
 
 export const groupesGateway: IGroupesGateway = {

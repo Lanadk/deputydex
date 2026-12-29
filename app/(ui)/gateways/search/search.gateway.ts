@@ -1,5 +1,4 @@
-import type { SearchOptionsDTO } from "@/app/domains/search/dto/search-options.dto";
-import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { SearchOptionsDTO, SearchResultDTO } from "@/app/contracts/api.types";
 import type { ISearchGateway } from "@/app/domains/search/gateways/ISearchGateway";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 

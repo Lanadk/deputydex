@@ -3,7 +3,7 @@ jest.mock("@/app/(ui)/gateways/remuneration/remuneration.gateway", () => ({
 }));
 
 import { buildSimulationRecit, simulationComparaisonNuage, simulationKpis, simulationSessionsNuage } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/simulation.sections";
-import { DeputeSimulationSessionDTO, RemunerationSimulationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeSimulationSessionDTO, RemunerationSimulationDTO } from "@/app/contracts/api.types";
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
 
 const texte = (item: ParagraphItem) => ("content" in item ? item.content : "");

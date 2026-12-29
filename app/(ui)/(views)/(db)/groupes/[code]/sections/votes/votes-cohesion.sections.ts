@@ -2,7 +2,7 @@ import {Vote} from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, ParagraphItem, RegistryEntry } from "@/app/(ui)/section-engine";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeCohesionDTO} from "@/app/domains/groupes/dto/groupe-cohesion.dto";
+import type { GroupeCohesionDTO } from "@/app/contracts/api.types";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 
 const CARDS = {

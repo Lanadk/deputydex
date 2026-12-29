@@ -4,7 +4,7 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
 import { makeRegistryHelper } from "@/app/(ui)/section-engine";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
-import { LegislaturePariteMensuelleDTO } from "@/app/domains/legislatures/dto/legislature-parite-mensuelle.dto";
+import type { LegislaturePariteMensuelleDTO } from "@/app/contracts/api.types";
 import { formatNombreFr, VALEUR_ABSENTE } from "@/app/_shared/utils/number";
 import type { RegistryEntry, CardConfig, ChartConfig } from "@/app/(ui)/section-engine";
 

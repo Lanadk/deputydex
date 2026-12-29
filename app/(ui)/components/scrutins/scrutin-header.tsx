@@ -1,6 +1,6 @@
 import React from "react";
 import { BadgeLib } from "lana-ui";
-import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
+import type { ScrutinDetailDTO } from "@/app/contracts/api.types";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";

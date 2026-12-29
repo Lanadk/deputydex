@@ -6,9 +6,13 @@ import { ErrorStateLib } from "lana-ui";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
-import { DeputesTendancesDTO, DeputeTendanceDTO } from "@/app/domains/deputes/dto/deputes-tendances.dto";
-import { ScrutinListPageDTO, ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
-import { ScrutinPlusSerreDTO } from "@/app/domains/scrutins/dto/scrutin-plus-serre.dto";
+import type {
+    DeputesTendancesDTO,
+    DeputeTendanceDTO,
+    ScrutinListPageDTO,
+    ScrutinListItemDTO,
+    ScrutinPlusSerreDTO,
+} from "@/app/contracts/api.types";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { formatJourCourtFr } from "@/app/_shared/utils/date";
 import { formatValue } from "@/app/_shared/utils/number";

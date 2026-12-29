@@ -1,11 +1,11 @@
-import {
+import type {
     AssembleeRemunerationDTO,
     DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
     RemunerationSimulationDTO,
-} from "@/app/domains/remuneration/dto/remuneration.dto";
+} from "@/app/contracts/api.types";
 
 /** Accès client à la rémunération estimée des députés. */
 export interface IRemunerationGateway {

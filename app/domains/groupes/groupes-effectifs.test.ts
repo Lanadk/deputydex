@@ -1,5 +1,5 @@
 import { effectifsDesGroupes } from "@/app/domains/groupes/groupes-effectifs";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { GroupeCardDTO } from "@/app/contracts/api.types";
 
 const carte = (groupeCode: string, groupeCountMembers: number) => ({ groupeCode, groupeCountMembers }) as GroupeCardDTO;
 

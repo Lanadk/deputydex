@@ -1,9 +1,9 @@
-import {
+import type {
     AmendementsDeputeDTO,
     AmendementsTotalDTO,
     CosignatureDTO,
     IssuesAmendementsDTO,
-} from "@/app/domains/amendements/dto/amendements.dto";
+} from "@/app/contracts/api.types";
 
 type Item = { label: string; value: number };
 

@@ -1,4 +1,4 @@
-import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
+import type { DeputeListItemDTO } from "@/app/contracts/api.types";
 
 /**
  * Députés d'un groupe, dans l'ordre alphabétique (nom, puis prénom). L'ordre est une règle métier :

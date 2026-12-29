@@ -1,4 +1,4 @@
-import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import type { GroupeVotesBilanDTO } from "@/app/contracts/api.types";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { votePositionLabel } from "@/app/domains/votes/vote-position";
 

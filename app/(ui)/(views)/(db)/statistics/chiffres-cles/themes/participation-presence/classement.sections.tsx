@@ -4,7 +4,7 @@ import type { CardConfig, GroupCardData, ParagraphItem, RegistryEntry, TableConf
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { GroupeCardDTO } from "@/app/contracts/api.types";
 import { F_PARTICIPATION_GROUPE } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/participation-presence/participation-presence.formules";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 

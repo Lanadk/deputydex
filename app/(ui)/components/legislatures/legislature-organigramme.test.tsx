@@ -2,7 +2,11 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { arbreAssemblee, arbreExecutif, creditsExecutif, LegislatureOrganigramme } from "@/app/(ui)/components/legislatures/legislature-organigramme";
-import { FonctionAssembleeDTO, LegislatureOrganisationDTO, PersonneFonctionDTO } from "@/app/domains/legislatures/dto/legislature-organisation.dto";
+import type {
+    FonctionAssembleeDTO,
+    LegislatureOrganisationDTO,
+    PersonneFonctionDTO,
+} from "@/app/contracts/api.types";
 
 const p = (uid: string, nom: string, fonction = ""): PersonneFonctionDTO =>
     ({ uid, nom, fonction, href: `/deputes/${uid}`, photoUrl: null, photoCredit: null, groupe: null });

@@ -42,6 +42,7 @@ const config: Config = {
         '!app/**/*.d.ts',
         '!app/**/*.test.{ts,tsx}',
         // Fichiers de types seuls (aucun code exécutable) : v8 les compterait comme entièrement non couverts.
+        '!app/contracts/**',
         '!app/domains/**/{dto,entities}/**',
         '!app/domains/**/gateways/I*.ts',
         // Parenthèses échappées : micromatch lirait `(ui)` comme un groupe.

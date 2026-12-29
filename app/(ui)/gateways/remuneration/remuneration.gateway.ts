@@ -1,12 +1,12 @@
 import { IRemunerationGateway } from "@/app/domains/remuneration/gateways/IRemunerationGateway";
-import {
+import type {
     AssembleeRemunerationDTO,
     DeputeParticipationSessionDTO,
     DeputeRemunerationDTO,
     DeputeRemunerationLigneDTO,
     GroupeRemunerationDTO,
     RemunerationSimulationDTO,
-} from "@/app/domains/remuneration/dto/remuneration.dto";
+} from "@/app/contracts/api.types";
 import { getJson } from "@/app/(ui)/_shared/http/get-json";
 
 export const remunerationGateway: IRemunerationGateway = {

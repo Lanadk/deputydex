@@ -6,7 +6,7 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { colonnesIssues, csvIssues, optionsGroupes, TRIS_ISSUES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { groupeBadge } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/groupe-badge";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
-import { AmendementsDeputeDTO } from "@/app/domains/amendements/dto/amendements.dto";
+import type { AmendementsDeputeDTO } from "@/app/contracts/api.types";
 
 const nomComplet = (d: AmendementsDeputeDTO) => `${d.prenom ?? ""} ${d.nom ?? ""}`.trim();
 

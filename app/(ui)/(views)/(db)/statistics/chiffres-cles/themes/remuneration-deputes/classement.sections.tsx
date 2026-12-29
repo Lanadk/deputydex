@@ -4,7 +4,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
-import { DeputeRemunerationLigneDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeRemunerationLigneDTO } from "@/app/contracts/api.types";
 import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 
 export type DeputeRemunerationTableRow = DeputeRemunerationLigneDTO & { rank: number };

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BareButtonLib } from "lana-ui";
-import type { BreakdownDTO, DeputyCountDTO, InterpretationDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { BreakdownDTO, DeputyCountDTO, InterpretationDTO } from "@/app/contracts/api.types";
 
 type Props = {
     query: string;

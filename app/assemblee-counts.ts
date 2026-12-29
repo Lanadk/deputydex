@@ -6,7 +6,7 @@ import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { lireOuNull } from "@/app/_shared/http/lire-ou-null";
-import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
+import type { DeputeListItemDTO } from "@/app/contracts/api.types";
 import { isNonInscrit } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 
 /** Législature en cours et ses députés en exercice ; `null` : lecture impossible. */
