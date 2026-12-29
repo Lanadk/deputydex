@@ -11,7 +11,7 @@ contribution pour ce dépôt.
   [issue](https://github.com/Lanadk/deputydex/issues/new) détaillée : URL de
   la page, comportement attendu vs observé, capture d'écran si utile.
 - 💡 **Idée / amélioration** → même chose, en précisant le cas d'usage.
-- 🔧 **Pull request** → forkez le repo, créez une branche depuis `develop`,
+- 🔧 **Pull request** → forkez le repo, créez une branche depuis `main`,
   ouvrez la PR. Pas besoin de discuter au préalable pour un fix évident ;
   pour un changement structurant, une issue en amont évite le travail perdu.
 
