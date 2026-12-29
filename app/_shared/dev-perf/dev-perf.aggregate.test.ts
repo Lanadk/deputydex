@@ -4,7 +4,6 @@ import {
     domainChartRows,
     durationStats,
     endpointDomain,
-    endpointFamily,
     groupSqlQueries,
     hasManySqlQueries,
     HEAVY_RESPONSE_BYTES,
@@ -73,13 +72,7 @@ describe("percentileProfile / distributionChartRows", () => {
     });
 });
 
-describe("endpointFamily / endpointDomain", () => {
-    it("nomme la requête par le premier élément des keyParts, sauf la route unique des stats", () => {
-        expect(endpointFamily(["groupe-cohesion", "RN", "17"])).toBe("groupe-cohesion");
-        expect(endpointFamily(["stat", "acteurs", "parite", "", "{}"])).toBe("stat/acteurs/parite");
-        expect(endpointFamily([])).toBe("inconnu");
-    });
-
+describe("endpointDomain", () => {
     it("range chaque requête dans son domaine", () => {
         expect(endpointDomain("groupe-cohesion")).toBe("groupes");
         expect(endpointDomain("groupes-age")).toBe("groupes");

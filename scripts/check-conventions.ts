@@ -30,7 +30,7 @@ const ROOT = process.cwd(); // lancé depuis la racine du repo (npm run)
 const APP = path.join(ROOT, "app");
 
 const DOC = {
-    archi: "docs/1.CLEAN-ARCHI_server_side.md",
+    archi: "docs/1.CLEAN-ARCHI.md",
     naming: "docs/8.NAMING-CONVENTIONS.md",
     notFound: "commentaire de app/(ui)/(views)/(db)/layout.tsx",
     theme: "docs/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
@@ -39,7 +39,7 @@ const DOC = {
 
 /** Sous-dossiers permis dans app/domains/<domaine>/. */
 const DOMAIN_SUBFOLDERS = new Set([
-    "entities", "dto", "mappers", "repositories", "gateways", "use-cases", "filters",
+    "entities", "dto", "gateways", "filters",
     // Hors doc d'origine, admis : constantes métier partagées et données de référence.
     "constants", "references",
 ]);
@@ -81,42 +81,19 @@ export function checkDomainLayout(): Violation[] {
     return out;
 }
 
-/** Un port (repositories/, gateways/) exporte une interface du nom de son fichier. */
+/** Un port (gateways/) exporte une interface du nom de son fichier. */
 export function checkPorts(): Violation[] {
     const out: Violation[] = [];
     for (const domain of domainDirs()) {
-        for (const kind of ["repositories", "gateways"]) {
-            const dir = path.join(domain, kind);
-            if (!fs.existsSync(dir)) continue;
-            for (const file of files(dir).filter((f) => f.endsWith(".ts") && !isTest(f))) {
-                const name = file.replace(/\.ts$/, "");
-                if (!new RegExp(`export\\s+(interface|type)\\s+${name}\\b`).test(read(path.join(dir, file)))) {
-                    out.push({
-                        rule: "NOM-04",
-                        file: rel(path.join(dir, file)),
-                        message: `le fichier doit exporter \`interface ${name}\` (le port porte le nom de son fichier).`,
-                        doc: DOC.naming,
-                    });
-                }
-            }
-        }
-    }
-    return out;
-}
-
-/** Un fichier de use-cases/ exporte au moins une fonction suffixée `UseCase`. */
-export function checkUseCases(): Violation[] {
-    const out: Violation[] = [];
-    for (const domain of domainDirs()) {
-        const dir = path.join(domain, "use-cases");
+        const dir = path.join(domain, "gateways");
         if (!fs.existsSync(dir)) continue;
         for (const file of files(dir).filter((f) => f.endsWith(".ts") && !isTest(f))) {
-            const src = read(path.join(dir, file));
-            if (!/export\s+(async\s+)?(function|const)\s+\w+UseCase\b/.test(src)) {
+            const name = file.replace(/\.ts$/, "");
+            if (!new RegExp(`export\\s+(interface|type)\\s+${name}\\b`).test(read(path.join(dir, file)))) {
                 out.push({
-                    rule: "NOM-05",
+                    rule: "NOM-04",
                     file: rel(path.join(dir, file)),
-                    message: "aucune fonction exportée ne se termine par `UseCase` (ex. `getGroupesAgeUseCase`).",
+                    message: `le fichier doit exporter \`interface ${name}\` (le port porte le nom de son fichier).`,
                     doc: DOC.naming,
                 });
             }
@@ -131,7 +108,7 @@ export function checkUseCases(): Violation[] {
 function sources(dir: string, extensions: RegExp): SourceFile[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const p = path.join(dir, entry.name);
-        if (entry.isDirectory()) return entry.name === "generated" ? [] : sources(p, extensions);
+        if (entry.isDirectory()) return sources(p, extensions);
         return extensions.test(entry.name) ? [{ file: rel(p), content: read(p) }] : [];
     });
 }
@@ -176,7 +153,6 @@ export function checkNoLoadingInDb(): Violation[] {
 const CHECKS = [
     checkDomainLayout,
     checkPorts,
-    checkUseCases,
     checkStyleSheets,
     checkNoLoadingInDb,
 ];

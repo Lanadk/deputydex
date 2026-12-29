@@ -3,7 +3,7 @@
  */
 jest.mock("@/app/_shared/dev-perf/dev-perf.config", () => ({ DEV_PERF_ENABLED: true, DEV_PERF_MAX_RECORDS: 3 }));
 
-import { clearDevPerf, getDevPerfSnapshot, recordClientPerf } from "@/app/_shared/dev-perf/dev-perf.store";
+import { clearDevPerf, getClientPerf, recordClientPerf } from "@/app/_shared/dev-perf/dev-perf.store";
 import { ClientPerfRecord } from "@/app/_shared/dev-perf/dev-perf.types";
 
 const section = (n: number): ClientPerfRecord =>
@@ -15,6 +15,6 @@ describe("stockage en mémoire des mesures", () => {
     it("garde les plus récentes au-delà du plafond, et oublie les plus anciennes", () => {
         recordClientPerf([1, 2, 3, 4, 5].map(section));
 
-        expect(getDevPerfSnapshot().client.map((r) => r.at)).toEqual([3, 4, 5]);
+        expect(getClientPerf().map((r) => r.at)).toEqual([3, 4, 5]);
     });
 });

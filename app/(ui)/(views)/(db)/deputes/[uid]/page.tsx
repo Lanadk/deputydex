@@ -7,18 +7,13 @@ import {
     buildDeputeJsonLd,
     buildDeputeMetadata,
 } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
+import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
+import { lireOuNull } from "@/app/_shared/http/lire-ou-null";
 import { JsonLd } from "@/app/_shared/seo/json-ld";
-import { getDeputeLegislaturesUseCase } from "@/app/domains/deputes/use-cases/get-depute-legislatures.use-case";
-import { getDeputeIdentityUseCase } from "@/app/domains/deputes/use-cases/get-depute-identity.use-case";
-import { prismaDeputeLegislaturesRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-legislatures.repository";
-import { prismaDeputeIdentityRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-identity.repository";
 import { isUnknownEntity } from "@/app/(ui)/_shared/routing/unknown-entity";
-import { isOk } from "@/app/_shared/result-pattern/result";
 
 /** Une seule lecture par requête, partagée par generateMetadata et la page. */
-const getLegislatures = cache((uid: string) =>
-    getDeputeLegislaturesUseCase(prismaDeputeLegislaturesRepository, uid)
-);
+const getLegislatures = cache((uid: string) => lireOuNull(() => deputesGateway.getDeputeLegislatures(uid)));
 
 /**
  * Identité à la législature la plus récente où le député a siégé : c'est celle que voit un robot
@@ -26,13 +21,8 @@ const getLegislatures = cache((uid: string) =>
  */
 const getLatestIdentity = cache(async (uid: string) => {
     const legislatures = await getLegislatures(uid);
-    if (!isOk(legislatures) || legislatures.data.length === 0) return null;
-    const identity = await getDeputeIdentityUseCase(
-        prismaDeputeIdentityRepository,
-        uid,
-        Math.max(...legislatures.data)
-    );
-    return isOk(identity) ? identity.data : null;
+    if (!legislatures?.length) return null;
+    return lireOuNull(() => deputesGateway.getDeputeIdentity(uid, Math.max(...legislatures)));
 });
 
 export async function generateMetadata({
@@ -41,13 +31,8 @@ export async function generateMetadata({
     params: Promise<{ uid: string }>;
 }): Promise<Metadata> {
     const { uid } = await params;
-    try {
-        const identity = await getLatestIdentity(uid);
-        return identity ? buildDeputeMetadata(identity) : {};
-    } catch (e) {
-        console.error(e);
-        return {};
-    }
+    const identity = await getLatestIdentity(uid);
+    return identity ? buildDeputeMetadata(identity) : {};
 }
 
 export default async function DeputePage({
@@ -57,7 +42,7 @@ export default async function DeputePage({
 }) {
     const { uid } = await params;
 
-    // Député n'ayant siégé dans aucune législature : 404 (une panne de la base n'en est pas une).
+    // Député n'ayant siégé dans aucune législature : 404 (une panne n'en est pas une).
     const legislatures = await getLegislatures(uid);
     if (isUnknownEntity(legislatures)) notFound();
 

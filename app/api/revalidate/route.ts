@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
-import { PARLIAMENT_DATA_CACHE_TAG } from "@/app/_shared/cache/cache.config";
+import { clearApiCache } from "@/app/_shared/cache/clear-api-cache";
 import { checkRevalidateAccess } from "@/app/_shared/cache/revalidate.guard";
 import { allowCacheWarmAgain } from "@/app/_shared/cache/cache-warm.gate";
 
 /**
- * POST /api/revalidate — vide le cache serveur des données parlementaires.
+ * POST /api/revalidate — vide le cache des données parlementaires de deputydex-api.
  *
  * Appelé par deputydex-data à la fin de l'import quotidien (dernière étape
  * d'`updateAll`), pour que les nouvelles données apparaissent sans attendre
@@ -20,11 +19,12 @@ export async function POST(req: Request): Promise<Response> {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // expire: 0 → entrées supprimées tout de suite : la visite suivante relit la base.
-    revalidateTag(PARLIAMENT_DATA_CACHE_TAG, { expire: 0 });
+    if (!(await clearApiCache())) {
+        return NextResponse.json({ error: "Cache non vidé" }, { status: 502 });
+    }
     allowCacheWarmAgain();
     const at = new Date().toISOString();
-    console.info(`[revalidate] cache « ${PARLIAMENT_DATA_CACHE_TAG} » vidé à ${at}`);
+    console.info(`[revalidate] cache vidé à ${at}`);
 
-    return NextResponse.json({ revalidated: true, tag: PARLIAMENT_DATA_CACHE_TAG, at });
+    return NextResponse.json({ revalidated: true, at });
 }

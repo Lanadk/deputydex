@@ -1,3 +1,4 @@
+import { ScrutinsTotalDTO } from "@/app/domains/scrutins/dto/scrutins-total.dto";
 import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
 import { ScrutinGroupeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-groupe-vote.dto";
 import { ScrutinDeputeVoteDTO } from "@/app/domains/scrutins/dto/scrutin-depute-vote.dto";
@@ -21,4 +22,10 @@ export interface IScrutinsGateway {
 
     /** Composition de la salle : blocs de groupes gauche → droite, sièges occupés ou vides */
     getScrutinHemicycle(uid: string): Promise<ScrutinHemicycleDTO>;
+
+    /** Comme `getScrutinDetail`, mais `null` si le scrutin n'existe pas. */
+    findScrutinDetail(uid: string): Promise<ScrutinDetailDTO | null>;
+
+    /** Nombre de scrutins de la législature, tous confondus. */
+    getScrutinsTotal(legislature: number): Promise<ScrutinsTotalDTO>;
 }

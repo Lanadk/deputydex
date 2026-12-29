@@ -67,11 +67,8 @@ jobs:
           cache: npm
 
       # Sans scripts d'installation : voir le job `test`.
-      - run: npm ci --ignore-scripts
-
-      # Le lint typé et tsc lisent le client Prisma généré (gitignored).
-      - id: prisma
-        run: npm run prisma:generate
+      - id: install
+        run: npm ci --ignore-scripts
 
       - name: ESLint
         id: eslint
@@ -79,16 +76,16 @@ jobs:
 
       - name: Typecheck
         id: typecheck
-        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run --silent typecheck 2>&1 | tee typecheck.log
 
       - name: Conventions
         id: conventions
-        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run --silent check:conventions 2>&1 | tee conventions.log
 
       - name: Rapport
-        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           ESLINT: ${{ steps.eslint.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
@@ -157,18 +154,10 @@ jobs:
       # npm ci installe exactement les versions de package-lock.json (comme le
       # Dockerfile) et échoue s'il n'est plus synchronisé avec package.json.
       # --ignore-scripts : aucun script d'installation des dépendances n'est
-      # exécuté ; aucun n'est nécessaire (prisma generate est lancé à part,
-      # binaires natifs fournis par les optionalDependencies). Une nouvelle
+      # exécuté ; aucun n'est nécessaire (binaires natifs fournis par les
+      # optionalDependencies). Une nouvelle
       # dépendance qui en aurait besoin ferait échouer lint / test / build.
       - run: npm ci --ignore-scripts
-
-      # Le client Prisma généré (app/infrastructure/db/generated/prisma) est
-      # gitignored — absent sur un checkout propre. Ne nécessite pas
-      # DB_URL/DATABASE_URL, comme dans le job `build` (génère depuis le
-      # schema, pas de connexion DB). Sans cette étape, tout test qui charge
-      # (même transitivement, sans le mocker) un module touchant Prisma
-      # échoue avec "Cannot find module '../generated/prisma'".
-      - run: npm run prisma:generate
 
       # Avec couverture : le rapport lcov est repris par le job `sonar`.
       - run: npm run test:coverage
@@ -219,11 +208,9 @@ jobs:
   # ---------------------------------------------------------------------
   # BUILD
   # ---------------------------------------------------------------------
-  # `npm run build` = `prisma generate && next build`. Ne nécessite pas
-  # DB_URL/DATABASE_URL : `prisma generate` ne fait que générer le client à
-  # partir du schema (pas de connexion DB), et aucune page ne fait de requête
-  # DB au build (pas de generateStaticParams/force-static dans ce repo) — les
-  # pages sont rendues à la requête, pas au build. Cf. CLAUDE.md sur DB_URL.
+  # Ne nécessite pas deputydex-api : aucune page ne lit de données au build (pas
+  # de generateStaticParams/force-static dans ce repo), elles sont rendues à la
+  # requête. Son adresse (DEPUTYDEX_API_URL) est figée au build : voir Dockerfile.
   build:
     needs: [lint, test]
     runs-on: ubuntu-latest

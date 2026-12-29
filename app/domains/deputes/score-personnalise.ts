@@ -4,7 +4,7 @@ import { rankWithTies } from "@/app/_shared/utils/rank";
  * Score global d'un député avec des poids de thèmes choisis par l'utilisateur.
  * Même règle que `agg_deputes_score` (deputydex-data), qui calcule le score
  * avec les poids par défaut de `ref_score_themes` : les deux doivent rester
- * alignées (`npx tsx scripts/check-score-personnalise.ts` les compare).
+ * alignées (`npm run check:score` dans deputydex-api les compare).
  */
 
 /** Poids relatif par id de thème. Un poids ≤ 0 (ou absent) écarte le thème. */

@@ -3,7 +3,7 @@ import { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
 
 // Premier backend réel pour "votes" (IVotesStatsRepository), branché sur
 // scrutins_agregats — voir STAT_HANDLERS dans
-// app/api/statistics/[domain]/[statId]/route.ts.
+// dans deputydex-api.
 export const VOTES_STATS: StatDescriptor[] = [
     defineStat("votes", "positions", {
         scope: "aggregate",

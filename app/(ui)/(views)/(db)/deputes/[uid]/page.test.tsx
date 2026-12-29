@@ -4,16 +4,14 @@
 
 const NOT_FOUND = new Error("NEXT_NOT_FOUND");
 jest.mock("next/navigation", () => ({ notFound: jest.fn(() => { throw NOT_FOUND; }) }));
-jest.mock("@/app/infrastructure/deputes/repositories/prisma-depute-legislatures.repository", () => ({
-    prismaDeputeLegislaturesRepository: { getDeputeLegislatures: jest.fn() },
-}));
+jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({ deputesGateway: { getDeputeLegislatures: jest.fn() } }));
 jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/depute-page-client", () => ({ __esModule: true, default: () => null }));
 
 import DeputePage from "@/app/(ui)/(views)/(db)/deputes/[uid]/page";
 import { notFound } from "next/navigation";
-import { prismaDeputeLegislaturesRepository } from "@/app/infrastructure/deputes/repositories/prisma-depute-legislatures.repository";
+import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
-const getDeputeLegislatures = prismaDeputeLegislaturesRepository.getDeputeLegislatures as jest.Mock;
+const getDeputeLegislatures = deputesGateway.getDeputeLegislatures as jest.Mock;
 
 function render(uid: string) {
     return DeputePage({ params: Promise.resolve({ uid }) });
@@ -30,15 +28,15 @@ describe("DeputePage (fiche député, serveur)", () => {
     });
 
     it("renders the page for a deputy of an old legislature only (16e)", async () => {
-        getDeputeLegislatures.mockResolvedValue([{ legislature: 16 }]);
+        getDeputeLegislatures.mockResolvedValue([16]);
 
         await expect(render("PA1206")).resolves.toBeTruthy();
         expect(notFound).not.toHaveBeenCalled();
     });
 
-    it("does not turn a database error into a 404", async () => {
+    it("does not turn a failed read into a 404", async () => {
         jest.spyOn(console, "error").mockImplementation(() => {});
-        getDeputeLegislatures.mockRejectedValue(new Error("DB down"));
+        getDeputeLegislatures.mockRejectedValue(new Error("500"));
 
         await expect(render("PA842001")).resolves.toBeTruthy();
         expect(notFound).not.toHaveBeenCalled();

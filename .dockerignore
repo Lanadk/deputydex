@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.claude
+.assistant-logs
+node_modules
+.next
+coverage
+*.log
+# Pas « .env » : Ansible le dépose pour le build de production.
+.env.*

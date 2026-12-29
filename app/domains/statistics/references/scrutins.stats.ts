@@ -3,7 +3,7 @@ import { StatDescriptor } from "@/app/domains/statistics/stat-descriptor.types";
 
 // Premier backend réel pour "scrutins" (IScrutinsStatsRepository), branché
 // sur scrutins/scrutins_agregats — voir STAT_HANDLERS dans
-// app/api/statistics/[domain]/[statId]/route.ts.
+// dans deputydex-api.
 export const SCRUTINS_STATS: StatDescriptor[] = [
     defineStat("scrutins", "participation", {
         scope: "aggregate",

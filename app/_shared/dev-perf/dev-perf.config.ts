@@ -4,8 +4,8 @@
  * `.env.local` — variable absente du `.env` de production : rien n'y est
  * mesuré, et la page /dev/perf comme son API répondent 404.
  *
- * Préfixe NEXT_PUBLIC_ : la même variable pilote le serveur (chronométrage SQL,
- * en-tête Server-Timing) et le navigateur (durée des sections, appels API).
+ * Mesure le navigateur (durée des sections, appels API). deputydex-api mesure les
+ * appels et leur SQL avec sa propre variable, `DEV_PERF=true`.
  * Fonctionne aussi en build de production local (`npm run build && npm run start`),
  * qui donne des mesures sans les biais du mode dev.
  */
