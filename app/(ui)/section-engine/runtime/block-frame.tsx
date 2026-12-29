@@ -1,11 +1,8 @@
 "use client";
 
 import React from "react";
-import {DevPerfProfiler} from "@/app/(ui)/_shared/dev-perf/dev-perf-profiler";
-import {FormulaLib} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import {AccordionLib} from "@/app/(ui)/component-library/molecules/accordion/accordion-lib";
-import {ComingSoonLib} from "@/app/(ui)/component-library/molecules/coming-soon/coming-soon-lib";
-import {useLienDuBloc} from "@/app/(ui)/components/methodologie/lien-du-bloc";
+import { FormulaLib, AccordionLib, ComingSoonLib } from "lana-ui";
+import type {EngineExtensions} from "@/app/(ui)/section-engine/core/engine-extensions.types";
 import type {SectionBlock} from "@/app/(ui)/section-engine/core/section-block.types";
 
 type BlockFrameProps = {
@@ -16,13 +13,18 @@ type BlockFrameProps = {
     mobileCols?: 1 | 2;
     /** Ancre du sommaire, quand le bloc est un sous-thème. */
     anchorId?: string;
+    extensions?: Pick<EngineExtensions, "BlockProfiler" | "useBlockLink">;
 };
+
+const NO_EXTENSIONS: EngineExtensions = {};
+const useNoBlockLink = () => null;
 
 /**
  * Cellule de grille d'un bloc, commune à tous les types : colonnes et rangées
  * occupées, formules de calcul sous le bloc, mention « bientôt ».
  */
-export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFrameProps) {
+export function BlockFrame({block, children, mobileCols = 1, anchorId, extensions = NO_EXTENSIONS}: BlockFrameProps) {
+    const {BlockProfiler, useBlockLink = useNoBlockLink} = extensions;
     const pleineLargeurMobile = mobileCols === 2 && block.colSpan !== 1 ? "col-span-2" : "";
     const colSpanClass = [
         pleineLargeurMobile,
@@ -37,13 +39,12 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
     // chacune reste sous son propre graphique. Fermés, les accordéons ont
     // tous la même hauteur (un en-tête), les deux colonnes restent alignées.
     const formulas = block.formulas ?? [];
-    const lien = useLienDuBloc(profiledBlockId(block), block.comprendre);
+    const lien = useBlockLink(blockId(block), block.comprendre);
     const ancrage = lien ? "relative" : "";
 
     const contenu = (
         <>
-            {/* Outil de perf (dev seulement) : temps de rendu React de chaque bloc. Sans l'outil, rendu direct. */}
-            {children !== null && <DevPerfProfiler type={profiledBlockType(block)} id={profiledBlockId(block)}>{children}</DevPerfProfiler>}
+            {children !== null && (BlockProfiler ? <BlockProfiler type={blockType(block)} id={blockId(block)}>{children}</BlockProfiler> : children)}
             {lien}
             {formulas.length > 0 && (
                 <AccordionLib
@@ -72,13 +73,13 @@ export function BlockFrame({block, children, mobileCols = 1, anchorId}: BlockFra
     return <div id={anchorId} className={[anchorId && "scroll-mt-[var(--sticky-offset,2rem)]", colSpanClass, ancrage, empile].filter(Boolean).join(" ")}>{contenu}</div>;
 }
 
-/** Type de bloc pour l'outil de perf, précisé pour un graphique (« chart:bar »). */
-function profiledBlockType(block: SectionBlock): string {
+/** Type de bloc pour la mesure, précisé pour un graphique (« chart:bar »). */
+function blockType(block: SectionBlock): string {
     return block.type === "chart" ? `chart:${block.config.displayType}` : block.type;
 }
 
 /** Identifiant du bloc dans la config de la page (un paragraphe statique n'en a pas). */
-function profiledBlockId(block: SectionBlock): string {
+function blockId(block: SectionBlock): string {
     switch (block.type) {
         case "table":
             return block.id;

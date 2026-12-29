@@ -1,4 +1,4 @@
-import { FormulaLibProps } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { FormulaLibProps } from "lana-ui";
 
 /**
  * Formules EXACTES des indicateurs de participation du thème « Participation &

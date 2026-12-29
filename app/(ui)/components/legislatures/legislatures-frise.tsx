@@ -1,5 +1,5 @@
 import React from "react";
-import { TimelineLane, TimelineLib } from "@/app/(ui)/component-library/molecules/timeline/timeline-lib";
+import { TimelineLane, TimelineLib } from "lana-ui";
 import { FriseCouloirId, LegislaturesFriseDTO } from "@/app/domains/legislatures/dto/legislatures-frise.dto";
 
 /** Couleur de chaque couloir : palette des graphiques, dans l'ordre. */

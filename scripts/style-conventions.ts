@@ -10,7 +10,6 @@ export type StyleViolation = { rule: `THEME-${string}` | `CSS-${string}`; file: 
 
 const GLOBALS = "app/globals.css";
 const THEME_DIR = "app/(ui)/theme/";
-const LIB_DEFAULTS = "app/(ui)/component-library/_core/styles/defaults.css";
 export const MAX_CSS_LINES = 350;
 
 // Les listes d'exceptions ne s'élargissent pas : du nouveau CSS se conforme à la règle.
@@ -21,9 +20,6 @@ const UNLAYERED_ALLOWED = [
     // Doit passer devant les transitions injectées sans couche par les graphiques.
     "app/(ui)/theme/theme-switching.css",
 ];
-
-/** Couleur nommée écrite avant la règle. */
-const LITERAL_COLOR_ALLOWED = ["app/(ui)/component-library/molecules/bento/bento-lib.css"];
 
 /** Composants qui lisent la palette (--p1-*, --p2-*) au lieu d'un token. */
 const PALETTE_ALLOWED = [
@@ -141,7 +137,7 @@ export function checkCssImported(css: SourceFile[]): StyleViolation[] {
         .map(({ file }) => ({
             rule: "CSS-01",
             file,
-            message: "fichier importé nulle part : l'ajouter à theme/index.css, styles/index.css ou lana-ui.css.",
+            message: "fichier importé nulle part : l'ajouter à theme/index.css ou styles/index.css.",
         }));
 }
 
@@ -151,7 +147,7 @@ export function checkGlobals(css: SourceFile[]): StyleViolation[] {
         .filter(({ file }) => file === GLOBALS)
         .flatMap(({ file, content }) =>
             topLevelStatements(content)
-                .filter((s) => !/^@(import|plugin)\b/.test(s) && s !== "@layer base")
+                .filter((s) => !/^@(import|plugin|source)\b/.test(s) && s !== "@layer base")
                 .map((s) => ({
                     rule: "CSS-02" as const,
                     file,
@@ -183,7 +179,7 @@ export function literalColors(css: string): string[] {
 /** CSS-04 : une couleur vient d'un token, seul theme/ en écrit. */
 export function checkLiteralColors(css: SourceFile[]): StyleViolation[] {
     return css
-        .filter(({ file }) => !isTheme(file) && file !== LIB_DEFAULTS && !matches(file, LITERAL_COLOR_ALLOWED))
+        .filter(({ file }) => !isTheme(file))
         .flatMap(({ file, content }) =>
             literalColors(content).map((color) => ({
                 rule: "CSS-04" as const,
@@ -224,7 +220,7 @@ export function checkCssImportsInCode(code: SourceFile[]): StyleViolation[] {
         .map(({ file }) => ({
             rule: "CSS-07",
             file,
-            message: "import d'un .css dans le code : l'importer depuis styles/index.css ou lana-ui.css.",
+            message: "import d'un .css dans le code : l'importer depuis styles/index.css.",
         }));
 }
 

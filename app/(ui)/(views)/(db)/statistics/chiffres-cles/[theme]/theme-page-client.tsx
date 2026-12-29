@@ -3,18 +3,12 @@
 import React, { useState } from "react";
 import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { notFound } from "next/navigation";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { AnchorLayout } from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { PageContentLib } from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
+import { BaseLayout, AnchorLayout, PageHeaderLib, PageContentLib, SpanLib, SpinnerLib, CalloutLib } from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 import { sommaireSections } from "@/app/(ui)/section-engine";
 import { ThemeFiltres } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/[theme]/theme-filtres";
-import { CalloutLib } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
 
 /**
  * Rendu d'UN thème "Chiffres clés". Reçoit `slug` (sérialisable), pas le

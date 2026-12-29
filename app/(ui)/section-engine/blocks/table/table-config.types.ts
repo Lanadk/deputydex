@@ -1,5 +1,4 @@
-import { ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
-import { SortOption, FilterField } from "@/app/(ui)/component-library/_core/filtering/filter-bar.types";
+import { ColumnDef, SortOption, FilterField } from "lana-ui";
 import { CsvColumn } from "@/app/_shared/export/csv";
 
 //Options composants optionnels

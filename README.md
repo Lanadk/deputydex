@@ -5,7 +5,6 @@
 ![nextjs](https://img.shields.io/badge/Next.js-16-black)
 ![typescript](https://img.shields.io/badge/TypeScript-3178C6)
 ![tailwind](https://img.shields.io/badge/TailwindCSS-38BDF8)
-![prisma](https://img.shields.io/badge/Prisma-Postgres-2D3748)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
@@ -20,14 +19,13 @@
 Sources :
 - 🇫🇷 [Assemblée Nationale](https://data.assemblee-nationale.fr)
 
-Les données sont stockées en **Postgres** et lues via **Prisma** — ce ne sont pas des fichiers JSON commités dans ce repo. Le schéma (`app/infrastructure/db/prisma/schema.prisma`) est synchronisé depuis un repo séparé (`deputydex-data`), et le rafraîchissement des données est géré par un pipeline externe à ce repo.
+Le site n'accède à aucune base : il lit ses données dans une API séparée, `deputydex-api`. Elles sont calculées chaque jour par l'ETL [`deputydex-data`](https://github.com/Lanadk/deputydex-data).
 
 ## 🚀 Stack Technique
 
 - **Framework**: Next.js 16 + TypeScript
 - **Styling**: Tailwind CSS
-- **Data**: Postgres + Prisma (client généré dans `app/infrastructure/db/generated/prisma`)
-- **Architecture**: Clean/Hexagonal
+- **Data**: `deputydex-api`, par des gateways (`app/(ui)/gateways`)
 
 ## 🛠️ Développement Local
 
@@ -35,12 +33,8 @@ Les données sont stockées en **Postgres** et lues via **Prisma** — ce ne son
 # Installation
 npm install
 
-# Variables d'env nécessaires (.env.local) :
-# DB_HOST, DB_PORT, DB_NAME, DB_USER_READER, DB_PASSWORD_READER
-# (voir app/infrastructure/db/prisma/prisma.ts pour le détail de la connexion)
-
-# Générer le client Prisma
-npm run prisma:generate
+# .env.local, facultatif :
+# DEPUTYDEX_API_URL=http://127.0.0.1:4000   adresse de l'API (celle-ci par défaut), lue au build et au démarrage
 
 # Dev server (127.0.0.1)
 npm run dev
@@ -49,7 +43,7 @@ npm run dev
 ### Autres commandes
 
 ```bash
-npm run build            # prisma generate && next build
+npm run build            # next build
 npm run start             # démarre le build de prod (nécessite un build préalable)
 npm run lint               # eslint
 npm test                    # jest
@@ -83,8 +77,7 @@ Chaque étape dépend de la précédente : si les tests ou le build échouent, l
 ## 📚 Documentation d'architecture
 
 - [`CLAUDE.md`](./CLAUDE.md) — vue d'ensemble de l'architecture, commandes, conventions
-- [`docs/1.CLEAN-ARCHI_server_side.md`](./docs/1.CLEAN-ARCHI_server_side.md)
-- [`docs/2.RESULT-PATTERN_server_side.md`](./docs/2.RESULT-PATTERN_server_side.md)
+- [`docs/1.CLEAN-ARCHI.md`](./docs/1.CLEAN-ARCHI.md)
 - [`docs/3.COMPONENT-LIBRARY_client_side.md`](./docs/3.COMPONENT-LIBRARY_client_side.md)
 - [`docs/4.CONFIG-DRIVEN_client_side.md`](./docs/4.CONFIG-DRIVEN_client_side.md)
 - [`docs/5.API-CACHE-STRATEGY.md`](./docs/5.API-CACHE-STRATEGY.md)
@@ -101,10 +94,7 @@ de code, licence des contributions).
 
 ## 📜 Licence
 
-Le code source de ce dépôt (dont la librairie de composants
-`app/(ui)/component-library/`, à l'exception du dossier
-`app/(ui)/component-library/external/` régi par les licences de ses sources
-d'origine) est disponible sous [GNU AGPL-3.0](./LICENSE) — code source
+Le code source de ce dépôt est disponible sous [GNU AGPL-3.0](./LICENSE) — code source
 disponible, forkable et réutilisable, avec obligation de republier le code
 de toute version modifiée déployée publiquement.
 

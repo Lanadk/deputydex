@@ -1,5 +1,4 @@
-import type {GraphiqueId} from "@/app/(ui)/components/methodologie/explication.types";
-import type {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import type { FormulaLibProps } from "lana-ui";
 import type {ChartConfig, ChartDataWrapper} from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import type {CardConfig, CardDataWrapper} from "@/app/(ui)/section-engine/blocks/card/card-config.types";
@@ -16,6 +15,16 @@ import type {HemicycleConfig, HemicycleDataWrapper} from "@/app/(ui)/section-eng
 import type {ParagraphItem} from "@/app/(ui)/section-engine/blocks/paragraph/paragraph-config.types";
 
 export type ColSpan = 1 | 2 | 3 | 4;
+
+/**
+ * Types propres à une application, qu'elle déclare en complétant cette
+ * interface (`declare module`, voir `site-extensions.tsx`).
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- vide ici, complétée par l'application
+export interface EngineRegister {}
+
+/** Identifiant d'une page de méthodologie : ceux que l'application déclare, sinon n'importe quel texte. */
+export type ExplicationId = EngineRegister extends { explicationId: infer TId } ? TId : string;
 
 /**
  * Un paragraphe est soit statique (`items` figés dans le registry, cas
@@ -55,7 +64,7 @@ export type BlockBientot = { bientot?: boolean | string };
  * Commun à tous les blocs : lien « Comprendre ce graphique » sous le bloc, vers
  * sa page de méthodologie (qui porte alors les formules).
  */
-export type BlockComprendre = { comprendre?: GraphiqueId };
+export type BlockComprendre = { comprendre?: ExplicationId };
 
 export type SectionBlock<TRow = unknown> = BlockFormulas & BlockComprendre & BlockRowSpan & BlockBientot & (
     | {

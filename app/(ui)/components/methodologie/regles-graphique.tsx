@@ -1,6 +1,5 @@
 import React from "react";
-import { MobileDisclosureLib } from "@/app/(ui)/component-library/molecules/mobile-disclosure/mobile-disclosure-lib";
-import { FormulaLib } from "@/app/(ui)/component-library/molecules/formula/formula-lib";
+import { MobileDisclosureLib, FormulaLib } from "lana-ui";
 import { DEPOT_CALCULS } from "@/app/domains/datasets/calcul-sql";
 import type { MethodologieFiche } from "@/app/(ui)/components/methodologie/methodologie.types";
 

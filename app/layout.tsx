@@ -1,11 +1,13 @@
 import type {Metadata, Viewport} from "next";
 import "./globals.css";
 import {ThemeProvider} from "next-themes";
+import {LanaProvider} from "@/app/(ui)/providers/lana-provider";
 import {MuiProvider} from "@/app/(ui)/providers/mui-provider";
 import AppSidebar from "@/app/(ui)/components/sidebar/app-sidebar";
+import {ParliamentUIProvider} from "@/app/(ui)/providers/parliament-ui-provider";
 import {SidebarProvider} from "@/app/(ui)/providers/sidebar-provider";
 import {LegislatureProvider} from "@/app/(ui)/providers/legislature-provider";
-import {NotificationProvider} from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {DevPerfRecorder} from "@/app/(ui)/_shared/dev-perf/dev-perf-recorder";
 import {APP_BACKGROUND_COLOR, APP_NAME, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE, SITE_NAME, SITE_URL} from "@/app/_shared/seo/seo.config";
@@ -101,6 +103,8 @@ export default function RootLayout({
                 themes={['light', 'dark', 'accessible']}
             >
                 <MuiProvider>
+                    <LanaProvider>
+                    <ParliamentUIProvider>
                     <SidebarProvider>
                         <NotificationProvider>
                         <LegislatureProvider>
@@ -123,6 +127,8 @@ export default function RootLayout({
                         </LegislatureProvider>
                         </NotificationProvider>
                     </SidebarProvider>
+                    </ParliamentUIProvider>
+                    </LanaProvider>
                 </MuiProvider>
             </ThemeProvider>
         </body>

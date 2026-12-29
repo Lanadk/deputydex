@@ -1,8 +1,7 @@
 /**
  * Agrège coverage/coverage-summary.json (généré par `jest --coverage`, voir
  * coverageReporters dans jest.config.ts) par couche architecturale
- * (app/api, app/domains/use-cases, app/domains/mappers, app/infrastructure
- * repositories, app/(ui)/gateways, ...) plutôt qu'un seul pourcentage global
+ * (app/api, app/domains, app/(ui)/gateways, ...) plutôt qu'un seul pourcentage global
  * qui noie les couches bien testées dans celles qui ne le sont pas encore.
  *
  * Usage: npm run coverage:by-layer   (lance jest --coverage puis ce script)
@@ -18,23 +17,17 @@ const data: Record<string, FileSummary> = JSON.parse(readFileSync(summaryPath, "
 
 const buckets: Record<string, (p: string) => boolean> = {
     "API routes (app/api)": (p) => p.includes("/app/api/"),
-    "Domain - use-cases": (p) => p.includes("/app/domains/") && p.includes("/use-cases/"),
-    "Domain - mappers": (p) => p.includes("/app/domains/") && p.includes("/mappers/"),
-    "Domain - autre (entities/dto/filters/gateways interfaces)": (p) =>
-        p.includes("/app/domains/") && !p.includes("/use-cases/") && !p.includes("/mappers/"),
-    "Repositories Prisma (app/infrastructure)": (p) => p.includes("/app/infrastructure/"),
+    "Domain": (p) => p.includes("/app/domains/"),
     "Gateways client (app/(ui)/gateways)": (p) => p.includes("/app/(ui)/gateways/"),
     "Shared (app/_shared)": (p) => p.includes("/app/_shared/"),
     "UI - _shared adapter/hook": (p) => p.includes("/app/(ui)/_shared/"),
-    "UI - component-library": (p) => p.includes("/app/(ui)/component-library/"),
     "UI - section-engine": (p) => p.includes("/app/(ui)/section-engine/"),
     "UI - autre (pages, layout, views)": (p) =>
         p.includes("/app/(ui)/") &&
         !p.includes("/app/(ui)/gateways/") &&
         !p.includes("/app/(ui)/_shared/") &&
-        !p.includes("/app/(ui)/component-library/") &&
         !p.includes("/app/(ui)/section-engine/"),
-    "App root (layout/page)": (p) => !p.includes("/app/(ui)/") && !p.includes("/app/api/") && !p.includes("/app/domains/") && !p.includes("/app/infrastructure/") && !p.includes("/app/_shared/"),
+    "App root (layout/page)": (p) => !p.includes("/app/(ui)/") && !p.includes("/app/api/") && !p.includes("/app/domains/") && !p.includes("/app/_shared/"),
 };
 
 type Totals = Record<"statements" | "branches" | "functions" | "lines", [number, number]> & { files: number };

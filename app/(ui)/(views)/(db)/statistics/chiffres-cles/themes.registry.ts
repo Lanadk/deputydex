@@ -5,7 +5,7 @@ import { QUESTIONS_GOUVERNEMENT_SECTIONS } from "@/app/(ui)/(views)/(db)/statist
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
 import type { PageSection } from "@/app/(ui)/section-engine";
 import { TypeStat } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
-import { CalloutVariant } from "@/app/(ui)/component-library/molecules/callout/callout-lib";
+import { CalloutVariant } from "lana-ui";
 import { FEMMES_ASSEMBLEE_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/femmes-assemblee/config";
 import { FEMINISATION_GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/feminisation-groupes/config";
 import { AGE_DES_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/age-des-deputes/config";

@@ -1,11 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { ToggleSwitchLib } from "@/app/(ui)/component-library/molecules/toggle-switch/toggle-switch-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
+import { BaseLayout, PageHeaderLib, ButtonLib, ToggleSwitchLib, TabsLib, tabPanelProps } from "lana-ui";
 import { DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DEV_PERF_MAX_RECORDS } from "@/app/_shared/dev-perf/dev-perf.config";
 import { groupSqlQueries, summarizeByDomain, summarizePages } from "@/app/_shared/dev-perf/dev-perf.aggregate";
@@ -107,9 +103,10 @@ export default function DevPerfPageClient() {
                 <p className="mt-2 text-sm text-subtitle-accent">
                     En mode dev, les durées de rendu sont faussées (compilation à la première visite, double montage
                     du mode strict) ; les durées SQL sont fiables. Mesures sans biais :{" "}
-                    <code className="font-mono">npm run build && npm run start</code>. Cache serveur : actif sur un build de prod, inactif en dev ; pour forcer :{" "}
-                    <code className="font-mono">DEV_PERF_CACHE=true</code> ou <code className="font-mono">false</code> dans{" "}
-                    <code className="font-mono">.env.local</code>.
+                    <code className="font-mono">npm run build && npm run start</code>. Appels et SQL : lancer
+                    deputydex-api avec <code className="font-mono">DEV_PERF=true</code> dans son{" "}
+                    <code className="font-mono">.env.local</code>. Sans cache : y retirer{" "}
+                    <code className="font-mono">REDIS_URL</code>.
                 </p>
             </div>
 

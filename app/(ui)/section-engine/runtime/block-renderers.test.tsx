@@ -6,7 +6,7 @@ import "@testing-library/jest-dom";
 type Props = Record<string, unknown>;
 const charts: { name: string; props: Props }[] = [];
 const preloads: string[] = [];
-jest.mock("@/app/(ui)/component-library/molecules/chart/lazy-charts", () => {
+jest.mock("lana-ui/charts", () => {
     const lazy = (name: string) =>
         Object.assign(
             (props: Props) => {
@@ -31,13 +31,8 @@ jest.mock("@/app/(ui)/component-library/molecules/chart/lazy-charts", () => {
     };
 });
 // react-activity-calendar est publié en ESM seul.
-jest.mock("@/app/(ui)/component-library/molecules/activity-calendar/activity-calendar-lib", () => ({
-    ActivityCalendarLib: () => <div data-testid="calendrier" />,
-}));
-jest.mock("@/app/(ui)/components/groups/group-card", () => ({
+jest.mock("@lanadk/deputydex-ui", () => ({
     GroupCard: ({ code, theme }: { code: string; theme: { chart: string } }) => <div data-testid="groupe">{`${code}:${theme.chart}`}</div>,
-}));
-jest.mock("@/app/(ui)/components/deputes/depute-mini-card", () => ({
     DeputeMiniCard: ({ fullName, theme }: { fullName: string; theme: { chart: string } }) => <div data-testid="depute">{`${fullName}:${theme.chart}`}</div>,
 }));
 jest.mock("@/app/(ui)/components/scrutins/scrutin-hemicycle-plan", () => ({
@@ -46,14 +41,14 @@ jest.mock("@/app/(ui)/components/scrutins/scrutin-hemicycle-plan", () => ({
     ),
 }));
 const filterBar: { props?: { filterFields?: { field: string; selectOptions?: unknown }[]; onQueryChange: (q: unknown) => void } } = {};
-jest.mock("@/app/(ui)/component-library/molecules/filter-bar/filter-bar-lib", () => ({
+const exportRows = jest.fn();
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
+    ActivityCalendarLib: () => <div data-testid="calendrier" />,
     FilterBarLib: (props: never) => {
         filterBar.props = props;
         return <div data-testid="filtres" />;
     },
-}));
-const exportRows = jest.fn();
-jest.mock("@/app/(ui)/component-library/_core/export/export-rows", () => ({
     exportRows: (...args: unknown[]) => exportRows(...args),
 }));
 const statData: { data: unknown; loading: boolean } = { data: null, loading: false };
@@ -61,19 +56,22 @@ jest.mock("@/app/(ui)/_shared/statistics/data/use-stat-data", () => ({
     useStatData: () => statData,
 }));
 
-import { mockMatchMedia } from "@/app/(ui)/component-library/_core/hooks/match-media.mock";
+import { mockMatchMedia } from "@/app/(ui)/_shared/hook/match-media.mock";
 import { BlockChartRenderer } from "@/app/(ui)/section-engine/blocks/chart/block-chart-renderer";
 import { BlockParagraphRenderer } from "@/app/(ui)/section-engine/blocks/paragraph/block-paragraph-renderer";
 import { BlockTableRenderer } from "@/app/(ui)/section-engine/blocks/table/block-table-renderer";
 import { BlockCardRenderer } from "@/app/(ui)/section-engine/blocks/card/block-card-renderer";
+import { SITE_CARDS } from "@/app/(ui)/section-engine/site-cards";
+import { useSiteEntityStat } from "@/app/(ui)/section-engine/site-entity-stat";
+import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
 import { BlockHemicycleRenderer } from "@/app/(ui)/section-engine/blocks/hemicycle/block-hemicycle-renderer";
 import { BlockEntityChartRenderer } from "@/app/(ui)/section-engine/blocks/entity-chart/block-entity-chart-renderer";
-import { BlockSectionRenderer } from "@/app/(ui)/section-engine/runtime/block-section-renderer";
+import { BlockSectionRenderer } from "@/app/(ui)/section-engine/site-engine";
 import type { SectionBlock } from "@/app/(ui)/section-engine/core/section-block.types";
 import type { ChartConfig, ChartDataWrapper } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import type { CardConfig, CardDataWrapper } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
-import { getCanonicalGroupChartColor } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupChartColor } from "@lanadk/deputydex-ui/theme";
 
 const RN = getCanonicalGroupChartColor("RN");
 
@@ -348,12 +346,12 @@ describe("BlockTableRenderer", () => {
 
 describe("BlockCardRenderer", () => {
     const renderCard = (displayType: CardConfig["displayType"], data: unknown, loading = false) =>
-        render(<BlockCardRenderer config={{ id: "c", displayType } as CardConfig} data={data as CardDataWrapper} loading={loading} />);
+        render(<BlockCardRenderer renderers={SITE_CARDS} config={{ id: "c", displayType } as CardConfig} data={data as CardDataWrapper} loading={loading} />);
 
     it("chargement : squelette ; sans donnée : rien", () => {
         const { container, rerender } = renderCard("kpi-card", null, true);
         expect(container.querySelector('[aria-busy="true"]')).toHaveTextContent("Chargement…");
-        rerender(<BlockCardRenderer config={{ id: "c", displayType: "kpi-card" }} data={null} loading={false} />);
+        rerender(<BlockCardRenderer renderers={SITE_CARDS} config={{ id: "c", displayType: "kpi-card" }} data={null} loading={false} />);
         expect(container).toBeEmptyDOMElement();
     });
 
@@ -422,7 +420,7 @@ describe("BlockEntityChartRenderer", () => {
     const entities = { entities: [{ code: "RN", label: "RN" }, { code: "LFI", label: "LFI" }] };
 
     it("stat inconnue : rien", () => {
-        const { container } = render(<BlockEntityChartRenderer config={{ ...config, statSlug: "inconnue" }} data={entities} legislature={17} />);
+        const { container } = render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={{ ...config, statSlug: "inconnue" }} data={entities} legislature={17} />);
         expect(container).toBeEmptyDOMElement();
     });
 
@@ -434,7 +432,7 @@ describe("BlockEntityChartRenderer", () => {
                 { name: "LFI", items: [{ label: "2024-01", value: 2 }] },
             ],
         };
-        render(<BlockEntityChartRenderer config={config} data={entities} legislature={17} />);
+        render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={config} data={entities} legislature={17} />);
         expect(screen.getByText("Groupes affichés")).toBeInTheDocument();
         const series = () => (dernier("Line").series as { label: string }[]).map((s) => s.label);
         expect(series()).toEqual(["RN", "LFI"]);
@@ -452,7 +450,7 @@ describe("BlockEntityChartRenderer", () => {
 
     it("sans variant de groupe : boutons au style neutre ; pas encore de données : cadre de chargement", () => {
         statData.loading = true;
-        render(<BlockEntityChartRenderer config={{ ...config, variant: undefined, entityLabel: undefined }} data={entities} legislature={17} />);
+        render(<BlockEntityChartRenderer useEntityStat={useSiteEntityStat} StatChart={RenderStatChart} config={{ ...config, variant: undefined, entityLabel: undefined }} data={entities} legislature={17} />);
         const bouton = screen.getByRole("button", { name: "LFI" });
         expect(bouton).toHaveStyle({ backgroundColor: "var(--btn-primary-bg)" });
         fireEvent.click(bouton);

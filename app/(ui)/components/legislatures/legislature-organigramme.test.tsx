@@ -141,10 +141,10 @@ describe("organigrammes de la législature", () => {
         const { container } = render(<LegislatureOrganigramme organisation={ORGANISATION} />);
 
         fireEvent.click(screen.getByRole("button", { name: "Pyramide" }));
-        expect(container.querySelector(".org-chart-lib--pyramide")).toBeInTheDocument();
+        expect(container.querySelector(".org-chart-lib--pyramid")).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("tab", { name: "Exécutif" }));
-        expect(container.querySelector(".org-chart-lib--pyramide")).toBeInTheDocument();
+        expect(container.querySelector(".org-chart-lib--pyramid")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Pyramide" })).toHaveAttribute("aria-pressed", "true");
     });
 

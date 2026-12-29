@@ -9,6 +9,7 @@
     @variant lg {
         .barre-legislature {
             --barre-mobile-hauteur: 3rem;
+            --lana-mobile-header-height: 3rem;
         }
         .barre-legislature__barre {
             position: sticky;

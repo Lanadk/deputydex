@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { BentoGridLib, BentoTileLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
+import { BaseLayout, PageHeaderLib, BentoGridLib, BentoTileLib } from "lana-ui";
 import { DEBATS_VUES } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 

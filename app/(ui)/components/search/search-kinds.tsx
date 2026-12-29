@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, FolderOpen, LayoutGrid, MessageCircleQuestion, Mic, Vote, type LucideIcon } from "lucide-react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
+import { BareButtonLib } from "lana-ui";
 import { SEARCH_KINDS, SearchKind } from "@/app/domains/search/filters/search.filters";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
+import { SelectLib } from "lana-ui";
 import type { KeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
 /** Les filtres d'un thème, qui valent pour toutes ses sections. */

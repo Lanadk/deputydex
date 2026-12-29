@@ -1,5 +1,5 @@
 import React from "react";
-import { MobileDisclosureLib } from "@/app/(ui)/component-library/molecules/mobile-disclosure/mobile-disclosure-lib";
+import { MobileDisclosureLib } from "lana-ui";
 import type { ExplicationGraphique } from "@/app/(ui)/components/methodologie/explication.types";
 import { Partie } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/parties/partie";
 

@@ -2,8 +2,7 @@
  * Contrôle de conformité aux conventions du projet (job CI `lint`).
  *
  * Complète ESLint pour ce qu'une règle de lint ne voit pas, faute de regarder
- * plusieurs fichiers à la fois : structure des dossiers, catalogue de la
- * component library, tokens CSS par thème. Chaque règle renvoie au document de
+ * plusieurs fichiers à la fois : structure des dossiers, tokens CSS par thème. Chaque règle renvoie au document de
  * docs/ qui la définit ; la liste complète est dans docs/9.CONFORMITE.md.
  *
  * Usage : npm run check:conventions   (code de sortie 1 si une règle échoue)
@@ -19,7 +18,6 @@ import { checkStyles, type SourceFile } from "./style-conventions";
 const RULE_THEMES = {
     ARCH: "Architecture",
     NOM: "Nommage",
-    LIB: "Component library",
     THEME: "Thèmes",
     CSS: "Styles",
     PERF: "Performance et pages",
@@ -30,11 +28,9 @@ type Violation = { rule: RuleId; file: string; message: string; doc: string };
 
 const ROOT = process.cwd(); // lancé depuis la racine du repo (npm run)
 const APP = path.join(ROOT, "app");
-const LIB = path.join(APP, "(ui)", "component-library");
 
 const DOC = {
-    archi: "docs/1.CLEAN-ARCHI_server_side.md",
-    lib: "docs/3.COMPONENT-LIBRARY_client_side.md",
+    archi: "docs/1.CLEAN-ARCHI.md",
     naming: "docs/8.NAMING-CONVENTIONS.md",
     notFound: "commentaire de app/(ui)/(views)/(db)/layout.tsx",
     theme: "docs/9.CONFORMITE.md (« Thèmes » : un token existe dans les trois thèmes)",
@@ -43,7 +39,7 @@ const DOC = {
 
 /** Sous-dossiers permis dans app/domains/<domaine>/. */
 const DOMAIN_SUBFOLDERS = new Set([
-    "entities", "dto", "mappers", "repositories", "gateways", "use-cases", "filters",
+    "entities", "dto", "gateways", "filters",
     // Hors doc d'origine, admis : constantes métier partagées et données de référence.
     "constants", "references",
 ]);
@@ -53,53 +49,6 @@ const rel = (p: string) => path.relative(ROOT, p).split(path.sep).join("/");
 const dirs = (p: string) => fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 const files = (p: string) => fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
 const read = (p: string) => fs.readFileSync(p, "utf8");
-
-// ── Component library ────────────────────────────────────────────────────────
-
-/** Chaque composant d'atoms/molecules/organisms a sa démo, son entrée au catalogue et son aperçu. */
-export function checkComponentLibrary(): Violation[] {
-    const out: Violation[] = [];
-    const index = read(path.join(LIB, "page.tsx"));
-    const indexed = new Set([...index.matchAll(/['"]\/component-library\/([\w/-]+)['"]/g)].map((m) => m[1] ?? ""));
-    const previews = read(path.join(LIB, "_catalogue", "component-previews.tsx"));
-
-    for (const level of ["atoms", "molecules", "organisms"]) {
-        const levelDir = path.join(LIB, level);
-        if (!fs.existsSync(levelDir)) continue;
-        for (const name of dirs(levelDir)) {
-            if (name.startsWith("_")) continue;
-            const dir = path.join(levelDir, name);
-            const entries = files(dir);
-            const fail = (rule: RuleId, message: string) => out.push({ rule, file: rel(dir), message, doc: DOC.lib });
-            if (!entries.includes("page.tsx")) fail("LIB-01", "page.tsx de démo manquant.");
-            if (!entries.some((f) => /constants.*\.tsx?$/.test(f) && !isTest(f))) {
-                fail("LIB-02", "fichier *.constants.tsx manquant (données de la démo).");
-            }
-            if (!indexed.has(`${level}/${name}`)) {
-                fail("LIB-03", `pas d'entrée dans component-library/page.tsx (path: '/component-library/${level}/${name}').`);
-            }
-        }
-    }
-    for (const entry of indexed) {
-        if (!fs.existsSync(path.join(LIB, entry, "page.tsx"))) {
-            out.push({
-                rule: "LIB-04",
-                file: rel(path.join(LIB, "page.tsx")),
-                message: `l'entrée '/component-library/${entry}' ne mène à aucune page de démo.`,
-                doc: DOC.lib,
-            });
-        }
-        if (!previews.includes(`'/component-library/${entry}'`)) {
-            out.push({
-                rule: "LIB-07",
-                file: rel(path.join(LIB, "_catalogue", "component-previews.tsx")),
-                message: `l'entrée '/component-library/${entry}' n'a pas d'aperçu au survol dans COMPONENT_PREVIEWS.`,
-                doc: DOC.lib,
-            });
-        }
-    }
-    return out;
-}
 
 // ── Domaines ─────────────────────────────────────────────────────────────────
 
@@ -132,42 +81,19 @@ export function checkDomainLayout(): Violation[] {
     return out;
 }
 
-/** Un port (repositories/, gateways/) exporte une interface du nom de son fichier. */
+/** Un port (gateways/) exporte une interface du nom de son fichier. */
 export function checkPorts(): Violation[] {
     const out: Violation[] = [];
     for (const domain of domainDirs()) {
-        for (const kind of ["repositories", "gateways"]) {
-            const dir = path.join(domain, kind);
-            if (!fs.existsSync(dir)) continue;
-            for (const file of files(dir).filter((f) => f.endsWith(".ts") && !isTest(f))) {
-                const name = file.replace(/\.ts$/, "");
-                if (!new RegExp(`export\\s+(interface|type)\\s+${name}\\b`).test(read(path.join(dir, file)))) {
-                    out.push({
-                        rule: "NOM-04",
-                        file: rel(path.join(dir, file)),
-                        message: `le fichier doit exporter \`interface ${name}\` (le port porte le nom de son fichier).`,
-                        doc: DOC.naming,
-                    });
-                }
-            }
-        }
-    }
-    return out;
-}
-
-/** Un fichier de use-cases/ exporte au moins une fonction suffixée `UseCase`. */
-export function checkUseCases(): Violation[] {
-    const out: Violation[] = [];
-    for (const domain of domainDirs()) {
-        const dir = path.join(domain, "use-cases");
+        const dir = path.join(domain, "gateways");
         if (!fs.existsSync(dir)) continue;
         for (const file of files(dir).filter((f) => f.endsWith(".ts") && !isTest(f))) {
-            const src = read(path.join(dir, file));
-            if (!/export\s+(async\s+)?(function|const)\s+\w+UseCase\b/.test(src)) {
+            const name = file.replace(/\.ts$/, "");
+            if (!new RegExp(`export\\s+(interface|type)\\s+${name}\\b`).test(read(path.join(dir, file)))) {
                 out.push({
-                    rule: "NOM-05",
+                    rule: "NOM-04",
                     file: rel(path.join(dir, file)),
-                    message: "aucune fonction exportée ne se termine par `UseCase` (ex. `getGroupesAgeUseCase`).",
+                    message: `le fichier doit exporter \`interface ${name}\` (le port porte le nom de son fichier).`,
                     doc: DOC.naming,
                 });
             }
@@ -182,7 +108,7 @@ export function checkUseCases(): Violation[] {
 function sources(dir: string, extensions: RegExp): SourceFile[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const p = path.join(dir, entry.name);
-        if (entry.isDirectory()) return entry.name === "generated" ? [] : sources(p, extensions);
+        if (entry.isDirectory()) return sources(p, extensions);
         return extensions.test(entry.name) ? [{ file: rel(p), content: read(p) }] : [];
     });
 }
@@ -225,10 +151,8 @@ export function checkNoLoadingInDb(): Violation[] {
 // ── Exécution ────────────────────────────────────────────────────────────────
 
 const CHECKS = [
-    checkComponentLibrary,
     checkDomainLayout,
     checkPorts,
-    checkUseCases,
     checkStyleSheets,
     checkNoLoadingInDb,
 ];

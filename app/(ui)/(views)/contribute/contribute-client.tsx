@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import {BaseLayout} from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import {PageHeaderLib} from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import {PageContentLib} from "@/app/(ui)/component-library/template/page-content/page-content-lib";
-import {ButtonLib} from "@/app/(ui)/component-library/atoms/button/button-lib";
-import {BadgeLib} from "@/app/(ui)/component-library/atoms/badge/badge-lib";
 import {
+    BaseLayout,
+    PageHeaderLib,
+    PageContentLib,
+    ButtonLib,
+    BadgeLib,
     DifficultyGaugeLib,
-    type DifficultyLevel
-} from "@/app/(ui)/component-library/molecules/difficulty-gauge/difficulty-gauge-lib";
+    type DifficultyLevel,
+} from "lana-ui";
 import {
     Bug,
     Lightbulb,
@@ -23,12 +23,10 @@ import {
     BookMarked,
     Sparkles,
     BarChart3,
-    CircleCheck,
     Boxes,
     ArrowLeftRight,
     Component,
     Timer,
-    Table2,
     LayoutGrid,
     Hexagon,
     Workflow,
@@ -67,11 +65,11 @@ const REPOS: RepoCard[] = [
     {
         icon: LayoutTemplate,
         name: "deputydex-front",
-        tagline: "Ce repo — l’app, l’API, l’UI",
+        tagline: "Ce repo — l’app et son interface",
         description:
-            "L’application Next.js que vous êtes en train de parcourir : les routes API, les cas d’usage " +
-            "métier, et toute l’interface. Elle lit les données déjà calculées par l’ETL via Prisma.",
-        stack: ["NextJS", "Prisma", "SQL", "Postgres", "Tailwind CSS"],
+            "L’application Next.js que vous êtes en train de parcourir : les pages, les graphiques et " +
+            "toute l’interface. Elle affiche, par une API, les données déjà calculées par l’ETL.",
+        stack: ["NextJS", "React", "TypeScript", "Tailwind CSS"],
         difficulty: 3,
         href: FRONT_REPO_URL,
     },
@@ -159,7 +157,7 @@ const ETL_ARCHITECTURE: EtlArchitectureItem[] = [
         icon: Lock,
         name: "Schéma & migrations Prisma",
         description: "Ce repo est l’unique propriétaire du schéma de base de données et de ses migrations. " +
-            "Le front consomme le client généré, en lecture seule.",
+            "L’API du site les lit, sans pouvoir y écrire.",
         difficulty: 2,
         href: `${DATA_REPO_URL}/blob/master/prisma/schema.prisma`,
     },
@@ -176,11 +174,11 @@ type FrontArchitectureItem = {
 const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
     {
         icon: Boxes,
-        name: "Clean Architecture (Hexagonale)",
-        description: "Le socle de l’app : le domaine définit les contrats métier, l’infrastructure les implémente, " +
-            "les routes API orchestrent l’entrée HTTP entre les deux.",
+        name: "Clean Architecture",
+        description: "Le socle de l’app : le domaine définit les contrats métier, les gateways les implémentent " +
+            "en appelant l’API, l’interface affiche.",
         difficulty: 2,
-        href: `${FRONT_REPO_URL}/blob/main/docs/1.CLEAN-ARCHI_server_side.md`,
+        href: `${FRONT_REPO_URL}/blob/main/docs/1.CLEAN-ARCHI.md`,
     },
     {
         icon: Component,
@@ -207,26 +205,11 @@ const FRONT_ARCHITECTURE: FrontArchitectureItem[] = [
         href: `${FRONT_REPO_URL}/tree/main/app/(ui)/gateways`,
     },
     {
-        icon: Table2,
-        name: "Repositories & Prisma",
-        description: "Les repositories combinent le client Prisma généré et des requêtes SQL écrites à la main sur " +
-            "des tables agrégées.",
-        difficulty: 3,
-        href: `${FRONT_REPO_URL}/tree/main/app/infrastructure`,
-    },
-    {
         icon: Timer,
-        name: "Stratégie de cache API",
-        description: "Le cache des endpoints API est géré côté Route Handler.",
+        name: "Stratégie de cache",
+        description: "Qui garde les données en cache, quand il est vidé et comment les pages sont préchauffées.",
         difficulty: 2,
         href: `${FRONT_REPO_URL}/blob/main/docs/5.API-CACHE-STRATEGY.md`,
-    },
-    {
-        icon: CircleCheck,
-        name: "Result Pattern",
-        description: "Un fichier unique qui remplace les exceptions par un type Result explicite dans les use-cases.",
-        difficulty: 1,
-        href: `${FRONT_REPO_URL}/blob/main/docs/2.RESULT-PATTERN_server_side.md`,
     },
 ];
 

@@ -16,17 +16,6 @@ import { parseServerTiming } from "@/app/_shared/dev-perf/dev-perf.timing";
 
 // ── Nommage des requêtes ──────────────────────────────────────────────────
 
-/**
- * « Requête » mesurée, tirée des `keyParts` de `cachedResult` : leur premier
- * élément nomme l'endpoint (ex. "groupe-cohesion"), le reste ce sont ses
- * paramètres. Exception : la route unique des stats (`["stat", domaine, id, …]`),
- * où domaine et id font partie du nom.
- */
-export function endpointFamily(keyParts: string[]): string {
-    if (keyParts[0] === "stat") return keyParts.slice(0, 3).join("/");
-    return keyParts[0] ?? "inconnu";
-}
-
 const DOMAIN_BY_PREFIX: Record<string, string> = {
     depute: "deputes", deputes: "deputes", deputies: "acteurs", acteur: "acteurs",
     groupe: "groupes", groupes: "groupes",

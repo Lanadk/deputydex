@@ -2,10 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { LinkCardLib } from "@/app/(ui)/component-library/molecules/link-card/link-card-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { ButtonLib, LinkCardLib, InputLib, ErrorStateLib } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { capitalizeFirst, normalizeForSearch } from "@/app/_shared/utils/string";

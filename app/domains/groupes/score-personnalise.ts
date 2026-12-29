@@ -3,7 +3,7 @@ import { rankWithTies } from "@/app/_shared/utils/rank";
 /**
  * Score global d'un groupe à partir des scores (personnalisés ou non) de ses
  * membres. Même règle que `agg_groupes_score` (deputydex-data) : les deux
- * doivent rester alignées (`npx tsx scripts/check-score-personnalise.ts`).
+ * doivent rester alignées (`npm run check:score` dans deputydex-api).
  */
 
 /** Score global d'un député, rattaché à son groupe principal. Score null : non classé. */

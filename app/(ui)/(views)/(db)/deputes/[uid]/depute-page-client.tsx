@@ -7,19 +7,21 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
-import { TabSectionProvider } from "@/app/(ui)/component-library/template/sections/tab-section/tab-section-provider";
-import { tabsBySection } from "@/app/(ui)/component-library/template/sections/tab-section/tab.types";
-import { TabBarLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-bar-lib";
-import { TabPanelLib } from "@/app/(ui)/component-library/template/sections/tab-section/tab-panel-lib";
+import {
+    KpiCardLib,
+    ErrorStateLib,
+    SpinnerLib,
+    BaseLayout,
+    TabSectionProvider,
+    tabsBySection,
+    TabBarLib,
+    TabPanelLib,
+} from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { DeputeArenaRoof } from "@/app/(ui)/components/deputes/depute-arena-roof";
 import { FicheStickyHeader } from "@/app/(ui)/components/fiche/fiche-sticky-header";
-import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { PhotoDepute } from "@lanadk/deputydex-ui";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { DEPUTE_ONGLETS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { LienComprendre } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";

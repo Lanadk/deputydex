@@ -3,19 +3,23 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BaseLayout } from "@/app/(ui)/component-library/template/base-layout/base-layout-lib";
+import {
+    BaseLayout,
+    PageHeaderLib,
+    TabsLib,
+    tabPanelProps,
+    SelectLib,
+    InputLib,
+    TableLib,
+    type ColumnDef,
+    TablePaginationLib,
+    ErrorStateLib,
+} from "lana-ui";
 import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-legislature";
 import { classementSubtitle, classementTitle } from "@/app/_shared/seo/assemblee-titles";
-import { PageHeaderLib } from "@/app/(ui)/component-library/template/headers/page-header/page-header-lib";
-import { TabsLib, tabPanelProps } from "@/app/(ui)/component-library/molecules/tabs/tabs-lib";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
-import { TableLib, type ColumnDef } from "@/app/(ui)/component-library/molecules/table/table-lib";
-import { TablePaginationLib } from "@/app/(ui)/component-library/molecules/table/components/table-pagination-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 import { styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
-import { PhotoDepute } from "@/app/(ui)/components/deputes/photo-depute";
+import { PhotoDepute } from "@lanadk/deputydex-ui";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { formatValeurScore } from "@/app/(ui)/_shared/adapter/score.adapter";

@@ -48,13 +48,13 @@ import {TableConfig} from "@/app/(ui)/section-engine/blocks/table/table-config.t
 import {
     ExpandableCardListConfig,
 } from "@/app/(ui)/section-engine/blocks/expandable-card-list/expandable-card-list-config.types";
-import {FormulaLibProps} from "@/app/(ui)/component-library/molecules/formula/formula-lib";
-import type {StackedBarDatum} from "@/app/(ui)/component-library/molecules/chart/bar-chart/stacked-bar-chart-lib";
+import { FormulaLibProps } from "lana-ui";
+import type { StackedBarDatum } from "lana-ui/charts";
 
 /** Échoue à la compilation si `T` n'a pas une clé pour chaque `K`. */
 type WithKeys<T extends Record<K, unknown>, K extends PropertyKey> = T;
 
-/** Donnée attendue par chaque type de carte (voir `BlockCardRenderer`). */
+/** Donnée attendue par chaque type de carte (voir `CardRenderers`). */
 export type CardDataByType = WithKeys<{
     "kpi-card": { data: KpiCardData };
     "kpi-bar-card": { data: KpiBarCardData };

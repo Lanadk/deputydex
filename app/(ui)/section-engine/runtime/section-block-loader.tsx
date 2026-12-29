@@ -1,17 +1,16 @@
 "use client";
 
 import React, {useMemo} from "react";
-import {measureSection} from "@/app/(ui)/_shared/dev-perf/dev-perf.client";
-import {AnchorSectionBlockLib, gridColsClass} from "@/app/(ui)/component-library/template/sections/anchor-section/anchor-section-block-lib";
+import { AnchorSectionBlockLib, gridColsClass, ErrorStateLib } from "lana-ui";
 import {BlockSectionRenderer} from "@/app/(ui)/section-engine/runtime/block-section-renderer";
 import {useFetchSectionData} from "@/app/(ui)/section-engine/runtime/use-section-data";
 import {useNearViewport} from "@/app/(ui)/_shared/hook/use-near-viewport";
 import {blockAnchors} from "@/app/(ui)/section-engine/core/sommaire";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
-import {ErrorStateLib} from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import type {BlockRenderers, BlockType, SectionOf} from "@/app/(ui)/section-engine/core/block-renderer.types";
+import type {EngineExtensions} from "@/app/(ui)/section-engine/core/engine-extensions.types";
 
-interface SectionBlockLoaderProps {
-    section: PageSection;
+export interface SectionBlockLoaderProps<TType extends BlockType> {
+    section: SectionOf<TType>;
     params: Record<string, unknown>;
     /**
      * Masque l'en-tête propre à la section (icône/titre/description) — pour
@@ -23,11 +22,14 @@ interface SectionBlockLoaderProps {
     hideHeader?: boolean;
 }
 
-export function SectionBlockLoader({ section, params, hideHeader = false }: SectionBlockLoaderProps) {
-    // Outil de perf (dev seulement) : chronomètre le chargement de la section ; sinon gatewayFn inchangé.
+export function SectionBlockLoader<TType extends BlockType>(
+    { section, params, hideHeader = false, renderers, extensions }:
+        SectionBlockLoaderProps<TType> & { renderers: BlockRenderers<TType>; extensions?: EngineExtensions }
+) {
+    const measureSection = extensions?.measureSection;
     const gatewayFn = useMemo(
-        () => section.gatewayFn && measureSection(section.id, section.gatewayFn),
-        [section]
+        () => section.gatewayFn && measureSection ? measureSection(section.id, section.gatewayFn) : section.gatewayFn,
+        [section, measureSection]
     );
     const anchors = blockAnchors(section);
     const { ref, near } = useNearViewport<HTMLDivElement>(Boolean(section.lazy));
@@ -42,6 +44,8 @@ export function SectionBlockLoader({ section, params, hideHeader = false }: Sect
     ) : section.blocks.map((block, i) => (
         <BlockSectionRenderer
             key={i}
+            renderers={renderers}
+            extensions={extensions}
             anchorId={anchors.find((anchor) => anchor.index === i)?.id}
             block={block}
             dataMap={dataMap}

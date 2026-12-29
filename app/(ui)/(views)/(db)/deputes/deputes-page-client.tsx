@@ -6,15 +6,12 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import DeputyCard from "@/app/(ui)/components/deputes/deputy-card";
+import { DeputyCard } from "@lanadk/deputydex-ui";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
-import { AnchorLayoutFixHeader } from "@/app/(ui)/component-library/template/sections/anchor-section-header-fix/anchor-layout-fix-header";
+import { SpinnerLib, SpanLib, AnchorLayoutFixHeader, ErrorStateLib } from "lana-ui";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 import { listeDeputesTitle } from "@/app/_shared/seo/assemblee-titles";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
 
 const ROW_ESTIMATE_SIZE = 320;
 
@@ -169,7 +166,7 @@ export default function DeputesPageClient({
                                     {rowDeputies.map((d) => (
                                         <DeputyCard
                                             key={d.deputeUID}
-                                            uid={d.deputeUID}
+                                            href={`/deputes/${d.deputeUID}`}
                                             nom={d.deputeFullName}
                                             groupe={d.deputeGroupeCode}
                                             image={d.deputeImage}

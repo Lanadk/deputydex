@@ -3,66 +3,48 @@
  */
 jest.mock("@/app/_shared/dev-perf/dev-perf.config", () => ({ DEV_PERF_ENABLED: true, DEV_PERF_MAX_RECORDS: 2000 }));
 
-import { cachedResult } from "@/app/_shared/cache/cached-response";
-import { resultToResponse } from "@/app/_shared/result-pattern/result-to-response";
-import { err, ok } from "@/app/_shared/result-pattern/result";
-import { currentRequestPerf } from "@/app/_shared/dev-perf/dev-perf.server";
-import { clearDevPerf, getDevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.store";
+import { clearDevPerf } from "@/app/_shared/dev-perf/dev-perf.store";
 import { DELETE, GET, POST } from "@/app/api/dev/perf/route";
 import { DELETE as clearServerCache } from "@/app/api/dev/perf/cache/route";
-import { revalidateTag } from "next/cache";
-
-/** Use-case simulé qui « exécute » des requêtes SQL successives dans le contexte de mesure. */
-async function useCaseWithSql(durations: number[]) {
-    let offsetMs = 0;
-    for (const durationMs of durations) {
-        currentRequestPerf()?.queries.push({ text: "SELECT 1", durationMs, offsetMs });
-        offsetMs += durationMs;
-    }
-    return ok({ value: 1 });
-}
 
 /** Requête faite depuis la machine elle-même (seules acceptées par l'API de perf). */
 const localRequest = (path: string, init: RequestInit = {}) =>
     new Request(`http://localhost:3000${path}`, { ...init, headers: { host: "localhost:3000" } });
 
+const fetchMock = jest.fn();
+
 describe("outil de perf activé (NEXT_PUBLIC_DEV_PERF=true)", () => {
     beforeEach(() => {
         clearDevPerf();
-        jest.clearAllMocks();
+        fetchMock.mockReset().mockImplementation(async () => Response.json({ apiCalls: [] }));
+        global.fetch = fetchMock;
     });
 
-    it("mesure un appel de bout en bout : en-tête Server-Timing et enregistrement", async () => {
-        const result = await cachedResult(() => useCaseWithSql([4, 6]), ["groupe-cohesion", "RN", "17"]);
-        const response = resultToResponse(result);
+    it("ajoute les appels mesurés par deputydex-api", async () => {
+        const appel = { id: 1, endpoint: "groupe-cohesion/RN/17", family: "groupe-cohesion" };
+        fetchMock.mockImplementation(async () => Response.json({ apiCalls: [appel] }));
 
-        expect(response.status).toBe(200);
-        expect(response.headers.get("Server-Timing")).toMatch(/db;dur=10\.0;desc="2 SQL", cache;desc="miss"/);
-        expect(getDevPerfSnapshot().apiCalls).toEqual([
-            expect.objectContaining({ endpoint: "groupe-cohesion/RN/17", family: "groupe-cohesion", sqlCount: 2, cacheHit: false }),
-        ]);
+        expect(await (await GET(localRequest("/api/dev/perf"))).json()).toEqual({ apiCalls: [appel], client: [] });
     });
 
-    it("mesure aussi une erreur du use-case, avec son statut", async () => {
-        const result = await cachedResult(async () => err("NOT_FOUND" as const), ["groupe-infos", "XX", "17"]);
-        const response = resultToResponse(result);
+    it("sans mesure côté API (éteinte ou injoignable), garde celles du navigateur", async () => {
+        fetchMock.mockRejectedValueOnce(new Error("refusé"));
+        expect(await (await GET(localRequest("/api/dev/perf"))).json()).toEqual({ apiCalls: [], client: [] });
 
-        expect(response.status).toBe(404);
-        expect(getDevPerfSnapshot().apiCalls[0]).toMatchObject({ family: "groupe-infos", status: 404 });
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+        expect(await (await GET(localRequest("/api/dev/perf"))).json()).toEqual({ apiCalls: [], client: [] });
     });
 
-    it("mesure le poids du corps JSON de la réponse", async () => {
-        resultToResponse(await cachedResult(async () => ok({ nom: "Élodie" }), ["depute-identity", "PA1", "17"]));
-
-        // {"nom":"Élodie"} : 16 caractères, dont « É » sur 2 octets en UTF-8.
-        expect(getDevPerfSnapshot().apiCalls[0]!.bytes).toBe(17);
+    it("vide aussi les mesures de l'API", async () => {
+        expect((await DELETE(localRequest("/api/dev/perf", { method: "DELETE" }))).status).toBe(204);
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/dev\/perf$/), { method: "DELETE" });
     });
 
-    it("vide le cache serveur tout de suite (expire: 0), pour mesurer une page à froid", async () => {
+    it("vide le cache de l'API, pour mesurer une page à froid", async () => {
         const response = await clearServerCache(localRequest("/api/dev/perf/cache", { method: "DELETE" }));
 
         expect(response.status).toBe(204);
-        expect(revalidateTag).toHaveBeenCalledWith("parliament-data", { expire: 0 });
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/revalidate$/), expect.objectContaining({ method: "POST" }));
     });
 
     it("expose les mesures et accepte celles du navigateur (dont les Web Vitals) via /api/dev/perf", async () => {
@@ -88,6 +70,6 @@ describe("outil de perf activé (NEXT_PUBLIC_DEV_PERF=true)", () => {
         expect((await GET(fromOutside())).status).toBe(404);
         expect((await DELETE(fromOutside("DELETE"))).status).toBe(404);
         expect((await clearServerCache(fromOutside("DELETE"))).status).toBe(404);
-        expect(revalidateTag).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

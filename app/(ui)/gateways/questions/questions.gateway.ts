@@ -1,10 +1,10 @@
 import { IQuestionsGateway } from "@/app/domains/questions/gateways/IQuestionsGateway";
 import { DeputeQuestionsDTO, QuestionsDTO } from "@/app/domains/questions/dto/questions.dto";
-import { getJson } from "@/app/(ui)/_shared/http/get-json";
+import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 import { QuestionsSuiviDTO } from "@/app/domains/questions/dto/questions-reponses.dto";
 
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
+import { QuestionDTO, QuestionItemDTO, ThemeQuestionsDTO } from "@/app/domains/questions/dto/questions-liste.dto";
 
 export const questionsGateway: IQuestionsGateway = {
     getQuestions: (legislature) =>
@@ -32,4 +32,6 @@ export const questionsGateway: IQuestionsGateway = {
         getJson<ThemeQuestionsDTO[]>(`/api/questions/${legislature}/themes?type=${type}`, {
             errorMessage: `Failed to get questions themes of legislature ${legislature}`,
         }),
+    findQuestion: (uid) =>
+        getJsonOrNull<QuestionDTO>(`/api/questions/detail/${uid}`, { errorMessage: `Failed to get question ${uid}` }),
 };

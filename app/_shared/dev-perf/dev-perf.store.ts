@@ -1,7 +1,7 @@
-import { ApiCallRecord, ClientPerfRecord, DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
+import { ClientPerfRecord } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DEV_PERF_MAX_RECORDS } from "@/app/_shared/dev-perf/dev-perf.config";
 
-type Store = { apiCalls: ApiCallRecord[]; client: ClientPerfRecord[]; nextId: number };
+type Store = { client: ClientPerfRecord[] };
 
 /*
  * Stockage en mémoire du process serveur, sur `globalThis` : en dev, les route
@@ -12,7 +12,7 @@ const GLOBAL_KEY = "__deputydexDevPerf";
 
 function store(): Store {
     const g = globalThis as unknown as Record<string, Store | undefined>;
-    g[GLOBAL_KEY] ??= { apiCalls: [], client: [], nextId: 1 };
+    g[GLOBAL_KEY] ??= { client: [] };
     return g[GLOBAL_KEY]!;
 }
 
@@ -21,23 +21,15 @@ function pushBounded<T>(list: T[], item: T) {
     if (list.length > DEV_PERF_MAX_RECORDS) list.splice(0, list.length - DEV_PERF_MAX_RECORDS);
 }
 
-export function recordApiCall(call: Omit<ApiCallRecord, "id">) {
-    const s = store();
-    pushBounded(s.apiCalls, { ...call, id: s.nextId++ });
-}
-
 export function recordClientPerf(records: ClientPerfRecord[]) {
     const s = store();
     for (const r of records) pushBounded(s.client, r);
 }
 
-export function getDevPerfSnapshot(): DevPerfSnapshot {
-    const s = store();
-    return { apiCalls: [...s.apiCalls], client: [...s.client] };
+export function getClientPerf(): ClientPerfRecord[] {
+    return [...store().client];
 }
 
 export function clearDevPerf() {
-    const s = store();
-    s.apiCalls = [];
-    s.client = [];
+    store().client = [];
 }

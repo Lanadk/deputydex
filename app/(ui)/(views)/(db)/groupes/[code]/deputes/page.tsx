@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import DeputyCard from "@/app/(ui)/components/deputes/deputy-card";
-import { AnchorLayoutFixHeader } from "@/app/(ui)/component-library/template/sections/anchor-section-header-fix/anchor-layout-fix-header";
+import { DeputyCard } from "@lanadk/deputydex-ui";
+import { AnchorLayoutFixHeader } from "lana-ui";
 import {
     buildGroupeDeputesBreadcrumbJsonLd,
     buildGroupeDeputesJsonLd,
@@ -80,7 +80,7 @@ export default async function GroupeDeputesPage({
                     {membres.map((depute) => (
                         <DeputyCard
                             key={depute.uid}
-                            uid={depute.uid}
+                            href={`/deputes/${depute.uid}`}
                             nom={[depute.prenom, depute.nom].filter(Boolean).join(" ")}
                             groupe={depute.groupeCode ?? ""}
                             image={depute.photoPath ?? ""}

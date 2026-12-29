@@ -6,7 +6,7 @@ import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/th
 import { fetchProximite, ProximiteRecitData } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/proximite-entre-groupes.helpers";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { GroupeProximitePaireDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
-import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+import type { RadarSeriesLib } from "lana-ui/charts";
 import { startAngleHemicycle } from "@/app/(ui)/_shared/adapter/radar-hemicycle.adapter";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";

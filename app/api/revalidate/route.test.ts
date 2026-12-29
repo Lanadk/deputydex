@@ -1,11 +1,10 @@
 /**
  * @jest-environment node
  */
-jest.mock("next/cache", () => ({ revalidateTag: jest.fn() }));
-
-import { revalidateTag } from "next/cache";
 import { POST } from "@/app/api/revalidate/route";
 import { finishCacheWarm, tryStartCacheWarm } from "@/app/_shared/cache/cache-warm.gate";
+
+const fetchMock = jest.fn();
 
 const SECRET = "s3cr3t";
 const post = (headers: Record<string, string>) =>
@@ -16,7 +15,9 @@ describe("POST /api/revalidate", () => {
 
     beforeEach(() => {
         process.env.REVALIDATE_SECRET = SECRET;
-        jest.mocked(revalidateTag).mockClear();
+        fetchMock.mockReset().mockResolvedValue(new Response(null, { status: 200 }));
+        global.fetch = fetchMock;
+        jest.spyOn(console, "error").mockImplementation(() => {});
         jest.spyOn(console, "info").mockImplementation(() => {});
     });
 
@@ -28,8 +29,16 @@ describe("POST /api/revalidate", () => {
         const res = await post({ authorization: `Bearer ${SECRET}` });
 
         expect(res.status).toBe(200);
-        expect(await res.json()).toMatchObject({ revalidated: true, tag: "parliament-data" });
-        expect(revalidateTag).toHaveBeenCalledWith("parliament-data", { expire: 0 });
+        expect(await res.json()).toMatchObject({ revalidated: true });
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/revalidate$/), expect.objectContaining({ method: "POST" }));
+    });
+
+    it.each([
+        ["répond une erreur", () => fetchMock.mockResolvedValue(new Response(null, { status: 500 }))],
+        ["est injoignable", () => fetchMock.mockRejectedValue(new Error("refusé"))],
+    ])("502 quand l'API %s : l'import sait que le cache n'est pas vidé", async (_cas, preparer) => {
+        preparer();
+        expect((await post({ authorization: `Bearer ${SECRET}` })).status).toBe(502);
     });
 
     it("autorise un nouveau préchauffage du cache le jour même", async () => {
@@ -46,14 +55,14 @@ describe("POST /api/revalidate", () => {
         const res = await post({ authorization: "Bearer mauvais" });
 
         expect(res.status).toBe(401);
-        expect(revalidateTag).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("404 pour un appel refusé, sans rien vider", async () => {
         const res = await post({ authorization: `Bearer ${SECRET}`, "x-real-ip": "203.0.113.7" });
 
         expect(res.status).toBe(404);
-        expect(revalidateTag).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("404 sans configuration", async () => {
@@ -62,6 +71,6 @@ describe("POST /api/revalidate", () => {
         const res = await post({ authorization: "Bearer " });
 
         expect(res.status).toBe(404);
-        expect(revalidateTag).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

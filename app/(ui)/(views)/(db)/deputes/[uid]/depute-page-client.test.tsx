@@ -20,7 +20,7 @@ jest.mock("@/app/(ui)/gateways/deputes/deputes.gateway", () => ({
 }));
 // Sections, mise en page et en-tête remplacés : c'est la gestion des erreurs de la fiche qui est testée ici.
 jest.mock("@/app/(ui)/(views)/(db)/deputes/[uid]/config", () => ({ DEPUTE_ONGLETS: [], DEPUTE_SECTIONS: [] }));
-jest.mock("@/app/(ui)/section-engine/runtime/section-block-loader", () => ({
+jest.mock("@/app/(ui)/section-engine/loader", () => ({
     SectionBlockLoader: () => null,
 }));
 jest.mock("@/app/(ui)/components/deputes/depute-arena-roof", () => ({
@@ -28,7 +28,7 @@ jest.mock("@/app/(ui)/components/deputes/depute-arena-roof", () => ({
 }));
 
 import DeputePageClient from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-page-client";
-import { NotificationProvider } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { NotificationProvider } from "lana-ui";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
 const getDeputeIdentity = deputesGateway.getDeputeIdentity as jest.Mock;

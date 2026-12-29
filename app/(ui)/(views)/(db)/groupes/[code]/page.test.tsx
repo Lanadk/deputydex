@@ -4,30 +4,22 @@
 
 const NOT_FOUND = new Error("NEXT_NOT_FOUND");
 jest.mock("next/navigation", () => ({ notFound: jest.fn(() => { throw NOT_FOUND; }) }));
-jest.mock("@/app/infrastructure/groupes/repositories/prisma-groupe-legislatures.repository", () => ({
-    prismaGroupeLegislaturesRepository: { getGroupeLegislatures: jest.fn() },
-}));
-// Importés par generateMetadata (non testé ici) : on évite de charger le vrai client Prisma.
-jest.mock("@/app/infrastructure/legislatures/repositories/prisma-legislatures.repository", () => ({
-    prismaLegislaturesRepository: {},
-}));
-jest.mock("@/app/infrastructure/groupes/repositories/prisma-groupe-infos.repository", () => ({
-    prismaGroupeInfosRepository: {},
-}));
+jest.mock("@/app/(ui)/gateways/groupes/groupes.gateway", () => ({ groupesGateway: { getGroupeLegislatures: jest.fn() } }));
+jest.mock("@/app/(ui)/gateways/legislatures/legislatures.gateway", () => ({ legislaturesGateway: {} }));
 jest.mock("@/app/(ui)/(views)/(db)/groupes/[code]/groupe-page-client", () => ({ __esModule: true, default: () => null }));
 
 import GroupePage from "@/app/(ui)/(views)/(db)/groupes/[code]/page";
 import { notFound } from "next/navigation";
-import { prismaGroupeLegislaturesRepository } from "@/app/infrastructure/groupes/repositories/prisma-groupe-legislatures.repository";
+import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 
-const getGroupeLegislatures = prismaGroupeLegislaturesRepository.getGroupeLegislatures as jest.Mock;
+const getGroupeLegislatures = groupesGateway.getGroupeLegislatures as jest.Mock;
 
 function render(code: string) {
     return GroupePage({ params: Promise.resolve({ code }) });
 }
 
 describe("GroupePage (fiche groupe, serveur)", () => {
-    // Les dépôts de la législature et des infos sont vides ici : la lecture des données structurées échoue
+    // Les gateways n'ont pas les autres lectures ici : la lecture des données structurées échoue
     // (sans bloquer la page) et logge.
     beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
     afterEach(() => {
@@ -43,15 +35,15 @@ describe("GroupePage (fiche groupe, serveur)", () => {
     });
 
     it("renders the page for a code that only existed in an old legislature (RE in 16e)", async () => {
-        getGroupeLegislatures.mockResolvedValue([{ legislature: 16 }]);
+        getGroupeLegislatures.mockResolvedValue([16]);
 
         await expect(render("RE")).resolves.toBeTruthy();
         expect(notFound).not.toHaveBeenCalled();
     });
 
-    it("does not turn a database error into a 404", async () => {
+    it("does not turn a failed read into a 404", async () => {
         jest.spyOn(console, "error").mockImplementation(() => {});
-        getGroupeLegislatures.mockRejectedValue(new Error("DB down"));
+        getGroupeLegislatures.mockRejectedValue(new Error("500"));
 
         await expect(render("RN")).resolves.toBeTruthy();
         expect(notFound).not.toHaveBeenCalled();

@@ -1,11 +1,11 @@
-import {ChartColorVariant} from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import {ChartColorVariant} from "@lanadk/deputydex-ui/theme";
 import type {
     ScatterAxisTick,
     ScatterColoring,
     ScatterPoint,
     ScatterReferenceLine,
-} from "@/app/(ui)/component-library/molecules/chart/point-chart/scatter-chart-lib";
-import type { RadarSeriesLib } from "@/app/(ui)/component-library/molecules/chart/radar-chart/radar-chart-lib";
+    RadarSeriesLib,
+} from "lana-ui/charts";
 
 export type SimpleDatum = { label: string; value: number };
 export type MultiDatum = { label: string; [key: string]: string | number | null | undefined };

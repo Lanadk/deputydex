@@ -7,22 +7,25 @@ jest.mock("@/app/(ui)/section-engine/runtime/block-section-renderer", () => ({
 }));
 
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/runtime/section-block-loader";
-import { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
+import type { PageSection } from "@/app/(ui)/section-engine/core/page-section.types";
+import type { SectionOf } from "@/app/(ui)/section-engine/core/block-renderer.types";
 
-const sectionWith = (gatewayFn: PageSection["gatewayFn"]): PageSection => ({
+const RENDERERS = { paragraph: () => null };
+
+const sectionWith = (gatewayFn: PageSection["gatewayFn"]): SectionOf<"paragraph"> => ({
     id: "membres",
     label: "Membres",
     icon: () => null,
     cols: 1,
     gatewayFn,
     blocks: [{ type: "paragraph", items: [{ type: "text", content: "Contenu de la section" }] }],
-} as unknown as PageSection);
+} as unknown as SectionOf<"paragraph">);
 
 describe("SectionBlockLoader — échec du chargement", () => {
     it("affiche l'erreur à la place des blocs", async () => {
         const gatewayFn = jest.fn().mockRejectedValue(new Error("500"));
 
-        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
+        render(<SectionBlockLoader renderers={RENDERERS} section={sectionWith(gatewayFn)} params={{}} />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger « Membres » pour le moment.");
         expect(screen.queryByText("Contenu de la section")).not.toBeInTheDocument();
@@ -31,7 +34,7 @@ describe("SectionBlockLoader — échec du chargement", () => {
     it("« Réessayer » relance le chargement et affiche les blocs s'il réussit", async () => {
         const gatewayFn = jest.fn().mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce({});
 
-        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
+        render(<SectionBlockLoader renderers={RENDERERS} section={sectionWith(gatewayFn)} params={{}} />);
 
         fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
 
@@ -57,7 +60,7 @@ describe("SectionBlockLoader — section lazy", () => {
     it("ne demande ses données qu'à l'approche de l'écran", async () => {
         const gatewayFn = jest.fn().mockResolvedValue({});
 
-        render(<SectionBlockLoader section={{ ...sectionWith(gatewayFn), lazy: true }} params={{}} />);
+        render(<SectionBlockLoader renderers={RENDERERS} section={{ ...sectionWith(gatewayFn), lazy: true }} params={{}} />);
 
         expect(screen.getByRole("heading", { name: "Membres" })).toBeInTheDocument();
         expect(gatewayFn).not.toHaveBeenCalled();
@@ -70,7 +73,7 @@ describe("SectionBlockLoader — section lazy", () => {
     it("sans lazy, demande ses données dès le montage", async () => {
         const gatewayFn = jest.fn().mockResolvedValue({});
 
-        render(<SectionBlockLoader section={sectionWith(gatewayFn)} params={{}} />);
+        render(<SectionBlockLoader renderers={RENDERERS} section={sectionWith(gatewayFn)} params={{}} />);
 
         expect(gatewayFn).toHaveBeenCalledTimes(1);
         expect(globalThis.IntersectionObserver).not.toHaveBeenCalled();

@@ -7,13 +7,14 @@ jest.mock("@/app/(ui)/gateways/scrutins/scrutins.gateway", () => ({
 }));
 // Sections et en-tête remplacés : c'est le chargement de secours de l'en-tête qui est testé ici.
 jest.mock("@/app/(ui)/(views)/(db)/scrutins/[uid]/config", () => ({ SCRUTIN_SECTIONS: [] }));
-jest.mock("@/app/(ui)/section-engine/runtime/section-block-loader", () => ({
+jest.mock("@/app/(ui)/section-engine/loader", () => ({
     SectionBlockLoader: () => null,
 }));
 jest.mock("@/app/(ui)/components/scrutins/scrutin-header", () => ({
     ScrutinHeader: ({ scrutin }: { scrutin: { titre: string } }) => <h1>{scrutin.titre}</h1>,
 }));
-jest.mock("@/app/(ui)/component-library/template/sections/anchor-section/anchor-layout", () => ({
+jest.mock("lana-ui", () => ({
+    ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
     AnchorLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
 }));
 

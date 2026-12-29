@@ -1,6 +1,6 @@
 # Contribuer à deputydex-front
 
-Merci de l'intérêt porté à Députédex ! Ce dépôt est le front/API de
+Merci de l'intérêt porté à Députédex ! Ce dépôt est le front de
 l'écosystème (voir aussi [`deputydex-data`](https://github.com/Lanadk/deputydex-data),
 l'ETL qui calcule les données). La page [/contribute](https://deputydex.fr/contribute)
 du site donne une vue d'ensemble accessible des deux dépôts ; ce fichier est
@@ -12,7 +12,7 @@ la référence technique côté contribution pour celui-ci.
   [issue](https://github.com/Lanadk/deputydex/issues/new) détaillée : URL de
   la page, comportement attendu vs observé, capture d'écran si utile.
 - 💡 **Idée / amélioration** → même chose, en précisant le cas d'usage.
-- 🔧 **Pull request** → forkez le repo, créez une branche depuis `main`,
+- 🔧 **Pull request** → forkez le repo, créez une branche depuis `develop`,
   ouvrez la PR. Pas besoin de discuter au préalable pour un fix évident ;
   pour un changement structurant, une issue en amont évite le travail perdu.
 
@@ -24,12 +24,12 @@ la référence technique côté contribution pour celui-ci.
 - Nommez la branche, les commits et la PR selon
   [`docs/666.GIT.md`](./docs/666.GIT.md), et liez l'issue par `Closes #n`.
 - `npm run conformite` et `npm test` doivent passer.
-- Respectez la structure existante d'un domaine (`entities/`, `dto/`,
-  `mappers/`, `repositories/`, `use-cases/`, `gateways/`) plutôt que d'en
+- Respectez la structure existante d'un domaine (`dto/`, `gateways/`,
+  `filters/`) plutôt que d'en
   inventer une nouvelle — voir le domaine `groupes` comme référence.
-- Pour un nouveau composant d'UI, ajoutez sa démo (`constants` + `page.tsx`)
-  dans la component library et référencez-la dans
-  `component-library/page.tsx`, comme les composants existants.
+- Les composants d'UI génériques viennent du paquet
+  [`lana-ui`](https://github.com/Lanadk/lana-ui) : un nouveau composant générique
+  s'ajoute là-bas, avec sa démo et ses tests.
 
 ## Licence de vos contributions
 

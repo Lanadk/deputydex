@@ -2,8 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SelectLib } from "@/app/(ui)/component-library/molecules/select/select-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
+import { SelectLib, ErrorStateLib } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";

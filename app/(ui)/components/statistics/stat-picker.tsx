@@ -2,8 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { ButtonLib } from "@/app/(ui)/component-library/atoms/button/button-lib";
-import { CheckboxLib } from "@/app/(ui)/component-library/molecules/checkbox/checkbox-lib";
+import { ButtonLib, CheckboxLib } from "lana-ui";
 import { STATS_CATALOG } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import {
     findStatDefinition,
@@ -59,7 +58,7 @@ interface StatPickerProps {
  *    déclencherait un fetch avec des paramètres incomplets côté serveur.
  *
  * Composant propre à la feature Statistics (types StatDefinition non
- * génériques) — volontairement hors component-library.
+ * génériques) — volontairement hors de lana-ui.
  */
 export const StatPicker: React.FC<StatPickerProps> = ({
                                                             selectedStatIds,

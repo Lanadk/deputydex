@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BarChart3, Calculator, HelpCircle, ListChecks, TriangleAlert } from "lucide-react";
-import { cn } from "@/app/(ui)/component-library/_core/utils/cn";
-import { activeAnchor } from "@/app/(ui)/component-library/template/sections/anchor-section/active-anchor";
+import { cn, activeAnchor } from "lana-ui";
 
 export const PARTIES = [
     { id: "graphique", titre: "Le graphique", label: "Graphique", icon: BarChart3 },

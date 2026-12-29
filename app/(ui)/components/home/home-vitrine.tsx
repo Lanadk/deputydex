@@ -1,9 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import { Armchair, ArrowUpRight, BarChart3, CalendarDays, Grid3x3, Landmark, Layers, LucideIcon, UserRound, Vote } from "lucide-react";
-import { BentoTileLib } from "@/app/(ui)/component-library/molecules/bento/bento-lib";
-import { ErrorStateLib } from "@/app/(ui)/component-library/molecules/error-state/error-state-lib";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { BentoTileLib, ErrorStateLib } from "lana-ui";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";

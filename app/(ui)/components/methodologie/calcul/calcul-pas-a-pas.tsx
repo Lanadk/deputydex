@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { StepListLib } from "@/app/(ui)/component-library/molecules/step-list/step-list-lib";
-import { StepperLib } from "@/app/(ui)/component-library/molecules/stepper/stepper-lib";
+import { StepListLib, StepperLib } from "lana-ui";
 import { PanneauSql } from "@/app/(ui)/components/methodologie/calcul/panneau-sql";
 import { useEtapeLue } from "@/app/(ui)/components/methodologie/calcul/use-etape-lue";
 import { useFichiersSql } from "@/app/(ui)/components/methodologie/calcul/use-fichiers-sql";

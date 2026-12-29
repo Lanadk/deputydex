@@ -1,6 +1,5 @@
 import React from "react";
-import { ThresholdBarsLib } from "@/app/(ui)/component-library/molecules/threshold-bars/threshold-bars-lib";
-import { TileGridLib } from "@/app/(ui)/component-library/molecules/tile-grid/tile-grid-lib";
+import { ThresholdBarsLib, TileGridLib } from "lana-ui";
 import type { VueFigure } from "@/app/(ui)/components/methodologie/explication.types";
 import { casesJours, legendeJours } from "@/app/(ui)/components/methodologie/figures/exemple-jours";
 import { casesScrutins, legendeScrutins } from "@/app/(ui)/components/methodologie/figures/exemple-scrutins";

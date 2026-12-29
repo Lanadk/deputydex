@@ -2,8 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
-import { InputLib } from "@/app/(ui)/component-library/molecules/input/input-lib";
+import { BareButtonLib, InputLib } from "lana-ui";
 import { useDebouncedValue } from "@/app/(ui)/_shared/hook/use-debounced-value";
 import { useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
 import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";

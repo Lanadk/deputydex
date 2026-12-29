@@ -1,7 +1,6 @@
 "use client";
 
-import { BareButtonLib } from "@/app/(ui)/component-library/atoms/bare-button/bare-button-lib";
-import { SelectLib, SelectOption } from "@/app/(ui)/component-library/molecules/select/select-lib";
+import { BareButtonLib, SelectLib, SelectOption } from "lana-ui";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { useLegislaturesList } from "@/app/(ui)/components/statistics/entity-resolvers/hook/use-legislatures-list";
 import { searchGateway } from "@/app/(ui)/gateways/search/search.gateway";

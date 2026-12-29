@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageStateLib } from "@/app/(ui)/component-library/molecules/page-state/page-state-lib";
+import { PageStateLib } from "lana-ui";
 
 export const metadata: Metadata = {
     title: "Page introuvable",

@@ -1,7 +1,6 @@
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import React from "react";
-import { KpiCardLib } from "@/app/(ui)/component-library/molecules/cards/kpi-card/kpi-card-lib";
-import { ProportionBarLib } from "@/app/(ui)/component-library/molecules/proportion-bar/proportion-bar-lib";
+import { KpiCardLib, ProportionBarLib } from "lana-ui";
 import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
 import { MotifEntree } from "@/app/domains/legislatures/motifs-entree";
 

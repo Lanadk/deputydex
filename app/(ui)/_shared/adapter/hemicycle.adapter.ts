@@ -2,7 +2,7 @@ import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
 import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
 import { PresidenceAssembleeDTO } from "@/app/domains/legislatures/dto/presidence-assemblee.dto";
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
-import { getCanonicalGroupTheme, getGroupFullLabel } from "@/app/(ui)/theme/parliament-groups/group-theme.helpers";
+import { getCanonicalGroupTheme, getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 import type { HemicycleTooltipTheme } from "@/app/(ui)/section-engine";
 

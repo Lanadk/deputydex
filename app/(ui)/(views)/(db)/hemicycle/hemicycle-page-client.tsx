@@ -7,7 +7,7 @@ import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { legislaturesGateway } from "@/app/(ui)/gateways/legislatures/legislatures.gateway";
-import { useNotifications } from "@/app/(ui)/component-library/molecules/notification/notification-lib";
+import { useNotifications, SpinnerLib, SpanLib } from "lana-ui";
 import {
     buildHemicycleGroupes,
     buildHemicyclePerchoir,
@@ -18,8 +18,6 @@ import { computeHemicycleSeats } from "@/app/(ui)/components/hemicycle/hemicycle
 import { HemicyclePlan } from "@/app/(ui)/components/hemicycle/hemicycle-plan";
 import { HemicycleLegend } from "@/app/(ui)/components/hemicycle/hemicycle-legend";
 import { HemicycleDetail } from "@/app/(ui)/components/hemicycle/hemicycle-detail";
-import { SpinnerLib } from "@/app/(ui)/component-library/molecules/spinner/spinner-lib";
-import { SpanLib } from "@/app/(ui)/component-library/atoms/span/span-lib";
 import { HemicycleEchelle, HemicycleModeChoix, ModeHemicycle } from "@/app/(ui)/components/hemicycle/hemicycle-coloration";
 import {
     assignerDeputes,
