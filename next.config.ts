@@ -5,9 +5,12 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     // Dev seulement : `next dev -H 0.0.0.0` pour tester depuis un téléphone du réseau local.
     allowedDevOrigins: ['127.0.0.1', '192.168.*.*'],
-    // Ancienne adresse de la liste des députés : redirigée (liens existants, moteurs de recherche), la requête (?groupe=) est conservée.
+    // Anciennes adresses, redirigées (liens existants, moteurs de recherche) ; la requête (?groupe=) est conservée.
     async redirects() {
-        return [{ source: '/deputydex', destination: '/deputes', permanent: true }];
+        return [
+            { source: '/deputydex', destination: '/deputes', permanent: true },
+            { source: '/contribute', destination: '/about-us', permanent: true },
+        ];
     },
     // Les données viennent de deputydex-api ; lu au build.
     async rewrites() {

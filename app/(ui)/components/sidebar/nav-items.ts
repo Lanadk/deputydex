@@ -1,4 +1,4 @@
-import {Armchair, BarChart3, BookOpenCheck, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, GitPullRequest, Vote, Landmark, Trophy, Mic, Search} from "lucide-react";
+import {Armchair, BarChart3, BookOpenCheck, Gauge, House, Layers, Grid3x3, HandHelping, MessageCircleMore, Database, Scale, Vote, Landmark, Trophy, Mic, Search} from "lucide-react";
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {SITE_NAME} from "@/app/_shared/seo/seo.config";
 
@@ -21,7 +21,6 @@ export const NAVITEMS = [
     {label: "Data Sources", href: "/data-sources", icon: Database, section: "info"},
     {label: "Méthodologie", href: "/methodologie", icon: BookOpenCheck, section: "info"},
     {label: "About us", href: "/about-us", icon: MessageCircleMore, section: "info"},
-    {label: "Contribuer", href: "/contribute", icon: GitPullRequest, section: "info"},
     {label: "Mentions légales", href: "/mentions-legales", icon: Scale, section: "legal-notice"},
     //{label: "Donations", href: "/donations", icon: HandHelping, section: "info"}, // TODO(#256) : page à remplir avant de l'afficher
     // Outil de perf : visible seulement avec NEXT_PUBLIC_DEV_PERF=true (la page

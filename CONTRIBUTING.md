@@ -2,9 +2,8 @@
 
 Merci de l'intérêt porté à Députédex ! Ce dépôt est le front de
 l'écosystème (voir aussi [`deputydex-data`](https://github.com/Lanadk/deputydex-data),
-l'ETL qui calcule les données). La page [/contribute](https://deputydex.fr/contribute)
-du site donne une vue d'ensemble accessible des deux dépôts ; ce fichier est
-la référence technique côté contribution pour celui-ci.
+l'ETL qui calcule les données). Ce fichier est la référence technique côté
+contribution pour ce dépôt.
 
 ## Comment contribuer
 

@@ -33,7 +33,6 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/methodologie`, changeFrequency: "monthly", priority: 0.4 },
     ...GRAPHIQUES.map((g) => ({ url: `${SITE_URL}${cheminGraphique(g.id)}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     { url: `${SITE_URL}/about-us`, changeFrequency: "monthly", priority: 0.3 },
-    { url: `${SITE_URL}/contribute`, changeFrequency: "monthly", priority: 0.3 },
 ];
 
 /**
