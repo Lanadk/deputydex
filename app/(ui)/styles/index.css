@@ -39,9 +39,6 @@
 /* Moteur de sections */
 @import "../section-engine/blocks/expandable-card-list/expandable-card-list.css";
 
-/* Page Contribuer */
-@import "../(views)/contribute/contribute-link-card.css";
-
 /* Législatures */
 @import "../components/legislatures/legislature-selector.css";
 
