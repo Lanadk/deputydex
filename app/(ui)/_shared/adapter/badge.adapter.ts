@@ -1,7 +1,7 @@
 import type { ArenaBadgeCaseCardItem } from "@/app/(ui)/section-engine";
 import { ARENA_BADGE_STYLES, ArenaBadgeVariant } from "@/app/(ui)/components/arena/arena-badge-lib.variants";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
-import { BadgeObtentionDTO, BadgeUnit, DeputeBadgeDTO, DeputeBadgeProgressDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
+import type { BadgeObtentionDTO, BadgeUnit, DeputeBadgeDTO, DeputeBadgeProgressDTO } from "@lanadk/deputydex-contracts";
 
 const isBadgeShape = (shape: string): shape is ArenaBadgeVariant => Object.hasOwn(ARENA_BADGE_STYLES, shape);
 

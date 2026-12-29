@@ -2,7 +2,7 @@ import { Landmark } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
-import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
+import type { DeputeDossierContributionDTO } from "@lanadk/deputydex-contracts";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, ExpandableCardListConfig } from "@/app/(ui)/section-engine";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";

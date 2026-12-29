@@ -1,4 +1,4 @@
-import { GroupeVotesBilanDTO } from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import type { GroupeVotesBilanDTO } from "@lanadk/deputydex-contracts";
 import { totalPositions, VOTES_BILAN_POSITIONS, votesBilanPositionLabel, votesBilanPositions, presentsAbsents } from "@/app/domains/groupes/votes-bilan";
 import type { MultiDatum, SeriesConfig, SimpleDatum } from "@/app/(ui)/section-engine";
 

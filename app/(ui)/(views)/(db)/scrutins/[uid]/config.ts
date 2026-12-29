@@ -4,8 +4,7 @@ import { card, chart, table } from "@/app/(ui)/(views)/(db)/scrutins/[uid]/regis
 import { defineSection } from "@/app/(ui)/section-engine";
 import type { PageSection, HemicycleDataWrapper } from "@/app/(ui)/section-engine";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
-import { ScrutinSiegePosition } from "@/app/domains/scrutins/dto/scrutin-hemicycle.dto";
-import { ScrutinDetailDTO } from "@/app/domains/scrutins/dto/scrutin-detail.dto";
+import type { ScrutinSiegePosition, ScrutinDetailDTO } from "@lanadk/deputydex-contracts";
 import { groupeTooltipTheme } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { hemicycleSeatColor, votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 

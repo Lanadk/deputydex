@@ -1,6 +1,11 @@
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
-import { DebatDetailDTO, DebatDTO, InterventionDebatDTO } from "@/app/domains/debats/dto/debats.dto";
-import { PrisesDeParoleDTO, PrisesDeParoleSeanceDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type {
+    DebatDetailDTO,
+    DebatDTO,
+    InterventionDebatDTO,
+    PrisesDeParoleDTO,
+    PrisesDeParoleSeanceDTO,
+} from "@lanadk/deputydex-contracts";
 
 export interface IDebatsGateway {
     getDebats(legislature: number, params: { q: string; genre: string; mois: string; groupe: string; depute: string; page: number }, signal?: AbortSignal): Promise<PaginatedResult<DebatDTO>>;

@@ -5,7 +5,7 @@ jest.mock("@/app/(ui)/gateways/remuneration/remuneration.gateway", () => ({
 import { buildGroupesRecit } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/groupes.sections";
 import { REMUNERATION_DEPUTES_SECTIONS } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/config";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
-import { GroupeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { GroupeRemunerationDTO } from "@lanadk/deputydex-contracts";
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
 
 const texte = (item: ParagraphItem) => ("content" in item ? item.content : "");

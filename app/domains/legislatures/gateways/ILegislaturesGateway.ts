@@ -1,11 +1,13 @@
-import {LegislatureDTO} from "@/app/domains/legislatures/dto/legislature.dto";
-import {PresidenceAssembleeDTO} from "@/app/domains/legislatures/dto/presidence-assemblee.dto";
-import {LegislaturesFriseDTO} from "@/app/domains/legislatures/dto/legislatures-frise.dto";
-import {LegislatureOrganisationDTO} from "@/app/domains/legislatures/dto/legislature-organisation.dto";
-import {LegislatureChiffresDTO} from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
+import type {
+    LegislatureDTO,
+    PresidenceAssembleeDTO,
+    LegislaturesFriseDTO,
+    LegislatureOrganisationDTO,
+    LegislatureChiffresDTO,
+    LegislaturePariteMensuelleDTO,
+} from "@lanadk/deputydex-contracts";
 
 
-import {LegislaturePariteMensuelleDTO} from "@/app/domains/legislatures/dto/legislature-parite-mensuelle.dto";
 
 export interface ILegislaturesGateway {
     /** Null si la législature n'a pas de données de parité. */

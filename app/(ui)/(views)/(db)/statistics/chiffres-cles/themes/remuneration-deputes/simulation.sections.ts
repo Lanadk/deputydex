@@ -4,7 +4,7 @@ import type { CardConfig, ChartConfig, ParagraphItem, RegistryEntry } from "@/ap
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { PalierRetenue } from "@/app/domains/remuneration/remuneration-rules";
-import { DeputeSimulationSessionDTO, RemunerationSimulationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeSimulationSessionDTO, RemunerationSimulationDTO } from "@lanadk/deputydex-contracts";
 import { euros } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_RETENUE_SIMULEE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { formatNombreFr } from "@/app/_shared/utils/number";

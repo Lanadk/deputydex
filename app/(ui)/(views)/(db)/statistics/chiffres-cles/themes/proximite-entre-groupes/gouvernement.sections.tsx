@@ -3,7 +3,7 @@ import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ParagraphItem, RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { fetchProximite, ProximiteRecitData } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/proximite-entre-groupes/proximite-entre-groupes.helpers";
-import { GroupeProximiteGouvernementDTO } from "@/app/domains/groupes/dto/groupes-proximite.dto";
+import type { GroupeProximiteGouvernementDTO } from "@lanadk/deputydex-contracts";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
 /** Table "proximité avec le groupe de référence du gouvernement" : l'autre groupe de chaque paire impliquant ce groupe de référence. */

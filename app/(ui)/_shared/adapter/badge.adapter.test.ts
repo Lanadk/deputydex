@@ -1,4 +1,4 @@
-import { DeputeBadgeProgressDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
+import type { DeputeBadgeProgressDTO } from "@lanadk/deputydex-contracts";
 import { toBadgeCaseItems } from "@/app/(ui)/_shared/adapter/badge.adapter";
 
 const count = (current: number | null) => ({ current, target: 500, unit: "count" as const, legislature: null });

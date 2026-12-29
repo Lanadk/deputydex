@@ -2,7 +2,7 @@ import {Calculator} from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeVotesBilanDTO} from "@/app/domains/groupes/dto/groupe-votes-bilan.dto";
+import type { GroupeVotesBilanDTO } from "@lanadk/deputydex-contracts";
 import {totalPositions, votesExprimes} from "@/app/domains/groupes/votes-bilan";
 import {
     bilanGroupeChart,

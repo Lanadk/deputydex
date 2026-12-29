@@ -1,4 +1,4 @@
-import { QuestionsThemeDTO } from "@/app/domains/questions/dto/questions.dto";
+import type { QuestionsThemeDTO } from "@lanadk/deputydex-contracts";
 
 /** Autant de thèmes détaillés que la palette des graphiques a de couleurs, moins celle des autres. */
 export const NB_THEMES_DETAILLES = 7;

@@ -24,7 +24,7 @@ import {
     compterParolesAvec, CritèresParoles, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
 } from "@/app/domains/debats/debat-paroles";
 import { choixDisponibles, criteresPourCamp, criteresPourChapitre, criteresPourOrateur } from "@/app/domains/debats/filtres-paroles";
-import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
+import type { ParoleDTO } from "@lanadk/deputydex-contracts";
 
 /** Groupes détaillés dans la répartition ; les suivants sont réunis. */
 const GROUPES_AFFICHES = 6;

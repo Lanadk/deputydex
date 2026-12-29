@@ -1,4 +1,4 @@
-import type { MesuresParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { MesuresParoleDTO } from "@lanadk/deputydex-contracts";
 
 export type MesureParole = "prisesDeParole" | "mots";
 

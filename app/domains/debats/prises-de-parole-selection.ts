@@ -1,4 +1,4 @@
-import type { OrateurParoleDTO, PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { OrateurParoleDTO, PrisesDeParoleDTO } from "@lanadk/deputydex-contracts";
 
 /** Groupe (ou Gouvernement) et orateur choisis ; null : pas de filtre. */
 export type SelectionParole = { camp: string | null; orateur: { nom: string; acteurUid: string | null } | null };

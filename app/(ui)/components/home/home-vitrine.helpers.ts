@@ -1,5 +1,4 @@
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
+import type { GroupeCardDTO, LegislatureChiffresDTO } from "@lanadk/deputydex-contracts";
 import { GroupeHemicycle, groupesGaucheDroite } from "@/app/(ui)/components/home/home-hemicycle.helpers";
 
 /** Le grand chiffre d'une tuile ; `valeur` null : pas encore chargé. */

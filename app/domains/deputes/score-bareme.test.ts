@@ -1,5 +1,5 @@
 import { calculerScoresBareme, memeBareme, poidsApplicables, poidsParDefaut } from "@/app/domains/deputes/score-bareme";
-import { ScoreBaremeDTO } from "@/app/domains/deputes/dto/score-bareme.dto";
+import type { ScoreBaremeDTO } from "@lanadk/deputydex-contracts";
 
 const themes = [
     { id: "a", label: "A", description: "", poids: 60 },

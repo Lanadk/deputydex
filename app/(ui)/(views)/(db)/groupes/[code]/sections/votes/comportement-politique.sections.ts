@@ -2,7 +2,7 @@ import {Vote} from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { ChartConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeComportementDTO} from "@/app/domains/groupes/dto/groupe-comportement.dto";
+import type { GroupeComportementDTO } from "@lanadk/deputydex-contracts";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 
 const CHARTS = {

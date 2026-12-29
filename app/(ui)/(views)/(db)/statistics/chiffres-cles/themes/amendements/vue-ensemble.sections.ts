@@ -4,7 +4,7 @@ import type { CardConfig, ChartConfig, ParagraphItem, RegistryEntry } from "@/ap
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { nombre, pourcent } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
-import { AmendementsDTO } from "@/app/domains/amendements/dto/amendements.dto";
+import type { AmendementsDTO } from "@lanadk/deputydex-contracts";
 import { adoptionParAuteur, issuesAmendements } from "@/app/domains/amendements/amendements-repartitions";
 
 const CARDS = {

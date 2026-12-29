@@ -1,5 +1,4 @@
-import type { SearchOptionsDTO } from "@/app/domains/search/dto/search-options.dto";
-import type { SearchResultDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { SearchOptionsDTO, SearchResultDTO } from "@lanadk/deputydex-contracts";
 
 export interface ISearchGateway {
     /** `params` : les paramètres de l'adresse (`q`, `page`, filtres), tels que lus par `parseSearchFilters`. */

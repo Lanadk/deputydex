@@ -2,7 +2,7 @@ import { compterMots } from "@/app/domains/debats/compter-mots";
 import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
 import { milliersDeMotsParCamp, orateursEnTete } from "@/app/domains/debats/prises-de-parole-repartitions";
 import { selectionnerParole } from "@/app/domains/debats/prises-de-parole-selection";
-import type { ParoleDTO } from "@/app/domains/debats/dto/debats.dto";
+import type { ParoleDTO } from "@lanadk/deputydex-contracts";
 
 const parole = (over: Partial<ParoleDTO>): ParoleDTO => ({
     id: "1", acteurUid: "PA1", orateur: "M. Jean Dupont", photo: null, groupeCode: "SOC", gouvernement: false, rubrique: null,

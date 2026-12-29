@@ -1,5 +1,5 @@
 import { buildBreadcrumbJsonLd, buildItemListJsonLd } from "@/app/_shared/seo/json-ld";
-import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
+import type { DeputeListItemDTO } from "@lanadk/deputydex-contracts";
 
 export function groupeDeputesPath(code: string): string {
     return `/groupes/${code}/deputes`;

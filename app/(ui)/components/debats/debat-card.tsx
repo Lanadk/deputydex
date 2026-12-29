@@ -7,7 +7,7 @@ import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { estSeanceDeQuestions } from "@/app/domains/debats/seance-de-questions";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
-import type { DebatDTO } from "@/app/domains/debats/dto/debats.dto";
+import type { DebatDTO } from "@lanadk/deputydex-contracts";
 
 /** Portraits montrés sur la carte ; les autres orateurs sont comptés. */
 const ORATEURS_MONTRES = 3;

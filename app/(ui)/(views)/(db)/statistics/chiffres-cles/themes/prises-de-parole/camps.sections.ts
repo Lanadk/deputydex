@@ -8,7 +8,7 @@ import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-gra
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { sigleCamp } from "@/app/domains/debats/camp";
 import { milliersDeMotsParCamp, prisesDeParoleParCamp } from "@/app/domains/debats/prises-de-parole-repartitions";
-import type { CampParoleDTO, PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { CampParoleDTO, PrisesDeParoleDTO } from "@lanadk/deputydex-contracts";
 
 const CHARTS = {
     "chart-paroles-mots": { title: TITRES_GRAPHIQUES["mots-par-camp"], subtitle: "En milliers de mots", theme: "debats", displayType: "bar", variant: "parliament-group" },

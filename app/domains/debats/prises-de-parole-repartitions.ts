@@ -1,5 +1,5 @@
 import { CAMP_GOUVERNEMENT, sigleCamp } from "@/app/domains/debats/camp";
-import type { CampParoleDTO, OrateurParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { CampParoleDTO, OrateurParoleDTO } from "@lanadk/deputydex-contracts";
 
 /** Séries des graphiques de prise de parole, communes aux Chiffres clés et aux Statistiques avancées. */
 

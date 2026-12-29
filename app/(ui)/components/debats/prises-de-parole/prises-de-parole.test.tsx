@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { PrisesDeParolePanel } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
-import type { PrisesDeParoleDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type { PrisesDeParoleDTO } from "@lanadk/deputydex-contracts";
 
 const camp = (nom: string, prisesDeParole: number) => ({ camp: nom, orateurs: 1, prisesDeParole, mots: 1 });
 

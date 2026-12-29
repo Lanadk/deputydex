@@ -1,6 +1,6 @@
 import { BookOpen } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
-import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
+import type { DeputeMandatDTO } from "@lanadk/deputydex-contracts";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import type { DeputeParams } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/depute-params.types";

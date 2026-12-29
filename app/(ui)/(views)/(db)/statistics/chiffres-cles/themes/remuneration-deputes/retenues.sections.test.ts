@@ -3,7 +3,7 @@ jest.mock("@/app/(ui)/gateways/remuneration/remuneration.gateway", () => ({
 }));
 
 import { sessionsChart } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/retenues.sections";
-import { AssembleeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { AssembleeRemunerationDTO } from "@lanadk/deputydex-contracts";
 
 const ASSEMBLEE: AssembleeRemunerationDTO = {
     legislature: 17, nbDeputes: 655, brutTotal: 127949502.91, indemnitesSpecialesTotal: 1374486.84, retenuesTotal: 247714.97,

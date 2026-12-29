@@ -1,21 +1,23 @@
-import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
-import { DeputeBadgeDTO } from "@/app/domains/deputes/dto/depute-badge.dto";
-import { DeputeMandatDTO } from "@/app/domains/deputes/dto/depute-mandat.dto";
-import { DeputeVoteStatsDTO } from "@/app/domains/deputes/dto/depute-vote-stats.dto";
-import { DeputeScoreDTO } from "@/app/domains/deputes/dto/depute-score.dto";
-import { DeputesClassementDTO } from "@/app/domains/deputes/dto/score-classement.dto";
-import { ScoreBaremeDTO } from "@/app/domains/deputes/dto/score-bareme.dto";
-import { DeputeRecentVoteDTO } from "@/app/domains/deputes/dto/depute-recent-vote.dto";
-import { DeputeAmendementStatsDTO } from "@/app/domains/deputes/dto/depute-amendement-stats.dto";
-import { DeputeListItemDTO } from "@/app/domains/deputes/dto/depute-list-item.dto";
-import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { DeputeActivityDTO } from "@/app/domains/deputes/dto/depute-activity.dto";
-import { DeputeActivityDetailsDTO } from "@/app/domains/deputes/dto/depute-activity-details.dto";
-import { DeputesAgeExtremesDTO } from "@/app/domains/deputes/dto/deputes-age-extremes.dto";
-import { DeputesTendancesDTO } from "@/app/domains/deputes/dto/deputes-tendances.dto";
-import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
-import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
-import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import type {
+    DeputeIdentityDTO,
+    DeputeBadgeDTO,
+    DeputeMandatDTO,
+    DeputeVoteStatsDTO,
+    DeputeScoreDTO,
+    DeputesClassementDTO,
+    ScoreBaremeDTO,
+    DeputeRecentVoteDTO,
+    DeputeAmendementStatsDTO,
+    DeputeListItemDTO,
+    DeputesCardDTO,
+    DeputeActivityDTO,
+    DeputeActivityDetailsDTO,
+    DeputesAgeExtremesDTO,
+    DeputesTendancesDTO,
+    DeputeDossierContributionDTO,
+    DeputeDossierAmendementDTO,
+    DeputeIndicateursDTO,
+} from "@lanadk/deputydex-contracts";
 
 export interface IDeputesGateway {
     getDeputesList(legislature: number): Promise<DeputeListItemDTO[]>;

@@ -23,7 +23,7 @@ contribution pour ce dépôt.
 - Nommez la branche, les commits et la PR selon
   [`docs/666.GIT.md`](./docs/666.GIT.md), et liez l'issue par `Closes #n`.
 - `npm run conformite` et `npm test` doivent passer.
-- Respectez la structure existante d'un domaine (`dto/`, `gateways/`,
+- Respectez la structure existante d'un domaine (`gateways/`, `constants/`,
   `filters/`) plutôt que d'en
   inventer une nouvelle — voir le domaine `groupes` comme référence.
 - Les composants d'UI génériques viennent du paquet

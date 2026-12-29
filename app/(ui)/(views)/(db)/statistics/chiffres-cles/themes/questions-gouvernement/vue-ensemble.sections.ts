@@ -4,7 +4,7 @@ import type { ChartConfig, ParagraphItem, RegistryEntry, TableConfig } from "@/a
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { TITRES_GRAPHIQUES } from "@/app/(ui)/components/methodologie/titres-graphiques";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
-import { QuestionsDTO, QuestionsThemeDTO } from "@/app/domains/questions/dto/questions.dto";
+import type { QuestionsDTO, QuestionsThemeDTO } from "@lanadk/deputydex-contracts";
 import { partsThemes } from "@/app/domains/questions/parts-themes";
 
 const CHARTS = {

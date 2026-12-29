@@ -1,4 +1,4 @@
-import { ScoreUnite } from "@/app/domains/deputes/dto/depute-score.dto";
+import type { ScoreUnite } from "@lanadk/deputydex-contracts";
 import type { ScoreBreakdownItem } from "@/app/(ui)/section-engine";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 

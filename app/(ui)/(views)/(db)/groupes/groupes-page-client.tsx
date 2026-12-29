@@ -9,7 +9,7 @@ import type {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
 import {GroupIntro, GroupIntroText} from "@/app/(ui)/components/groups/group-intro";
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeCardDTO} from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { GroupeCardDTO } from "@lanadk/deputydex-contracts";
 import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
 import {effectifsDesGroupes} from "@/app/domains/groupes/groupes-effectifs";
 import {listeGroupesTitle} from "@/app/_shared/seo/assemblee-titles";

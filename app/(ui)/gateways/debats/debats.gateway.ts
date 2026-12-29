@@ -1,6 +1,11 @@
 import { IDebatsGateway } from "@/app/domains/debats/gateways/IDebatsGateway";
-import { DebatDetailDTO, DebatDTO, InterventionDebatDTO } from "@/app/domains/debats/dto/debats.dto";
-import { PrisesDeParoleDTO, PrisesDeParoleSeanceDTO } from "@/app/domains/debats/dto/prises-de-parole.dto";
+import type {
+    DebatDetailDTO,
+    DebatDTO,
+    InterventionDebatDTO,
+    PrisesDeParoleDTO,
+    PrisesDeParoleSeanceDTO,
+} from "@lanadk/deputydex-contracts";
 import { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import { getJson, getJsonOrNull } from "@/app/(ui)/_shared/http/get-json";
 

@@ -1,6 +1,5 @@
 import {IDatasetsGateway} from "@/app/domains/datasets/gateways/IDatasetsGateway";
-import type {CalculSqlDTO} from "@/app/domains/datasets/dto/calcul-sql.dto";
-import type {MesuresMethodologieDTO} from "@/app/domains/datasets/dto/mesures-methodologie.dto";
+import type { CalculSqlDTO, MesuresMethodologieDTO } from "@lanadk/deputydex-contracts";
 import {getJson} from "@/app/(ui)/_shared/http/get-json";
 
 export const datasetsGateway: IDatasetsGateway = {

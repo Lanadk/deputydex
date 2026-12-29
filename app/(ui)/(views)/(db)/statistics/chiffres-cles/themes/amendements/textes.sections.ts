@@ -4,7 +4,7 @@ import type { RegistryEntry, TableConfig } from "@/app/(ui)/section-engine";
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { colonnesIssues, csvIssues, TRIS_ISSUES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/amendements/amendements.helpers";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
-import { AmendementsDossierDTO } from "@/app/domains/amendements/dto/amendements.dto";
+import type { AmendementsDossierDTO } from "@lanadk/deputydex-contracts";
 
 const TABLES = {
     "table-amendements-dossiers": {

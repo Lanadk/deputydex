@@ -1,7 +1,7 @@
 import React from "react";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { libelleLegislature } from "@/app/domains/legislatures/institutions";
-import { FriseLegislatureDTO } from "@/app/domains/legislatures/dto/legislatures-frise.dto";
+import type { FriseLegislatureDTO } from "@lanadk/deputydex-contracts";
 import { BadgeLib } from "lana-ui";
 
 /** Durée lisible entre deux dates AAAA-MM-JJ : « 1 an et 11 mois », « 4 mois ». */

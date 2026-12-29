@@ -1,9 +1,7 @@
-import { DeputesCardDTO } from "@/app/domains/deputes/dto/deputes-card.dto";
-import { DeputeIndicateursDTO } from "@/app/domains/presence/dto/depute-indicateurs.dto";
+import type { DeputesCardDTO, DeputeIndicateursDTO, DeputeRemunerationLigneDTO } from "@lanadk/deputydex-contracts";
 import { HemicycleGroupe, HemicyclePerchoir } from "@/app/(ui)/_shared/adapter/hemicycle.adapter";
 import { HemicycleSeat } from "@/app/(ui)/components/hemicycle/hemicycle-seats";
 import { formatNombreFr } from "@/app/_shared/utils/number";
-import { DeputeRemunerationLigneDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
 
 const formatEuros = (montant: number) => `${formatNombreFr(montant, { max: 0 })} €`;
 

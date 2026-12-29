@@ -3,7 +3,7 @@ jest.mock("@/app/(ui)/gateways/remuneration/remuneration.gateway", () => ({
 }));
 
 import { buildAssembleeRecit } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/assemblee.sections";
-import { AssembleeRemunerationDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { AssembleeRemunerationDTO } from "@lanadk/deputydex-contracts";
 import type { ParagraphItem } from "@/app/(ui)/section-engine";
 
 const texte = (item: ParagraphItem) => ("content" in item ? item.content : "");

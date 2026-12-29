@@ -25,8 +25,7 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
-import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
+import type { GroupeCardDTO, ScrutinListItemDTO } from "@lanadk/deputydex-contracts";
 
 const L16 = { id: 16, number: 16, startDate: "2022-06-28", endDate: "2024-06-09" };
 const L17 = { id: 17, number: 17, startDate: "2024-07-18", endDate: null };

@@ -1,7 +1,7 @@
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import React from "react";
 import { KpiCardLib, ProportionBarLib } from "lana-ui";
-import { LegislatureChiffresDTO } from "@/app/domains/legislatures/dto/legislature-chiffres.dto";
+import type { LegislatureChiffresDTO } from "@lanadk/deputydex-contracts";
 import { MotifEntree } from "@/app/domains/legislatures/motifs-entree";
 
 const nombre = (n: number) => n.toLocaleString("fr-FR");

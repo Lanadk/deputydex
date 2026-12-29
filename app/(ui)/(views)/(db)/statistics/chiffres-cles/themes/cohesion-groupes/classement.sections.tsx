@@ -4,7 +4,7 @@ import type { ParagraphItem, GroupCardData, RegistryEntry, CardConfig, TableConf
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import { statisticsGateway } from "@/app/(ui)/gateways/statistics/statistics.gateway";
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { GroupeCardDTO } from "@lanadk/deputydex-contracts";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
 
 /**

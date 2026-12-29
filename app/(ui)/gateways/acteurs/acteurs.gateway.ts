@@ -1,5 +1,5 @@
 import {IActeursGateway} from "@/app/domains/acteurs/gateways/IActeursGateway";
-import {ActeurDTO} from "@/app/domains/acteurs/dto/acteur.dto";
+import type { ActeurDTO } from "@lanadk/deputydex-contracts";
 import type {PaginatedResult} from "@/app/_shared/pagination/paginated-result";
 import {getJson, getJsonOrNull} from "@/app/(ui)/_shared/http/get-json";
 

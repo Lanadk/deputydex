@@ -1,7 +1,6 @@
 import { DEPUTE_DOSSIERS_SECTION } from "@/app/(ui)/(views)/(db)/deputes/[uid]/sections/dossiers/dossiers.sections";
 import type { ExpandableCardListConfig } from "@/app/(ui)/section-engine";
-import { DeputeDossierContributionDTO } from "@/app/domains/deputes/dto/depute-dossier-contribution.dto";
-import { DeputeDossierAmendementDTO } from "@/app/domains/deputes/dto/depute-dossier-amendement.dto";
+import type { DeputeDossierContributionDTO, DeputeDossierAmendementDTO } from "@lanadk/deputydex-contracts";
 
 const CONTRIBUTION: DeputeDossierContributionDTO = {
     dossierUid: "DLR5L17N50198",

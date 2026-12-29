@@ -5,7 +5,7 @@ import { BentoTileLib, ErrorStateLib } from "lana-ui";
 import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
-import { ScrutinListItemDTO } from "@/app/domains/scrutins/dto/scrutin-list.dto";
+import type { ScrutinListItemDTO } from "@lanadk/deputydex-contracts";
 import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import { formatJourCourtFr } from "@/app/_shared/utils/date";

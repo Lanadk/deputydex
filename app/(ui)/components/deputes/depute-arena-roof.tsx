@@ -1,6 +1,6 @@
 import React from "react";
 import { PhotoDepute } from "@lanadk/deputydex-ui";
-import { DeputeIdentityDTO } from "@/app/domains/deputes/dto/depute-identity.dto";
+import type { DeputeIdentityDTO } from "@lanadk/deputydex-contracts";
 
 /**
  * Identité du député posée sur le toit du cadre d'arène (fiche en arène) :

@@ -25,11 +25,15 @@ import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { formatValeurScore } from "@/app/(ui)/_shared/adapter/score.adapter";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { groupesGateway } from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import { THEME_GLOBAL, type DeputeClassementLigneDTO, type ScoreClassementDTO } from "@/app/domains/deputes/dto/score-classement.dto";
+import { THEME_GLOBAL } from "@/app/domains/deputes/constants/score-theme.constants";
+import type {
+    DeputeClassementLigneDTO,
+    ScoreClassementDTO,
+    GroupeClassementLigneDTO,
+} from "@lanadk/deputydex-contracts";
 import { nomTriDepute, ordonnerClassement, parseOrdreClassement, reclasserClassement, type OrdreClassement } from "@/app/domains/deputes/score-classement";
 import { useScoreBareme } from "@/app/(ui)/components/score/use-score-bareme";
 import { ScoreBaremePanel } from "@/app/(ui)/components/score/score-bareme-panel";
-import type { GroupeClassementLigneDTO } from "@/app/domains/groupes/dto/groupe-classement.dto";
 import {
     filtrerClassement,
     pageDeLigne,

@@ -11,7 +11,7 @@ import {
 } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-section.helpers";
 import { F_REMUNERATION_BRUT, F_REMUNERATION_RETENUE } from "@/app/(ui)/_shared/statistics/remuneration/remuneration-formules";
 import { formatNombreFr } from "@/app/_shared/utils/number";
-import { DeputeRemunerationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { DeputeRemunerationSessionDTO } from "@lanadk/deputydex-contracts";
 import { palierRetenueLabel } from "@/app/domains/remuneration/remuneration-rules";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { RegistryEntry, CardConfig, ChartConfig, TableConfig } from "@/app/(ui)/section-engine";

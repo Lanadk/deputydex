@@ -1,4 +1,4 @@
-import { GroupeCardDTO } from "@/app/domains/groupes/dto/groupe-card.dto";
+import type { GroupeCardDTO } from "@lanadk/deputydex-contracts";
 import { isNonInscrit } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
 
 /**

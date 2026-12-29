@@ -3,7 +3,7 @@ import {Users} from "lucide-react";
 import { defineSection, makeRegistryHelper } from "@/app/(ui)/section-engine";
 import type { CardConfig, ChartConfig, RegistryEntry } from "@/app/(ui)/section-engine";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
-import {GroupeCompositionDTO, GroupeExtremeAge} from "@/app/domains/groupes/dto/groupe-composition.dto";
+import type { GroupeCompositionDTO, GroupeExtremeAge } from "@lanadk/deputydex-contracts";
 import {formatValue, VALEUR_ABSENTE} from "@/app/_shared/utils/number";
 import type {GroupeParams} from "@/app/(ui)/(views)/(db)/groupes/[code]/sections/groupe-params.types";
 

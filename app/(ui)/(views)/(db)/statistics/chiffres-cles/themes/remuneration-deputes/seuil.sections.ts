@@ -5,7 +5,7 @@ import type { CardConfig, ChartConfig, RegistryEntry, TableConfig } from "@/app/
 import { ThemeParams } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/theme-params.types";
 import { remunerationGateway } from "@/app/(ui)/gateways/remuneration/remuneration.gateway";
 import { MARGE_JUSTE_AU_DESSUS, ZoneSeuil } from "@/app/domains/remuneration/remuneration-rules";
-import { AssembleeRemunerationDTO, DeputeParticipationSessionDTO } from "@/app/domains/remuneration/dto/remuneration.dto";
+import type { AssembleeRemunerationDTO, DeputeParticipationSessionDTO } from "@lanadk/deputydex-contracts";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { couleursNuage, decalage } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes/remuneration-deputes/nuage.helpers";
 

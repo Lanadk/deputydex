@@ -7,7 +7,7 @@ import type { PageSection } from "@/app/(ui)/section-engine";
 import { DEPUTE_SECTIONS } from "@/app/(ui)/(views)/(db)/deputes/[uid]/config";
 import { GROUPES_SECTIONS } from "@/app/(ui)/(views)/(db)/groupes/[code]/config";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
-import type { ChartRequestDTO } from "@/app/domains/search/dto/search-result.dto";
+import type { ChartRequestDTO } from "@lanadk/deputydex-contracts";
 
 /** Un thème des chiffres clés peut être long : la suite est sur sa page. */
 const THEME_SECTIONS = 2;
