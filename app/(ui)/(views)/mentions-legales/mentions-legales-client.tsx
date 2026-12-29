@@ -111,7 +111,7 @@ export default function MentionsLegalesClient() {
                             d’interface, à l’exception des composants adaptés de sources tierces) est
                             disponible sous licence{" "}
                             <a
-                                href="https://github.com/Lanadk/deputydex/blob/main/LICENSE"
+                                href="https://github.com/Deputydex/deputydex-app-web/blob/main/LICENSE"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-accent hover:underline"
@@ -123,7 +123,7 @@ export default function MentionsLegalesClient() {
                             version modifiée déployée publiquement. Le détail du périmètre (ce qui est
                             couvert ou non) est précisé dans le fichier{" "}
                             <a
-                                href="https://github.com/Lanadk/deputydex/blob/main/NOTICE.md"
+                                href="https://github.com/Deputydex/deputydex-app-web/blob/main/NOTICE.md"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-accent hover:underline"

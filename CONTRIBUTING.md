@@ -9,7 +9,7 @@ la référence technique côté contribution pour celui-ci.
 ## Comment contribuer
 
 - 🐛 **Bug** (chiffre qui semble faux, comportement inattendu) → ouvrez une
-  [issue](https://github.com/Lanadk/deputydex/issues/new) détaillée : URL de
+  [issue](https://github.com/Deputydex/deputydex-app-web/issues/new) détaillée : URL de
   la page, comportement attendu vs observé, capture d'écran si utile.
 - 💡 **Idée / amélioration** → même chose, en précisant le cas d'usage.
 - 🔧 **Pull request** → forkez le repo, créez une branche depuis `develop`,

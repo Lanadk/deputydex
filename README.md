@@ -19,7 +19,7 @@
 Sources :
 - 🇫🇷 [Assemblée Nationale](https://data.assemblee-nationale.fr)
 
-Le site n'accède à aucune base : il lit ses données dans une API séparée, `deputydex-api`. Elles sont calculées chaque jour par l'ETL [`deputydex-data`](https://github.com/Lanadk/deputydex-data).
+Le site n'accède à aucune base : il lit ses données dans une API séparée, `deputydex-api`. Elles sont calculées chaque jour par l'ETL [`deputydex-etl`](https://github.com/Deputydex/deputydex-etl).
 
 ## 🚀 Stack Technique
 
@@ -69,7 +69,7 @@ Comme `npm run build`, ne pas lancer l'analyse dans une copie de travail où `np
 `.github/workflows/ci.yml` tourne sur chaque push vers `main` :
 
 ```
-lint + test → build → trigger deploy prod (deputydex-cd)
+lint + test → build → trigger deploy prod (deputydex-infrastructure)
 ```
 
 Chaque étape dépend de la précédente : si les tests ou le build échouent, le déploiement prod n'est jamais déclenché. Le déploiement Vercel (preview) n'est plus lancé automatiquement : il se déclenche à la main (Actions > « CI + Trigger prod deploy » > Run workflow, sur n'importe quelle branche) et ne bloque jamais la prod. Ce pipeline ne gère que le déploiement de l'app — pas le rafraîchissement des données (voir ci-dessus).

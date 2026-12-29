@@ -80,6 +80,6 @@ export const REGLES_PRESENCE = {
             "Les taux vont de {presenceMin} à {presenceMax} parmi les députés ayant au moins 50 jours attendus (données au {donneesAu}).",
             "Un taux calculé sur quelques semaines de mandat ne se compare pas à un taux sur plusieurs années.",
         ],
-        sources: [{ label: "deputydex-data : démarche et mesures de présence", href: "https://github.com/Lanadk/deputydex-data/blob/master/src/sql/scripts/presence/README.md" }],
+        sources: [{ label: "deputydex-etl : démarche et mesures de présence", href: "https://github.com/Deputydex/deputydex-etl/blob/master/src/sql/scripts/presence/README.md" }],
     },
 } satisfies Record<string, MethodologieFiche>;
