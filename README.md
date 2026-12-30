@@ -102,5 +102,5 @@ Ne sont **pas** couverts par cette licence : le nom « Députédex », son logo
 et son identité visuelle (protégés séparément, pas de réutilisation sans
 autorisation), ainsi que les contenus éditoriaux propres au site. Voir
 [`NOTICE.md`](./NOTICE.md) pour le détail du périmètre, et la page
-[Mentions légales](https://deputydex.fr/mentions-legales) pour la version
+[Mentions légales](https://deputedex.fr/mentions-legales) pour la version
 publique de ces informations.

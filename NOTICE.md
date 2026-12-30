@@ -2,7 +2,7 @@
 
 Ce fichier précise ce que couvre (et ne couvre pas) la licence [`LICENSE`](./LICENSE)
 (GNU AGPL-3.0) de ce dépôt. En cas de contradiction, la page
-[Mentions légales](https://deputydex.fr/mentions-legales) du site fait foi pour le
+[Mentions légales](https://deputedex.fr/mentions-legales) du site fait foi pour le
 public ; ce fichier fait foi pour les contributeurs et réutilisateurs du code.
 
 ## Ce qui est sous licence AGPL-3.0
@@ -30,7 +30,7 @@ public ; ce fichier fait foi pour les contributeurs et réutilisateurs du code.
 - **Les contenus éditoriaux et la charte graphique propres au site**
   (textes, visuels, illustrations, mise en page hors composants de code)
   qui ne sont pas eux-mêmes du code source restent soumis aux mentions de
-  la page [Mentions légales](https://deputydex.fr/mentions-legales)
+  la page [Mentions légales](https://deputedex.fr/mentions-legales)
   (« tous droits réservés » sauf mention contraire).
 - **Les données parlementaires affichées** (députés, groupes, mandats,
   scrutins, votes) ne sont ni notre code ni notre propriété : elles
