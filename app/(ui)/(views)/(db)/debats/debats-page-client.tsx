@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import {
-    BaseLayout,
+    BaseLayoutLib,
     HeroPanelLib,
     AccordionLib,
     ErrorStateLib,
@@ -206,7 +206,7 @@ export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string
     if (!vue) return null;
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="flex flex-col gap-4 w-full">
                 <HeroPanelLib eyebrow="Débats publics" icon={vue.icon} title={vue.titre} color={vue.couleur}>
                     <p className="debats-hero__resume">{vue.resume}</p>
@@ -227,6 +227,6 @@ export default function DebatsVueClient({ slug, theme }: Readonly<{ slug: string
                     </>
                 )}
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

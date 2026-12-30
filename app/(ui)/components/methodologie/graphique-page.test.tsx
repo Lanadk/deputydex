@@ -20,7 +20,7 @@ jest.mock("@/app/(ui)/section-engine/loader", () => ({ SectionBlockLoader: () =>
 jest.mock("@/app/(ui)/providers/legislature-provider", () => ({ useLegislature: () => ({ legislature: null }) }));
 jest.mock("lana-ui", () => ({
     ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
-    BaseLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    BaseLayoutLib: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 describe("page d'un graphique", () => {

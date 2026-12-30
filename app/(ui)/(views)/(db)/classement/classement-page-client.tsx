@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-    BaseLayout,
+    BaseLayoutLib,
     PageHeaderLib,
     TabsLib,
     tabPanelProps,
@@ -329,7 +329,7 @@ export default function ClassementPageClient({ nbDeputes = null, nbGroupes = nul
     };
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title={classementTitle(effectifs.deputes, effectifs.groupes)}
@@ -389,6 +389,6 @@ export default function ClassementPageClient({ nbDeputes = null, nbGroupes = nul
                     )}
                 </div>
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

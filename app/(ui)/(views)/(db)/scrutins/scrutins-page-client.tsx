@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import {
-    BaseLayout,
+    BaseLayoutLib,
     PageHeaderLib,
     InputLib,
     SelectLib,
@@ -164,7 +164,7 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
     const pageCount = result?.pageCount ?? 1;
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
                 <PageHeaderLib
                     collapsible
@@ -212,6 +212,6 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
                     onNextAction={() => setPage((p) => Math.min(pageCount, p + 1))}
                 />
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

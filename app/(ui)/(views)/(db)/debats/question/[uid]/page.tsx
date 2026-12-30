@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BaseLayout, ErrorStateLib } from "lana-ui";
+import { BaseLayoutLib, ErrorStateLib } from "lana-ui";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { QuestionArticle } from "@/app/(ui)/components/debats/question-article";
 import { questionTitre } from "@/app/(ui)/_shared/adapter/debats-card.adapter";
@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function QuestionPage({ params }: Props) {
     const question = await lireQuestion((await params).uid);
     if (question === null) notFound();
-    if (!question) return <BaseLayout><ErrorStateLib /></BaseLayout>;
+    if (!question) return <BaseLayoutLib><ErrorStateLib /></BaseLayoutLib>;
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <QuestionArticle question={question} />
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

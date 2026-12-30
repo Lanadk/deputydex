@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, PageHeaderLib, PageContentLib, AvatarLib, ButtonLib, type IconLibType } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, PageContentLib, AvatarLib, ButtonLib, type IconLibType } from "lana-ui";
 import { Mail, Globe } from "lucide-react";
 import { FaGithub, FaGitlab, FaLinkedin } from "react-icons/fa";
 
@@ -48,7 +48,7 @@ const TEAM: TeamMember[] = [
 
 export default function AboutUsClient() {
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             {/* HEADER */}
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
@@ -178,6 +178,6 @@ export default function AboutUsClient() {
 
                 </div>
             </PageContentLib>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

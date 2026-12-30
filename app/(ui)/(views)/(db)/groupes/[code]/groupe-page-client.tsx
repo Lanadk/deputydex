@@ -4,7 +4,7 @@ import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import React, {useEffect, useId, useMemo, useState} from "react";
 import Image from "next/image";
 import {
-    BaseLayout,
+    BaseLayoutLib,
     TabSectionProvider,
     tabsBySection,
     TabBarLib,
@@ -104,7 +104,7 @@ export default function GroupePageClient({code}: { code: string }) {
 
     return (
         <TabSectionProvider ids={GROUPE_ONGLETS.map((o) => o.id)} sectionTabs={SECTION_TABS}>
-            <BaseLayout bleedOnMobile>
+            <BaseLayoutLib bleedOnMobile>
                 <ArenaBadgeCaseLib
                     title={groupe?.groupeLabel ?? "Fiche du groupe"}
                     className="fiche-arena-page"
@@ -175,7 +175,7 @@ export default function GroupePageClient({code}: { code: string }) {
                         </div>
                     }
                 />
-            </BaseLayout>
+            </BaseLayoutLib>
         </TabSectionProvider>
     );
 }

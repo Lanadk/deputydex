@@ -19,7 +19,7 @@ jest.mock("lana-ui/charts", () => {
         CHART_DEFAULT_HEIGHT: 320,
         SCATTER_DEFAULT_HEIGHT: 360,
         RADAR_DEFAULT_HEIGHT: 420,
-        ChartLoadingFrame: ({ title, height }: { title?: string; height?: number }) => <div data-testid="frame">{`${title}:${height}`}</div>,
+        ChartLoadingFrameLib: ({ title, height }: { title?: string; height?: number }) => <div data-testid="frame">{`${title}:${height}`}</div>,
         LazyBarChartLib: lazy("Bar"),
         LazyStackedBarChartLib: lazy("StackedBar"),
         LazyLineChartLib: lazy("Line"),

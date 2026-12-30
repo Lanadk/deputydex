@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BaseLayout, ErrorStateLib } from "lana-ui";
+import { BaseLayoutLib, ErrorStateLib } from "lana-ui";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { lireOuNull } from "@/app/_shared/http/lire-ou-null";
 import { isErr } from "@/app/_shared/result-pattern/result";
@@ -54,12 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DebatPage({ params }: Props) {
     const { debat, numero, debatId } = await lire(params);
     if (debat === null) notFound();
-    if (!debat) return <BaseLayout><ErrorStateLib /></BaseLayout>;
+    if (!debat) return <BaseLayoutLib><ErrorStateLib /></BaseLayoutLib>;
     const { titre, jour, paroles } = debat;
     const perimetres = await lirePerimetres(numero, decodeURIComponent(debatId));
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <article className="question-page">
                 <DebatConversation
                     titre={titre ?? "Séance, hors ordre du jour"}
@@ -68,6 +68,6 @@ export default async function DebatPage({ params }: Props) {
                     perimetres={perimetres}
                 />
             </article>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

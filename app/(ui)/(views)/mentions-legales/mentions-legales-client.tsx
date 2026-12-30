@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Copyright, UserRound, Server, ShieldCheck, Database, Lock, Scale } from "lucide-react";
-import { PageHeaderLib, AnchorLayout, AnchorSectionBlockLib, AnchorSection } from "lana-ui";
+import { PageHeaderLib, AnchorLayoutLib, AnchorSectionBlockLib, AnchorSection } from "lana-ui";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -18,7 +18,7 @@ const MENTIONS_LEGALES_SECTIONS: AnchorSection[] = [
 
 export default function MentionsLegalesClient() {
     return (
-        <AnchorLayout
+        <AnchorLayoutLib
             sections={MENTIONS_LEGALES_SECTIONS}
             navLabel="Sommaire"
             header={
@@ -242,6 +242,6 @@ export default function MentionsLegalesClient() {
                 </AnchorSectionBlockLib>
 
             </div>
-        </AnchorLayout>
+        </AnchorLayoutLib>
     );
 }

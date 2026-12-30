@@ -8,7 +8,7 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import type { DeputesCardDTO } from "@/app/contracts/api.types";
 import { DeputyCard } from "@lanadk/deputydex-ui";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
-import { SpinnerLib, SpanLib, AnchorLayoutFixHeader, ErrorStateLib } from "lana-ui";
+import { SpinnerLib, SpanLib, AnchorLayoutLib, ErrorStateLib } from "lana-ui";
 import { normalizeForSearch } from "@/app/_shared/utils/string";
 import { listeDeputesTitle } from "@/app/_shared/seo/assemblee-titles";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
@@ -103,7 +103,7 @@ export default function DeputesPageClient({
     });
 
     return (
-        <AnchorLayoutFixHeader
+        <AnchorLayoutLib
             title={titre}
             collapsibleSubtitle
             subtitle="Parcourez l’ensemble des députés de l’Assemblée nationale, filtrez-les par groupe parlementaire ou rôle, et accédez à leur fiche détaillée."
@@ -179,6 +179,6 @@ export default function DeputesPageClient({
                     </div>
                 </div>
             )}
-        </AnchorLayoutFixHeader>
+        </AnchorLayoutLib>
     );
 }

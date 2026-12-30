@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, ComingSoonLib } from "lana-ui";
+import { BaseLayoutLib, ComingSoonLib } from "lana-ui";
 import { trouverAVenir } from "@/app/(ui)/components/methodologie/a-venir";
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { PARTIES } from "@/app/(ui)/(views)/methodologie/graphiques/[id]/navigation-graphique";
@@ -13,7 +13,7 @@ export default function AVenirClient({ id }: Readonly<{ id: string }>) {
     const theme = METHODOLOGIE_THEMES.find((t) => t.id === methodologie.theme)!;
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <article className="mx-auto flex max-w-3xl flex-col gap-8">
                 <header className="flex flex-col gap-3">
                     <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">{theme.title} · {methodologie.lieu}</p>
@@ -32,6 +32,6 @@ export default function AVenirClient({ id }: Readonly<{ id: string }>) {
                     </div>
                 </ComingSoonLib>
             </article>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

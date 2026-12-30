@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, PageHeaderLib, PageContentLib, ButtonLib } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, PageContentLib, ButtonLib } from "lana-ui";
 import {datasetsGateway} from "@/app/(ui)/gateways/datasets/datasets.gateway";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 
@@ -12,7 +12,7 @@ export default function DataSourcesClient() {
 
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             {/* HEADER */}
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
@@ -192,6 +192,6 @@ export default function DataSourcesClient() {
 
                 </div>
             </PageContentLib>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

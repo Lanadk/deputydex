@@ -11,7 +11,7 @@ import {
     KpiCardLib,
     ErrorStateLib,
     SpinnerLib,
-    BaseLayout,
+    BaseLayoutLib,
     TabSectionProvider,
     tabsBySection,
     TabBarLib,
@@ -84,7 +84,7 @@ export default function DeputePageClient({
 
     return (
         <TabSectionProvider ids={DEPUTE_ONGLETS.map((o) => o.id)} sectionTabs={SECTION_TABS}>
-            <BaseLayout bleedOnMobile>
+            <BaseLayoutLib bleedOnMobile>
                 <ArenaBadgeCaseLib
                     title={id ? `${id.prenom} ${id.nom}` : "Fiche du député"}
                     className="fiche-arena-page"
@@ -156,7 +156,7 @@ export default function DeputePageClient({
                         </div>
                     }
                 />
-            </BaseLayout>
+            </BaseLayoutLib>
         </TabSectionProvider>
     );
 }

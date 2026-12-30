@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
-import { BaseLayout, ErrorStateLib } from "lana-ui";
+import { BaseLayoutLib, ErrorStateLib } from "lana-ui";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -13,7 +13,7 @@ export default async function InterventionPage({ params }: Readonly<{ params: Pr
         debat = await debatsGateway.findInterventionDebat(id);
     } catch (error) {
         console.error(error);
-        return <BaseLayout><ErrorStateLib /></BaseLayout>;
+        return <BaseLayoutLib><ErrorStateLib /></BaseLayoutLib>;
     }
     if (!debat) notFound();
     redirect(`/debats/seance/${debat.legislature}/${encodeURIComponent(debat.id)}`);

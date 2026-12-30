@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BaseLayout, PageHeaderLib, ButtonLib, ToggleSwitchLib, TabsLib, tabPanelProps } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, ButtonLib, ToggleSwitchLib, TabsLib, tabPanelProps } from "lana-ui";
 import { DevPerfSnapshot } from "@/app/_shared/dev-perf/dev-perf.types";
 import { DEV_PERF_MAX_RECORDS } from "@/app/_shared/dev-perf/dev-perf.config";
 import { groupSqlQueries, summarizeByDomain, summarizePages } from "@/app/_shared/dev-perf/dev-perf.aggregate";
@@ -94,7 +94,7 @@ export default function DevPerfPageClient() {
     ];
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-6 border-b border-main pb-6">
                 <PageHeaderLib
                     title="Performances (dev)"
@@ -153,6 +153,6 @@ export default function DevPerfPageClient() {
                 {tab === "sql" && <SqlTab queries={sqlQueries} />}
                 {tab === "comparaison" && <CompareTab snapshot={snapshot} />}
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

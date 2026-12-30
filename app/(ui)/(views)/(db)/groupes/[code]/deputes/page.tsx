@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { DeputyCard } from "@lanadk/deputydex-ui";
-import { AnchorLayoutFixHeader } from "lana-ui";
+import { AnchorLayoutLib } from "lana-ui";
 import {
     buildGroupeDeputesBreadcrumbJsonLd,
     buildGroupeDeputesJsonLd,
@@ -66,7 +66,7 @@ export default async function GroupeDeputesPage({
         <>
             <JsonLd data={buildGroupeDeputesJsonLd(label, membres)} />
             <JsonLd data={buildGroupeDeputesBreadcrumbJsonLd(code, label)} />
-            <AnchorLayoutFixHeader
+            <AnchorLayoutLib
                 title={groupeDeputesTitle(label, membres.length)}
                 subtitle={`Les députés du groupe ${label} à l'Assemblée nationale : cliquez sur un député pour consulter sa fiche détaillée.`}
                 sections={[]}
@@ -87,7 +87,7 @@ export default async function GroupeDeputesPage({
                         />
                     ))}
                 </div>
-            </AnchorLayoutFixHeader>
+            </AnchorLayoutLib>
         </>
     );
 }

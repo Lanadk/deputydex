@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BaseLayout, PageHeaderLib, SpinnerLib, ErrorStateLib, TabsLib, tabPanelProps } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, SpinnerLib, ErrorStateLib, TabsLib, tabPanelProps } from "lana-ui";
 import { legislaturesSubtitle, legislaturesTitle } from "@/app/_shared/seo/assemblee-titles";
 import { formatJourFr } from "@/app/_shared/utils/date";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
@@ -42,7 +42,7 @@ export default function LegislaturesPageClient({ total = null }: {
     const organisation = useAsyncData(numero === null ? null : () => legislaturesGateway.getOrganisation(numero), String(numero));
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title={legislaturesTitle(total)}
@@ -116,6 +116,6 @@ export default function LegislaturesPageClient({ total = null }: {
                     </div>
                 )}
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }
