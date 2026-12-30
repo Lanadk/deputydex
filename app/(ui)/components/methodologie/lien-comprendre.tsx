@@ -3,11 +3,13 @@ import Link from "next/link";
 import { BookOpenCheck } from "lucide-react";
 import type { GraphiqueId } from "@/app/(ui)/components/methodologie/explication.types";
 import { liaisonDe } from "@/app/(ui)/components/methodologie/liaison";
+import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 
 export const cheminGraphique = (id: GraphiqueId) => `/methodologie/graphiques/${id}`;
 
 /** L'icône de la méthodologie, dans le coin d'une carte : en couleur si la page est écrite, grisée sinon. */
 export function IconeMethodologie({ href, ecrite = false }: Readonly<{ href: string; ecrite?: boolean }>) {
+    if (!METHODOLOGIE_VISIBLE) return null;
     const libelle = ecrite ? "Comprendre ce graphique" : "Méthodologie : bientôt";
     return (
         <Link href={href} prefetch={false} aria-label={libelle} title={libelle}

@@ -1,4 +1,5 @@
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
+import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 import React from "react";
 import { KpiCardLib, ProportionBarLib } from "lana-ui";
 import type { LegislatureChiffresDTO } from "@/app/contracts/api.types";
@@ -43,7 +44,7 @@ export function LegislatureChiffres({ chiffres }: { chiffres: LegislatureChiffre
                     />
                 </div>
             )}
-            <div className="flex justify-end"><IconeMethodologie href="/methodologie#composition" /></div>
+            {METHODOLOGIE_VISIBLE && <div className="flex justify-end"><IconeMethodologie href="/methodologie#composition" /></div>}
         </div>
     );
 }
