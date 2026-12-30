@@ -15,7 +15,7 @@ import {
 } from "@/app/(ui)/_shared/statistics/data/display-type-compatibility";
 import { RenderStatChart } from "@/app/(ui)/components/statistics/render-stat-chart";
 import { toExportRows } from "@/app/(ui)/_shared/statistics/data/export-stat-data";
-import { ButtonLib, SelectLib, TableExportActions, SpanLib, exportRows } from "lana-ui";
+import { ButtonLib, SelectLib, TableExportActionsLib, SpanLib, exportRows } from "lana-ui";
 import { LienMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { ExportFormat } from "@/app/_shared/export/export.types";
 
@@ -148,7 +148,7 @@ export const StatViewer: React.FC<StatViewerProps> = ({
                 />
             )}
 
-            <TableExportActions exportEnabled={!!data} onExportAction={handleExport} />
+            <TableExportActionsLib exportEnabled={!!data} onExportAction={handleExport} />
 
             <details className="text-sm">
                 <summary className="cursor-pointer text-subtitle-accent">Méthode de calcul</summary>

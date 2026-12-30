@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { BaseLayout, PageHeaderLib, BentoGridLib, BentoTileLib } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, BentoGridLib, BentoTileLib } from "lana-ui";
 import { DEBATS_VUES } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { buildPageMetadata } from "@/app/_shared/seo/page-metadata";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function DebatsPage() {
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             {/* Sur téléphone, la barre du haut porte déjà ce titre. */}
             <div className="debats-entete debats-entete--accueil">
                 <PageHeaderLib title="Débats publics" subtitle="Qui a dit quoi à l'Assemblée ? Choisis par où commencer." />
@@ -32,6 +32,6 @@ export default function DebatsPage() {
                     </BentoTileLib>
                 ))}
             </BentoGridLib>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

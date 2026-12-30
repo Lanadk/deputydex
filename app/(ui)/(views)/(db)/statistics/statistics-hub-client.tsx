@@ -2,7 +2,7 @@
 
 import React from "react";
 import {ArrowUpRight, BarChart3, Sparkles} from "lucide-react";
-import { BaseLayout, PageHeaderLib, BentoGridLib, BentoTileLib } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, BentoGridLib, BentoTileLib } from "lana-ui";
 import {nombreStatistiques} from "@/app/(ui)/_shared/statistics/catalog/nombre-statistiques";
 import {STATS_CATALOG} from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import {KEY_FIGURE_CATEGORIES, themesDisponibles} from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
@@ -27,7 +27,7 @@ export default function StatisticsHubClient() {
     const themes = themesDisponibles();
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title="Statistiques de l'Assemblée nationale"
@@ -105,6 +105,6 @@ export default function StatisticsHubClient() {
                     <KeyFigureCategoryTile key={categorie.id} categorie={categorie} index={i + 2}/>
                 ))}
             </BentoGridLib>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

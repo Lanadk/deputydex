@@ -4,7 +4,7 @@ import React, {useMemo, useState} from "react";
 import {
     TableLib,
     FilterBarLib,
-    TableExportActions,
+    TableExportActionsLib,
     exportRows,
     FilterBarQuery,
     AnyRow,
@@ -89,7 +89,7 @@ export function BlockTableRenderer({config, data, loading}: BlockTableRendererPr
             {config.export && (
                 // Pas de `title` ici : `config.title` est déjà affiché juste au-dessus
                 // (chart-lib__header) — le répéter ici l'affichait deux fois de suite.
-                <TableExportActions
+                <TableExportActionsLib
                     hint={`${filteredRows.length} résultat(s)`}
                     onExportAction={(format) =>
                         exportRows(filteredRows, format, {

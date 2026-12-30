@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, PageHeaderLib, BentoGridLib } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, BentoGridLib } from "lana-ui";
 import { chiffresClesTitle } from "@/app/(ui)/(views)/(db)/statistics/statistics-seo";
 import { typeStatCouleur, typeStatEncre } from "@/app/(ui)/_shared/adapter/stat-type.adapter";
 import { KEY_FIGURE_CATEGORIES, ordreTuilesThemes, themesDeCategorie } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
@@ -38,7 +38,7 @@ export default function ChiffresClesPageClient({ themes }: {
     );
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title={chiffresClesTitle(themes)}
@@ -95,6 +95,6 @@ export default function ChiffresClesPageClient({ themes }: {
                     );
                 })}
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

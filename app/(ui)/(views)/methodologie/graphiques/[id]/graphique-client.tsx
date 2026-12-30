@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, ErrorStateLib, AnchorSpacer } from "lana-ui";
+import { BaseLayoutLib, ErrorStateLib, AnchorSpacerLib } from "lana-ui";
 import { METHODOLOGIE_THEMES } from "@/app/(ui)/components/methodologie/methodologie.themes";
 import { ReglesGraphique } from "@/app/(ui)/components/methodologie/regles-graphique";
 import { trouverGraphique } from "@/app/(ui)/components/methodologie/explications";
@@ -23,7 +23,7 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
     const graphique = avecMesures(explication, mesures ? valeursDe(mesures) : {});
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <article className="mx-auto flex max-w-6xl flex-col gap-10">
                 <NavigationGraphique titre={graphique.titre} />
 
@@ -45,8 +45,8 @@ export default function GraphiqueClient({ id }: Readonly<{ id: string }>) {
                 <PartieChoix choix={graphique.choix} />
                 <PartieLimites limites={graphique.limites} />
 
-                <AnchorSpacer sections={PARTIES} />
+                <AnchorSpacerLib sections={PARTIES} />
             </article>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

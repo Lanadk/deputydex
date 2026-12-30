@@ -8,7 +8,7 @@ import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-compren
 
 jest.mock("lana-ui", () => ({
     ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
-    BaseLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    BaseLayoutLib: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 const apercu = () => screen.getByRole("complementary", { name: "Aperçu de la méthodologie" });

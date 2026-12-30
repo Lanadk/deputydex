@@ -2,7 +2,7 @@
 
 import React, {useMemo} from "react";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
-import { ErrorStateLib, PageHeaderLib, applyFilterBarQueryClient, BaseLayout } from "lana-ui";
+import { ErrorStateLib, PageHeaderLib, applyFilterBarQueryClient, BaseLayoutLib } from "lana-ui";
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
 import {GroupCard} from "@lanadk/deputydex-ui";
 import type {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
@@ -40,7 +40,7 @@ export default function GroupesPageClient({total = null, totalLegislature = null
 
     return (
         <>
-            <BaseLayout>
+            <BaseLayoutLib>
                 <div className="mb-4 border-b border-main pb-2 sm:mb-8 sm:pb-6">
                     <PageHeaderLib
                         title={titre}
@@ -93,7 +93,7 @@ export default function GroupesPageClient({total = null, totalLegislature = null
                         })}
                     </div>
                 </div>
-            </BaseLayout>
+            </BaseLayoutLib>
         </>
     );
 }

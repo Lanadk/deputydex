@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BaseLayout } from "lana-ui";
+import { BaseLayoutLib } from "lana-ui";
 import { ApercuGraphique } from "@/app/(ui)/(views)/methodologie/apercu-graphique";
 import { Preuves } from "@/app/(ui)/(views)/methodologie/bibliotheque/preuves";
 import { RayonTheme } from "@/app/(ui)/(views)/methodologie/bibliotheque/rayon-theme";
@@ -19,7 +19,7 @@ export default function MethodologieClient() {
     const couleurApercu = METHODOLOGIE_THEMES.find((t) => t.id === apercu?.theme)?.couleur ?? "--chart-1";
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mx-auto flex max-w-6xl flex-col gap-14 pb-16">
                 <header className="flex flex-col gap-3 pt-2">
                     <p className="text-xs font-semibold uppercase tracking-widest text-subtitle-accent">Bibliothèque</p>
@@ -50,6 +50,6 @@ export default function MethodologieClient() {
 
                 <Verifier />
             </div>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

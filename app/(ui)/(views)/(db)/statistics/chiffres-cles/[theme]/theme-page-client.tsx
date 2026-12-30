@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { notFound } from "next/navigation";
-import { BaseLayout, AnchorLayout, PageHeaderLib, PageContentLib, SpanLib, SpinnerLib, CalloutLib } from "lana-ui";
+import { BaseLayoutLib, AnchorLayoutLib, PageHeaderLib, PageContentLib, SpanLib, SpinnerLib, CalloutLib } from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { findKeyFigureTheme } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
@@ -49,7 +49,7 @@ export default function ThemePageClient({ slug }: { slug: string }) {
 
     if (theme.sections.length === 0) {
         return (
-            <BaseLayout>
+            <BaseLayoutLib>
                 <div className="mb-8 border-b border-main pb-6">
                     <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
                 </div>
@@ -58,17 +58,17 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                         Ce chiffre clé n&apos;est pas encore disponible — reviens bientôt.
                     </SpanLib>
                 </div>
-            </BaseLayout>
+            </BaseLayoutLib>
         );
     }
 
     // Nav ancre sticky sur le côté dès qu'il y a plusieurs sections ou sous-thèmes
-    // (même template que la fiche groupe/député, voir AnchorLayout) : à une seule
+    // (même template que la fiche groupe/député, voir AnchorLayoutLib) : à une seule
     // entrée, elle n'apporterait rien.
     const sommaire = sommaireSections(theme.sections);
     if (sommaire.length > 1 || sommaire[0]?.children?.length) {
         return (
-            <AnchorLayout
+            <AnchorLayoutLib
                 header={
                     <div className="mb-2">
                         <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
@@ -84,12 +84,12 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                         <SectionBlockLoader key={section.id} section={section} params={params} hideHeader={theme.sections.length === 1} />
                     )) : sectionsSpinner}
                 </PageContentLib>
-            </AnchorLayout>
+            </AnchorLayoutLib>
         );
     }
 
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib title={theme.title} subtitle={theme.teaser} icon={theme.icon} className="mb-0" />
             </div>
@@ -108,6 +108,6 @@ export default function ThemePageClient({ slug }: { slug: string }) {
                     />
                 )) : sectionsSpinner}
             </PageContentLib>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

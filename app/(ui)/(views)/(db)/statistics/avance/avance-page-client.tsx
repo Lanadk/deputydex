@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BaseLayout, PageHeaderLib, ButtonLib, SpanLib } from "lana-ui";
+import { BaseLayoutLib, PageHeaderLib, ButtonLib, SpanLib } from "lana-ui";
 import { ComparatorProvider, useComparator } from "@/app/(ui)/providers/comparator-provider";
 import { STATS_CATALOG } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog";
 import { findStatDefinition } from "@/app/(ui)/_shared/statistics/catalog/stats-catalog.helpers";
@@ -162,7 +162,7 @@ function StatisticsAdvancedHub() {
 
 export default function AvancePageClient() {
     return (
-        <BaseLayout>
+        <BaseLayoutLib>
             <div className="mb-8 border-b border-main pb-6">
                 <PageHeaderLib
                     title="Statistiques avancées de l'Assemblée nationale"
@@ -174,6 +174,6 @@ export default function AvancePageClient() {
             <ComparatorProvider>
                 <StatisticsAdvancedHub />
             </ComparatorProvider>
-        </BaseLayout>
+        </BaseLayoutLib>
     );
 }

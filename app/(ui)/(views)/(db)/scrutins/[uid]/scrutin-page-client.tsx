@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { AnchorLayout, PageContentLib, ErrorStateLib } from "lana-ui";
+import { AnchorLayoutLib, PageContentLib, ErrorStateLib } from "lana-ui";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import { ScrutinHeader } from "@/app/(ui)/components/scrutins/scrutin-header";
 import { ScrutinHeaderSkeleton } from "@/app/(ui)/components/scrutins/scrutin-header-skeleton";
@@ -24,7 +24,7 @@ export default function ScrutinPageClient({ uid, initialScrutin }: { uid: string
     const scrutin = initialScrutin ?? fallback.data;
 
     return (
-        <AnchorLayout
+        <AnchorLayoutLib
             header={
                 scrutin ? <ScrutinHeader scrutin={scrutin} />
                     : fallback.error ? <ErrorStateLib message="Impossible de charger ce scrutin pour le moment." onRetry={fallback.retry} />
@@ -39,6 +39,6 @@ export default function ScrutinPageClient({ uid, initialScrutin }: { uid: string
                     ))}
                 </PageContentLib>
             </div>
-        </AnchorLayout>
+        </AnchorLayoutLib>
     );
 }

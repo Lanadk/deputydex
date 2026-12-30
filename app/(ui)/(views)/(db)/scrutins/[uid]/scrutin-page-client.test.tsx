@@ -15,7 +15,7 @@ jest.mock("@/app/(ui)/components/scrutins/scrutin-header", () => ({
 }));
 jest.mock("lana-ui", () => ({
     ...jest.requireActual<typeof import("lana-ui")>("lana-ui"),
-    AnchorLayout: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
+    AnchorLayoutLib: ({ header, children }: { header: React.ReactNode; children: React.ReactNode }) => <div>{header}{children}</div>,
 }));
 
 import ScrutinPageClient from "@/app/(ui)/(views)/(db)/scrutins/[uid]/scrutin-page-client";

@@ -5,7 +5,7 @@ import { RawStatData } from "@/app/_shared/statistics/raw-stat-data.types";
 import { assertNever } from "@/app/_shared/utils/assert-never";
 import { ChartDisplayType } from "@/app/(ui)/_shared/statistics/comparator/comparator.types";
 import {
-    ChartLoadingFrame,
+    ChartLoadingFrameLib,
     LazyBarChartLib as BarChartLib,
     LazyDashedLineChartLib as DashedLineChartLib,
     LazyDonutChartLib as DonutChartLib,
@@ -46,7 +46,7 @@ export const RenderStatChart: React.FC<RenderStatChartProps> = ({ data, displayT
     const colorByLabel = chartColorByLabel(variant);
 
     if (!data) {
-        return loading ? <ChartLoadingFrame title={title} /> : <ChartContainerLib title={title} empty>{null}</ChartContainerLib>;
+        return loading ? <ChartLoadingFrameLib title={title} /> : <ChartContainerLib title={title} empty>{null}</ChartContainerLib>;
     }
 
     if (data.shape === "scalar") {

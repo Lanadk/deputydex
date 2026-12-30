@@ -16,7 +16,7 @@ import {chartColorByLabel, getSingleSeriesGroupColor} from "@lanadk/deputydex-ui
 import {assertNever} from "@/app/_shared/utils/assert-never";
 import {
     CHART_DEFAULT_HEIGHT,
-    ChartLoadingFrame,
+    ChartLoadingFrameLib,
     LazyBarChartLib as BarChartLib,
     LazyDashedLineChartLib as DashedLineChartLib,
     LazyDonutChartLib as DonutChartLib,
@@ -61,7 +61,7 @@ export function BlockChartRenderer({config, data, loading}: BlockChartRendererPr
     }, [config.displayType]);
 
     if (!data && !loading) return null;
-    if (!data) return <ChartLoadingFrame title={config.title} subtitle={config.subtitle} height={loadingHeight(config.displayType)}/>;
+    if (!data) return <ChartLoadingFrameLib title={config.title} subtitle={config.subtitle} height={loadingHeight(config.displayType)}/>;
 
     switch (config.displayType) {
         case 'bar':
