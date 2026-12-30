@@ -1,6 +1,7 @@
 "use client";
 
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
+import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 import React, { useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import {
@@ -97,7 +98,7 @@ export function DebatConversation({ titre, seance, paroles, perimetres = [] }: R
             {perimetresAffiches.length > 0
                 ? <PrisesDeParolePanel perimetres={perimetresAffiches} selection={selection} />
                 : <ProportionBarLib segments={repartitionDesParoles(paroles)} ariaLabel="Prises de parole par groupe" />}
-            <div className="flex justify-end"><IconeMethodologie href="/methodologie#presence" /></div>
+            {METHODOLOGIE_VISIBLE && <div className="flex justify-end"><IconeMethodologie href="/methodologie#presence" /></div>}
             </HeroPanelLib>
 
             <div className="debat__outils">

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { GraphiqueId } from "@/app/(ui)/components/methodologie/explication.types";
 import { cleDuBloc, liaisonDe, requeteDuSujet } from "@/app/(ui)/components/methodologie/liaison";
 import { LienComprendre, LienMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
+import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 
 /**
  * L'icône de méthodologie d'un bloc de page, à placer dans sa cellule (positionnée
@@ -14,7 +15,7 @@ import { LienComprendre, LienMethodologie } from "@/app/(ui)/components/methodol
 export function useLienDuBloc(blocId: string, comprendre?: GraphiqueId): React.ReactNode {
     const chemin = usePathname();
     const cle = cleDuBloc(chemin, blocId);
-    if (!comprendre && !(cle && liaisonDe(cle))) return null;
+    if (!METHODOLOGIE_VISIBLE || (!comprendre && !(cle && liaisonDe(cle)))) return null;
 
     const requete = requeteDuSujet(chemin);
     return (

@@ -7,6 +7,7 @@ import { deputePath } from "@/app/(ui)/(views)/(db)/deputes/[uid]/depute-seo";
 import { groupeDeputesPath } from "@/app/(ui)/(views)/(db)/groupes/[code]/deputes/groupe-deputes-seo";
 import { cheminGraphique } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { GRAPHIQUES } from "@/app/(ui)/components/methodologie/explications";
+import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 import { KEY_FIGURE_THEMES } from "@/app/(ui)/(views)/(db)/statistics/chiffres-cles/themes.registry";
 
 // Rendu à chaque requête : jamais pré-rendu au build, qui n'a pas accès aux données (un sitemap
@@ -30,8 +31,10 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/statistics/chiffres-cles`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/statistics/avance`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/data-sources`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/methodologie`, changeFrequency: "monthly", priority: 0.4 },
-    ...GRAPHIQUES.map((g) => ({ url: `${SITE_URL}${cheminGraphique(g.id)}`, changeFrequency: "monthly" as const, priority: 0.3 })),
+    ...(METHODOLOGIE_VISIBLE ? [
+        { url: `${SITE_URL}/methodologie`, changeFrequency: "monthly" as const, priority: 0.4 },
+        ...GRAPHIQUES.map((g) => ({ url: `${SITE_URL}${cheminGraphique(g.id)}`, changeFrequency: "monthly" as const, priority: 0.3 })),
+    ] : []),
     { url: `${SITE_URL}/about-us`, changeFrequency: "monthly", priority: 0.3 },
 ];
 
