@@ -79,9 +79,6 @@
 @import "../components/home/home-une-deputes.css";
 @import "../components/home/home-responsive.css";
 
-/* Changement de thème */
-@import "../theme/theme-switching.css";
-
 /* Débats */
 @import "../components/debats/debats-hub.css";
 @import "../components/debats/themes-questions.css";

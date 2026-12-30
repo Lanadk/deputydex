@@ -17,8 +17,6 @@ export const MAX_CSS_LINES = 350;
 /** Règles hors @layer : elles passent devant les utilitaires Tailwind. */
 const UNLAYERED_ALLOWED = [
     "app/(ui)/components/debats/",
-    // Doit passer devant les transitions injectées sans couche par les graphiques.
-    "app/(ui)/theme/theme-switching.css",
 ];
 
 /** Composants qui lisent la palette (--p1-*, --p2-*) au lieu d'un token. */

@@ -99,35 +99,37 @@ export const ActeurEntityResolver: React.FC<EntityResolverProps> = ({ value, sco
             </FilterGroupLib>
 
             {scope === "entity" && (
-                <FilterGroupLib label="Député" className="flex-col">
-                    <InputLib
-                        placeholder="Rechercher un député par nom…"
-                        value={selectedLabel ?? search}
-                        onChange={handleSearchChange}
-                    />
-                    {visibleActeurs.length > 0 && (
-                        <div className="flex max-h-56 flex-col gap-1 overflow-y-auto rounded-lg border border-main bg-surface-2 p-2">
-                            {visibleActeurs.map((acteur) => {
-                                const isTakenByOtherContext = acteur.id === otherEntityId;
-                                return (
-                                    <button
-                                        key={acteur.id}
-                                        type="button"
-                                        disabled={isTakenByOtherContext}
-                                        onClick={() => handleSelectActeur(acteur)}
-                                        title={isTakenByOtherContext ? "Déjà choisi dans l'autre contexte" : undefined}
-                                        className={`rounded px-2 py-1 text-left text-sm ${
-                                            isTakenByOtherContext
-                                                ? "cursor-not-allowed opacity-40"
-                                                : "hover:bg-surface-3"
-                                        } ${value.entityId === acteur.id ? "bg-surface-3 font-semibold" : ""}`}
-                                    >
-                                        {acteur.prenom} {acteur.nom}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
+                <FilterGroupLib label="Député">
+                    <div className="flex w-full flex-col gap-2">
+                        <InputLib
+                            placeholder="Rechercher un député par nom…"
+                            value={selectedLabel ?? search}
+                            onChange={handleSearchChange}
+                        />
+                        {visibleActeurs.length > 0 && (
+                            <div className="flex max-h-56 flex-col gap-1 overflow-y-auto rounded-lg border border-main bg-surface-2 p-2">
+                                {visibleActeurs.map((acteur) => {
+                                    const isTakenByOtherContext = acteur.id === otherEntityId;
+                                    return (
+                                        <button
+                                            key={acteur.id}
+                                            type="button"
+                                            disabled={isTakenByOtherContext}
+                                            onClick={() => handleSelectActeur(acteur)}
+                                            title={isTakenByOtherContext ? "Déjà choisi dans l'autre contexte" : undefined}
+                                            className={`rounded px-2 py-1 text-left text-sm ${
+                                                isTakenByOtherContext
+                                                    ? "cursor-not-allowed opacity-40"
+                                                    : "hover:bg-surface-3"
+                                            } ${value.entityId === acteur.id ? "bg-surface-3 font-semibold" : ""}`}
+                                        >
+                                            {acteur.prenom} {acteur.nom}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                 </FilterGroupLib>
             )}
 
