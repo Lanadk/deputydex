@@ -20,7 +20,7 @@ const SearchCharts = dynamic(() => import("@/app/(ui)/(views)/search/search-char
 export function SearchPending() {
     return (
         <div className="search-results__pending" role="status" aria-label="Recherche en cours">
-            <SpinnerLib />
+            <SpinnerLib decorative />
         </div>
     );
 }

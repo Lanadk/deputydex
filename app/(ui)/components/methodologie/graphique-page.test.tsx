@@ -11,7 +11,7 @@ import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 
 // Le surligneur est publié en modules que Jest ne charge pas : ici, une ligne par <div>, avec les mêmes attributs.
 jest.mock("react-syntax-highlighter", () => ({
-    Prism: ({ children, lineProps }: { children: string; lineProps?: (n: number) => object }) => (
+    PrismAsyncLight: ({ children, lineProps }: { children: string; lineProps?: (n: number) => object }) => (
         <pre>{children.split("\n").map((ligne, i) => <div key={i} {...lineProps?.(i + 1)}>{ligne}</div>)}</pre>
     ),
 }));
