@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { LEGISLATURE_PARAM } from "@/app/_shared/legislature/legislature-link";
 
 /**
  * Filtres gardés dans l'adresse : le retour du navigateur les retrouve et le lien se partage.
@@ -23,13 +24,34 @@ export function useUrlFiltres() {
     return [lire, ecrire] as const;
 }
 
-/** Retire de l'adresse les filtres liés à `valeur` (la législature) quand elle change. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Recherche saisie ; retenue dans l'adresse après une pause dans la frappe. */
+export function useRecherche() {
+    const [lire, ecrire] = useUrlFiltres();
+    const q = lire("q");
+    const [search, setSearch] = useState(q);
+    useEffect(() => {
+        if (search === q) return;
+        const timer = setTimeout(() => ecrire({ q: search }), SEARCH_DEBOUNCE_MS);
+        return () => clearTimeout(timer);
+    }, [search, q, ecrire]);
+    return { search, setSearch, q };
+}
+
+const isFromLink = (legislature: number | undefined) =>
+    new URLSearchParams(window.location.search).get(LEGISLATURE_PARAM) === String(legislature);
+
+/**
+ * Retire de l'adresse les filtres liés à `valeur` (la législature) quand elle change.
+ * Un lien `?legislature=16&dossier=…` les garde : ses filtres vont avec sa législature.
+ */
 export function useEffacerAuChangement(valeur: number | undefined, cles: readonly string[]) {
     const [, ecrire] = useUrlFiltres();
     const precedente = useRef(valeur);
     const aEffacer = useRef(cles);
     useEffect(() => {
-        if (precedente.current !== undefined && valeur !== precedente.current) {
+        if (precedente.current !== undefined && valeur !== precedente.current && !isFromLink(valeur)) {
             ecrire(Object.fromEntries(aEffacer.current.map((cle) => [cle, ""])));
         }
         precedente.current = valeur;

@@ -56,8 +56,20 @@ Se dit d'un dossier législatif qui n'a pas abouti avant la fin de la législatu
 **Amendement**:
 Proposition de modification d'un texte, déposée par un député (ou le Gouvernement, une commission).
 
+**Dispositif**:
+Le texte d'un amendement : ce qu'il change dans la loi. Un amendement de crédits a un tableau à la place.
+
+**Exposé sommaire**:
+Les raisons données par l'auteur d'un amendement. Il ne fait pas partie de la loi.
+
+**Sous-amendement**:
+Amendement qui modifie un autre amendement, et non le texte.
+
+**Amendements identiques**:
+Amendements d'un même texte qui proposent le même changement : ils sont discutés et votés ensemble.
+
 **Issue d'un amendement**:
-Son sort en discussion (adopté, rejeté, tombé, non soutenu, retiré), sinon retiré ou irrecevable avant discussion, sinon en cours. Le taux d'adoption rapporte les adoptés aux amendements dont l'issue est connue.
+Son sort en discussion (adopté, rejeté, tombé, non soutenu, retiré), sinon retiré ou irrecevable avant discussion, sinon en attente. Dans une législature finie, un amendement en attente est « sans issue connue » : plus rien ne viendra. Le taux d'adoption rapporte les adoptés aux amendements dont l'issue est connue.
 
 **Amendement de rapporteur**:
 Amendement déposé au nom d'une commission par son rapporteur. Bien plus souvent adopté : ne se compare pas aux amendements déposés en son nom.

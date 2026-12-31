@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { BadgeLib } from "lana-ui";
 import type { ScrutinDetailDTO } from "@/app/contracts/api.types";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
@@ -37,6 +38,11 @@ export const ScrutinHeader: React.FC<ScrutinHeaderProps> = ({ scrutin }) => {
                     {date && <BadgeLib text={date} variant="secondary" />}
                     {scrutin.type.libelle && <BadgeLib text={capitalizeFirst(scrutin.type.libelle)} variant="secondary" />}
                     <BadgeLib text={`${scrutin.legislature}e législature`} variant="secondary" />
+                    {scrutin.amendementUid && (
+                        <Link href={`/amendements/${scrutin.amendementUid}`} className="px-3 py-1 rounded-full border text-sm hover:bg-surface-3">
+                            Lire l&apos;amendement
+                        </Link>
+                    )}
                     {scrutin.lienAN && (
                         <a
                             href={scrutin.lienAN}

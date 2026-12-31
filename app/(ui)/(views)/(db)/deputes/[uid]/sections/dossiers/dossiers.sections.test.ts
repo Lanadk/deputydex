@@ -108,7 +108,7 @@ describe("Fiche député — section Dossiers législatifs", () => {
             tone: "success",
             date: "15/10/2024",
             summary: "Cet amendement vise à…",
-            href: "https://www.assemblee-nationale.fr/dyn/17/amendements/AMANR5L17PO59048B0324P0D1N000012",
+            href: "/amendements/AMANR5L17PO59048B0324P0D1N000012",
         }]);
     });
 

@@ -10,6 +10,7 @@ describe("cibleRetour", () => {
         ["/deputes/PA1", "/deputes", "Députés"],
         ["/groupes/RN/deputes", "/groupes/RN", "Groupe"],
         ["/debats/question/Q1", "/debats", "Débats publics"],
+        ["/amendements/AM1", "/amendements", "Amendements"],
         ["/statistics/chiffres-cles/amendements", "/statistics/chiffres-cles", "Chiffres clés"],
     ])("sans page précédente, %s remonte vers %s", (pathname, href, label) => {
         expect(getBackTarget(pathname, null)).toEqual({ href, label });

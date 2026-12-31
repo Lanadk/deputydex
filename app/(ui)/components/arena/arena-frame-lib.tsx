@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ComingSoonLib } from "lana-ui";
+import { COLUMNS_PATH, TEMPLE_PATH } from "@/app/(ui)/components/arena/assemblee-logo";
 
 /** Couleur du toit : `arene` rouge (défaut), `centre` bleu clair (façon centre de soins). */
 export type ArenaTone = "arene" | "centre";
@@ -86,11 +87,6 @@ export function ArenaFrameZoneLib({ id, title, centered = false, fullWidth = fal
     );
 }
 
-/** Les neuf colonnes du logo de l'Assemblée, réparties sous le fronton. */
-const COLUMNS = Array.from({ length: 9 }, (_, i) => 28 + i * 5.5)
-    .map((x) => `M${x} 52 L${x} 70`)
-    .join(" ");
-
 const ORBITS = "M50 4 A46 46 0 0 0 4 50 M50 96 A46 46 0 0 0 96 50";
 
 /**
@@ -103,8 +99,8 @@ const Emblem = () => (
         <path d={ORBITS} className="arena-frame-lib__emblem-orbit" />
         <circle cx="50" cy="50" r="38" className="arena-frame-lib__emblem-plate" />
         <circle cx="50" cy="50" r="32.5" className="arena-frame-lib__emblem-ring" />
-        <path d="M23 41 L50 28 L77 41 L75 42.5 L75 47 L25 47 L25 42.5 Z" className="arena-frame-lib__emblem-temple" />
-        <path d={COLUMNS} className="arena-frame-lib__emblem-columns" />
+        <path d={TEMPLE_PATH} className="arena-frame-lib__emblem-temple" />
+        <path d={COLUMNS_PATH} className="arena-frame-lib__emblem-columns" />
     </svg>
 );
 

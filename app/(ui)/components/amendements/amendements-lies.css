@@ -1,0 +1,6 @@
+/* Amendements cités par leur numéro. */
+@layer components {
+    .amendements-lies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; }
+    .amendements-lies__lien { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-main); border-radius: 10px; background: var(--surface-1); font-size: var(--text-body); }
+    .amendements-lies__lien:hover { background: var(--surface-3); }
+}
