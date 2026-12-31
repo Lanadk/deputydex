@@ -7,12 +7,12 @@
 ![tailwind](https://img.shields.io/badge/TailwindCSS-38BDF8)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
-[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=Lanadk_deputydex&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=Lanadk_deputydex)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=Deputydex_deputydex-app-web&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=Deputydex_deputydex-app-web)
 
 ## 📊 Données
 
