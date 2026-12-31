@@ -2,7 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { AmendementArticle } from "@/app/(ui)/components/amendements/amendement-article";
 import { AmendementCard } from "@/app/(ui)/components/amendements/amendement-card";
 import { formatCredits } from "@/app/(ui)/components/amendements/amendement-credits";
+import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import type { AmendementDetailDTO, AmendementListItemDTO } from "@/app/contracts/api.types";
+
+jest.mock("@/app/(ui)/providers/legislature-provider", () => ({ useLegislature: jest.fn() }));
+
+beforeEach(() => {
+    (useLegislature as jest.Mock).mockReturnValue({ legislatures: [{ number: 16, endDate: "2024-06-09" }, { number: 17, endDate: null }] });
+});
 
 const auteur = { type: "depute" as const, uid: "PA1", nom: "Ada Un", photo: null, groupeCode: "SOC" };
 
@@ -21,8 +28,8 @@ describe("AmendementArticle", () => {
         render(<AmendementArticle amendement={amendement} />);
         expect(screen.getByRole("heading", { level: 1, name: "Amendement n° 12" })).toBeInTheDocument();
         expect(screen.getByText("l'alinéa").tagName).toBe("B");
-        expect(screen.getByRole("link", { name: /Ada Un/ })).toHaveAttribute("href", "/deputes/PA1");
-        expect(screen.getByRole("link", { name: "Budget de l'État" })).toHaveAttribute("href", "/amendements?dossier=D1");
+        expect(screen.getByRole("link", { name: /Ada Un/ })).toHaveAttribute("href", "/deputes/PA1?legislature=17");
+        expect(screen.getByRole("link", { name: "Budget de l'État" })).toHaveAttribute("href", "/amendements?dossier=D1&legislature=17");
         expect(screen.getByRole("link", { name: /site de l'Assemblée/ })).toHaveAttribute("href", "https://exemple.fr/AM1");
         expect(screen.getByText("Article 2, alinéa 3")).toBeInTheDocument();
         expect(screen.queryByText("Exposé sommaire")).not.toBeInTheDocument();
@@ -31,7 +38,15 @@ describe("AmendementArticle", () => {
     it("montre chaque cosignataire et mène à sa fiche", () => {
         render(<AmendementArticle amendement={{ ...amendement, cosignataires: [{ uid: "PA2", nom: "Bob Deux", photo: null, groupeCode: "SOC" }] }} />);
         expect(screen.getByRole("heading", { name: "1 cosignataire" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Bob Deux.*Socialistes/ })).toHaveAttribute("href", "/deputes/PA2");
+        expect(screen.getByRole("link", { name: /Bob Deux.*Socialistes/ })).toHaveAttribute("href", "/deputes/PA2?legislature=17");
+    });
+
+    it("dit sa législature, et ouvre les fiches sur elle", () => {
+        const { rerender } = render(<AmendementArticle amendement={amendement} />);
+        expect(screen.getByText("En séance publique · 17e législature")).toBeInTheDocument();
+        rerender(<AmendementArticle amendement={{ ...amendement, legislature: 16 }} />);
+        expect(screen.getByText("En séance publique · 16e législature (terminée)")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Ada Un/ })).toHaveAttribute("href", "/deputes/PA1?legislature=16");
     });
 
     it("explique un amendement irrecevable dont le texte n'est pas publié", () => {

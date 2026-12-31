@@ -13,6 +13,8 @@ import { AmendementsLies } from "@/app/(ui)/components/amendements/amendements-l
 import { AssembleeLogo } from "@/app/(ui)/components/arena/assemblee-logo";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
+import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
+import { withLegislature } from "@/app/_shared/legislature/legislature-link";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
@@ -33,9 +35,9 @@ function SourceText({ html }: Readonly<{ html: string }>) {
     return <div className="amendement-texte" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Auteur({ auteur }: Readonly<{ auteur: AmendementAuteurDTO }>) {
+function Auteur({ auteur, legislature }: Readonly<{ auteur: AmendementAuteurDTO; legislature: number }>) {
     const person = <PersonLib {...personneProps({ ...auteur, nom: auteurLabel(auteur) })} />;
-    return auteur.uid ? <Link href={`/deputes/${auteur.uid}`} className="question-page__auteur">{person}</Link> : person;
+    return auteur.uid ? <Link href={withLegislature(`/deputes/${auteur.uid}`, legislature)} className="question-page__auteur">{person}</Link> : person;
 }
 
 function Facts({ amendement }: Readonly<{ amendement: AmendementDetailDTO }>) {
@@ -73,13 +75,13 @@ function Vote({ scrutin }: Readonly<{ scrutin: AmendementScrutinDTO }>) {
     );
 }
 
-function Cosignataires({ cosignataires }: Readonly<Pick<AmendementDetailDTO, "cosignataires">>) {
+function Cosignataires({ cosignataires, legislature }: Readonly<Pick<AmendementDetailDTO, "cosignataires" | "legislature">>) {
     return (
         <Part title={compter(cosignataires.length, "cosignataire")} hint="Les députés qui soutiennent l'amendement avec son auteur.">
             <ul className="amendement-page__cosignataires">
                 {cosignataires.map((cosignataire) => (
                     <li key={cosignataire.uid}>
-                        <Link href={`/deputes/${cosignataire.uid}`}><PersonLib {...personneProps(cosignataire)} /></Link>
+                        <Link href={withLegislature(`/deputes/${cosignataire.uid}`, legislature)}><PersonLib {...personneProps(cosignataire)} /></Link>
                     </li>
                 ))}
             </ul>
@@ -90,12 +92,14 @@ function Cosignataires({ cosignataires }: Readonly<Pick<AmendementDetailDTO, "co
 /** La page d'un amendement. Composant client : une page serveur ne peut pas passer d'icône à `lana-ui`. */
 export function AmendementArticle({ amendement }: Readonly<{ amendement: AmendementDetailDTO }>) {
     const { auteur, issue, dossier, credits, cosignataires, parent, sousAmendements, identiques, scrutins, discussions } = amendement;
+    const { legislatures } = useLegislature();
+    const isOver = Boolean(legislatures.find(({ number }) => number === amendement.legislature)?.endDate);
     const { motifIrrecevabilite: motif, dispositifHtml, exposeHtml } = amendement;
 
     return (
         <article className="question-page amendement-page">
             <HeroPanelLib
-                eyebrow={INSTANCE_LABELS[amendement.instance]}
+                eyebrow={`${INSTANCE_LABELS[amendement.instance]} · ${amendement.legislature}e législature${isOver ? " (terminée)" : ""}`}
                 icon={FilePenLine}
                 title={amendementTitle(amendement)}
                 color={amendementIssueColor(issue.code)}
@@ -103,13 +107,13 @@ export function AmendementArticle({ amendement }: Readonly<{ amendement: Amendem
                 <div className="amendement-page__issue">
                     <AmendementIssueBadge issue={issue} />
                     {dossier && (
-                        <Link href={`/amendements?dossier=${encodeURIComponent(dossier.uid)}`} title="Les amendements de ce dossier">
+                        <Link href={withLegislature(`/amendements?dossier=${encodeURIComponent(dossier.uid)}`, amendement.legislature)} title="Les amendements de ce dossier">
                             {capitalizeFirst(dossier.titre ?? "Le dossier")}
                         </Link>
                     )}
                 </div>
                 <div className="amendement-page__auteur">
-                    {auteur && <Auteur auteur={auteur} />}
+                    {auteur && <Auteur auteur={auteur} legislature={amendement.legislature} />}
                     <a href={amendement.lienAN} target="_blank" rel="noopener noreferrer" className="btn-lib btn-lib--secondary btn-lib--medium">
                         <AssembleeLogo className="amendement-page__logo" />
                         Voir sur le site de l&apos;Assemblée ↗
@@ -142,7 +146,7 @@ export function AmendementArticle({ amendement }: Readonly<{ amendement: Amendem
             )}
             {discussions.map(({ debatId, legislature, jour, titre, paroles }) => (
                 <Part key={debatId} title="Discussion en séance" hint={`Le ${formatJourLongFr(jour)}${titre ? `, « ${titre} »` : ""}.`}>
-                    <ConversationParoles paroles={paroles} />
+                    <ConversationParoles paroles={paroles} legislature={legislature} />
                     <Link href={`/debats/seance/${legislature}/${debatId}`}>Lire tout le débat</Link>
                 </Part>
             ))}
@@ -158,7 +162,7 @@ export function AmendementArticle({ amendement }: Readonly<{ amendement: Amendem
                     <AmendementsLies amendements={identiques} />
                 </Part>
             )}
-            {cosignataires.length > 0 && <Cosignataires cosignataires={cosignataires} />}
+            {cosignataires.length > 0 && <Cosignataires cosignataires={cosignataires} legislature={amendement.legislature} />}
         </article>
     );
 }
