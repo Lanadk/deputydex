@@ -4,7 +4,8 @@ import type { DossierStatutDTO, DossierTypeDTO } from "@/app/contracts/api.types
 const STATUT_LABELS: Record<DossierStatutDTO, string> = {
     depose: "Déposé, pas encore examiné",
     examen: "En cours d'examen",
-    adopte: "Adopté",
+    navette: "Adopté par une chambre",
+    adopte: "Définitivement adopté",
     promulgue: "Loi promulguée",
     rejete: "Rejeté",
     retire: "Retiré",
@@ -27,4 +28,18 @@ const toOptions = (all: string, labels: Record<string, string>) =>
 
 export const STATUT_OPTIONS = toOptions("Tous les états", STATUT_LABELS);
 export const TYPE_OPTIONS = toOptions("Tous les types", TYPE_LABELS);
-export const DOSSIER_TON_COLORS = { succes: "var(--ui-success)", echec: "var(--ui-danger)", neutre: "var(--accent)" } as const;
+
+const EN_COURS = "var(--accent)";
+const SANS_SUITE = "var(--text-muted)";
+/** Vert ou rouge seulement quand le parcours est fini : un vote en première lecture ne dit pas l'issue. */
+export const DOSSIER_STATUT_COLORS: Record<DossierStatutDTO, string> = {
+    depose: EN_COURS,
+    examen: EN_COURS,
+    navette: EN_COURS,
+    adopte: "var(--ui-success)",
+    promulgue: "var(--ui-success)",
+    rejete: "var(--ui-danger)",
+    retire: "var(--ui-danger)",
+    caduc: SANS_SUITE,
+    travaux: SANS_SUITE,
+};

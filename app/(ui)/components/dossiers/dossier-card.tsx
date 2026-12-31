@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { LinkCardLib } from "lana-ui";
 import { dossierHref } from "@/app/(ui)/components/dossiers/dossier-href";
-import { DOSSIER_TON_COLORS } from "@/app/(ui)/components/dossiers/dossier-options";
+import { DOSSIER_STATUT_COLORS } from "@/app/(ui)/components/dossiers/dossier-options";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
@@ -19,7 +19,7 @@ export function DossierCard({ dossier }: Readonly<{ dossier: DossierListItemDTO 
     return (
         <LinkCardLib
             linkAs={Link}
-            color={DOSSIER_TON_COLORS[etat.ton]}
+            color={DOSSIER_STATUT_COLORS[etat.statut]}
             href={dossierHref(uid)}
             title={capitalizeFirst(titre)}
             subtitle={[procedure, derniereActivite && `dernière étape le ${formatJourLongFr(derniereActivite)}`].filter(Boolean).join(" · ")}

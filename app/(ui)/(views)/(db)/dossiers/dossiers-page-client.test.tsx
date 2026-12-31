@@ -12,7 +12,7 @@ describe("la liste des dossiers", () => {
         jest.mocked(dossiersGateway.getDossiersList).mockResolvedValue({
             items: [{
                 uid: "D1", titre: "maintenir les pharmacies", procedure: "Proposition de loi ordinaire", derniereActivite: "2026-11-26",
-                etat: { statut: "adopte", libelle: "Texte adopté par l'Assemblée", ton: "succes", date: "2026-11-26", detail: "En attente de son examen au Sénat." },
+                etat: { statut: "navette", libelle: "En attente au Sénat", date: null, detail: "Dernier vote : adopté par l'Assemblée le 26 novembre 2026." },
                 amendements: 106, scrutins: 51, debats: 0,
             }],
             total: 1, page: 1, pageSize: 20, pageCount: 1,
@@ -26,7 +26,7 @@ describe("la liste des dossiers", () => {
 
         const card = await screen.findByRole("link", { name: /Maintenir les pharmacies/ });
         expect(card).toHaveAttribute("href", "/dossiers/D1");
-        expect(card).toHaveTextContent("Texte adopté par l'Assemblée. En attente de son examen au Sénat.");
+        expect(card).toHaveTextContent("En attente au Sénat. Dernier vote : adopté par l'Assemblée le 26 novembre 2026.");
         expect(card).toHaveTextContent("106 amendements · 51 scrutins");
         expect(card).not.toHaveTextContent("débat");
         expect(dossiersGateway.getDossiersList).toHaveBeenCalledWith(17, { q: "", statut: "adopte", type: "proposition_loi", du: "2026-11-01", au: "", page: 2 });

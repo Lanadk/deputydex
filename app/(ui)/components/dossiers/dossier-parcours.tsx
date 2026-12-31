@@ -10,7 +10,7 @@ import type { DossierDetailDTO, DossierEvenementDTO, DossierPersonneDTO, Dossier
 
 /** Un budget a des dizaines de rapporteurs, et des dizaines de débats : le reste se déplie. */
 const MAX_VISIBLE = 6;
-const TONES: Record<DossierEvenementDTO["ton"], DatedListItem["tone"]> = { succes: "success", echec: "danger", neutre: "accent" };
+const TONES: Record<DossierEvenementDTO["ton"], DatedListItem["tone"]> = { succes: "success", attention: "warning", echec: "danger", neutre: "accent" };
 
 /** Les premiers, puis les autres derrière un bouton du navigateur. */
 function Foldable({ items, className, more }: Readonly<{ items: React.ReactElement[]; className: string; more: (hidden: number) => string }>) {

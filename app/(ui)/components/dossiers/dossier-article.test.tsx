@@ -24,7 +24,7 @@ const evenement = (id: string, date: string, over: Partial<DossierEvenementDTO> 
 
 const dossier: DossierDetailDTO = {
     uid: "D1", legislature: 17, titre: "maintenir les pharmacies", procedure: "Proposition de loi ordinaire", commission: "Commission des lois",
-    etatAvancement: { statut: "adopte", libelle: "Texte adopté par l'Assemblée", ton: "succes", date: "2026-02-01", detail: "En attente de son examen au Sénat." },
+    etatAvancement: { statut: "navette", libelle: "En attente au Sénat", date: null, detail: "Dernier vote : adopté par l'Assemblée le 26 novembre 2026." },
     enDeuxChambres: false,
     jalons: [{ id: "depot", label: "Déposé", detail: null, etat: "fait", ton: "succes", chambre: "assemblee" }],
     auteurs: [ada], cosignataires: 0,
@@ -47,7 +47,7 @@ describe("DossierArticle", () => {
     it("dit le sujet, où en est le texte et pourquoi il existe", () => {
         render(<DossierArticle dossier={dossier} />);
         expect(screen.getByRole("heading", { level: 1, name: "Maintenir les pharmacies" })).toBeInTheDocument();
-        expect(screen.getByText("Texte adopté par l'Assemblée")).toBeInTheDocument();
+        expect(screen.getByText("En attente au Sénat")).toBeInTheDocument();
         expect(screen.getByText("Des communes ont perdu leur pharmacie.")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Lire la suite du débat" })).toHaveAttribute("href", "/debats/seance/17/DB1");
         expect(screen.getByRole("link", { name: /site de l'Assemblée/ })).toHaveAttribute("href", "https://exemple.fr/D1");

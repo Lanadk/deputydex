@@ -8,7 +8,7 @@ import { AssembleeLogo } from "@/app/(ui)/components/arena/assemblee-logo";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { buildGroupes } from "@/app/(ui)/components/dossiers/dossier-groupes";
 import { dossierOngletHref } from "@/app/(ui)/components/dossiers/dossier-href";
-import { DOSSIER_TON_COLORS } from "@/app/(ui)/components/dossiers/dossier-options";
+import { DOSSIER_STATUT_COLORS } from "@/app/(ui)/components/dossiers/dossier-options";
 import { DossierOnglets } from "@/app/(ui)/components/dossiers/dossier-onglets";
 import { DossierParcours, PersonneLink, TexteLink } from "@/app/(ui)/components/dossiers/dossier-parcours";
 import { buildTravail, buildTravailColumns } from "@/app/(ui)/components/dossiers/dossier-travail";
@@ -19,7 +19,7 @@ import type { DossierDetailDTO, DossierJalonDTO, DossierParticipantDTO } from "@
 
 const PARTICIPANTS_VISIBLES = 8;
 const STATES: Record<DossierJalonDTO["etat"], JourneyStep["state"]> = { fait: "done", en_cours: "current", a_venir: "upcoming" };
-const TONES: Record<DossierJalonDTO["ton"], JourneyStep["tone"]> = { succes: "success", echec: "danger", neutre: "neutral" };
+const TONES: Record<DossierJalonDTO["ton"], JourneyStep["tone"]> = { succes: "success", attention: "warning", echec: "danger", neutre: "neutral" };
 const LANES = [{ id: "assemblee", label: "Assemblée" }, { id: "senat", label: "Sénat" }, { id: "commun", label: "Autres étapes" }];
 
 function Part({ title, hint, children }: Readonly<{ title: string; hint?: string; children: React.ReactNode }>) {
@@ -170,7 +170,7 @@ export function DossierArticle({ dossier }: Readonly<{ dossier: DossierDetailDTO
                 eyebrow={[procedure ?? "Dossier législatif", `${legislature}e législature`].join(" · ")}
                 icon={FolderOpen}
                 title={capitalizeFirst(titre)}
-                color={DOSSIER_TON_COLORS[etat.ton]}
+                color={DOSSIER_STATUT_COLORS[etat.statut]}
             >
                 <p className="dossier-page__etat">
                     <strong>{etat.libelle}</strong>{etat.date && ` le ${formatJourLongFr(etat.date)}`}. {etat.detail}

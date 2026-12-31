@@ -687,9 +687,10 @@ interface DeputeClassementLigneDTO {
 }
 type DeputesClassementDTO = ScoreClassementDTO<DeputeClassementLigneDTO>;
 
-type DossierTonDTO = "succes" | "echec" | "neutre";
-/** « caduc » : la législature s'est terminée avant tout vote ; « travaux » : aucun texte à voter (rapport, mission…). */
-type DossierStatutDTO = "depose" | "examen" | "adopte" | "rejete" | "promulgue" | "retire" | "caduc" | "travaux";
+/** « attention » : un obstacle qui n'arrête pas le texte. */
+type DossierTonDTO = "succes" | "attention" | "echec" | "neutre";
+/** « navette » : une chambre l'a adopté, le parcours continue ; « adopte » : définitivement ; « caduc » : la législature s'est terminée avant la fin de l'examen ; « travaux » : aucun texte à voter (rapport, mission…). */
+type DossierStatutDTO = "depose" | "examen" | "navette" | "adopte" | "rejete" | "promulgue" | "retire" | "caduc" | "travaux";
 type DossierChambreDTO = "assemblee" | "senat";
 interface DossierPersonneDTO {
     uid: string;
@@ -768,8 +769,9 @@ interface DossierParticipantDTO extends DossierPersonneDTO {
 }
 interface DossierEtatDTO {
     statut: DossierStatutDTO;
+    /** Où en est le texte aujourd'hui, pas son dernier vote : celui-ci est dans `detail`. */
     libelle: string;
-    ton: DossierTonDTO;
+    /** Jour de ce que dit `libelle`, AAAA-MM-JJ. `null` tant que le parcours continue. */
     date: string | null;
     detail: string | null;
 }
@@ -780,7 +782,6 @@ interface DossierDetailDTO {
     procedure: string | null;
     /** Commission saisie au fond. */
     commission: string | null;
-    /** Dernière étape atteinte, et son issue. */
     etatAvancement: DossierEtatDTO;
     /** Le texte a été examiné par les deux chambres : la frise montre ses allers-retours. */
     enDeuxChambres: boolean;
