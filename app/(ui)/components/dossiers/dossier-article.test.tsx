@@ -52,12 +52,12 @@ describe("DossierArticle", () => {
         expect(screen.getAllByRole("link", { name: /Ada Un/ })[0]).toHaveAttribute("href", "/deputes/PA1?legislature=17");
     });
 
-    it("dit que les scrutins se comptent, pour ne pas les lire comme des voix", () => {
+    it("dit que les scrutins se comptent, pour ne pas les lire comme un résultat", () => {
         const evenements = dossier.evenements.map((e) => (e.debats.length > 0 ? { ...e, autresScrutins: 50 } : e));
         render(<DossierArticle dossier={{ ...dossier, evenements }} />);
         const table = screen.getByRole("table", { name: "Travail des députés à chaque étape" });
         expect(within(table).getByRole("columnheader", { name: "Scrutins publics" })).toBeInTheDocument();
-        expect(screen.getByText(/ont voté ainsi 51 fois/)).toBeInTheDocument();
+        expect(screen.getByText(/51 scrutins différents/)).toBeInTheDocument();
     });
 
     it("dit ce que chacun a fait", () => {

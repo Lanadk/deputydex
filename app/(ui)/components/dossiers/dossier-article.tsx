@@ -141,9 +141,9 @@ export function DossierArticle({ dossier }: Readonly<{ dossier: DossierDetailDTO
                     />
                     {scrutins > 1 && (
                         <p className="dossier-page__aide">
-                            Un scrutin public est un vote où l&apos;on sait qui a voté quoi. Ici, les députés ont voté ainsi{" "}
-                            {scrutins.toLocaleString("fr-FR")} fois, sur des amendements, des articles ou le texte entier : ce ne sont pas
-                            des voix. Les votes à main levée ne sont pas comptés.
+                            Un scrutin public est un vote où l&apos;on sait qui a voté quoi. Il y a eu ici{" "}
+                            {scrutins.toLocaleString("fr-FR")} scrutins différents, sur des amendements, des articles, des motions ou le texte
+                            entier. Les votes à main levée ne sont pas comptés.
                         </p>
                     )}
                     {travail.some((row) => !row.values.paroles) && (
