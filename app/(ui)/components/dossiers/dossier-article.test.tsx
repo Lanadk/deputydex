@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
-import { buildActivite } from "@/app/(ui)/components/dossiers/dossier-activite";
 import { DossierArticle } from "@/app/(ui)/components/dossiers/dossier-article";
 import { buildGroupes } from "@/app/(ui)/components/dossiers/dossier-groupes";
+import { buildTravail } from "@/app/(ui)/components/dossiers/dossier-travail";
 import type { DossierDetailDTO, DossierEvenementDTO } from "@/app/contracts/api.types";
 
 const ada = { uid: "PA1", nom: "Ada Un", photo: null, groupeCode: "SOC" };
@@ -27,11 +27,8 @@ const dossier: DossierDetailDTO = {
         }),
         evenement("L'Assemblée adopte le texte", "2026-02-01", { ton: "succes", scrutin: { uid: "V1", pour: 180, contre: 0, abstentions: 5 } }),
     ],
-    activite: [
-        { date: "2026-01-30", type: "amendements", instance: "seance", nombre: 10 }, { date: "2026-02-01", type: "paroles", instance: "seance", nombre: 30 },
-    ],
     participants: [{ ...ada, roles: ["Auteur", "Rapporteur"], amendements: 3, amendementsAdoptes: 2, prisesDeParole: 12 }], totalParticipants: 1,
-    groupes: [{ code: "SOC", deposes: 10, adoptes: 3 }], textes: [texte], totaux: { amendements: 10, prisesDeParole: 30, scrutins: 0 },
+    groupes: [{ code: "SOC", deposes: 10, adoptes: 3 }], textes: [texte],
     lienAN: "https://exemple.fr/D1", lienSenat: null,
 };
 
@@ -55,6 +52,14 @@ describe("DossierArticle", () => {
         expect(screen.getAllByRole("link", { name: /Ada Un/ })[0]).toHaveAttribute("href", "/deputes/PA1?legislature=17");
     });
 
+    it("dit que les scrutins se comptent, pour ne pas les lire comme des voix", () => {
+        const evenements = dossier.evenements.map((e) => (e.debats.length > 0 ? { ...e, autresScrutins: 50 } : e));
+        render(<DossierArticle dossier={{ ...dossier, evenements }} />);
+        const table = screen.getByRole("table", { name: "Travail des députés à chaque étape" });
+        expect(within(table).getByRole("columnheader", { name: "Scrutins publics" })).toBeInTheDocument();
+        expect(screen.getByText(/ont voté ainsi 51 fois/)).toBeInTheDocument();
+    });
+
     it("dit ce que chacun a fait", () => {
         render(<DossierArticle dossier={dossier} />);
         const section = screen.getByRole("heading", { name: "Qui y a travaillé" }).closest("section")!;
@@ -65,19 +70,30 @@ describe("DossierArticle", () => {
         const { rerender } = render(<DossierArticle dossier={{ ...dossier, presentation: null }} />);
         expect(screen.getByText(/au début du texte officiel/)).toBeInTheDocument();
         rerender(<DossierArticle dossier={{
-            ...dossier, presentation: null, evenements: [], activite: [], participants: [], totalParticipants: 0, groupes: [], textes: [], jalons: [],
+            ...dossier, presentation: null, evenements: [], participants: [], totalParticipants: 0, groupes: [], textes: [], jalons: [],
         }} />);
         expect(screen.getByText(/aucune étape datée/)).toBeInTheDocument();
         expect(screen.queryByRole("heading", { name: "Pourquoi ce texte" })).not.toBeInTheDocument();
     });
 });
 
-describe("buildActivite", () => {
-    it("part du dépôt et tait les types sans activité", () => {
-        const activite = buildActivite(dossier);
-        expect(activite).toMatchObject({ start: "2026-01-05", end: "2026-02-01" });
-        expect(activite?.tracks.map((track) => track.id)).toEqual(["amendements", "paroles"]);
-        expect(buildActivite({ ...dossier, activite: [] })).toBeNull();
+describe("buildTravail", () => {
+    it("réunit le débat et le vote d'une même lecture", () => {
+        expect(buildTravail(dossier)).toEqual([{
+            id: "1ère lecture AN|seance", label: "Dans l'hémicycle", detail: "À partir du 1 février 2026",
+            values: { amendements: { value: 10, note: "dont 3 adoptés" }, paroles: { value: 30 }, votes: { value: 1 } },
+        }]);
+    });
+
+    it("sépare la commission de l'hémicycle, et chaque lecture", () => {
+        const commission = evenement("c", "2026-01-20", { amendements: [{ instance: "commission", legislature: 17, deposes: 4, adoptes: 0 }] });
+        const rows = buildTravail({ enDeuxChambres: true, evenements: [commission, ...dossier.evenements, { ...commission, etape: "2e lecture AN" }] });
+        expect(rows.map((row) => [row.label, row.detail])).toEqual([
+            ["1ère lecture", "En commission, à partir du 20 janvier 2026"],
+            ["1ère lecture", "Dans l'hémicycle, à partir du 1 février 2026"],
+            ["2e lecture", "En commission, à partir du 20 janvier 2026"],
+        ]);
+        expect(rows[0]?.values).toEqual({ amendements: { value: 4, note: "aucun adopté" }, paroles: undefined, votes: undefined });
     });
 });
 
@@ -86,5 +102,6 @@ describe("buildGroupes", () => {
         const groupes = buildGroupes([{ code: "SOC", deposes: 9, adoptes: 0 }, { code: "UDR", deposes: 8, adoptes: 1 }, { code: "UDDPLR", deposes: 5, adoptes: 1 }]);
         expect(groupes).toHaveLength(2);
         expect(groupes[0]).toMatchObject({ code: null, deposes: 13, adoptes: 2 });
+        expect(groupes[0]?.color).not.toBe(groupes[1]?.color);
     });
 });

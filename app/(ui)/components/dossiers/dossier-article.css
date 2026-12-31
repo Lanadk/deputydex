@@ -25,6 +25,10 @@
     .dossier-page__lignes { display: flex; flex-direction: column; font-size: 14px; }
     .dossier-page__lignes li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-main); }
     .dossier-page__lignes span { flex: none; font-size: var(--text-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .dossier-page__groupe { position: relative; }
+    .dossier-page__groupe > :first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 999px; background: var(--groupe-color); }
+    /* Sur la ligne de séparation : la part du groupe, comparée à celui qui dépose le plus. */
+    .dossier-page__groupe::after { content: ""; position: absolute; bottom: -2px; left: 0; width: calc(var(--groupe-part) * 100%); height: 3px; border-radius: 999px; background: var(--groupe-color); }
     .dossier-page__lignes b { font-weight: 400; }
     .dossier-page__suite summary { width: fit-content; cursor: pointer; font-size: 14px; font-weight: 700; }
     .dossier-page__suite[open] summary { margin-bottom: 14px; }
