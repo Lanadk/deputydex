@@ -3,6 +3,7 @@
 import { IconeMethodologie } from "@/app/(ui)/components/methodologie/lien-comprendre";
 import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { Mic } from "lucide-react";
 import {
     HeroPanelLib,
@@ -18,14 +19,16 @@ import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-p
 import { choix, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { libelleCamp, segmentsCamps } from "@/app/(ui)/components/debats/prises-de-parole/camps";
 import { PrisesDeParolePanel, type PerimetreParole } from "@/app/(ui)/components/debats/prises-de-parole/prises-de-parole-panel";
+import { dossierHref } from "@/app/(ui)/components/dossiers/dossier-href";
 import { nomOrateur } from "@/app/domains/debats/orateur-nom";
 import { prisesDeParoleDepuisEchange } from "@/app/domains/debats/prises-de-parole-echange";
 import { compter } from "@/app/_shared/utils/compter";
+import { capitalizeFirst } from "@/app/_shared/utils/string";
 import {
     compterParolesAvec, CritèresParoles, filtrerParoles, orateursDe, repartirParCamp, rubriquesDe,
 } from "@/app/domains/debats/debat-paroles";
 import { choixDisponibles, criteresPourCamp, criteresPourChapitre, criteresPourOrateur } from "@/app/domains/debats/filtres-paroles";
-import type { ParoleDTO } from "@/app/contracts/api.types";
+import type { DebatDetailDTO, ParoleDTO } from "@/app/contracts/api.types";
 
 /** Groupes détaillés dans la répartition ; les suivants sont réunis. */
 const GROUPES_AFFICHES = 6;
@@ -40,12 +43,14 @@ function repartitionDesParoles(paroles: ParoleDTO[]) {
 }
 
 /** Un débat : ses chiffres, ses filtres et la conversation. */
-export function DebatConversation({ titre, seance, paroles, perimetres = [] }: Readonly<{
+export function DebatConversation({ titre, seance, paroles, perimetres = [], dossiers = [] }: Readonly<{
     titre: string;
     seance: string;
     paroles: ParoleDTO[];
     /** Statistiques de la base ; sans elles, la répartition des paroles de la page. */
     perimetres?: PerimetreParole[];
+    /** Dossiers législatifs débattus. */
+    dossiers?: DebatDetailDTO["dossiers"];
 }>) {
     const [mot, setMot] = useState("");
     const fil = useRef<HTMLDivElement>(null);
@@ -89,6 +94,9 @@ export function DebatConversation({ titre, seance, paroles, perimetres = [] }: R
     return (
         <div className="debat">
             <HeroPanelLib eyebrow={seance} icon={Mic} title={titre} color="var(--chart-1)">
+            {dossiers.map(({ uid, titre: texte }) => (
+                <p key={uid}>Dossier législatif : <Link href={dossierHref(uid)} className="underline underline-offset-4 font-semibold">{capitalizeFirst(texte)}</Link></p>
+            ))}
             {/* Un groupe ou un orateur choisi : ses chiffres remplacent ceux du débat. */}
             {!chiffresFiltres && <div className="debat__chiffres">
                 <KpiCardLib kpiValue={orateursRetenus} kpiLabel={orateursRetenus > 1 ? "orateurs" : "orateur"} />

@@ -24,7 +24,7 @@ const evenement = (id: string, date: string, over: Partial<DossierEvenementDTO> 
 
 const dossier: DossierDetailDTO = {
     uid: "D1", legislature: 17, titre: "maintenir les pharmacies", procedure: "Proposition de loi ordinaire", commission: "Commission des lois",
-    etatAvancement: { libelle: "Texte adopté par l'Assemblée", ton: "succes", date: "2026-02-01", detail: "En attente de son examen au Sénat." },
+    etatAvancement: { statut: "adopte", libelle: "Texte adopté par l'Assemblée", ton: "succes", date: "2026-02-01", detail: "En attente de son examen au Sénat." },
     enDeuxChambres: false,
     jalons: [{ id: "depot", label: "Déposé", detail: null, etat: "fait", ton: "succes", chambre: "assemblee" }],
     auteurs: [ada], cosignataires: 0,

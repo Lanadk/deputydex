@@ -10,6 +10,7 @@ const ROOT_PAGES: Record<string, string> = {
     "/hemicycle": "Hémicycle",
     "/groupes": "Groupes",
     "/scrutins": "Scrutins",
+    "/dossiers": "Dossiers",
     "/amendements": "Amendements",
     "/debats": "Débats publics",
     "/legislatures": "Législatures",
@@ -28,8 +29,7 @@ const INNER_PAGES: { pattern: RegExp; label: string; parent: (segments: string[]
     { pattern: /^\/groupes\/[^/]+\/deputes$/, label: "Députés du groupe", parent: ([, code]) => `/groupes/${code}` },
     { pattern: /^\/scrutins\/[^/]+$/, label: "Scrutin", parent: () => "/scrutins" },
     { pattern: /^\/amendements\/[^/]+$/, label: "Amendement", parent: () => "/amendements" },
-    // Un dossier n'a pas de liste à lui : sans page précédente, on revient aux amendements.
-    { pattern: /^\/dossiers\/[^/]+$/, label: "Dossier", parent: () => "/amendements" },
+    { pattern: /^\/dossiers\/[^/]+$/, label: "Dossier", parent: () => "/dossiers" },
     { pattern: /^\/debats\/seance\/[^/]+\/[^/]+$/, label: "Débat", parent: () => "/debats" },
     { pattern: /^\/debats\/question\/[^/]+$/, label: "Question", parent: () => "/debats" },
     { pattern: /^\/debats\/[^/]+$/, label: "Débats", parent: () => "/debats" },

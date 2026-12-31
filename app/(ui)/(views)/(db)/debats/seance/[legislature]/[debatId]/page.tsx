@@ -55,7 +55,7 @@ export default async function DebatPage({ params }: Props) {
     const { debat, numero, debatId } = await lire(params);
     if (debat === null) notFound();
     if (!debat) return <BaseLayoutLib><ErrorStateLib /></BaseLayoutLib>;
-    const { titre, jour, paroles } = debat;
+    const { titre, jour, paroles, dossiers } = debat;
     const perimetres = await lirePerimetres(numero, decodeURIComponent(debatId));
 
     return (
@@ -66,6 +66,7 @@ export default async function DebatPage({ params }: Props) {
                     seance={`Séance du ${formatJourLongFr(jour)}`}
                     paroles={paroles}
                     perimetres={perimetres}
+                    dossiers={dossiers}
                 />
             </article>
         </BaseLayoutLib>
