@@ -63,7 +63,7 @@ describe("Fiche député — section Dossiers législatifs", () => {
 
         expect(card).toMatchObject({
             title: "Projet de loi de finances pour 2025",
-            href: "https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N50198",
+            href: "/dossiers/DLR5L17N50198",
             subtitle: "Projet de loi de finances de l'année",
             badges: ["Rapporteur pour avis · 1ère lecture AN"],
             stats: [

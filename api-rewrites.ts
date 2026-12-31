@@ -7,6 +7,7 @@ const DOMAINES_API = [
     "datasets",
     "debats",
     "deputes",
+    "dossiers",
     "groupes",
     "legislatures",
     "questions",

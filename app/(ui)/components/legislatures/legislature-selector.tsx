@@ -26,8 +26,8 @@ export function isLegislatureSelectorHidden(pathname: string): boolean {
     // /scrutins, où il choisit la législature explorée.
     if (pathname.startsWith("/scrutins/")) return true;
 
-    // De même pour un amendement, un débat ou une question : leur adresse désigne une seule législature.
-    if (pathname.startsWith("/amendements/")) return true;
+    // De même pour un amendement, un dossier, un débat ou une question : leur adresse désigne une seule législature.
+    if (pathname.startsWith("/amendements/") || pathname.startsWith("/dossiers/")) return true;
     if (pathname.startsWith("/debats/seance/") || pathname.startsWith("/debats/question/")) return true;
 
     // La liste des députés d'un groupe porte sur la législature en cours (députés en exercice).

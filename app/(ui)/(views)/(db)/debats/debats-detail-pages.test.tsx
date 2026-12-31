@@ -71,7 +71,7 @@ describe("page d'une question", () => {
 describe("page d'un débat", () => {
     const params = Promise.resolve({ legislature: "17", debatId: "d1" });
     const DEBAT = {
-        id: "d1", jour: "2026-12-02", titre: "Budget", paragraphes: 1, orateurs: 1, principauxOrateurs: [], paroles: [parole("1", "Bonjour.")],
+        id: "d1", jour: "2026-12-02", titre: "Budget", paragraphes: 1, orateurs: 1, principauxOrateurs: [], dossiers: [{ uid: "D1", titre: "budget 2026" }], paroles: [parole("1", "Bonjour.")],
     };
 
     it("montre le débat et ses prises de parole", async () => {

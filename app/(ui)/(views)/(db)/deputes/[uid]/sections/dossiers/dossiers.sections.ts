@@ -1,5 +1,6 @@
 import { Landmark } from "lucide-react";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
+import { dossierHref } from "@/app/(ui)/components/dossiers/dossier-href";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { DeputeDossierContributionDTO } from "@/app/contracts/api.types";
@@ -51,7 +52,7 @@ const DEPUTE_DOSSIER_LIST_REGISTRY = {
         ],
         toCard: (r) => ({
             title: r.titre,
-            href: r.lienAN,
+            href: dossierHref(r.dossierUid),
             subtitle: r.procedure,
             badges: roleBadges(r),
             stats: [

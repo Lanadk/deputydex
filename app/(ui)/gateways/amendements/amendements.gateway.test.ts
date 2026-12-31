@@ -1,6 +1,6 @@
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 
-const noFilter = { q: "", issue: "", instance: "", groupe: "", depute: "", dossier: "", page: 1 };
+const noFilter = { q: "", issue: "", instance: "", groupe: "", depute: "", dossier: "", du: "", au: "", page: 1 };
 
 describe("amendementsGateway", () => {
     const fetchMock = jest.fn();
@@ -20,7 +20,7 @@ describe("amendementsGateway", () => {
     });
 
     it("demande les choix des filtres", async () => {
-        await amendementsGateway.getAmendementOptions(17, { issue: "", instance: "", groupe: "SOC", depute: "", dossier: "" });
+        await amendementsGateway.getAmendementOptions(17, { issue: "", instance: "", groupe: "SOC", depute: "", dossier: "", du: "", au: "" });
         expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/amendements\/options\/17\?groupe=SOC$/);
     });
 

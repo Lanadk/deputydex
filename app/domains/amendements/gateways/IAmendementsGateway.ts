@@ -1,7 +1,7 @@
 import type { AmendementDetailDTO, AmendementListPageDTO, AmendementOptionsDTO, AmendementsDTO } from "@/app/contracts/api.types";
 
 /** Filtres de la liste, envoyés tels quels à l'API : une valeur vide est sans effet. */
-export type AmendementListParams = Record<"q" | "issue" | "instance" | "groupe" | "depute" | "dossier", string> & { page: number };
+export type AmendementListParams = Record<"q" | "issue" | "instance" | "groupe" | "depute" | "dossier" | "du" | "au", string> & { page: number };
 
 export interface IAmendementsGateway {
     getAmendements(legislature: number): Promise<AmendementsDTO>;

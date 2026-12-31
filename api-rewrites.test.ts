@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { apiRewrites } from "./api-rewrites";
 import { apiBaseUrl } from "./app/_shared/http/api-base-url";
 
@@ -20,6 +22,16 @@ describe("apiRewrites", () => {
     it("sans adresse, vise l'API d'un poste de développement", () => {
         delete process.env.DEPUTYDEX_API_URL;
         expect(apiBaseUrl()).toBe("http://127.0.0.1:4000");
+    });
+
+    it("relaie chaque domaine que les gateways appellent", () => {
+        const folder = path.join(__dirname, "app/(ui)/gateways");
+        const files = (fs.readdirSync(folder, { recursive: true }) as string[]).filter((file) => file.endsWith(".gateway.ts"));
+        const called = files.flatMap((file) => [...fs.readFileSync(path.join(folder, file), "utf8").matchAll(/["'`]\/api\/([a-z-]+)/g)].map((match) => match[1]));
+        const relayed = apiRewrites().map((rewrite) => rewrite.source.split("/")[2]);
+
+        expect(called).toContain("dossiers");
+        expect([...new Set(called)].filter((domaine) => !relayed.includes(domaine))).toEqual([]);
     });
 
     it("laisse au site le cache et les outils de développement", () => {

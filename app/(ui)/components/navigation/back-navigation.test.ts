@@ -1,5 +1,12 @@
 import { getBackTarget, restoreStack, trackNavigation } from "@/app/(ui)/components/navigation/back-navigation";
 
+describe("page d'un dossier", () => {
+    it("revient à la page d'où l'on vient, sinon à la liste des dossiers", () => {
+        expect(getBackTarget("/dossiers/D1", "/amendements/AM1")).toEqual({ href: "/amendements/AM1", label: "Amendement" });
+        expect(getBackTarget("/dossiers/D1", null)).toEqual({ href: "/dossiers", label: "Dossiers" });
+    });
+});
+
 describe("cibleRetour", () => {
     it("nomme la page d'où l'on vient", () => {
         expect(getBackTarget("/deputes/PA1", "/scrutins/VT1")).toEqual({ href: "/scrutins/VT1", label: "Scrutin" });

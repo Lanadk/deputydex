@@ -20,6 +20,8 @@ import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import type { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/contracts/api.types";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
+import { PeriodeChamps } from "@/app/(ui)/components/liste/periode-champs";
+import { OBJET_OPTIONS, RESULTAT_OPTIONS } from "@/app/(ui)/components/scrutins/scrutin-options";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { ALL, countActiveFilters, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
 
@@ -27,25 +29,12 @@ const PORTEE_OPTIONS = [
     { value: "importants", label: "Scrutins importants" },
     { value: "tous", label: "Tous les scrutins" },
 ];
-const RESULTAT_OPTIONS = [
-    { value: ALL, label: "Tous les résultats" },
-    { value: "adopte", label: "Adopté" },
-    { value: "rejete", label: "Rejeté" },
-];
 // Libellés de l'open data, tels qu'affichés dans la liste et sur la fiche scrutin.
 const TYPE_OPTIONS = [
     { value: ALL, label: "Tous les types" },
     { value: "SPO", label: "Scrutin public ordinaire" },
     { value: "SPS", label: "Scrutin public solennel" },
     { value: "MOC", label: "Motion de censure" },
-];
-const OBJET_OPTIONS = [
-    { value: ALL, label: "Tous les objets" },
-    { value: "ensemble", label: "Ensemble du texte" },
-    { value: "article", label: "Article" },
-    { value: "amendement", label: "Amendement" },
-    { value: "motion", label: "Motion" },
-    { value: "autre", label: "Autre" },
 ];
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -119,6 +108,8 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
     if (legislatureNumber !== previousLegislature) {
         setPreviousLegislature(legislatureNumber);
         setPage(1);
+        // Une période d'une autre législature ne trouverait rien.
+        setFilters((prev) => ({ ...prev, du: "", au: "" }));
     }
 
     // Recherche : on attend une pause dans la frappe avant d'interroger le serveur.
@@ -174,7 +165,7 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
             </div>
 
             <div className="flex flex-col gap-4 w-full">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
                     <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                         <InputLib label="Recherche" placeholder="Rechercher dans le titre" value={search} onChange={setSearch} />
                     </div>
@@ -187,6 +178,15 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
                         <SelectLib label="Résultat" options={RESULTAT_OPTIONS} value={filters.resultat} onChange={setFilter("resultat")} />
                         <SelectLib label="Type" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter("type")} />
                         <SelectLib label="Objet" options={OBJET_OPTIONS} value={filters.objet} onChange={setFilter("objet")} />
+                        <PeriodeChamps
+                            label="Voté"
+                            du={filters.du}
+                            au={filters.au}
+                            onChange={(change) => {
+                                setFilters((prev) => ({ ...prev, ...change }));
+                                setPage(1);
+                            }}
+                        />
                     </FilterPanelLib>
                 </div>
 

@@ -39,7 +39,7 @@ export type ScrutinListFilters = {
 };
 
 /** Paramètres bruts (ex. query string), tous optionnels. */
-export type ScrutinListRawParams = Partial<Record<"portee" | "q" | "resultat" | "type" | "objet" | "page" | "pageSize", string | null>>;
+export type ScrutinListRawParams = Partial<Record<"portee" | "q" | "resultat" | "type" | "objet" | "dossier" | "du" | "au" | "page" | "pageSize", string | null>>;
 
 function oneOf<T extends string>(values: readonly T[], value: string | null | undefined): T | null {
     return value && (values as readonly string[]).includes(value) ? (value as T) : null;

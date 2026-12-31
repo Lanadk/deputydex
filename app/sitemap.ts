@@ -20,6 +20,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/groupes`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/hemicycle`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/scrutins`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/dossiers`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/amendements`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/debats`, changeFrequency: "daily", priority: 0.7 },
         { url: `${SITE_URL}/debats/seances`, changeFrequency: "daily", priority: 0.6 },

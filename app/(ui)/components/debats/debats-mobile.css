@@ -18,7 +18,7 @@
 
     /* Recherche et bouton « Filtrer » sur une ligne. */
     .debats-filtres, .debat__outils { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-    .debats-filtres .input-label, .debat__outils .input-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .debats-filtres > .input-wrapper .input-label, .debat__outils .input-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .debats-jour h2 { font-size: 15px; }
     .themes-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .themes-grille .link-card-lib { padding: 10px 12px; }
