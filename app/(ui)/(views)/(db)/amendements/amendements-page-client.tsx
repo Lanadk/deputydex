@@ -8,7 +8,7 @@ import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 
 export default function AmendementsPageClient() {
     const { legislature } = useLegislature();
-    useEffacerAuChangement(legislature?.number, ["dossier", "depute", "groupe", "page"]);
+    useEffacerAuChangement(legislature?.number, ["dossier", "depute", "groupe", "du", "au", "page"]);
 
     return (
         <BaseLayoutLib>

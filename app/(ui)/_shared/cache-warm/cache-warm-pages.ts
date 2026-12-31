@@ -53,8 +53,8 @@ export function menuPageTasks(legislature: number): CacheWarmTask[] {
         { label: "/hemicycle · présidence", run: () => legislaturesGateway.getPresidenceAssemblee(legislature) },
         // Mêmes paramètres que `scrutins-page-client.tsx` à l'ouverture (recherche vide, page 1).
         { label: "/scrutins", run: () => scrutinsGateway.getScrutinsList(legislature, { ...DEFAULT_FILTERS, q: "", page: "1" }) },
-        { label: "/dossiers", run: () => dossiersGateway.getDossiersList(legislature, { q: "", statut: "", type: "", page: 1 }) },
-        { label: "/amendements · filtres", run: () => amendementsGateway.getAmendementOptions(legislature, { issue: "", instance: "", groupe: "", depute: "", dossier: "" }) },
+        { label: "/dossiers", run: () => dossiersGateway.getDossiersList(legislature, { q: "", statut: "", type: "", du: "", au: "", page: 1 }) },
+        { label: "/amendements · filtres", run: () => amendementsGateway.getAmendementOptions(legislature, { issue: "", instance: "", groupe: "", depute: "", dossier: "", du: "", au: "" }) },
         { label: "/legislatures · frise", run: () => legislaturesGateway.getFrise() },
         { label: "/legislatures · chiffres", run: () => legislaturesGateway.getChiffres(legislature) },
         { label: "/legislatures · organisation", run: () => legislaturesGateway.getOrganisation(legislature) },

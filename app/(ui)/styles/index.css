@@ -88,6 +88,7 @@
 @import "../components/debats/debats-mobile.css";
 
 /* Amendements */
+@import "../components/liste/periode-champs.css";
 @import "../components/liste/searchable-select.css";
 @import "../components/amendements/amendement-card.css";
 @import "../components/amendements/amendements-lies.css";

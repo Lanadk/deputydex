@@ -21,7 +21,7 @@ describe("la liste des dossiers", () => {
     afterEach(() => window.history.replaceState(null, "", "/"));
 
     it("dit où en est chaque texte et ce qu'il contient, avec les filtres de l'adresse", async () => {
-        window.history.replaceState(null, "", "/dossiers?statut=adopte&type=proposition_loi&page=2");
+        window.history.replaceState(null, "", "/dossiers?statut=adopte&type=proposition_loi&du=2026-11-01&page=2");
         render(<DossiersPageClient />);
 
         const card = await screen.findByRole("link", { name: /Maintenir les pharmacies/ });
@@ -29,6 +29,6 @@ describe("la liste des dossiers", () => {
         expect(card).toHaveTextContent("Texte adopté par l'Assemblée. En attente de son examen au Sénat.");
         expect(card).toHaveTextContent("106 amendements · 51 scrutins");
         expect(card).not.toHaveTextContent("débat");
-        expect(dossiersGateway.getDossiersList).toHaveBeenCalledWith(17, { q: "", statut: "adopte", type: "proposition_loi", page: 2 });
+        expect(dossiersGateway.getDossiersList).toHaveBeenCalledWith(17, { q: "", statut: "adopte", type: "proposition_loi", du: "2026-11-01", au: "", page: 2 });
     });
 });

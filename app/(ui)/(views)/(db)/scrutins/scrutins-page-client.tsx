@@ -20,6 +20,7 @@ import { scrutinsGateway } from "@/app/(ui)/gateways/scrutins/scrutins.gateway";
 import type { ScrutinListItemDTO, ScrutinListPageDTO } from "@/app/contracts/api.types";
 import { formatDateOnlyFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
+import { PeriodeChamps } from "@/app/(ui)/components/liste/periode-champs";
 import { OBJET_OPTIONS, RESULTAT_OPTIONS } from "@/app/(ui)/components/scrutins/scrutin-options";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { ALL, countActiveFilters, DEFAULT_FILTERS, Filters } from "@/app/(ui)/(views)/(db)/scrutins/scrutins-page.constants";
@@ -107,6 +108,8 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
     if (legislatureNumber !== previousLegislature) {
         setPreviousLegislature(legislatureNumber);
         setPage(1);
+        // Une période d'une autre législature ne trouverait rien.
+        setFilters((prev) => ({ ...prev, du: "", au: "" }));
     }
 
     // Recherche : on attend une pause dans la frappe avant d'interroger le serveur.
@@ -162,7 +165,7 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
             </div>
 
             <div className="flex flex-col gap-4 w-full">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
                     <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                         <InputLib label="Recherche" placeholder="Rechercher dans le titre" value={search} onChange={setSearch} />
                     </div>
@@ -175,6 +178,15 @@ export default function ScrutinsPageClient({ total = null, totalLegislature = nu
                         <SelectLib label="Résultat" options={RESULTAT_OPTIONS} value={filters.resultat} onChange={setFilter("resultat")} />
                         <SelectLib label="Type" options={TYPE_OPTIONS} value={filters.type} onChange={setFilter("type")} />
                         <SelectLib label="Objet" options={OBJET_OPTIONS} value={filters.objet} onChange={setFilter("objet")} />
+                        <PeriodeChamps
+                            label="Voté"
+                            du={filters.du}
+                            au={filters.au}
+                            onChange={(change) => {
+                                setFilters((prev) => ({ ...prev, ...change }));
+                                setPage(1);
+                            }}
+                        />
                     </FilterPanelLib>
                 </div>
 

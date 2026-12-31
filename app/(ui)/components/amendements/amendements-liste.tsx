@@ -8,6 +8,7 @@ import { AmendementCard } from "@/app/(ui)/components/amendements/amendement-car
 import { filterOptions, INSTANCE_OPTIONS, ISSUE_OPTIONS } from "@/app/(ui)/components/amendements/amendements-filters";
 import { choix, TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { ListePaginee } from "@/app/(ui)/components/liste/liste-paginee";
+import { PeriodeChamps } from "@/app/(ui)/components/liste/periode-champs";
 import { SearchableSelect } from "@/app/(ui)/components/liste/searchable-select";
 import { amendementsGateway } from "@/app/(ui)/gateways/amendements/amendements.gateway";
 
@@ -20,7 +21,7 @@ export function AmendementsListe({ legislature, dossier }: Readonly<{
     const [read, write] = useUrlFiltres();
     const { search, setSearch, q } = useRecherche();
     const page = Number(read("page")) || 1;
-    const chosen = { issue: read("issue"), instance: read("instance"), groupe: read("groupe"), depute: read("depute"), dossier: dossier ? "" : read("dossier") };
+    const chosen = { issue: read("issue"), instance: read("instance"), groupe: read("groupe"), depute: read("depute"), dossier: dossier ? "" : read("dossier"), du: read("du"), au: read("au") };
     const filters = dossier ? { ...chosen, dossier } : chosen;
     const request = { q, ...filters, page };
     const { data, loading, error, retry } = useAsyncData(
@@ -38,7 +39,7 @@ export function AmendementsListe({ legislature, dossier }: Readonly<{
     );
     const reset = () => {
         setSearch("");
-        write({ q: "", issue: "", instance: "", groupe: "", depute: "", dossier: "" });
+        write({ q: "", issue: "", instance: "", groupe: "", depute: "", dossier: "", du: "", au: "" });
     };
 
     return (
@@ -71,6 +72,7 @@ export function AmendementsListe({ legislature, dossier }: Readonly<{
                         value={filters.depute}
                         onChange={(depute) => write({ depute })}
                     />
+                    <PeriodeChamps label="Déposé" du={filters.du} au={filters.au} onChange={write} />
                 </FilterPanelLib>
             </div>
             <ListePaginee result={data} loading={loading} error={error} retry={retry} page={page} onPage={(p) => write({ page: String(p) })} nom="amendement">

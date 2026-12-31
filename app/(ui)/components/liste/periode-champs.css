@@ -1,0 +1,8 @@
+/* Les deux dates d'une période restent côte à côte dans la grille des filtres. */
+@layer components {
+    .periode-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+
+    @media (min-width: 640px) {
+        .periode-champs { grid-column: span 2; }
+    }
+}
