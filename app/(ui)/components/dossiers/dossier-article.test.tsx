@@ -75,6 +75,7 @@ describe("DossierArticle", () => {
         render(<DossierArticle dossier={dossier} />);
         const section = screen.getByRole("heading", { name: "Qui y a travaillé" }).closest("section")!;
         expect(within(section).getByText("Auteur, Rapporteur · 3 amendements, dont 2 adoptés · 12 prises de parole")).toBeInTheDocument();
+        expect(within(section).getByText("1 personne, les rapporteurs d'abord, puis les plus actifs.")).toBeInTheDocument();
     });
 
     it("sans débat, renvoie au texte officiel ; sans rien, reste lisible", () => {

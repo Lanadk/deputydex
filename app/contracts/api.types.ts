@@ -799,7 +799,7 @@ interface DossierDetailDTO {
     } | null;
     /** Dans l'ordre chronologique. */
     evenements: DossierEvenementDTO[];
-    /** Les plus actifs d'abord, cent au plus. */
+    /** Les rapporteurs d'abord, puis les plus actifs ; cent au plus. */
     participants: DossierParticipantDTO[];
     totalParticipants: number;
     groupes: {
@@ -831,6 +831,8 @@ interface DossierListItemDTO {
     amendements: number;
     scrutins: number;
     debats: number;
+    /** Rapporteurs au fond de la dernière lecture à l'Assemblée ; vide s'il n'y en a pas. */
+    rapporteurs: DossierPersonneDTO[];
 }
 interface DossierListPageDTO {
     items: DossierListItemDTO[];

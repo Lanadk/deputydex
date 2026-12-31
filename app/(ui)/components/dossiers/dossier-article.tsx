@@ -48,10 +48,13 @@ function Participants({ dossier }: Readonly<{ dossier: DossierDetailDTO }>) {
         </li>
     );
     const hidden = participants.slice(PARTICIPANTS_VISIBLES);
+    // L'API les place en tête : la phrase d'aide le dit.
+    const hasRapporteur = participants.some(({ roles }) => roles.some((role) => role.startsWith("Rapporteur")));
+    const order = hasRapporteur ? "les rapporteurs d'abord, puis les plus actifs" : "les plus actifs d'abord";
     return (
         <Part
             title="Qui y a travaillé"
-            hint={totalParticipants > participants.length ? `Les ${participants.length} plus actifs, sur ${compter(totalParticipants, "personne")}.` : `${compter(totalParticipants, "personne")}, les plus actives d'abord.`}
+            hint={`${compter(totalParticipants, "personne")}, ${order}.${totalParticipants > participants.length ? ` La liste en montre ${participants.length}.` : ""}`}
         >
             <ul className="dossier-page__participants">{participants.slice(0, PARTICIPANTS_VISIBLES).map(renderPerson)}</ul>
             {hidden.length > 0 && (

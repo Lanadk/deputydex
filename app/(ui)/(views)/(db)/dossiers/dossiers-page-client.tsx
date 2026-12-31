@@ -38,7 +38,7 @@ function DossiersListe({ legislature }: Readonly<{ legislature: number }>) {
                 </FilterPanelLib>
             </div>
             <ListePaginee result={data} loading={loading} error={error} retry={retry} page={page} onPage={(p) => write({ page: String(p) })} nom="dossier">
-                {(dossiers) => <div className="flex flex-col gap-3">{dossiers.map((dossier) => <DossierCard key={dossier.uid} dossier={dossier} />)}</div>}
+                {(dossiers) => <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">{dossiers.map((dossier) => <DossierCard key={dossier.uid} dossier={dossier} />)}</div>}
             </ListePaginee>
         </div>
     );
