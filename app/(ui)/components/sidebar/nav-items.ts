@@ -2,6 +2,7 @@ import {Armchair, BarChart3, BookOpenCheck, FilePenLine, FolderOpen, Gauge, Hous
 import {DEV_PERF_ENABLED} from "@/app/_shared/dev-perf/dev-perf.config";
 import {SITE_NAME} from "@/app/_shared/seo/seo.config";
 import { METHODOLOGIE_VISIBLE } from "@/app/(ui)/components/methodologie/visibilite";
+import { SEARCH_VISIBLE } from "@/app/(ui)/components/search/visibility";
 
 /** Libellé du site, aussi celui du menu par défaut (aucune page active). */
 export const SITE_LABEL = SITE_NAME;
@@ -10,7 +11,9 @@ export const SITE_LABEL = SITE_NAME;
 // puis le contexte institutionnel (législatures) et les analyses transversales.
 export const NAVITEMS = [
     {label: "Accueil", href: "/", icon: House, section: "principal"},
-    {label: "Recherche", href: "/search", icon: Search, section: "principal"},
+    ...(SEARCH_VISIBLE
+        ? [{label: "Recherche", href: "/search", icon: Search, section: "principal"}]
+        : []),
     {label: "Députés", href: "/deputes", icon: Grid3x3, section: "principal"},
     {label: "Hémicycle", href: "/hemicycle", icon: Armchair, section: "principal"},
     {label: "Groupes", href: "/groupes", icon: Layers, section: "principal"},
