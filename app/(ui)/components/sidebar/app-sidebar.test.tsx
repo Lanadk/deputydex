@@ -133,8 +133,8 @@ describe("AppSidebar — bulles du menu replié", () => {
         fireEvent.mouseLeave(lien);
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 
-        // L'entrée du menu et le « © » du bas, qui n'affiche que le symbole une fois replié.
-        expect(screen.getAllByRole("link", { name: "Mentions légales" })).toHaveLength(2);
+        // Seul le « © » du bas mène aux mentions légales ; replié, il n'affiche que le symbole.
+        expect(screen.getAllByRole("link", { name: "Mentions légales" })).toHaveLength(1);
     });
 
     it("déplié : libellés visibles, pas de bulle", () => {

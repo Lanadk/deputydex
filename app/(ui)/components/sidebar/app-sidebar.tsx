@@ -78,7 +78,7 @@ export default function AppSidebar() {
                             className="font-bold text-sm tracking-widest uppercase"
                             style={{animation: "fadeIn 0.15s ease 0.15s both"}}
                         >
-                            DeputyDex
+                            {SITE_LABEL}
                         </SpanLib>
                     )}
                 </div>
@@ -93,8 +93,8 @@ export default function AppSidebar() {
                         return (
                             <div key={item.href}>
                                 {showSeparator && (
-                                    <div className="h-8 flex items-center px-3">
-                                        <div className="w-full h-px"/>
+                                    <div className="h-3 flex items-center px-3">
+                                        <div className="w-full border-t border-main"/>
                                     </div>
                                 )}
                                 <TooltipLib content={item.label} disabled={isOpen} placement="right">
