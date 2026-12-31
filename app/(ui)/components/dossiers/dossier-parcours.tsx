@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { DatedListLib, PersonLib, ProportionBarLib, type DatedListItem } from "lana-ui";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
-import { dossierAmendementsHref } from "@/app/(ui)/components/dossiers/dossier-href";
+import { dossierOngletHref } from "@/app/(ui)/components/dossiers/dossier-href";
 import { withLegislature } from "@/app/_shared/legislature/legislature-link";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourMoisFr } from "@/app/_shared/utils/date";
@@ -57,7 +57,7 @@ function Evenement({ evenement, dossier }: Readonly<{ evenement: DossierEvenemen
     const links = [
         ...amendements.map(({ instance, legislature, deposes, adoptes }) => (
             <li key={instance}>
-                <Link href={dossierAmendementsHref(dossier.uid, legislature, { instance })}>
+                <Link href={dossierOngletHref(dossier.uid, "amendements", { instance, legislature })}>
                     {compter(deposes, "amendement")}{adoptes > 0 ? `, dont ${compter(adoptes, "adopté")}` : ", aucun adopté"}
                 </Link>
             </li>
@@ -90,7 +90,7 @@ function Evenement({ evenement, dossier }: Readonly<{ evenement: DossierEvenemen
                 />
             )}
             {autresScrutins > 0 && (
-                <p className="dossier-page__aide">{compter(autresScrutins, "autre scrutin public", "autres scrutins publics")} sur ses articles et ses amendements.</p>
+                <p className="dossier-page__aide">{compter(autresScrutins, "autre scrutin public", "autres scrutins publics")} sur ses articles et ses amendements. <Link href={dossierOngletHref(dossier.uid, "scrutins")}>Voir la liste</Link></p>
             )}
         </>
     );

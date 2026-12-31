@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { BarTableLib, HeroPanelLib, JourneyLib, QuoteLib, type JourneyStep } from "lana-ui";
 import { AssembleeLogo } from "@/app/(ui)/components/arena/assemblee-logo";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
 import { buildGroupes } from "@/app/(ui)/components/dossiers/dossier-groupes";
-import { dossierAmendementsHref } from "@/app/(ui)/components/dossiers/dossier-href";
+import { dossierOngletHref } from "@/app/(ui)/components/dossiers/dossier-href";
+import { DossierOnglets } from "@/app/(ui)/components/dossiers/dossier-onglets";
 import { DossierParcours, PersonneLink, TexteLink } from "@/app/(ui)/components/dossiers/dossier-parcours";
-import { buildTravail, TRAVAIL_COLUMNS } from "@/app/(ui)/components/dossiers/dossier-travail";
+import { buildTravail, buildTravailColumns } from "@/app/(ui)/components/dossiers/dossier-travail";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourCourtFr, formatJourLongFr } from "@/app/_shared/utils/date";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
@@ -89,11 +90,79 @@ function Pourquoi({ dossier }: Readonly<{ dossier: DossierDetailDTO }>) {
     ) : null;
 }
 
-/** La page d'un dossier. Composant client : une page serveur ne peut pas passer d'icône à `lana-ui`. */
-export function DossierArticle({ dossier }: Readonly<{ dossier: DossierDetailDTO }>) {
-    const { uid, legislature, titre, procedure, commission, etatAvancement: etat, jalons, enDeuxChambres, groupes, textes, participants, evenements } = dossier;
+/** Pourquoi le texte existe, ce qui s'y est fait et qui y a travaillé. */
+function Resume({ dossier }: Readonly<{ dossier: DossierDetailDTO }>) {
+    const { uid, groupes, textes, participants, evenements } = dossier;
     const travail = buildTravail(dossier);
     const scrutins = travail.reduce((sum, row) => sum + (row.values.votes?.value ?? 0), 0);
+    return (
+        <>
+            <Pourquoi dossier={dossier} />
+
+            {travail.length > 0 && (
+                <Part title="Le travail des députés, en chiffres" hint="Combien de fois les députés ont proposé un changement, pris la parole et voté, à chaque passage à l'Assemblée.">
+                    <BarTableLib
+                        ariaLabel="Travail des députés à chaque étape"
+                        rowHeader="Étape"
+                        totalLabel={travail.length > 1 ? "Total" : undefined}
+                        columns={buildTravailColumns(dossier.uid)}
+                        linkAs={Link}
+                        rows={travail}
+                    />
+                    {scrutins > 1 && (
+                        <p className="dossier-page__aide">
+                            Un scrutin public est un vote où l&apos;on sait qui a voté quoi. Il y a eu ici{" "}
+                            {scrutins.toLocaleString("fr-FR")} scrutins différents, sur des amendements, des articles, des motions ou le texte
+                            entier. Les votes à main levée ne sont pas comptés.
+                        </p>
+                    )}
+                    {travail.some((row) => !row.values.paroles) && (
+                        <p className="dossier-page__aide">Un tiret : rien à compter, ou une information que nous n&apos;avons pas, comme les débats et les votes en commission.</p>
+                    )}
+                </Part>
+            )}
+
+            <div className="dossier-page__corps">
+                <Part title="Le parcours, étape par étape">
+                    {evenements.length > 0 ? <DossierParcours dossier={dossier} /> : <p>L&apos;Assemblée nationale n&apos;a encore publié aucune étape datée.</p>}
+                </Part>
+                <aside className="dossier-page__cote">
+                    {participants.length > 0 && <Participants dossier={dossier} />}
+                    {groupes.length > 0 && (
+                        <Part title="Amendements par groupe" hint="Déposés par ses députés, puis adoptés.">
+                            <ul className="dossier-page__lignes">
+                                {buildGroupes(groupes).map(({ label, color, code, deposes, adoptes }, _, [largest]) => (
+                                    <li
+                                        key={label}
+                                        className="dossier-page__groupe"
+                                        style={{ "--groupe-color": color, "--groupe-part": deposes / (largest?.deposes ?? deposes) } as React.CSSProperties}
+                                    >
+                                        {code ? <Link href={dossierOngletHref(uid, "amendements", { groupe: code })}>{label}</Link> : <b>{label}</b>}
+                                        <span>{deposes.toLocaleString("fr-FR")}, {adoptes > 0 ? `dont ${compter(adoptes, "adopté")}` : "aucun adopté"}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Part>
+                    )}
+                    {textes.length > 0 && (
+                        <Part title="Les textes" hint="Chaque version et chaque rapport, dans l'ordre.">
+                            <ul className="dossier-page__lignes">
+                                {textes.map((texte) => (
+                                    <li key={texte.uid}><TexteLink texte={texte} />{texte.date && <span>{formatJourCourtFr(texte.date)}</span>}</li>
+                                ))}
+                            </ul>
+                        </Part>
+                    )}
+                </aside>
+            </div>
+        </>
+    );
+}
+
+/** La page d'un dossier. Composant client : une page serveur ne peut pas passer d'icône à `lana-ui`. */
+export function DossierArticle({ dossier }: Readonly<{ dossier: DossierDetailDTO }>) {
+    const { legislature, titre, procedure, commission, etatAvancement: etat, jalons, enDeuxChambres } = dossier;
+    const resume = <Resume dossier={dossier} />;
 
     return (
         <article className="dossier-page">
@@ -128,63 +197,8 @@ export function DossierArticle({ dossier }: Readonly<{ dossier: DossierDetailDTO
                 />
             )}
 
-            <Pourquoi dossier={dossier} />
-
-            {travail.length > 0 && (
-                <Part title="Le travail des députés, en chiffres" hint="Combien de fois les députés ont proposé un changement, pris la parole et voté, à chaque passage à l'Assemblée.">
-                    <BarTableLib
-                        ariaLabel="Travail des députés à chaque étape"
-                        rowHeader="Étape"
-                        totalLabel={travail.length > 1 ? "Total" : undefined}
-                        columns={TRAVAIL_COLUMNS}
-                        rows={travail}
-                    />
-                    {scrutins > 1 && (
-                        <p className="dossier-page__aide">
-                            Un scrutin public est un vote où l&apos;on sait qui a voté quoi. Il y a eu ici{" "}
-                            {scrutins.toLocaleString("fr-FR")} scrutins différents, sur des amendements, des articles, des motions ou le texte
-                            entier. Les votes à main levée ne sont pas comptés.
-                        </p>
-                    )}
-                    {travail.some((row) => !row.values.paroles) && (
-                        <p className="dossier-page__aide">Un tiret : rien à compter, ou une information que nous n&apos;avons pas, comme les débats et les votes en commission.</p>
-                    )}
-                </Part>
-            )}
-
-            <div className="dossier-page__corps">
-                <Part title="Le parcours, étape par étape">
-                    {evenements.length > 0 ? <DossierParcours dossier={dossier} /> : <p>L&apos;Assemblée nationale n&apos;a encore publié aucune étape datée.</p>}
-                </Part>
-                <aside className="dossier-page__cote">
-                    {participants.length > 0 && <Participants dossier={dossier} />}
-                    {groupes.length > 0 && (
-                        <Part title="Amendements par groupe" hint="Déposés par ses députés, puis adoptés.">
-                            <ul className="dossier-page__lignes">
-                                {buildGroupes(groupes).map(({ label, color, code, deposes, adoptes }, _, [largest]) => (
-                                    <li
-                                        key={label}
-                                        className="dossier-page__groupe"
-                                        style={{ "--groupe-color": color, "--groupe-part": deposes / (largest?.deposes ?? deposes) } as React.CSSProperties}
-                                    >
-                                        {code ? <Link href={dossierAmendementsHref(uid, legislature, { groupe: code })}>{label}</Link> : <b>{label}</b>}
-                                        <span>{deposes.toLocaleString("fr-FR")}, {adoptes > 0 ? `dont ${compter(adoptes, "adopté")}` : "aucun adopté"}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Part>
-                    )}
-                    {textes.length > 0 && (
-                        <Part title="Les textes" hint="Chaque version et chaque rapport, dans l'ordre.">
-                            <ul className="dossier-page__lignes">
-                                {textes.map((texte) => (
-                                    <li key={texte.uid}><TexteLink texte={texte} />{texte.date && <span>{formatJourCourtFr(texte.date)}</span>}</li>
-                                ))}
-                            </ul>
-                        </Part>
-                    )}
-                </aside>
-            </div>
+            {/* L'onglet se lit dans l'adresse, inconnue du serveur : il rend le résumé. */}
+            <Suspense fallback={resume}><DossierOnglets dossier={dossier} resume={resume} /></Suspense>
         </article>
     );
 }

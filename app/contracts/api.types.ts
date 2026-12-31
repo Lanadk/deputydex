@@ -798,6 +798,13 @@ interface DossierDetailDTO {
         adoptes: number;
     }[];
     textes: DossierTexteDTO[];
+    /** Ce que comptent les listes du dossier, de la législature la plus récente à la plus ancienne. */
+    totaux: {
+        legislature: number;
+        amendements: number;
+        scrutins: number;
+        debats: number;
+    }[];
     lienAN: string;
     lienSenat: string | null;
 }

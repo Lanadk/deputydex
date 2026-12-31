@@ -1,5 +1,6 @@
-import type { BarTableRow } from "lana-ui";
+import type { BarTableColumn, BarTableRow } from "lana-ui";
 import type { DossierDetailDTO } from "@/app/contracts/api.types";
+import { dossierOngletHref } from "@/app/(ui)/components/dossiers/dossier-href";
 import { compter } from "@/app/_shared/utils/compter";
 import { formatJourLongFr } from "@/app/_shared/utils/date";
 
@@ -8,14 +9,14 @@ type Travail = { etape: string; instance: Instance; date: string; deposes: numbe
 
 const INSTANCES: Record<Instance, string> = { commission: "En commission", seance: "Dans l'hémicycle" };
 
-export const TRAVAIL_COLUMNS = [
-    { id: "amendements", label: "Amendements déposés" },
-    { id: "paroles", label: "Prises de parole" },
-    { id: "votes", label: "Scrutins publics" },
+export const buildTravailColumns = (uid: string): BarTableColumn[] => [
+    { id: "amendements", label: "Amendements déposés", totalHref: dossierOngletHref(uid, "amendements") },
+    { id: "paroles", label: "Prises de parole", totalHref: dossierOngletHref(uid, "debats") },
+    { id: "votes", label: "Scrutins publics", totalHref: dossierOngletHref(uid, "scrutins") },
 ];
 
 /** Ce que les députés ont fait à chaque lecture, en commission puis dans l'hémicycle. */
-export function buildTravail({ evenements, enDeuxChambres }: Pick<DossierDetailDTO, "evenements" | "enDeuxChambres">): BarTableRow[] {
+export function buildTravail({ uid, evenements, enDeuxChambres }: Pick<DossierDetailDTO, "uid" | "evenements" | "enDeuxChambres">): BarTableRow[] {
     const byStep = new Map<string, Travail>();
     for (const { etape, date, amendements, debats, scrutin, autresScrutins } of evenements) {
         const stepOf = (instance: Instance): Travail => {
@@ -35,7 +36,10 @@ export function buildTravail({ evenements, enDeuxChambres }: Pick<DossierDetailD
         seance.paroles += debats.reduce((sum, debat) => sum + debat.prisesDeParole, 0);
         seance.votes += votes;
     }
-    return [...byStep.values()].map(({ etape, instance, date, deposes, adoptes, paroles, votes }) => {
+    const steps = [...byStep.values()];
+    // Les listes ne se filtrent pas par lecture : le lien n'est posé que si la liste montre exactement ce que le chiffre compte.
+    const isOnly = (matches: (step: Travail) => boolean) => steps.filter(matches).length === 1;
+    return steps.map(({ etape, instance, date, deposes, adoptes, paroles, votes }) => {
         const jour = `à partir du ${formatJourLongFr(date)}`;
         return {
             id: `${etape}|${instance}`,
@@ -43,9 +47,9 @@ export function buildTravail({ evenements, enDeuxChambres }: Pick<DossierDetailD
             label: enDeuxChambres ? etape.replace(/ AN$/, "") : INSTANCES[instance],
             detail: enDeuxChambres ? `${INSTANCES[instance]}, ${jour}` : jour.charAt(0).toUpperCase() + jour.slice(1),
             values: {
-                amendements: deposes > 0 ? { value: deposes, note: adoptes > 0 ? `dont ${compter(adoptes, "adopté")}` : "aucun adopté" } : undefined,
-                paroles: paroles > 0 ? { value: paroles } : undefined,
-                votes: votes > 0 ? { value: votes } : undefined,
+                amendements: deposes > 0 ? { value: deposes, note: adoptes > 0 ? `dont ${compter(adoptes, "adopté")}` : "aucun adopté", href: isOnly((step) => step.instance === instance && step.deposes > 0) ? dossierOngletHref(uid, "amendements", { instance }) : undefined } : undefined,
+                paroles: paroles > 0 ? { value: paroles, href: isOnly((step) => step.paroles > 0) ? dossierOngletHref(uid, "debats") : undefined } : undefined,
+                votes: votes > 0 ? { value: votes, href: isOnly((step) => step.votes > 0) ? dossierOngletHref(uid, "scrutins") : undefined } : undefined,
             },
         };
     });

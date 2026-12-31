@@ -8,7 +8,7 @@ import type {
 } from "@/app/contracts/api.types";
 
 export interface IDebatsGateway {
-    getDebats(legislature: number, params: { q: string; genre: string; mois: string; groupe: string; depute: string; page: number }, signal?: AbortSignal): Promise<PaginatedResult<DebatDTO>>;
+    getDebats(legislature: number, params: { q: string; genre: string; mois: string; groupe: string; depute: string; dossier?: string; page: number }, signal?: AbortSignal): Promise<PaginatedResult<DebatDTO>>;
     getDeputeDebats(uid: string, legislature: number): Promise<DebatDTO[]>;
     /** Toute la législature, ou un de ses types de débat, par camp et par orateur. */
     getPrisesDeParole(legislature: number, type?: string): Promise<PrisesDeParoleDTO>;

@@ -1,4 +1,4 @@
-import { filterOptions } from "@/app/(ui)/(views)/(db)/amendements/amendements-filters";
+import { filterOptions } from "@/app/(ui)/components/amendements/amendements-filters";
 
 it("nomme chaque choix avec son nombre d'amendements", () => {
     const { dossiers, groupes, auteurs } = filterOptions({

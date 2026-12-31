@@ -1,6 +1,11 @@
 /* Dossiers : la page d'un dossier législatif. */
 @layer components {
     .dossier-page { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    .dossier-page__onglets, .dossier-page__panneau, .dossier-page__liste { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    /* L'ancre s'arrête sous la barre du haut, qui reste à l'écran. */
+    .dossier-page__onglets { scroll-margin-top: 64px; }
+    .dossier-page__finaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+    .scrutin-card__bilan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-variant-numeric: tabular-nums; }
     .dossier-page__etat { font-size: 16px; }
     .dossier-page__aide { font-size: var(--text-small); color: var(--text-muted); }
     .dossier-page__officiel { display: flex; flex-wrap: wrap; gap: 10px; }

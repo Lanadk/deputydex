@@ -12,8 +12,13 @@ import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { AmendementListItemDTO } from "@/app/contracts/api.types";
 
 /** Un amendement dans une liste : ce qu'il vise, qui le dépose et ce qu'il est devenu. */
-export function AmendementCard({ amendement }: Readonly<{ amendement: AmendementListItemDTO }>) {
-    const { auteur, article, dossier, extrait, issue } = amendement;
+export function AmendementCard({ amendement, hideDossier }: Readonly<{
+    amendement: AmendementListItemDTO;
+    /** Liste d'un seul dossier : son titre se répéterait sur chaque carte. */
+    hideDossier?: boolean;
+}>) {
+    const { auteur, article, extrait, issue } = amendement;
+    const dossierTitle = hideDossier ? null : amendement.dossier?.titre;
     const context = [
         INSTANCE_LABELS[amendement.instance],
         amendement.dateDepot && `déposé le ${formatJourLongFr(amendement.dateDepot)}`,
@@ -28,9 +33,9 @@ export function AmendementCard({ amendement }: Readonly<{ amendement: Amendement
             title={[amendementTitle(amendement), article].filter(Boolean).join(" · ")}
             subtitle={context}
             media={auteur && <PersonLib {...personneProps({ ...auteur, nom: auteurLabel(auteur) })} />}
-            description={(dossier?.titre || extrait) && (
+            description={(dossierTitle || extrait) && (
                 <span className="amendement-card__texte">
-                    {dossier?.titre && <strong>{capitalizeFirst(dossier.titre)}</strong>}
+                    {dossierTitle && <strong>{capitalizeFirst(dossierTitle)}</strong>}
                     {extrait && <span className="amendement-card__extrait">{extrait}</span>}
                 </span>
             )}
