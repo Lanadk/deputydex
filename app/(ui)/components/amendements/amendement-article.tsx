@@ -8,7 +8,7 @@ import { amendementIssueColor } from "@/app/(ui)/_shared/adapter/amendement-issu
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { AmendementCredits } from "@/app/(ui)/components/amendements/amendement-credits";
 import { AmendementIssueBadge } from "@/app/(ui)/components/amendements/amendement-issue-badge";
-import { amendementTitle, auteurLabel, INSTANCE_LABELS } from "@/app/(ui)/components/amendements/amendement-labels";
+import { amendementTitle, auteurLabel, dossierHref, INSTANCE_LABELS } from "@/app/(ui)/components/amendements/amendement-labels";
 import { AmendementsLies } from "@/app/(ui)/components/amendements/amendements-lies";
 import { AssembleeLogo } from "@/app/(ui)/components/arena/assemblee-logo";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
@@ -107,9 +107,12 @@ export function AmendementArticle({ amendement }: Readonly<{ amendement: Amendem
                 <div className="amendement-page__issue">
                     <AmendementIssueBadge issue={issue} />
                     {dossier && (
-                        <Link href={withLegislature(`/amendements?dossier=${encodeURIComponent(dossier.uid)}`, amendement.legislature)} title="Les amendements de ce dossier">
-                            {capitalizeFirst(dossier.titre ?? "Le dossier")}
-                        </Link>
+                        <p>
+                            <span className="amendement-page__dossier">Dossier législatif : </span>
+                            <Link href={dossierHref(dossier.uid, amendement.legislature)} title="Les amendements de ce dossier">
+                                {dossier.titre ? capitalizeFirst(dossier.titre) : dossier.uid}
+                            </Link>
+                        </p>
                     )}
                 </div>
                 <div className="amendement-page__auteur">

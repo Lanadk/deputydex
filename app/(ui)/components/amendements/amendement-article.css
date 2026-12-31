@@ -3,6 +3,7 @@
     .amendement-page__partie > a:not(.link-card-lib), .amendement-page__issue a { text-decoration: underline; text-underline-offset: 3px; }
     .amendement-page__issue { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; }
     .amendement-page__auteur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: 100%; }
+    .amendement-page__dossier { font-weight: 400; color: var(--text-muted); }
     .amendement-page__logo { flex: none; width: 24px; height: 20px; }
     .amendement-page__auteur .btn-lib { display: inline-flex; align-items: center; gap: 10px; }
     .amendement-page__partie { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin-top: 8px; }
