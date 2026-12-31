@@ -10,7 +10,7 @@ import {
     TabsLib,
     tabPanelProps,
 } from "lana-ui";
-import { getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
+import { getGroupCardTheme } from "@deputydex/ui/theme";
 import { formatJourFr } from "@/app/_shared/utils/date";
 import type {
     AssembleeOrganisationDTO,

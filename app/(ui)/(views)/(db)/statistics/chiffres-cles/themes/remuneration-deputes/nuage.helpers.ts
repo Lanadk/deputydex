@@ -1,5 +1,5 @@
 import { compareGroupesGaucheDroite } from "@/app/domains/groupes/constants/groupe-ordre-hemicycle.constants";
-import { getCanonicalGroupChartColor } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupChartColor } from "@deputydex/ui/theme";
 
 /** Décalage vertical stable d'un point dans sa rangée (même député, même place à chaque affichage). */
 export function decalage(cle: string): number {

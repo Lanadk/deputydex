@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Armchair, ArrowUpRight, BarChart3, CalendarDays, Grid3x3, Landmark, Layers, LucideIcon, UserRound, Vote } from "lucide-react";
 import { BentoTileLib, ErrorStateLib } from "lana-ui";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@deputydex/ui/theme";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { votePositionColor } from "@/app/(ui)/_shared/adapter/vote-position.adapter";
 import type { ScrutinListItemDTO } from "@/app/contracts/api.types";

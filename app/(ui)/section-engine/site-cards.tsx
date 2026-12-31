@@ -5,11 +5,11 @@ import type { DeputeCardData, GroupCardData } from "@/app/(ui)/section-engine/bl
 import type { CardRenderers } from "@/app/(ui)/section-engine/blocks/card/card-renderer.types";
 import { KpiBarCardLib, KpiCardLib, SummaryListCardLib } from "lana-ui";
 import { ArenaBadgeCaseLib } from "@/app/(ui)/components/arena/arena-badge-case-lib";
-import { DeputeMiniCard } from "@lanadk/deputydex-ui";
-import { GroupCard } from "@lanadk/deputydex-ui";
+import { DeputeMiniCard } from "@deputydex/ui";
+import { GroupCard } from "@deputydex/ui";
 import { ScoreBreakdownCardLib } from "@/app/(ui)/components/score/score-breakdown-card-lib";
 import { ScoreCardLib } from "@/app/(ui)/components/score/score-card-lib";
-import { getCanonicalGroupTheme } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupTheme } from "@deputydex/ui/theme";
 
 /**
  * Largeur commune imposée à chaque `GroupCard` — sinon chacune garde la largeur de son contenu (photo, libellé...) et deux cartes voisines n'ont aucune raison de faire la même taille.
