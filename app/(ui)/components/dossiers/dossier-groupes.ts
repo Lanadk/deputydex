@@ -1,4 +1,4 @@
-import { getCanonicalGroupTheme, getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupTheme, getGroupFullLabel } from "@deputydex/ui/theme";
 import type { DossierDetailDTO } from "@/app/contracts/api.types";
 
 export interface GroupeAmendements {
