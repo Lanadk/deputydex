@@ -8,7 +8,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "build:profile": "next build --profile",
-    "start": "next start",
+    "start": "next start --hostname 127.0.0.1",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:conventions": "tsx scripts/check-conventions.ts",
