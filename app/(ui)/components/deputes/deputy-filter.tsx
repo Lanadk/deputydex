@@ -7,7 +7,7 @@ import {
     getCanonicalGroupCode,
     getGroupCardTheme,
     getGroupFullLabel,
-} from "@lanadk/deputydex-ui/theme";
+} from "@deputydex/ui/theme";
 
 export type SortDir = "asc" | "desc";
 

@@ -27,7 +27,7 @@ import {ScoreBreakdownCardLib} from "@/app/(ui)/components/score/score-breakdown
 import {composantesToBreakdownItems, formatRang} from "@/app/(ui)/_shared/adapter/score.adapter";
 import {toBadgeCaseItems} from "@/app/(ui)/_shared/adapter/badge.adapter";
 import {mentionSansScore} from "@/app/(ui)/(views)/(db)/deputes/[uid]/apercu/score";
-import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
+import {getGroupCardTheme} from "@deputydex/ui/theme";
 import { SectionBlockLoader } from "@/app/(ui)/section-engine/loader";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import {composantesDuBareme, scoreGlobalAffiche, useScoreBareme} from "@/app/(ui)/components/score/use-score-bareme";

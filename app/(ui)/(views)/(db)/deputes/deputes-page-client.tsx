@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import type { DeputesCardDTO } from "@/app/contracts/api.types";
-import { DeputyCard } from "@lanadk/deputydex-ui";
+import { DeputyCard } from "@deputydex/ui";
 import { DeputyFilter, SortDir } from "@/app/(ui)/components/deputes/deputy-filter";
 import { SpinnerLib, SpanLib, AnchorLayoutLib, ErrorStateLib } from "lana-ui";
 import { normalizeForSearch } from "@/app/_shared/utils/string";

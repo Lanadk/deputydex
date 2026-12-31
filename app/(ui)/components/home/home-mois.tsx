@@ -1,11 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PhotoDepute } from "@lanadk/deputydex-ui";
+import { PhotoDepute } from "@deputydex/ui";
 import { ErrorStateLib } from "lana-ui";
 import { AsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
-import { getCanonicalGroupCode, getGroupCardTheme } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupCode, getGroupCardTheme } from "@deputydex/ui/theme";
 import type {
     DeputesTendancesDTO,
     DeputeTendanceDTO,

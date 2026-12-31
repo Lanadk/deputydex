@@ -34,7 +34,7 @@
 @import "../components/arena/arena-badge-case-zones.css";
 
 /* Cartes de député et de groupe : styles du paquet, couleurs dans theme/themes/<thème>/cards.css */
-@import "@lanadk/deputydex-ui/styles.css";
+@import "@deputydex/ui/styles.css";
 
 /* Moteur de sections */
 @import "../section-engine/blocks/expandable-card-list/expandable-card-list.css";
