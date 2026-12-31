@@ -31,7 +31,7 @@ jest.mock("lana-ui/charts", () => {
     };
 });
 // react-activity-calendar est publié en ESM seul.
-jest.mock("@lanadk/deputydex-ui", () => ({
+jest.mock("@deputydex/ui", () => ({
     GroupCard: ({ code, theme }: { code: string; theme: { chart: string } }) => <div data-testid="groupe">{`${code}:${theme.chart}`}</div>,
     DeputeMiniCard: ({ fullName, theme }: { fullName: string; theme: { chart: string } }) => <div data-testid="depute">{`${fullName}:${theme.chart}`}</div>,
 }));
@@ -71,7 +71,7 @@ import type { SectionBlock } from "@/app/(ui)/section-engine/core/section-block.
 import type { ChartConfig, ChartDataWrapper } from "@/app/(ui)/section-engine/blocks/chart/chart-config.types";
 import type { TableConfig } from "@/app/(ui)/section-engine/blocks/table/table-config.types";
 import type { CardConfig, CardDataWrapper } from "@/app/(ui)/section-engine/blocks/card/card-config.types";
-import { getCanonicalGroupChartColor } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupChartColor } from "@deputydex/ui/theme";
 
 const RN = getCanonicalGroupChartColor("RN");
 

@@ -1,4 +1,4 @@
-import { getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
+import { getGroupFullLabel } from "@deputydex/ui/theme";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
 import type { DeputeListItemDTO, LegislatureDTO } from "@/app/contracts/api.types";
 

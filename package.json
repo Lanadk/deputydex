@@ -23,9 +23,9 @@
     "analyze:report": "next analyze --output --snapshot courant && next analyze export --snapshot courant | node scripts/bundle-report.mjs --out .next/diagnostics/analyze/rapport.md"
   },
   "dependencies": {
+    "@deputydex/ui": "^0.1.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@lanadk/deputydex-ui": "^0.1.0",
     "@mui/material": "^7.3.9",
     "@mui/x-charts": "^8.27.4",
     "@tanstack/react-virtual": "^3.13.24",

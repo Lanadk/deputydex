@@ -1,4 +1,4 @@
-import { getCanonicalGroupTheme, getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupTheme, getGroupFullLabel } from "@deputydex/ui/theme";
 
 /** Propriétés d'affichage (`PersonLib`) d'un orateur ou de l'auteur d'une question. */
 export function personneProps(orateur: { nom: string; photo: string | null; groupeCode?: string | null }) {

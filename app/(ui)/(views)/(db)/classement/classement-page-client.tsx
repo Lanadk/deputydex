@@ -19,7 +19,7 @@ import { useEffectifsLegislature } from "@/app/(ui)/_shared/hook/use-effectifs-l
 import { classementSubtitle, classementTitle } from "@/app/_shared/seo/assemblee-titles";
 import { styleChiffreScore } from "@/app/(ui)/components/score/score-card-lib";
 import { GroupCell } from "@/app/(ui)/components/groups/group-cell";
-import { PhotoDepute } from "@lanadk/deputydex-ui";
+import { PhotoDepute } from "@deputydex/ui";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
 import { formatValeurScore } from "@/app/(ui)/_shared/adapter/score.adapter";
