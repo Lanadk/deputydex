@@ -1,10 +1,14 @@
 import { isNavItemActive, NAVITEMS, SITE_LABEL } from "@/app/(ui)/components/sidebar/nav-items";
 
 describe("NAVITEMS", () => {
-    it("ordre du menu principal : des personnes vers l'Assemblée, puis le contexte et les analyses", () => {
-        expect(NAVITEMS.filter((i) => i.section === "principal").map((i) => i.label)).toEqual([
-            "Accueil", "Députés", "Hémicycle", "Groupes", "Scrutins", "Dossiers", "Amendements", "Débats publics", "Législatures", "Classement", "Statistiques",
-        ]);
+    it("menu principal par blocs : les personnes, la vie d'une loi, les analyses, le contexte", () => {
+        const labelsOf = (section: string) => NAVITEMS.filter((i) => i.section === section).map((i) => i.label);
+
+        expect(labelsOf("entry")).toEqual(["Accueil"]);
+        expect(labelsOf("people")).toEqual(["Députés", "Groupes", "Hémicycle"]);
+        expect(labelsOf("work")).toEqual(["Dossiers", "Amendements", "Débats publics", "Scrutins"]);
+        expect(labelsOf("analysis")).toEqual(["Classement", "Statistiques"]);
+        expect(labelsOf("context")).toEqual(["Législatures"]);
     });
 
     it("libellé du site accentué, comme le titre de la page", () => {

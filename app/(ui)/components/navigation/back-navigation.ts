@@ -16,9 +16,9 @@ const ROOT_PAGES: Record<string, string> = {
     "/legislatures": "Législatures",
     "/classement": "Classement",
     "/statistics": "Statistiques",
-    "/data-sources": "Data Sources",
+    "/data-sources": "Base de données",
     "/methodologie": "Méthodologie",
-    "/about-us": "About us",
+    "/about-us": "À propos",
     "/mentions-legales": "Mentions légales",
 };
 
