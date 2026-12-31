@@ -1,0 +1,5 @@
+/* Amendements : une carte de la liste. */
+@layer components {
+    .amendement-card__texte { display: flex; flex-direction: column; gap: 4px; }
+    .amendement-card__extrait { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+}

@@ -1,32 +1,29 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import {
     BaseLayoutLib,
     HeroPanelLib,
     AccordionLib,
-    ErrorStateLib,
     FilterPanelLib,
     InputLib,
     SelectLib,
     SkeletonCardsLib,
-    TablePaginationLib,
 } from "lana-ui";
+import { ListePaginee } from "@/app/(ui)/components/liste/liste-paginee";
 import { DebatCard } from "@/app/(ui)/components/debats/debat-card";
 import { QuestionCard } from "@/app/(ui)/components/debats/question-card";
 import { ThemesQuestions } from "@/app/(ui)/(views)/(db)/debats/themes-questions";
 import { DebatsVue, getDebatsVue } from "@/app/(ui)/(views)/(db)/debats/debats-vues";
 import { useAsyncData } from "@/app/(ui)/_shared/hook/use-async-data";
-import { useEffacerAuChangement, useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
+import { useEffacerAuChangement, useRecherche, useUrlFiltres } from "@/app/(ui)/_shared/hook/use-url-filtres";
 import { debatsGateway } from "@/app/(ui)/gateways/debats/debats.gateway";
 import { deputesGateway } from "@/app/(ui)/gateways/deputes/deputes.gateway";
 import { questionsGateway } from "@/app/(ui)/gateways/questions/questions.gateway";
 import { choix, deputeOptions, groupeOptions, moisDe, TOUS } from "@/app/(ui)/components/debats/filtres-options";
-import { compter } from "@/app/_shared/utils/compter";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
-import type { PaginatedResult } from "@/app/_shared/pagination/paginated-result";
 import type { DebatDTO, LegislatureDTO } from "@/app/contracts/api.types";
 
 const GENRE_OPTIONS = [
@@ -39,49 +36,6 @@ const REPONSE_OPTIONS = [
     { value: "avec", label: "Avec réponse" },
     { value: "sans", label: "Sans réponse" },
 ];
-const SEARCH_DEBOUNCE_MS = 300;
-
-/** Recherche saisie ; retenue dans l'adresse après une pause dans la frappe. */
-function useRecherche() {
-    const [lire, ecrire] = useUrlFiltres();
-    const q = lire("q");
-    const [search, setSearch] = useState(q);
-    useEffect(() => {
-        if (search === q) return;
-        const timer = setTimeout(() => ecrire({ q: search }), SEARCH_DEBOUNCE_MS);
-        return () => clearTimeout(timer);
-    }, [search, q, ecrire]);
-    return { search, setSearch, q };
-}
-
-function ListePaginee<T>({ result, loading, error, retry, page, onPage, nom, children }: Readonly<{
-    result: PaginatedResult<T> | undefined;
-    loading: boolean;
-    error: boolean;
-    retry: () => void;
-    page: number;
-    onPage: (page: number) => void;
-    nom: string;
-    children: (items: T[]) => React.ReactNode;
-}>) {
-    if (error) return <ErrorStateLib onRetry={retry} />;
-    if (!result) return <SkeletonCardsLib count={4} />;
-    return (
-        <>
-            <span className="expandable-card-list__count" aria-live="polite">{compter(result.total, nom)}</span>
-            {result.items.length === 0 && <p className="expandable-card-list__empty">Rien ne correspond. Essaie d&apos;élargir les filtres.</p>}
-            {loading ? <SkeletonCardsLib count={4} /> : children(result.items)}
-            <TablePaginationLib
-                page={page}
-                pageCount={result.pageCount}
-                total={result.total}
-                loading={loading}
-                onPrevAction={() => onPage(Math.max(1, page - 1))}
-                onNextAction={() => onPage(Math.min(result.pageCount, page + 1))}
-            />
-        </>
-    );
-}
 
 /** Les débats d'une page, réunis sous leur jour de séance (ils arrivent du plus récent au plus ancien). */
 function ParJour({ debats, legislature }: Readonly<{ debats: DebatDTO[]; legislature: number }>) {

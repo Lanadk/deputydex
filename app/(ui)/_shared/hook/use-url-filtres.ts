@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 /**
@@ -21,6 +21,21 @@ export function useUrlFiltres() {
         window.history.replaceState(null, "", requete ? `?${requete}` : window.location.pathname);
     }, []);
     return [lire, ecrire] as const;
+}
+
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Recherche saisie ; retenue dans l'adresse après une pause dans la frappe. */
+export function useRecherche() {
+    const [lire, ecrire] = useUrlFiltres();
+    const q = lire("q");
+    const [search, setSearch] = useState(q);
+    useEffect(() => {
+        if (search === q) return;
+        const timer = setTimeout(() => ecrire({ q: search }), SEARCH_DEBOUNCE_MS);
+        return () => clearTimeout(timer);
+    }, [search, q, ecrire]);
+    return { search, setSearch, q };
 }
 
 /** Retire de l'adresse les filtres liés à `valeur` (la législature) quand elle change. */

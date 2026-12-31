@@ -1,0 +1,14 @@
+/* Liste déroulante avec saisie. Sur téléphone, la liste pousse le contenu du panneau de filtres au lieu de le recouvrir. */
+@layer components {
+    .searchable-select { position: relative; min-width: 0; }
+    .searchable-select__popup { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border-main); border-radius: var(--radius-lg); background: var(--surface-2); color: var(--foreground); }
+    .searchable-select__option { padding: 10px 14px; font-size: var(--text-body); line-height: 1.35; cursor: pointer; }
+    .searchable-select__option[aria-selected="true"] { font-weight: 700; }
+    .searchable-select__option:hover { text-decoration: underline; }
+    .searchable-select__option--active { box-shadow: inset 3px 0 0 var(--accent); background: var(--surface-1); }
+    .searchable-select__note { padding: 10px 14px; font-size: var(--text-small); color: var(--text-muted); }
+
+    @media (min-width: 640px) {
+        .searchable-select__popup { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; box-shadow: var(--shadow-lg); }
+    }
+}

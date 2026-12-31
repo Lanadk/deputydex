@@ -106,7 +106,7 @@ export const DEPUTE_DOSSIERS_SECTION = defineSection({
                         tone: a.isAdopte ? "success" : "neutral",
                         date: formatDateOnlyFr(a.dateDepot),
                         summary: a.exposeSommaire,
-                        href: a.lienAN,
+                        href: `/amendements/${a.uid}`,
                     }));
                 },
             },

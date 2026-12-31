@@ -1,0 +1,32 @@
+/* Amendements : la page d'un amendement. */
+@layer components {
+    .amendement-page__partie > a:not(.link-card-lib), .amendement-page__issue a { text-decoration: underline; text-underline-offset: 3px; }
+    .amendement-page__issue { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; }
+    .amendement-page__auteur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: 100%; }
+    .amendement-page__logo { flex: none; width: 24px; height: 20px; }
+    .amendement-page__auteur .btn-lib { display: inline-flex; align-items: center; gap: 10px; }
+    .amendement-page__partie { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin-top: 8px; }
+    .amendement-page__partie h2 { font-size: 18px; font-weight: 900; }
+    .amendement-page__aide { font-size: var(--text-small); color: var(--text-muted); }
+    .amendement-page__cosignataires { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+    .amendement-page__partie .amendement-page__cosignataires a { display: flex; height: 100%; padding: 8px 12px; border: 1px solid var(--border-main); border-radius: 10px; background: var(--surface-1); text-decoration: none; }
+    .amendement-page__partie .amendement-page__cosignataires a:hover { background: var(--surface-3); }
+
+    /* Texte de la source : ses balises n'ont pas de classe. */
+    .amendement-texte { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-left: 3px solid var(--border-main); background: var(--surface-1); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+    .amendement-texte > p { max-width: 80ch; }
+    .amendement-texte ul { padding-left: 22px; list-style: disc; }
+    .amendement-texte ol { padding-left: 22px; list-style: decimal; }
+    .amendement-texte img { max-width: 100%; height: auto; }
+    /* `block` : le tableau défile seul, la page ne déborde pas. */
+    .amendement-texte table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-small); overflow-wrap: normal; }
+    .amendement-texte :is(td, th) { padding: 6px 10px; border: 1px solid var(--border-main); vertical-align: top; }
+
+    .amendement-credits__programme, .amendement-credits__solde { font-weight: 700; }
+    .amendement-credits__ligne:not(.amendement-credits__montant) { padding-left: 14px; }
+    .amendement-credits__montant { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 639px) {
+        .amendement-texte { padding: 12px; }
+    }
+}
