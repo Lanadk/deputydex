@@ -1,4 +1,4 @@
-import { getGroupFullLabel } from "@lanadk/deputydex-ui/theme";
+import { getGroupFullLabel } from "@deputydex/ui/theme";
 import { TOUS } from "@/app/(ui)/components/debats/filtres-options";
 import { formatNombreFr } from "@/app/_shared/utils/number";
 import { capitalizeFirst } from "@/app/_shared/utils/string";
