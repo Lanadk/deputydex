@@ -4,13 +4,13 @@ import React, {useMemo} from "react";
 import {useAsyncData} from "@/app/(ui)/_shared/hook/use-async-data";
 import { ErrorStateLib, PageHeaderLib, applyFilterBarQueryClient, BaseLayoutLib } from "lana-ui";
 import {useLegislature} from "@/app/(ui)/providers/legislature-provider";
-import {GroupCard} from "@lanadk/deputydex-ui";
+import {GroupCard} from "@deputydex/ui";
 import type {FilterBarQuery} from "@/app/_shared/filtering/filter-bar.types";
 import {GroupIntro, GroupIntroText} from "@/app/(ui)/components/groups/group-intro";
 import {GroupResume} from "@/app/(ui)/components/groups/group-resume";
 import {groupesGateway} from "@/app/(ui)/gateways/groupes/groupes.gateway";
 import type { GroupeCardDTO } from "@/app/contracts/api.types";
-import {getGroupCardTheme} from "@lanadk/deputydex-ui/theme";
+import {getGroupCardTheme} from "@deputydex/ui/theme";
 import {effectifsDesGroupes} from "@/app/domains/groupes/groupes-effectifs";
 import {listeGroupesTitle} from "@/app/_shared/seo/assemblee-titles";
 

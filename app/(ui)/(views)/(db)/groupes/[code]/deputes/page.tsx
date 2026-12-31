@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { DeputyCard } from "@lanadk/deputydex-ui";
+import { DeputyCard } from "@deputydex/ui";
 import { AnchorLayoutLib } from "lana-ui";
 import {
     buildGroupeDeputesBreadcrumbJsonLd,

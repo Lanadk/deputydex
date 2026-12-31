@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCanonicalGroupTheme } from "@lanadk/deputydex-ui/theme";
+import { getCanonicalGroupTheme } from "@deputydex/ui/theme";
 
 /**
  * Cellule "Groupe" cliquable, colorée avec le thème du groupe (même palette

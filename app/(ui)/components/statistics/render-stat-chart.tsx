@@ -15,7 +15,7 @@ import {
     ChartContainerLib,
 } from "lana-ui/charts";
 import { KpiCardLib } from "lana-ui";
-import { ChartColorVariant, chartColorByLabel, getSingleSeriesGroupColor } from "@lanadk/deputydex-ui/theme";
+import { ChartColorVariant, chartColorByLabel, getSingleSeriesGroupColor } from "@deputydex/ui/theme";
 import { toMultiSeriesDataset } from "@/app/(ui)/_shared/statistics/data/multi-series-dataset";
 
 interface RenderStatChartProps {

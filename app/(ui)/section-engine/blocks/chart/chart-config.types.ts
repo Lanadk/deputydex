@@ -1,4 +1,4 @@
-import {ChartColorVariant} from "@lanadk/deputydex-ui/theme";
+import {ChartColorVariant} from "@deputydex/ui/theme";
 import type {
     ScatterAxisTick,
     ScatterColoring,
