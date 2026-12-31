@@ -682,6 +682,139 @@ interface DeputeClassementLigneDTO {
 }
 type DeputesClassementDTO = ScoreClassementDTO<DeputeClassementLigneDTO>;
 
+type DossierTonDTO = "succes" | "echec" | "neutre";
+type DossierChambreDTO = "assemblee" | "senat";
+interface DossierPersonneDTO {
+    uid: string;
+    nom: string;
+    photo: string | null;
+    groupeCode: string | null;
+}
+/** Une étape de la frise : où le texte est passé, et où il en est. */
+interface DossierJalonDTO {
+    id: string;
+    label: string;
+    /** Résultat ou date, en toutes lettres. */
+    detail: string | null;
+    etat: "fait" | "en_cours" | "a_venir";
+    ton: DossierTonDTO;
+    /** `null` : commission mixte, Conseil constitutionnel, promulgation. */
+    chambre: DossierChambreDTO | null;
+}
+interface DossierTexteDTO {
+    uid: string;
+    libelle: string;
+    /** AAAA-MM-JJ */
+    date: string | null;
+    url: string | null;
+}
+interface DossierDebatDTO {
+    id: string;
+    legislature: number;
+    /** AAAA-MM-JJ */
+    jour: string;
+    prisesDeParole: number;
+    orateurs: number;
+}
+interface DossierScrutinDTO {
+    uid: string;
+    pour: number | null;
+    contre: number | null;
+    abstentions: number | null;
+}
+/** Un moment de l'histoire du dossier. */
+interface DossierEvenementDTO {
+    id: string;
+    /** AAAA-MM-JJ */
+    date: string;
+    titre: string;
+    description: string | null;
+    /** Lecture ou phase : « 1ère lecture AN ». */
+    etape: string;
+    ton: DossierTonDTO;
+    personnes: DossierPersonneDTO[];
+    textes: DossierTexteDTO[];
+    debats: DossierDebatDTO[];
+    /** Scrutin sur l'ensemble du texte. */
+    scrutin: DossierScrutinDTO | null;
+    /** Autres scrutins publics : articles, amendements, motions. */
+    autresScrutins: number;
+    /** Amendements examinés à cette étape, commission et hémicycle séparés. */
+    amendements: {
+        instance: "seance" | "commission";
+        legislature: number;
+        deposes: number;
+        adoptes: number;
+    }[];
+    /** Page officielle : Légifrance, Conseil constitutionnel. */
+    lien: {
+        label: string;
+        url: string;
+    } | null;
+}
+interface DossierActiviteDTO {
+    /** AAAA-MM-JJ */
+    date: string;
+    type: "amendements" | "paroles" | "votes";
+    instance: "seance" | "commission";
+    nombre: number;
+}
+interface DossierParticipantDTO extends DossierPersonneDTO {
+    /** « Auteur », « Rapporteur », « Gouvernement »… */
+    roles: string[];
+    amendements: number;
+    amendementsAdoptes: number;
+    prisesDeParole: number;
+}
+interface DossierDetailDTO {
+    uid: string;
+    legislature: number;
+    titre: string;
+    procedure: string | null;
+    /** Commission saisie au fond. */
+    commission: string | null;
+    /** Dernière étape atteinte, et son issue. */
+    etatAvancement: {
+        libelle: string;
+        ton: DossierTonDTO;
+        date: string | null;
+        detail: string | null;
+    };
+    /** Le texte a été examiné par les deux chambres : la frise montre ses allers-retours. */
+    enDeuxChambres: boolean;
+    jalons: DossierJalonDTO[];
+    auteurs: DossierPersonneDTO[];
+    cosignataires: number;
+    /** Le texte présenté par son rapporteur ou son auteur, à l'ouverture du premier débat. */
+    presentation: {
+        extrait: string;
+        auteur: DossierPersonneDTO;
+        role: string;
+        debatId: string;
+        legislature: number;
+        jour: string;
+    } | null;
+    /** Dans l'ordre chronologique. */
+    evenements: DossierEvenementDTO[];
+    activite: DossierActiviteDTO[];
+    /** Les plus actifs d'abord, cent au plus. */
+    participants: DossierParticipantDTO[];
+    totalParticipants: number;
+    groupes: {
+        code: string;
+        deposes: number;
+        adoptes: number;
+    }[];
+    textes: DossierTexteDTO[];
+    totaux: {
+        amendements: number;
+        prisesDeParole: number;
+        scrutins: number;
+    };
+    lienAN: string;
+    lienSenat: string | null;
+}
+
 type GroupeActivityDTO = ActivityCalendarDay[];
 
 type GroupeActivityDetailsDTO = ActivityDetailLinksDTO & {
@@ -1865,4 +1998,4 @@ interface SearchResultDTO extends PaginatedResult<SearchHitDTO> {
     } | null;
 }
 
-export type { ActeurDTO, ActivityCalendarDay, AmendementAuteurDTO, AmendementCreditsDTO, AmendementDetailDTO, AmendementDiscussionDTO, AmendementInstance, AmendementIssueDTO, AmendementLieDTO, AmendementListItemDTO, AmendementListPageDTO, AmendementOptionsDTO, AmendementScrutinDTO, AmendementsDTO, AmendementsDeputeDTO, AmendementsDossierDTO, AmendementsGroupeDTO, AmendementsTotalDTO, AssembleeOrganisationDTO, AssembleeRemunerationDTO, AssembleeRemunerationSessionDTO, BadgeObtentionDTO, BadgeUnit, BallotVotersDTO, BreakdownDTO, CalculSqlDTO, CampParoleDTO, ChartRequestDTO, CosignatureDTO, CreditsDTO, CreditsProgrammeDTO, DebatDTO, DebatDetailDTO, DeputeActivityDTO, DeputeActivityDetailsDTO, DeputeAgeDTO, DeputeAmendementStatsDTO, DeputeBadgeDTO, DeputeBadgeProgressDTO, DeputeClassementLigneDTO, DeputeDossierAmendementDTO, DeputeDossierContributionDTO, DeputeIdentityDTO, DeputeIndicateursDTO, DeputeListItemDTO, DeputeMandatDTO, DeputeParticipationSessionDTO, DeputeQuestionsDTO, DeputeRapporteurDTO, DeputeRecentVoteDTO, DeputeRemunerationDTO, DeputeRemunerationLigneDTO, DeputeRemunerationSessionDTO, DeputeScoreComposanteDTO, DeputeScoreDTO, DeputeSimulationSessionDTO, DeputeTendanceDTO, DeputeTendanceLigneDTO, DeputeVoteStatsDTO, DeputesAgeExtremesDTO, DeputesCardDTO, DeputesClassementDTO, DeputesTendancesDTO, DeputyCountDTO, FonctionAssembleeDTO, FonctionDefinitionDTO, FriseCouloirDTO, FriseCouloirId, FriseEvenementDTO, FriseLegislatureDTO, FrisePeriodeDTO, GouvernementDTO, GroupeActivityDTO, GroupeActivityDetailsDTO, GroupeAgeRowDTO, GroupeBadgeDTO, GroupeBreakdownItem, GroupeCardDTO, GroupeClassementLigneDTO, GroupeCohesionDTO, GroupeComportementDTO, GroupeCompositionDTO, GroupeExtremeAge, GroupeFeminisationRowDTO, GroupeInfosDTO, GroupeListDTO, GroupeMembersDTO, GroupeProximiteGouvernementDTO, GroupeProximitePaireDTO, GroupeRemunerationDTO, GroupeScoreComposanteDTO, GroupeScoreDTO, GroupeStatCohesionDTO, GroupeStatCohesionEvolutionTousDTO, GroupeStatCohesionLegislatureDTO, GroupeStatCumulMandatsDTO, GroupeStatEffectifsDTO, GroupeStatExpressionVotesDTO, GroupeStatPariteDTO, GroupeStatParticipationDTO, GroupeStatParticipationEvolutionDTO, GroupeStatParticipationEvolutionTousDTO, GroupeStatPositionsVoteDTO, GroupeVotesBilanDTO, GroupesAgeDTO, GroupesClassementDTO, GroupesFeminisationDTO, GroupesProximiteDTO, InterpretationDTO, InterventionDebatDTO, IssuesAmendementsDTO, LegislatureChiffresDTO, LegislatureDTO, LegislatureOrganisationDTO, LegislaturePariteMensuelleDTO, LegislaturesFriseDTO, MembreGouvernementDTO, MesuresLegislatureDTO, MesuresMethodologieDTO, MesuresParoleDTO, OrateurDTO, OrateurParoleDTO, ParRole, ParoleDTO, PersonDTO, PersonneFonctionDTO, PhotoCreditDTO, PresidenceAssembleeDTO, PresidentCommissionDTO, PresidentGroupeDTO, PrisesDeParoleDTO, PrisesDeParoleSeanceDTO, QuestionDTO, QuestionItemDTO, QuestionsDTO, QuestionsDeputeDTO, QuestionsGroupeDTO, QuestionsMinistereDTO, QuestionsReponsesDTO, QuestionsSuiviDTO, QuestionsThemeDTO, QuestionsTotalDTO, RangGouvernementDTO, RankingDTO, RemunerationMensuelleDTO, RemunerationSimulationDTO, RetenuesRegleDTO, ScoreBaremeDTO, ScoreBaremeDeputeDTO, ScoreBaremeScenarioDTO, ScoreBaremeThemeDTO, ScoreClassementDTO, ScoreThemeOptionDTO, ScoreUnite, ScrutinDeputeVoteDTO, ScrutinDetailDTO, ScrutinGroupeVoteDTO, ScrutinHemicycleDTO, ScrutinListItemDTO, ScrutinListPageDTO, ScrutinPlusSerreDTO, ScrutinSiegeDTO, ScrutinSiegePosition, ScrutinsTotalDTO, SearchHitDTO, SearchOptionsDTO, SearchResultDTO, SessionAssembleeDTO, TextSegmentDTO, ThemeQuestionsDTO, VoterGroupDTO };
+export type { ActeurDTO, ActivityCalendarDay, AmendementAuteurDTO, AmendementCreditsDTO, AmendementDetailDTO, AmendementDiscussionDTO, AmendementInstance, AmendementIssueDTO, AmendementLieDTO, AmendementListItemDTO, AmendementListPageDTO, AmendementOptionsDTO, AmendementScrutinDTO, AmendementsDTO, AmendementsDeputeDTO, AmendementsDossierDTO, AmendementsGroupeDTO, AmendementsTotalDTO, AssembleeOrganisationDTO, AssembleeRemunerationDTO, AssembleeRemunerationSessionDTO, BadgeObtentionDTO, BadgeUnit, BallotVotersDTO, BreakdownDTO, CalculSqlDTO, CampParoleDTO, ChartRequestDTO, CosignatureDTO, CreditsDTO, CreditsProgrammeDTO, DebatDTO, DebatDetailDTO, DeputeActivityDTO, DeputeActivityDetailsDTO, DeputeAgeDTO, DeputeAmendementStatsDTO, DeputeBadgeDTO, DeputeBadgeProgressDTO, DeputeClassementLigneDTO, DeputeDossierAmendementDTO, DeputeDossierContributionDTO, DeputeIdentityDTO, DeputeIndicateursDTO, DeputeListItemDTO, DeputeMandatDTO, DeputeParticipationSessionDTO, DeputeQuestionsDTO, DeputeRapporteurDTO, DeputeRecentVoteDTO, DeputeRemunerationDTO, DeputeRemunerationLigneDTO, DeputeRemunerationSessionDTO, DeputeScoreComposanteDTO, DeputeScoreDTO, DeputeSimulationSessionDTO, DeputeTendanceDTO, DeputeTendanceLigneDTO, DeputeVoteStatsDTO, DeputesAgeExtremesDTO, DeputesCardDTO, DeputesClassementDTO, DeputesTendancesDTO, DeputyCountDTO, DossierActiviteDTO, DossierChambreDTO, DossierDebatDTO, DossierDetailDTO, DossierEvenementDTO, DossierJalonDTO, DossierParticipantDTO, DossierPersonneDTO, DossierScrutinDTO, DossierTexteDTO, DossierTonDTO, FonctionAssembleeDTO, FonctionDefinitionDTO, FriseCouloirDTO, FriseCouloirId, FriseEvenementDTO, FriseLegislatureDTO, FrisePeriodeDTO, GouvernementDTO, GroupeActivityDTO, GroupeActivityDetailsDTO, GroupeAgeRowDTO, GroupeBadgeDTO, GroupeBreakdownItem, GroupeCardDTO, GroupeClassementLigneDTO, GroupeCohesionDTO, GroupeComportementDTO, GroupeCompositionDTO, GroupeExtremeAge, GroupeFeminisationRowDTO, GroupeInfosDTO, GroupeListDTO, GroupeMembersDTO, GroupeProximiteGouvernementDTO, GroupeProximitePaireDTO, GroupeRemunerationDTO, GroupeScoreComposanteDTO, GroupeScoreDTO, GroupeStatCohesionDTO, GroupeStatCohesionEvolutionTousDTO, GroupeStatCohesionLegislatureDTO, GroupeStatCumulMandatsDTO, GroupeStatEffectifsDTO, GroupeStatExpressionVotesDTO, GroupeStatPariteDTO, GroupeStatParticipationDTO, GroupeStatParticipationEvolutionDTO, GroupeStatParticipationEvolutionTousDTO, GroupeStatPositionsVoteDTO, GroupeVotesBilanDTO, GroupesAgeDTO, GroupesClassementDTO, GroupesFeminisationDTO, GroupesProximiteDTO, InterpretationDTO, InterventionDebatDTO, IssuesAmendementsDTO, LegislatureChiffresDTO, LegislatureDTO, LegislatureOrganisationDTO, LegislaturePariteMensuelleDTO, LegislaturesFriseDTO, MembreGouvernementDTO, MesuresLegislatureDTO, MesuresMethodologieDTO, MesuresParoleDTO, OrateurDTO, OrateurParoleDTO, ParRole, ParoleDTO, PersonDTO, PersonneFonctionDTO, PhotoCreditDTO, PresidenceAssembleeDTO, PresidentCommissionDTO, PresidentGroupeDTO, PrisesDeParoleDTO, PrisesDeParoleSeanceDTO, QuestionDTO, QuestionItemDTO, QuestionsDTO, QuestionsDeputeDTO, QuestionsGroupeDTO, QuestionsMinistereDTO, QuestionsReponsesDTO, QuestionsSuiviDTO, QuestionsThemeDTO, QuestionsTotalDTO, RangGouvernementDTO, RankingDTO, RemunerationMensuelleDTO, RemunerationSimulationDTO, RetenuesRegleDTO, ScoreBaremeDTO, ScoreBaremeDeputeDTO, ScoreBaremeScenarioDTO, ScoreBaremeThemeDTO, ScoreClassementDTO, ScoreThemeOptionDTO, ScoreUnite, ScrutinDeputeVoteDTO, ScrutinDetailDTO, ScrutinGroupeVoteDTO, ScrutinHemicycleDTO, ScrutinListItemDTO, ScrutinListPageDTO, ScrutinPlusSerreDTO, ScrutinSiegeDTO, ScrutinSiegePosition, ScrutinsTotalDTO, SearchHitDTO, SearchOptionsDTO, SearchResultDTO, SessionAssembleeDTO, TextSegmentDTO, ThemeQuestionsDTO, VoterGroupDTO };

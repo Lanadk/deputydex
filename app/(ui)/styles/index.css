@@ -92,6 +92,8 @@
 @import "../components/amendements/amendement-card.css";
 @import "../components/amendements/amendements-lies.css";
 @import "../components/amendements/amendement-article.css";
+/* Dossiers */
+@import "../components/dossiers/dossier-article.css";
 
 /* Recherche */
 @import "../components/search/search.css";

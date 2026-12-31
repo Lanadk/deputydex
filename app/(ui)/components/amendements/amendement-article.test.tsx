@@ -30,7 +30,7 @@ describe("AmendementArticle", () => {
         expect(screen.getByText("l'alinéa").tagName).toBe("B");
         expect(screen.getByRole("link", { name: /Ada Un/ })).toHaveAttribute("href", "/deputes/PA1?legislature=17");
         expect(screen.getByText("Dossier législatif :")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Budget de l'État" })).toHaveAttribute("href", "/amendements?dossier=D1&legislature=17");
+        expect(screen.getByRole("link", { name: "Budget de l'État" })).toHaveAttribute("href", "/dossiers/D1");
         expect(screen.getByRole("link", { name: /site de l'Assemblée/ })).toHaveAttribute("href", "https://exemple.fr/AM1");
         expect(screen.getByText("Article 2, alinéa 3")).toBeInTheDocument();
         expect(screen.queryByText("Exposé sommaire")).not.toBeInTheDocument();

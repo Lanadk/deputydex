@@ -1,0 +1,35 @@
+/* Dossiers : la page d'un dossier législatif. */
+@layer components {
+    .dossier-page { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    .dossier-page__etat { font-size: 16px; }
+    .dossier-page__aide { font-size: var(--text-small); color: var(--text-muted); }
+    .dossier-page__officiel { display: flex; flex-wrap: wrap; gap: 10px; }
+    .dossier-page__officiel .btn-lib { display: inline-flex; align-items: center; gap: 10px; }
+    .dossier-page__logo { flex: none; width: 24px; height: 20px; }
+    .dossier-page__partie { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .dossier-page__partie h2 { font-size: 18px; font-weight: 900; }
+    .dossier-page__partie p > a, .dossier-page__partie .quote-lib a, .dossier-page__liens a, .dossier-page__lignes a, .dossier-page__vote > a { text-decoration: underline; text-underline-offset: 3px; }
+
+    .dossier-page__corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 28px 40px; align-items: start; }
+    .dossier-page__cote { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+    .dossier-page__etape { display: block; font-weight: 700; color: var(--text-main); }
+    .dossier-page__liens { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+    .dossier-page__vote { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 460px; font-size: 14px; }
+    .dossier-page__vote > figure { width: 100%; }
+    .dossier-page__personnes { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .dossier-page__personnes a:hover .person-lib__name, .dossier-page__participants a:hover .person-lib__name { text-decoration: underline; text-underline-offset: 3px; }
+    .dossier-page__participants { display: flex; flex-direction: column; gap: 14px; }
+    /* Sous le nom, pas sous le portrait. */
+    .dossier-page__participants p { padding-left: 50px; font-size: var(--text-small); color: var(--text-muted); }
+    .dossier-page__lignes { display: flex; flex-direction: column; font-size: 14px; }
+    .dossier-page__lignes li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-main); }
+    .dossier-page__lignes span { flex: none; font-size: var(--text-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .dossier-page__lignes b { font-weight: 400; }
+    .dossier-page__suite summary { width: fit-content; cursor: pointer; font-size: 14px; font-weight: 700; }
+    .dossier-page__suite[open] summary { margin-bottom: 14px; }
+
+    @media (max-width: 899px) {
+        .dossier-page__corps { grid-template-columns: minmax(0, 1fr); }
+    }
+}

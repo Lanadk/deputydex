@@ -8,11 +8,12 @@ import { amendementIssueColor } from "@/app/(ui)/_shared/adapter/amendement-issu
 import { scrutinResultatColor } from "@/app/(ui)/_shared/adapter/scrutin-resultat.adapter";
 import { AmendementCredits } from "@/app/(ui)/components/amendements/amendement-credits";
 import { AmendementIssueBadge } from "@/app/(ui)/components/amendements/amendement-issue-badge";
-import { amendementTitle, auteurLabel, dossierHref, INSTANCE_LABELS } from "@/app/(ui)/components/amendements/amendement-labels";
+import { amendementTitle, auteurLabel, INSTANCE_LABELS } from "@/app/(ui)/components/amendements/amendement-labels";
 import { AmendementsLies } from "@/app/(ui)/components/amendements/amendements-lies";
 import { AssembleeLogo } from "@/app/(ui)/components/arena/assemblee-logo";
 import { ConversationParoles } from "@/app/(ui)/components/debats/conversation-paroles";
 import { personneProps } from "@/app/(ui)/components/debats/orateur";
+import { dossierHref } from "@/app/(ui)/components/dossiers/dossier-href";
 import { useLegislature } from "@/app/(ui)/providers/legislature-provider";
 import { withLegislature } from "@/app/_shared/legislature/legislature-link";
 import { compter } from "@/app/_shared/utils/compter";
@@ -109,7 +110,7 @@ export function AmendementArticle({ amendement }: Readonly<{ amendement: Amendem
                     {dossier && (
                         <p>
                             <span className="amendement-page__dossier">Dossier législatif : </span>
-                            <Link href={dossierHref(dossier.uid, amendement.legislature)} title="Les amendements de ce dossier">
+                            <Link href={dossierHref(dossier.uid)}>
                                 {dossier.titre ? capitalizeFirst(dossier.titre) : dossier.uid}
                             </Link>
                         </p>
